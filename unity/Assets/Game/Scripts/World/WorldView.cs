@@ -1,0 +1,146 @@
+using System.Collections.Generic;
+using Primal.Core;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace Primal.World
+{
+    /// <summary>
+    /// 섬 위의 것들을 세운다: 캘 수 있는 나무·바위·덤불(칸을 차지), 풀·꽃·자갈 같은 장식(판정 없음), 야영지 모닥불.
+    /// </summary>
+    public sealed class WorldView
+    {
+        public readonly Dictionary<int, GameObject> NodeObjects = new Dictionary<int, GameObject>();
+        public Transform Root { get; private set; }
+        public Vector3 CampfirePos { get; private set; }
+
+        public static WorldView Build(Island island, TerrainView terrain, Transform parent)
+        {
+            var view = new WorldView();
+            view.Root = new GameObject("World").transform;
+            view.Root.SetParent(parent, false);
+            view.BuildNodes(island, terrain);
+            view.BuildDecor(island, terrain);
+            view.BuildCamp(island, terrain);
+            return view;
+        }
+
+        // 종류 → (모델 이름들, 맞출 키(m) 또는 폭(m))
+        static readonly Dictionary<string, (string[] models, float height, float width)> NodeLooks = new Dictionary<string, (string[], float, float)>
+        {
+            ["tree_common"] = (new[] { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5" }, 5.6f, 0),
+            ["tree_pine"] = (new[] { "Pine_1", "Pine_2", "Pine_3", "Pine_4", "Pine_5" }, 7.0f, 0),
+            ["tree_twisted"] = (new[] { "TwistedTree_1", "TwistedTree_2", "TwistedTree_3", "TwistedTree_4", "TwistedTree_5" }, 5.4f, 0),
+            ["tree_dead"] = (new[] { "DeadTree_1", "DeadTree_2", "DeadTree_3", "DeadTree_4", "DeadTree_5" }, 4.6f, 0),
+            ["rock"] = (new[] { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" }, 0, 1.5f),
+            ["bush"] = (new[] { "Bush_Common_Flowers" }, 0, 1.4f),
+        };
+
+        void BuildNodes(Island island, TerrainView terrain)
+        {
+            var parent = new GameObject("Nodes").transform;
+            parent.SetParent(Root, false);
+            foreach (var node in island.Nodes)
+            {
+                if (!NodeLooks.TryGetValue(node.Kind, out var look)) continue;
+                string model = "nature/" + look.models[node.Variant % look.models.Length];
+                var pos = new Vector3(node.X, terrain.HeightAt(node.X, node.Z) - 0.05f, node.Z);
+                var go = Models.Place(model, parent, pos, node.Yaw,
+                    width: look.width * node.Scale, height: look.height * node.Scale);
+                if (go == null) continue;
+                go.name = $"{node.Kind}#{node.Id}";
+                NodeObjects[node.Id] = go;
+            }
+        }
+
+        // 장식: (모델, 바닥별 칸당 확률, 키(m) 범위 — Width 면 폭(m) 기준, 그림자)
+        struct Decor
+        {
+            public string Model;
+            public float Grass, Forest, Rock, Ash, Sand, Dirt;
+            public float Min, Max;
+            public bool Width;
+            public bool Shadow;
+        }
+
+        // 에셋 원래 크기가 실제보다 2~4배 커서(풀 1.3m, 고사리 폭 9m) 미터 단위로 맞춘다. 캐릭터 키 1.9m 기준.
+        static readonly Decor[] Decors =
+        {
+            new Decor { Model = "Grass_Common_Short", Grass = 1.7f, Forest = 0.7f, Rock = 0.3f, Dirt = 0.06f, Sand = 0.05f, Min = 0.3f, Max = 0.5f },
+            new Decor { Model = "Grass_Wispy_Short", Grass = 0.6f, Forest = 0.2f, Rock = 0.35f, Ash = 0.2f, Sand = 0.08f, Min = 0.26f, Max = 0.42f },
+            new Decor { Model = "Grass_Common_Tall", Grass = 0.06f, Forest = 0.16f, Min = 0.55f, Max = 0.8f },
+            new Decor { Model = "Grass_Wispy_Tall", Grass = 0.04f, Sand = 0.04f, Ash = 0.05f, Rock = 0.03f, Min = 0.45f, Max = 0.65f },
+            new Decor { Model = "Clover_1", Grass = 0.15f, Forest = 0.12f, Min = 0.16f, Max = 0.24f },
+            new Decor { Model = "Clover_2", Grass = 0.06f, Forest = 0.06f, Min = 0.16f, Max = 0.24f },
+            new Decor { Model = "Flower_3_Group", Grass = 0.03f, Min = 0.38f, Max = 0.55f },
+            new Decor { Model = "Flower_4_Group", Grass = 0.025f, Forest = 0.008f, Min = 0.38f, Max = 0.55f },
+            new Decor { Model = "Flower_3_Single", Grass = 0.03f, Min = 0.3f, Max = 0.45f },
+            new Decor { Model = "Fern_1", Forest = 0.1f, Grass = 0.005f, Min = 0.35f, Max = 0.5f, Shadow = true },
+            new Decor { Model = "Plant_1", Forest = 0.05f, Grass = 0.01f, Min = 0.3f, Max = 0.45f },
+            new Decor { Model = "Plant_7", Forest = 0.03f, Grass = 0.008f, Min = 0.5f, Max = 0.8f, Width = true },
+            new Decor { Model = "Mushroom_Common", Forest = 0.03f, Grass = 0.004f, Min = 0.15f, Max = 0.25f },
+            new Decor { Model = "Mushroom_Laetiporus", Forest = 0.012f, Min = 0.18f, Max = 0.28f },
+            new Decor { Model = "Pebble_Round_1", Rock = 0.07f, Ash = 0.06f, Sand = 0.02f, Dirt = 0.03f, Grass = 0.006f, Min = 0.22f, Max = 0.42f, Width = true },
+            new Decor { Model = "Pebble_Round_3", Rock = 0.06f, Ash = 0.05f, Sand = 0.015f, Dirt = 0.02f, Min = 0.22f, Max = 0.42f, Width = true },
+            new Decor { Model = "Pebble_Square_2", Rock = 0.06f, Ash = 0.05f, Dirt = 0.015f, Min = 0.2f, Max = 0.38f, Width = true },
+            new Decor { Model = "Pebble_Square_5", Rock = 0.05f, Ash = 0.04f, Min = 0.2f, Max = 0.38f, Width = true },
+            new Decor { Model = "Bush_Common", Forest = 0.03f, Grass = 0.01f, Rock = 0.012f, Min = 0.7f, Max = 1.0f, Shadow = true },
+        };
+
+        void BuildDecor(Island island, TerrainView terrain)
+        {
+            var parent = new GameObject("Decor").transform;
+            parent.SetParent(Root, false);
+            var map = island.Map;
+            var field = island.Field;
+            int seed = field.Seed + 300;
+            int count = 0;
+            for (int z = 0; z < map.Height; z++)
+            for (int x = 0; x < map.Width; x++)
+            {
+                var g = map.GroundAt(x, z);
+                if (g == Ground.Water) continue;
+                bool occupied = map.OccupantAt(x, z) != 0;
+                float campD = Vector2.Distance(new Vector2(x + 0.5f, z + 0.5f), new Vector2(field.Camp.X, field.Camp.Z));
+                for (int i = 0; i < Decors.Length; i++)
+                {
+                    var d = Decors[i];
+                    float p = g switch
+                    {
+                        Ground.Grass => d.Grass, Ground.Forest => d.Forest, Ground.Rock => d.Rock,
+                        Ground.Ash => d.Ash, Ground.Sand => d.Sand, Ground.Dirt => d.Dirt, _ => 0,
+                    };
+                    // 무리 지어 나게: 큰 잡음으로 확률을 출렁이게
+                    p *= 0.4f + 1.2f * Mathf.Clamp01(0.5f + Noise.Perlin(x * 0.13f, z * 0.13f, seed + i * 7) * 0.9f);
+                    if (occupied) p *= 0.3f;
+                    if (campD < 3.2f) p = 0;
+                    if (p <= 0) continue;
+                    // 확률이 1을 넘으면 한 칸에 여러 포기 (풀밭을 촘촘하게)
+                    int copies = (int)p + (Noise.Hash01(x, z, seed + i * 31) < p - (int)p ? 1 : 0);
+                    for (int k = 0; k < copies; k++)
+                    {
+                        int salt = seed + i * 31 + k * 977;
+                        float fx = x + 0.05f + Noise.Hash01(x, z, salt + 1) * 0.9f;
+                        float fz = z + 0.05f + Noise.Hash01(x, z, salt + 2) * 0.9f;
+                        if (terrain.HeightAt(fx, fz) < 0.08f) continue;
+                        float size = Mathf.Lerp(d.Min, d.Max, Noise.Hash01(x, z, salt + 3));
+                        var go = Models.Place("nature/" + d.Model, parent, new Vector3(fx, terrain.HeightAt(fx, fz) - 0.03f, fz),
+                            Noise.Hash01(x, z, salt + 4) * 360f, width: d.Width ? size : 0, height: d.Width ? 0 : size);
+                        if (go == null) continue;
+                        if (!d.Shadow)
+                            foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
+                        count++;
+                    }
+                }
+            }
+            Debug.Log($"[primal] 장식 {count}개");
+        }
+
+        void BuildCamp(Island island, TerrainView terrain)
+        {
+            var c = island.Field.Camp;
+            CampfirePos = new Vector3(c.X, terrain.HeightAt(c.X, c.Z), c.Z);
+            Campfire.Create(Root, CampfirePos);
+        }
+    }
+}
