@@ -1,63 +1,180 @@
 using System.Collections.Generic;
+using System.IO;
 using Primal.Core;
 using Primal.Input;
+using Primal.UI;
 using Primal.World;
 using UnityEngine;
 
 namespace Primal
 {
     /// <summary>
-    /// 시작점. 씬에는 이 컴포넌트 하나만 두고 섬·캐릭터·카메라·조명을 전부 코드로 만든다
-    /// (에디터 손작업 없이 명령줄로 빌드·테스트·캡처하기 위해).
+    /// 시작점. 씬에는 이 컴포넌트 하나만 두고 섬·캐릭터·카메라·조명·UI를 전부 코드로 만든다.
+    /// 저장: 30초마다·끌 때·F5 자동 저장, 켤 때 이어하기. F9 두 번 = 새 게임.
     /// </summary>
     public sealed class GameApp : MonoBehaviour
     {
         public int Seed = IslandGenerator.DefaultSeed;
+        /// <summary>false 면 저장 파일을 읽지도 쓰지도 않음 (자동 시연·테스트용)</summary>
+        public bool UseSave = true;
 
+        public GameState State { get; private set; }
         public WorldContext World { get; private set; }
         public PlayerController Player { get; private set; }
         public CameraRig Rig { get; private set; }
+        public Hud Hud { get; private set; }
+        public InputReader Input { get; private set; }
+
+        float autosave = 30f, newGameArmed;
+
+        public static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
+
+        public static GameData LoadData()
+        {
+            var json = Resources.Load<TextAsset>("Data/game_data");
+            var data = GameData.Parse(json.text);
+            foreach (var e in data.Validate()) Debug.LogError("[primal] 데이터 오류: " + e);
+            return data;
+        }
 
         void Start()
         {
             Application.targetFrameRate = 60;
-            World = WorldContext.Build(Seed, transform);
-            var input = new InputReader();
-            var spawn = World.Island.PlayerSpawn;
-            var view = CharacterView.Create(transform, new Vector3(spawn.X, 0, spawn.Z), 180f);
+            if (System.Environment.GetCommandLineArgs() is var args && System.Array.IndexOf(args, "-demo") >= 0) UseSave = false;
+            var data = LoadData();
+            var island = IslandGenerator.Generate(Seed);
+            State = UseSave ? TryLoad(data, island) : null;
+            if (State == null) State = GameState.NewGame(data, island);
+            BuildScene();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-demo") >= 0)
+                gameObject.AddComponent<DemoDirector>().OutDir = DemoDirector.ArgDir();
+        }
+
+        GameState TryLoad(GameData data, Island island)
+        {
+            try
+            {
+                if (!File.Exists(SavePath)) return null;
+                var save = SaveData.FromJson(File.ReadAllText(SavePath));
+                if (save == null || save.Seed != Seed) return null;
+                var s = save.Restore(data, island);
+                Debug.Log("[primal] 이어하기: " + SavePath);
+                return s;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[primal] 저장 파일을 못 읽어 새로 시작: " + e.Message);
+                return null;
+            }
+        }
+
+        void BuildScene()
+        {
+            World = WorldContext.Build(State, transform);
+            Hud = Hud.Create(State);
+            Input = new InputReader();
+            var pos = State.PlayerPos;
+            var view = CharacterView.Create(transform, new Vector3(pos.X, 0, pos.Z), 180f);
             view.name = "Player";
             Player = view.gameObject.AddComponent<PlayerController>();
-            Player.Init(World.Island.Map, World.Terrain, input, spawn);
+            Player.Init(State, World.Terrain, Input, Hud, World.View, World.Buildings, World.Creatures);
+            foreach (var c in World.Creatures)
+            {
+                c.PlayerPos = () => State.PlayerPos;
+                c.OnHitPlayer = (cv, dmg) => { };
+            }
+            Hud.BarSource = key => key is CreatureView c && c != null
+                ? (c.transform.position + Vector3.up * (c.Radius * 1.6f + 1.2f), (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
+                : ((Vector3, float, bool)?)null;
             Rig = CameraRig.Create(Player.transform);
+            Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "원시섬에 도착했어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
         }
+
+        void Update()
+        {
+            if (State == null) return;
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            State.Tick(dt);
+
+            if (Input.Inventory) Hud.ToggleInventory();
+            if (Input.Craft) Hud.ToggleCraft();
+            if (Input.Build) Player.ToggleBuild();
+            if (Input.Cancel) { Hud.CloseAll(); Player.ExitBuild(); }
+            if (Input.Save) { Save(); Hud.Toast("저장했어요", UiKit.Good); }
+            if (Input.NewGame)
+            {
+                if (Time.time < newGameArmed) { NewGame(); return; }
+                newGameArmed = Time.time + 2f;
+                Hud.Toast("새 게임을 시작하려면 F9를 한 번 더 누르세요 (지금 저장은 지워져요)", UiKit.Bad);
+            }
+
+            World.View.UpdateCutaway(Player.transform.position);
+
+            autosave -= dt;
+            if (autosave <= 0) { autosave = 30f; Save(); }
+
+            if (Rig != null && CameraShake.Amount > 0)
+            {
+                Rig.transform.position += Random.insideUnitSphere * CameraShake.Amount * 0.25f;
+                CameraShake.Amount = Mathf.MoveTowards(CameraShake.Amount, 0, dt * 1.5f);
+            }
+        }
+
+        public void Save()
+        {
+            if (!UseSave || State == null) return;
+            try
+            {
+                var tmp = SavePath + ".tmp";
+                File.WriteAllText(tmp, SaveData.From(State).ToJson());
+                if (File.Exists(SavePath)) File.Delete(SavePath);
+                File.Move(tmp, SavePath);
+                Hud?.SetSaveNote("저장됨 " + System.DateTime.Now.ToString("HH:mm:ss"));
+            }
+            catch (System.Exception e) { Debug.LogWarning("[primal] 저장 실패: " + e.Message); }
+        }
+
+        void NewGame()
+        {
+            if (File.Exists(SavePath)) File.Delete(SavePath);
+            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        }
+
+        void OnApplicationQuit() => Save();
     }
 
-    /// <summary>섬 하나를 이루는 것들. 게임(GameApp)과 에디터 사진 도구가 같이 쓴다.</summary>
+    /// <summary>섬 하나를 이루는 화면들. 게임(GameApp)과 에디터 사진 도구가 같이 쓴다.</summary>
     public sealed class WorldContext
     {
-        public Island Island;
+        public GameState State;
+        public Island Island => State.Island;
         public TerrainView Terrain;
         public WorldView View;
+        public BuildingView Buildings;
         public Light Sun;
         public readonly List<CreatureView> Creatures = new List<CreatureView>();
 
-        public static WorldContext Build(int seed, Transform parent)
+        public static WorldContext Build(GameState state, Transform parent)
         {
-            var ctx = new WorldContext();
+            var ctx = new WorldContext { State = state };
             var t0 = Time.realtimeSinceStartup;
-            ctx.Island = IslandGenerator.Generate(seed);
             ctx.Sun = Look.Setup(parent);
-            ctx.Terrain = TerrainView.Build(ctx.Island, parent);
-            ctx.View = WorldView.Build(ctx.Island, ctx.Terrain, parent);
+            ctx.Terrain = TerrainView.Build(state.Island, parent);
+            ctx.View = WorldView.Build(state.Island, ctx.Terrain, parent);
+            ctx.View.Bind(state);
+            ctx.Buildings = new BuildingView(state, ctx.Terrain, parent);
             var creatures = new GameObject("Creatures").transform;
             creatures.SetParent(parent, false);
-            int i = 0;
-            foreach (var spawn in ctx.Island.Creatures)
+            var byState = new Dictionary<CreatureState, CreatureView>();
+            foreach (var cs in state.Creatures)
             {
-                var c = CreatureView.Create(spawn, ctx.Island.Map, ctx.Terrain, creatures, i++);
-                if (c != null) ctx.Creatures.Add(c);
+                var c = CreatureView.Create(cs, state, ctx.Terrain, creatures);
+                if (c == null) continue;
+                ctx.Creatures.Add(c);
+                byState[cs] = c;
             }
-            Debug.Log($"[primal] 섬 생성 {Time.realtimeSinceStartup - t0:F1}초 — 캘 것 {ctx.Island.Nodes.Count}개, 짐승 {ctx.Creatures.Count}마리");
+            state.CreatureChanged += cs => { if (byState.TryGetValue(cs, out var v) && v != null) v.OnStateChanged(); };
+            Debug.Log($"[primal] 섬 생성 {Time.realtimeSinceStartup - t0:F1}초 — 캘 것 {state.Nodes.Count}개, 건물 {state.Buildings.Count}개, 짐승 {ctx.Creatures.Count}마리");
             return ctx;
         }
     }

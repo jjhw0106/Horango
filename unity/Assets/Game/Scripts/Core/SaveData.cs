@@ -1,0 +1,100 @@
+using System;
+using System.Collections.Generic;
+using Newtonsoft.Json;
+
+namespace Primal.Core
+{
+    /// <summary>저장 파일 내용. 섬 자체는 시드로 다시 만들고, 바뀐 것(가방·건물·캔 자리·쓰러진 짐승)만 담는다.</summary>
+    public sealed class SaveData
+    {
+        public int Version = 1;
+        public int Seed;
+        public double Time;
+        public float X, Z, Hp;
+        public List<SlotSave> Inventory = new List<SlotSave>();
+        public Dictionary<string, string> Equipped = new Dictionary<string, string>();
+        public List<BuildingSave> Buildings = new List<BuildingSave>();
+        public List<TimerSave> DepletedNodes = new List<TimerSave>();
+        public List<TimerSave> DeadCreatures = new List<TimerSave>();
+
+        public sealed class SlotSave { public int Slot; public string Id; public int Count; }
+        public sealed class BuildingSave { public int Id; public string Type; public int X, Z, Rot; public List<SlotSave> Storage; }
+        public sealed class TimerSave { public int Id; public double Left; }
+
+        public string ToJson() => JsonConvert.SerializeObject(this, Formatting.Indented);
+        public static SaveData FromJson(string json) => JsonConvert.DeserializeObject<SaveData>(json);
+
+        static List<SlotSave> Slots(Inventory inv)
+        {
+            var list = new List<SlotSave>();
+            for (int i = 0; i < inv.Slots.Length; i++)
+                if (inv.Slots[i] != null) list.Add(new SlotSave { Slot = i, Id = inv.Slots[i].Id, Count = inv.Slots[i].Count });
+            return list;
+        }
+
+        static void Fill(Inventory inv, List<SlotSave> slots)
+        {
+            inv.Clear();
+            if (slots == null) return;
+            foreach (var s in slots)
+                if (s.Slot >= 0 && s.Slot < inv.Slots.Length && s.Count > 0) inv.Slots[s.Slot] = new ItemStack(s.Id, s.Count);
+            inv.NotifyChanged();
+        }
+
+        public static SaveData From(GameState g)
+        {
+            var s = new SaveData
+            {
+                Seed = g.Island.Field.Seed,
+                Time = g.Time,
+                X = g.PlayerPos.X,
+                Z = g.PlayerPos.Z,
+                Hp = g.Dead ? g.MaxHp : g.Hp,
+                Inventory = Slots(g.Inventory),
+            };
+            foreach (var kv in g.Equipped) s.Equipped[kv.Key.ToString()] = kv.Value;
+            foreach (var b in g.Buildings.Values)
+                s.Buildings.Add(new BuildingSave { Id = b.Id, Type = b.Type, X = b.X, Z = b.Z, Rot = b.Rot, Storage = b.Storage != null ? Slots(b.Storage) : null });
+            foreach (var n in g.Nodes.Values)
+                if (n.Depleted) s.DepletedNodes.Add(new TimerSave { Id = n.Id, Left = Math.Max(0, n.RespawnAt - g.Time) });
+            foreach (var c in g.Creatures)
+                if (c.Dead) s.DeadCreatures.Add(new TimerSave { Id = c.Index, Left = Math.Max(0, c.RespawnAt - g.Time) });
+            return s;
+        }
+
+        /// <summary>새로 만든 섬(같은 시드) 위에 저장 내용을 덮어 상태를 되살린다.</summary>
+        public GameState Restore(GameData data, Island island)
+        {
+            var g = new GameState(data, island) { Time = Time };
+            g.PlayerPos = new Vec2(X, Z);
+            g.Hp = Math.Max(1, Math.Min(g.MaxHp, Hp));
+            Fill(g.Inventory, Inventory);
+            foreach (var kv in Equipped)
+                if (Enum.TryParse<EquipSlot>(kv.Key, out var slot) && data.Item(kv.Value) != null) g.Equipped[slot] = kv.Value;
+            foreach (var t in DepletedNodes)
+            {
+                if (!g.Nodes.TryGetValue(t.Id, out var n)) continue;
+                n.Depleted = true;
+                n.Hp = 0;
+                n.RespawnAt = g.Time + t.Left;
+                island.Map.Clear(n.Spawn.CellX, n.Spawn.CellZ);
+            }
+            foreach (var t in DeadCreatures)
+            {
+                if (t.Id < 0 || t.Id >= g.Creatures.Count) continue;
+                var c = g.Creatures[t.Id];
+                c.Dead = true;
+                c.Hp = 0;
+                c.RespawnAt = g.Time + t.Left;
+            }
+            foreach (var b in Buildings)
+            {
+                if (data.Building(b.Type) == null) continue;
+                if (island.Map.OccupantAt(b.X, b.Z) != 0) continue; // 그 자리에 나무가 다시 자랐으면 건너뜀
+                var built = g.AddBuilding(b.Type, b.X, b.Z, b.Rot, b.Id);
+                if (built.Storage != null) Fill(built.Storage, b.Storage);
+            }
+            return g;
+        }
+    }
+}

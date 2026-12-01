@@ -21,36 +21,6 @@
       "notes": "스타일 기준 확정(시각 검수·후처리 완료)"
     },
     {
-      "id": "concept_camp",
-      "category": "background",
-      "prompt_hint": "close view of the player's base camp: wooden stake fence, log workbench, storage chest, stone-ringed campfire, hide tent, meat drying rack, warm sunset light",
-      "transparent": false,
-      "bg_mode": "none",
-      "trim": false,
-      "target_size": "1920x1080",
-      "pixel_art": false,
-      "sheet_group": null,
-      "output_file": "concept/concept_camp.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
-    },
-    {
-      "id": "concept_hunt",
-      "category": "background",
-      "prompt_hint": "at the forest edge a hunter in primitive leather clothes holds a stone spear facing two small raptors, dynamic but not violent, no blood",
-      "transparent": false,
-      "bg_mode": "none",
-      "trim": false,
-      "target_size": "1920x1080",
-      "pixel_art": false,
-      "sheet_group": null,
-      "output_file": "concept/concept_hunt.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
-    },
-    {
       "id": "wood",
       "category": "icon",
       "prompt_hint": "two or three short cut wooden logs tied together",

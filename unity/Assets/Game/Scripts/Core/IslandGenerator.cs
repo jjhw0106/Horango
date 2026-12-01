@@ -64,7 +64,7 @@ namespace Primal.Core
                     };
                     spacing = 2;
                 }
-                else if (roll < treeP + rockP) { kind = "rock"; spacing = 1; }
+                else if (roll < treeP + rockP) { kind = g == Ground.Ash ? "rock_dark" : "rock"; spacing = 1; }
                 else if (roll < treeP + rockP + bushP) { kind = "bush"; spacing = 1; }
                 else continue;
 

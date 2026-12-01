@@ -1,0 +1,108 @@
+{
+  "Player": { "MaxHp": 100, "HandDamage": 3, "Regen": 0.4, "StationRange": 3.2, "ReachRange": 1.9, "InventorySlots": 24 },
+
+  "Items": [
+    { "Id": "wood", "Name": "나무", "Kind": "Resource", "Tier": 1, "Desc": "나무를 베면 나온다" },
+    { "Id": "stone", "Name": "돌", "Kind": "Resource", "Tier": 1, "Desc": "바위를 캐면 나온다" },
+    { "Id": "fiber", "Name": "섬유", "Kind": "Resource", "Tier": 1, "Desc": "덤불·나무에서 나온다" },
+    { "Id": "flint", "Name": "부싯돌", "Kind": "Resource", "Tier": 1, "Desc": "바위에서 가끔 나온다" },
+    { "Id": "berry", "Name": "열매", "Kind": "Food", "Tier": 1, "Heal": 6, "Desc": "덤불에서 딴다. 먹으면 조금 회복" },
+    { "Id": "meat_raw", "Name": "생고기", "Kind": "Food", "Tier": 1, "Heal": 4, "Desc": "모닥불에서 구우면 훨씬 낫다" },
+    { "Id": "meat_cooked", "Name": "구운 고기", "Kind": "Food", "Tier": 1, "Heal": 30, "Desc": "먹으면 크게 회복" },
+    { "Id": "hide", "Name": "가죽", "Kind": "Resource", "Tier": 1, "Desc": "공룡에게서 얻는다" },
+    { "Id": "bone", "Name": "뼈", "Kind": "Resource", "Tier": 1, "Desc": "공룡에게서 얻는다" },
+    { "Id": "amber", "Name": "호박", "Kind": "Resource", "Tier": 2, "Desc": "소나무에서 드물게 나온다" },
+    { "Id": "raptor_fang", "Name": "랩터 이빨", "Kind": "Resource", "Tier": 2, "Desc": "숲의 랩터에게서만 얻는 희귀 재료" },
+    { "Id": "stego_plate", "Name": "스테고 등판", "Kind": "Resource", "Tier": 2, "Desc": "바위 언덕의 스테고사우루스에게서 얻는 희귀 재료" },
+    { "Id": "trike_horn", "Name": "트리케 뿔", "Kind": "Resource", "Tier": 2, "Desc": "바위 언덕의 트리케라톱스에게서 얻는 희귀 재료" },
+    { "Id": "obsidian", "Name": "흑요석", "Kind": "Resource", "Tier": 2, "Desc": "황무지의 검은 바위에서 캔다" },
+    { "Id": "lava_core", "Name": "용암 핵", "Kind": "Resource", "Tier": 3, "Desc": "황무지의 티라노사우루스가 품은 전설 재료" },
+    { "Id": "trex_tooth", "Name": "티렉스 이빨", "Kind": "Resource", "Tier": 3, "Desc": "티라노사우루스에게서만 얻는 전설 재료" },
+
+    { "Id": "stone_axe", "Name": "돌도끼", "Kind": "Tool", "Tier": 1, "Stack": 1, "Tool": "Axe", "Power": 2, "Damage": 6, "Slot": "Weapon", "Desc": "나무를 빨리 벤다" },
+    { "Id": "stone_pickaxe", "Name": "돌곡괭이", "Kind": "Tool", "Tier": 1, "Stack": 1, "Tool": "Pick", "Power": 2, "Damage": 5, "Slot": "Weapon", "Desc": "바위를 빨리 캔다. 검은 바위도 캘 수 있다" },
+    { "Id": "stone_spear", "Name": "돌창", "Kind": "Weapon", "Tier": 1, "Stack": 1, "Damage": 12, "Slot": "Weapon", "Desc": "첫 사냥 무기" },
+    { "Id": "bone_club", "Name": "뼈 몽둥이", "Kind": "Weapon", "Tier": 1, "Stack": 1, "Damage": 16, "Speed": 0.85, "Slot": "Weapon", "Desc": "느리지만 묵직하다" },
+    { "Id": "bone_spear", "Name": "뼈창", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 22, "Slot": "Weapon", "Desc": "랩터 이빨을 단 창" },
+    { "Id": "fang_dagger", "Name": "이빨 단검", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 15, "Speed": 1.5, "Slot": "Weapon", "Desc": "빠르게 여러 번 찌른다" },
+    { "Id": "obsidian_axe", "Name": "흑요석 도끼", "Kind": "Tool", "Tier": 2, "Stack": 1, "Tool": "Axe", "Power": 4, "Damage": 26, "Slot": "Weapon", "Desc": "나무를 한두 번에 베고 싸움에도 쓸 만하다" },
+    { "Id": "obsidian_spear", "Name": "흑요석 창", "Kind": "Weapon", "Tier": 3, "Stack": 1, "Damage": 34, "Slot": "Weapon", "Desc": "날카로운 흑요석 창" },
+    { "Id": "lava_hammer", "Name": "용암 망치", "Kind": "Tool", "Tier": 3, "Stack": 1, "Tool": "Pick", "Power": 5, "Damage": 48, "Speed": 0.8, "Slot": "Weapon", "Desc": "용암 핵이 박힌 최종 무기" },
+
+    { "Id": "hide_helmet", "Name": "가죽 두건", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 4, "Slot": "Head" },
+    { "Id": "hide_armor", "Name": "가죽옷", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 8, "Slot": "Body" },
+    { "Id": "bone_helmet", "Name": "뼈 투구", "Kind": "Armor", "Tier": 2, "Stack": 1, "Armor": 8, "Slot": "Head" },
+    { "Id": "bone_armor", "Name": "뼈 갑옷", "Kind": "Armor", "Tier": 2, "Stack": 1, "Armor": 16, "Slot": "Body" },
+    { "Id": "scale_helmet", "Name": "비늘 투구", "Kind": "Armor", "Tier": 3, "Stack": 1, "Armor": 13, "Slot": "Head" },
+    { "Id": "scale_armor", "Name": "비늘 갑옷", "Kind": "Armor", "Tier": 3, "Stack": 1, "Armor": 26, "Slot": "Body" },
+
+    { "Id": "campfire", "Name": "모닥불", "Kind": "Building", "Tier": 1, "Stack": 5, "Desc": "가까이 있으면 빨리 회복. 고기를 굽는다" },
+    { "Id": "workbench", "Name": "작업대", "Kind": "Building", "Tier": 1, "Stack": 5, "Desc": "무기·방어구·건물을 만든다" },
+    { "Id": "storage_chest", "Name": "보관 상자", "Kind": "Building", "Tier": 1, "Stack": 5, "Desc": "물건 12칸 보관" },
+    { "Id": "wood_wall", "Name": "통나무 울타리", "Kind": "Building", "Tier": 1, "Stack": 20, "Desc": "짐승이 못 지나간다" },
+    { "Id": "stone_forge", "Name": "돌 화로", "Kind": "Building", "Tier": 2, "Stack": 5, "Desc": "2단계 장비를 만든다" },
+    { "Id": "bone_anvil", "Name": "뼈 모루", "Kind": "Building", "Tier": 3, "Stack": 5, "Desc": "3단계 장비를 만든다" }
+  ],
+
+  "Nodes": [
+    { "Kind": "tree_common", "Name": "나무", "Hp": 4, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 4 }, { "Item": "fiber", "Min": 0, "Max": 1 } ] },
+    { "Kind": "tree_twisted", "Name": "굽은 나무", "Hp": 5, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 5 }, { "Item": "fiber", "Min": 1, "Max": 2 } ] },
+    { "Kind": "tree_pine", "Name": "소나무", "Hp": 5, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 4, "Max": 5 }, { "Item": "amber", "Min": 1, "Max": 1, "Chance": 0.2 } ] },
+    { "Kind": "tree_dead", "Name": "죽은 나무", "Hp": 3, "Tool": "Axe", "Respawn": 180, "Drops": [ { "Item": "wood", "Min": 2, "Max": 3 } ] },
+    { "Kind": "rock", "Name": "바위", "Hp": 5, "Tool": "Pick", "Respawn": 180, "Drops": [ { "Item": "stone", "Min": 3, "Max": 4 }, { "Item": "flint", "Min": 1, "Max": 1, "Chance": 0.45 } ] },
+    { "Kind": "rock_dark", "Name": "검은 바위", "Hp": 7, "Tool": "Pick", "MinPower": 2, "Respawn": 240, "Drops": [ { "Item": "obsidian", "Min": 1, "Max": 2 }, { "Item": "stone", "Min": 1, "Max": 2 } ] },
+    { "Kind": "bush", "Name": "덤불", "Hp": 1, "Tool": "None", "Respawn": 90, "Drops": [ { "Item": "berry", "Min": 2, "Max": 3 }, { "Item": "fiber", "Min": 1, "Max": 2 } ] }
+  ],
+
+  "Creatures": [
+    { "Species": "Parasaurolophus", "Name": "파라사우롤로푸스", "Tier": 1, "Hp": 36, "Damage": 0, "Behavior": "Flee", "Speed": 4.6, "Respawn": 90,
+      "Drops": [ { "Item": "meat_raw", "Min": 2, "Max": 3 }, { "Item": "hide", "Min": 1, "Max": 2 }, { "Item": "bone", "Min": 1, "Max": 2 } ] },
+    { "Species": "Velociraptor", "Name": "벨로키랍토르", "Tier": 2, "Hp": 42, "Damage": 9, "Behavior": "Aggressive", "Speed": 4.4, "AggroRange": 7, "AttackRange": 1.7, "Cooldown": 1.3, "Respawn": 100,
+      "Drops": [ { "Item": "meat_raw", "Min": 1, "Max": 2 }, { "Item": "hide", "Min": 1, "Max": 1 }, { "Item": "raptor_fang", "Min": 1, "Max": 2 } ] },
+    { "Species": "Stegosaurus", "Name": "스테고사우루스", "Tier": 2, "Hp": 130, "Damage": 15, "Behavior": "Defensive", "Speed": 3.0, "AttackRange": 3.0, "Cooldown": 1.8, "Respawn": 150,
+      "Drops": [ { "Item": "meat_raw", "Min": 3, "Max": 4 }, { "Item": "hide", "Min": 2, "Max": 3 }, { "Item": "stego_plate", "Min": 1, "Max": 2 }, { "Item": "bone", "Min": 2, "Max": 3 } ] },
+    { "Species": "Triceratops", "Name": "트리케라톱스", "Tier": 2, "Hp": 150, "Damage": 17, "Behavior": "Defensive", "Speed": 3.4, "AttackRange": 3.0, "Cooldown": 1.7, "Respawn": 150,
+      "Drops": [ { "Item": "meat_raw", "Min": 3, "Max": 4 }, { "Item": "hide", "Min": 2, "Max": 3 }, { "Item": "trike_horn", "Min": 1, "Max": 1 }, { "Item": "bone", "Min": 2, "Max": 3 } ] },
+    { "Species": "Apatosaurus", "Name": "아파토사우루스", "Tier": 2, "Hp": 420, "Damage": 22, "Behavior": "Defensive", "Speed": 2.4, "AttackRange": 4.5, "Cooldown": 2.4, "Respawn": 240,
+      "Drops": [ { "Item": "meat_raw", "Min": 7, "Max": 9 }, { "Item": "hide", "Min": 4, "Max": 5 }, { "Item": "bone", "Min": 5, "Max": 6 } ] },
+    { "Species": "Trex", "Name": "티라노사우루스", "Tier": 3, "Hp": 380, "Damage": 30, "Behavior": "Aggressive", "Speed": 4.0, "AggroRange": 9, "AttackRange": 3.8, "Cooldown": 1.9, "Respawn": 300,
+      "Drops": [ { "Item": "meat_raw", "Min": 5, "Max": 6 }, { "Item": "trex_tooth", "Min": 1, "Max": 1 }, { "Item": "lava_core", "Min": 1, "Max": 1 }, { "Item": "bone", "Min": 3, "Max": 4 } ] }
+  ],
+
+  "Buildings": [
+    { "Id": "campfire", "Station": "campfire", "Heal": 3.0 },
+    { "Id": "workbench", "Station": "workbench" },
+    { "Id": "storage_chest", "Storage": 12 },
+    { "Id": "wood_wall" },
+    { "Id": "stone_forge", "Station": "forge" },
+    { "Id": "bone_anvil", "Station": "anvil" }
+  ],
+
+  "Recipes": [
+    { "Out": "stone_axe", "In": { "wood": 3, "stone": 2, "fiber": 1 } },
+    { "Out": "stone_pickaxe", "In": { "wood": 3, "stone": 3, "fiber": 1 } },
+    { "Out": "campfire", "In": { "wood": 4, "stone": 4 } },
+    { "Out": "workbench", "In": { "wood": 8, "stone": 4 } },
+    { "Out": "meat_cooked", "In": { "meat_raw": 1 }, "Station": "campfire" },
+
+    { "Out": "stone_spear", "In": { "wood": 4, "flint": 2, "fiber": 2 }, "Station": "workbench" },
+    { "Out": "storage_chest", "In": { "wood": 10, "fiber": 2 }, "Station": "workbench" },
+    { "Out": "wood_wall", "Count": 2, "In": { "wood": 4 }, "Station": "workbench" },
+    { "Out": "hide_helmet", "In": { "hide": 3, "fiber": 2 }, "Station": "workbench" },
+    { "Out": "hide_armor", "In": { "hide": 5, "fiber": 3 }, "Station": "workbench" },
+    { "Out": "bone_club", "In": { "bone": 4, "hide": 1 }, "Station": "workbench" },
+    { "Out": "bone_spear", "In": { "bone": 3, "raptor_fang": 2, "fiber": 2 }, "Station": "workbench" },
+    { "Out": "fang_dagger", "In": { "raptor_fang": 3, "hide": 1 }, "Station": "workbench" },
+    { "Out": "stone_forge", "In": { "stone": 15, "wood": 6, "flint": 2 }, "Station": "workbench" },
+
+    { "Out": "bone_helmet", "In": { "bone": 4, "raptor_fang": 2, "hide": 2 }, "Station": "forge" },
+    { "Out": "bone_armor", "In": { "bone": 8, "hide": 3 }, "Station": "forge" },
+    { "Out": "obsidian_axe", "In": { "obsidian": 3, "wood": 4, "trike_horn": 1 }, "Station": "forge" },
+    { "Out": "bone_anvil", "In": { "bone": 10, "stone": 10, "obsidian": 3, "amber": 1 }, "Station": "forge" },
+
+    { "Out": "scale_helmet", "In": { "stego_plate": 2, "hide": 2, "amber": 1 }, "Station": "anvil" },
+    { "Out": "scale_armor", "In": { "stego_plate": 4, "trike_horn": 1, "hide": 4 }, "Station": "anvil" },
+    { "Out": "obsidian_spear", "In": { "obsidian": 4, "bone": 2, "stego_plate": 1 }, "Station": "anvil" },
+    { "Out": "lava_hammer", "In": { "lava_core": 1, "trex_tooth": 1, "obsidian": 2, "stone": 10 }, "Station": "anvil" }
+  ]
+}

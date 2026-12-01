@@ -1,3 +1,4 @@
+using Primal.Core;
 using UnityEngine;
 
 namespace Primal.World
@@ -27,8 +28,9 @@ namespace Primal.World
         void Init()
         {
             anim = GetComponentInChildren<Animation>();
-            // 기본 차림: 손도끼 하나. 방패·술잔·양손 도끼·왼손 도끼는 숨김 (장비 단계에서 켬)
+            // 원래 붙어 있는 방패·술잔·도끼는 숨기고, 장비는 ApplyEquipment 가 따로 붙인다
             foreach (var part in new[] { "Barbarian_Round_Shield", "Mug", "2H_Axe", "1H_Axe_Offhand" }) Show(part, false);
+            BuildMount();
             if (anim == null) return;
             foreach (AnimationState st in anim)
             {
@@ -37,6 +39,162 @@ namespace Primal.World
                 st.wrapMode = looping ? WrapMode.Loop : WrapMode.Once;
             }
             Loop("Idle");
+        }
+
+        // ───────────────────────── 장비 모습
+
+        Transform mount;              // 오른손 무기 자리 (원래 손도끼와 같은 위치·방향)
+        int axis;                     // 손잡이 방향 축 (0=x,1=y,2=z)
+        float axisSign = 1f, handleLen = 1f;
+        Vector3 gripCenter;
+        GameObject weaponGo;
+        string shownWeapon;
+
+        void BuildMount()
+        {
+            var axe = Find(transform, "1H_Axe");
+            if (axe == null) return;
+            var r = axe.GetComponentInChildren<Renderer>(true);
+            Mesh mesh = r is SkinnedMeshRenderer smr ? smr.sharedMesh : r != null ? r.GetComponent<MeshFilter>()?.sharedMesh : null;
+            var rt = r != null ? r.transform : axe;
+            mount = new GameObject("WeaponMount").transform;
+            mount.SetParent(rt.parent, false);
+            mount.localPosition = rt.localPosition;
+            mount.localRotation = rt.localRotation;
+            mount.localScale = rt.localScale;
+            if (mesh != null)
+            {
+                var b = mesh.bounds;
+                var size = b.size;
+                axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
+                handleLen = size[axis];
+                gripCenter = b.center;
+                // 도끼날(무거운 쪽)이 어느 끝에 있는지: 꼭짓점 평균이 가운데에서 어느 쪽으로 쏠렸나
+                if (mesh.isReadable)
+                {
+                    var verts = mesh.vertices;
+                    float avg = 0;
+                    foreach (var v in verts) avg += v[axis];
+                    avg /= Mathf.Max(1, verts.Length);
+                    axisSign = avg >= b.center[axis] ? 1f : -1f;
+                }
+            }
+            axe.gameObject.SetActive(false);
+        }
+
+        Vector3 Axis => (axis == 0 ? Vector3.right : axis == 1 ? Vector3.up : Vector3.forward) * axisSign;
+        Vector3 Side => axis == 1 ? Vector3.right : Vector3.up;
+
+        static readonly Color Wood = new Color(0.48f, 0.32f, 0.21f), Stone = new Color(0.55f, 0.55f, 0.53f), Flint = new Color(0.36f, 0.34f, 0.38f),
+            Bone = new Color(0.92f, 0.87f, 0.76f), Fang = new Color(0.97f, 0.92f, 0.8f), Obsidian = new Color(0.2f, 0.16f, 0.26f), Teal = new Color(0.25f, 0.62f, 0.6f);
+
+        /// <summary>장착한 무기·머리·몸 장비를 캐릭터에 보이게 한다.</summary>
+        public void ApplyEquipment(GameState state)
+        {
+            state.Equipped.TryGetValue(EquipSlot.Weapon, out var weapon);
+            if (weapon != shownWeapon)
+            {
+                shownWeapon = weapon;
+                if (weaponGo != null) { if (Application.isPlaying) Destroy(weaponGo); else DestroyImmediate(weaponGo); }
+                weaponGo = weapon != null ? BuildWeapon(weapon) : null;
+            }
+            state.Equipped.TryGetValue(EquipSlot.Head, out var head);
+            state.Equipped.TryGetValue(EquipSlot.Body, out var body);
+            Show("Barbarian_Hat", head != null);
+            Show("Barbarian_Cape", body != null);
+            TintPart("Barbarian_Hat", ArmorColor(head));
+            TintPart("Barbarian_Cape", ArmorColor(body));
+        }
+
+        static Color ArmorColor(string id) => id == null ? Color.white
+            : id.StartsWith("bone") ? new Color(1.25f, 1.2f, 1.1f)
+            : id.StartsWith("scale") ? new Color(0.55f, 1.15f, 1.1f)
+            : Color.white;
+
+        void TintPart(string part, Color c)
+        {
+            var t = Find(transform, part);
+            if (t == null) return;
+            var mpb = new MaterialPropertyBlock();
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+            {
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor("baseColorFactor", c);
+                r.SetPropertyBlock(mpb);
+            }
+        }
+
+        GameObject BuildWeapon(string id)
+        {
+            if (mount == null) return null;
+            var root = new GameObject("Weapon_" + id);
+            root.transform.SetParent(mount, false);
+            float L = handleLen;
+            Vector3 up = Axis, side = Side, c = gripCenter;
+            var flame = Resources.Load<Material>("Materials/Flame");
+            switch (id)
+            {
+                case "stone_axe":
+                case "obsidian_axe":
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, Wood);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.36f + side * L * 0.12f, up, new Vector3(0.3f, 0.2f, 0.07f) * L, id == "obsidian_axe" ? Obsidian : Stone, side);
+                    break;
+                case "stone_pickaxe":
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, Wood);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.4f, up, new Vector3(0.62f, 0.1f, 0.08f) * L, Stone, side);
+                    break;
+                case "stone_spear":
+                case "bone_spear":
+                case "obsidian_spear":
+                {
+                    var shaft = id == "bone_spear" ? Bone : Wood;
+                    var tip = id == "stone_spear" ? Flint : id == "bone_spear" ? Fang : Obsidian;
+                    Part(root, PrimitiveType.Cylinder, c + up * L * 0.3f, up, new Vector3(0.06f, 0.95f, 0.06f) * L, shaft);
+                    var t = Part(root, PrimitiveType.Cube, c + up * L * 1.32f, up, new Vector3(0.13f, 0.13f, 0.04f) * L * 1.4f, tip, side);
+                    t.transform.localRotation *= Quaternion.AngleAxis(45f, Vector3.forward);
+                    if (id == "obsidian_spear") Part(root, PrimitiveType.Cube, c + up * L * 1.12f, up, new Vector3(0.12f, 0.05f, 0.12f) * L, Teal);
+                    break;
+                }
+                case "bone_club":
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.08f, 0.5f, 0.08f) * L, Bone);
+                    Part(root, PrimitiveType.Sphere, c + up * L * 0.45f, up, new Vector3(0.26f, 0.3f, 0.26f) * L, Bone);
+                    break;
+                case "fang_dagger":
+                    Part(root, PrimitiveType.Cylinder, c - up * L * 0.1f, up, new Vector3(0.07f, 0.16f, 0.07f) * L, Wood);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.2f, up, new Vector3(0.1f, 0.42f, 0.04f) * L, Fang, side);
+                    break;
+                case "lava_hammer":
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.08f, 0.55f, 0.08f) * L, Obsidian);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.45f, up, new Vector3(0.48f, 0.26f, 0.26f) * L, Flint, side);
+                    var core = Part(root, PrimitiveType.Sphere, c + up * L * 0.45f + side * L * 0.25f, up, Vector3.one * 0.16f * L, Color.white);
+                    if (flame != null) core.GetComponent<Renderer>().sharedMaterial = flame;
+                    break;
+                default:
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, Wood);
+                    break;
+            }
+            return root;
+        }
+
+        static Material litBase;
+
+        static GameObject Part(GameObject root, PrimitiveType type, Vector3 localPos, Vector3 up, Vector3 scale, Color color, Vector3? side = null)
+        {
+            var go = GameObject.CreatePrimitive(type);
+            DestroyImmediate(go.GetComponent<Collider>());
+            go.transform.SetParent(root.transform, false);
+            go.transform.localPosition = localPos;
+            // 로컬 X → side, 로컬 Y → up (손잡이 방향) 이 되게 돌린다
+            var s = side ?? (Mathf.Abs(Vector3.Dot(up, Vector3.right)) > 0.9f ? Vector3.up : Vector3.right);
+            go.transform.localRotation = Quaternion.LookRotation(Vector3.Cross(s, up), up);
+            go.transform.localScale = scale;
+            litBase ??= Resources.Load<Material>("Materials/Ground");
+            var m = new Material(litBase);
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Smoothness", 0.2f);
+            var mr = go.GetComponent<MeshRenderer>();
+            mr.sharedMaterial = m;
+            return go;
         }
 
         public void Show(string part, bool on)

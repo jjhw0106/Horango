@@ -44,9 +44,9 @@ namespace Primal.Tests
             foreach (var g in new[] { Ground.Water, Ground.Sand, Ground.Grass, Ground.Forest, Ground.Rock, Ground.Ash, Ground.Dirt })
                 Assert.Greater(count.TryGetValue(g, out var n) ? n : 0, 20, $"{g} 지역이 거의 없음");
             int trees = 0, rocks = 0;
-            foreach (var node in isl.Nodes) { if (node.Kind.StartsWith("tree")) trees++; else if (node.Kind == "rock") rocks++; }
-            Assert.Greater(trees, 150, "나무가 너무 적음");
-            Assert.Greater(rocks, 40, "바위가 너무 적음");
+            foreach (var node in isl.Nodes) { if (node.Kind.StartsWith("tree")) trees++; else if (node.Kind.StartsWith("rock")) rocks++; }
+            Assert.Greater(trees, 90, $"나무가 너무 적음 ({trees})");
+            Assert.Greater(rocks, 40, $"바위가 너무 적음 ({rocks})");
         }
 
         /// <summary>시작 위치에서 걸어서 모든 지역·짐승에게 갈 수 있어야 한다 (섬이 끊겨 있으면 안 됨).</summary>

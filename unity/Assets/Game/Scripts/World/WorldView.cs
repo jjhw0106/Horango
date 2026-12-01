@@ -11,8 +11,63 @@ namespace Primal.World
     public sealed class WorldView
     {
         public readonly Dictionary<int, GameObject> NodeObjects = new Dictionary<int, GameObject>();
+
+        sealed class TreeCut
+        {
+            public GameObject Go;
+            public Renderer[] Renderers;
+            public Material[][] Normal, Faded;
+            public bool Cut;
+        }
+
+        readonly List<TreeCut> trees = new List<TreeCut>();
+        static readonly Dictionary<Material, Material> fadedLeaves = new Dictionary<Material, Material>();
+
+        static Material Faded(Material leaf)
+        {
+            if (leaf == null || !leaf.name.Contains("Lea")) return leaf;
+            if (fadedLeaves.TryGetValue(leaf, out var f)) return f;
+            f = new Material(Resources.Load<Material>("Materials/LeafFade")) { name = leaf.name + "_Faded" };
+            Texture tex = null;
+            foreach (var t in new[] { "baseColorTexture", "_BaseMap", "_MainTex" }) if (tex == null && leaf.HasProperty(t)) tex = leaf.GetTexture(t);
+            Color c = Color.white;
+            foreach (var p in new[] { "baseColorFactor", "_BaseColor" }) if (leaf.HasProperty(p)) { c = leaf.GetColor(p); break; }
+            if (tex != null) f.SetTexture("_BaseMap", tex);
+            c.a = 0.12f;
+            f.SetColor("_BaseColor", c);
+            fadedLeaves[leaf] = f;
+            return f;
+        }
+
+        void RegisterTree(GameObject go)
+        {
+            var rs = go.GetComponentsInChildren<Renderer>();
+            var t = new TreeCut { Go = go, Renderers = rs, Normal = new Material[rs.Length][], Faded = new Material[rs.Length][] };
+            for (int i = 0; i < rs.Length; i++)
+            {
+                t.Normal[i] = rs[i].sharedMaterials;
+                t.Faded[i] = new Material[t.Normal[i].Length];
+                for (int k = 0; k < t.Normal[i].Length; k++) t.Faded[i][k] = Faded(t.Normal[i][k]);
+            }
+            trees.Add(t);
+        }
+
+        /// <summary>
+        /// 카메라(남쪽 위)와 캐릭터 사이, 또는 캐릭터 바로 위에 있는 나무의 잎을 반투명하게 — 숲에서도 캐릭터가 보이게.
+        /// </summary>
+        public void UpdateCutaway(Vector3 player)
+        {
+            foreach (var t in trees)
+            {
+                if (t.Go == null || !t.Go.activeInHierarchy) continue;
+                var d = t.Go.transform.position - player;
+                bool cut = Mathf.Abs(d.x) < 3.0f && d.z < 1.6f && d.z > -6.5f;
+                if (cut == t.Cut) continue;
+                t.Cut = cut;
+                for (int i = 0; i < t.Renderers.Length; i++) t.Renderers[i].sharedMaterials = cut ? t.Faded[i] : t.Normal[i];
+            }
+        }
         public Transform Root { get; private set; }
-        public Vector3 CampfirePos { get; private set; }
 
         public static WorldView Build(Island island, TerrainView terrain, Transform parent)
         {
@@ -21,8 +76,26 @@ namespace Primal.World
             view.Root.SetParent(parent, false);
             view.BuildNodes(island, terrain);
             view.BuildDecor(island, terrain);
-            view.BuildCamp(island, terrain);
             return view;
+        }
+
+        /// <summary>캔 것은 숨기고, 다시 자란 것은 톡 튀어나오게.</summary>
+        public void Bind(GameState state)
+        {
+            foreach (var n in state.Nodes.Values) Apply(n, false);
+            state.NodeChanged += n => Apply(n, true);
+        }
+
+        void Apply(NodeState n, bool animate)
+        {
+            if (!NodeObjects.TryGetValue(n.Id, out var go)) return;
+            bool show = !n.Depleted;
+            if (go.activeSelf != show)
+            {
+                go.SetActive(show);
+                if (show && animate && Application.isPlaying) go.AddComponent<PopIn>();
+            }
+            else if (show && animate) Shaker.Shake(go, n.Def.Kind.StartsWith("tree") ? 3f : 5f);
         }
 
         // 종류 → (모델 이름들, 맞출 키(m) 또는 폭(m))
@@ -33,6 +106,7 @@ namespace Primal.World
             ["tree_twisted"] = (new[] { "TwistedTree_1", "TwistedTree_2", "TwistedTree_3", "TwistedTree_4", "TwistedTree_5" }, 5.4f, 0),
             ["tree_dead"] = (new[] { "DeadTree_1", "DeadTree_2", "DeadTree_3", "DeadTree_4", "DeadTree_5" }, 4.6f, 0),
             ["rock"] = (new[] { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" }, 0, 1.5f),
+            ["rock_dark"] = (new[] { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" }, 0, 1.6f),
             ["bush"] = (new[] { "Bush_Common_Flowers" }, 0, 1.4f),
         };
 
@@ -49,6 +123,8 @@ namespace Primal.World
                     width: look.width * node.Scale, height: look.height * node.Scale);
                 if (go == null) continue;
                 go.name = $"{node.Kind}#{node.Id}";
+                if (node.Kind == "rock_dark") TintDark(go);
+                if (node.Kind.StartsWith("tree")) RegisterTree(go);
                 NodeObjects[node.Id] = go;
             }
         }
@@ -136,11 +212,16 @@ namespace Primal.World
             Debug.Log($"[primal] 장식 {count}개");
         }
 
-        void BuildCamp(Island island, TerrainView terrain)
+        /// <summary>검은 바위(흑요석): 짙은 보랏빛 돌.</summary>
+        static void TintDark(GameObject go)
         {
-            var c = island.Field.Camp;
-            CampfirePos = new Vector3(c.X, terrain.HeightAt(c.X, c.Z), c.Z);
-            Campfire.Create(Root, CampfirePos);
+            var mpb = new MaterialPropertyBlock();
+            foreach (var r in go.GetComponentsInChildren<Renderer>())
+            {
+                r.GetPropertyBlock(mpb);
+                mpb.SetColor("baseColorFactor", new Color(0.32f, 0.27f, 0.38f));
+                r.SetPropertyBlock(mpb);
+            }
         }
     }
 }

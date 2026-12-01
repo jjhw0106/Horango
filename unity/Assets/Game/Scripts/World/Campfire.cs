@@ -58,13 +58,28 @@ namespace Primal.World
             return go.transform;
         }
 
-        public static Campfire Create(Transform parent, Vector3 pos)
+        /// <summary>forge = true 면 돌 화로 (큰 돌을 둥글게 쌓고 장작 없이 불만).</summary>
+        public static Campfire Create(Transform parent, Vector3 pos, bool forge = false)
         {
-            var root = new GameObject("Campfire");
+            var root = new GameObject(forge ? "StoneForge" : "Campfire");
             root.transform.SetParent(parent, false);
             root.transform.position = pos;
             var fire = root.AddComponent<Campfire>();
 
+            if (forge)
+            {
+                // 화로: 큰 돌 두 층을 둥글게 쌓음
+                string[] rocks = { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" };
+                for (int layer = 0; layer < 2; layer++)
+                for (int i = 0; i < 6; i++)
+                {
+                    float a = (i + layer * 0.5f) * Mathf.PI * 2 / 6;
+                    var p = pos + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (0.36f - layer * 0.06f) + Vector3.up * layer * 0.22f;
+                    Models.Place("nature/" + rocks[(i + layer) % 3], root.transform, p, i * 61f, width: 0.42f - layer * 0.06f);
+                }
+            }
+            else
+            {
             // 돌 테두리
             string[] pebbles = { "Pebble_Round_1", "Pebble_Round_2", "Pebble_Round_3", "Pebble_Round_4", "Pebble_Round_5" };
             const int stones = 9;
@@ -95,6 +110,8 @@ namespace Primal.World
                 log.transform.up = (top - bottom).normalized;
                 log.transform.localScale = new Vector3(0.075f, (top - bottom).magnitude * 0.5f, 0.075f);
                 log.GetComponent<MeshRenderer>().sharedMaterial = i % 2 == 0 ? charred : wood;
+            }
+
             }
 
             // 불꽃: 빛나는 저폴리 불꽃 덩어리 세 겹 (HDR 색이라 빛 번짐으로 은은하게 빛남)

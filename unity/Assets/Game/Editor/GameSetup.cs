@@ -83,6 +83,43 @@ namespace Primal.EditorTools
             flame.SetColor("_BaseColor", new Color(3.2f, 1.1f, 0.25f));
             EditorUtility.SetDirty(flame);
 
+            // 건축 미리보기: 반투명 단색
+            var ghost = Upsert("Ghost", "Universal Render Pipeline/Unlit");
+            ghost.SetFloat("_Surface", 1f);
+            ghost.SetFloat("_Blend", 0f);
+            ghost.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            ghost.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            ghost.SetFloat("_ZWrite", 0f);
+            ghost.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            ghost.SetOverrideTag("RenderType", "Transparent");
+            ghost.renderQueue = (int)RenderQueue.Transparent;
+            ghost.SetColor("_BaseColor", new Color(0.45f, 1f, 0.5f, 0.45f));
+            EditorUtility.SetDirty(ghost);
+
+            // 걷어낸 나뭇잎: 반투명 (캐릭터 앞 나무)
+            var leafFade = Upsert("LeafFade", "Universal Render Pipeline/Lit");
+            leafFade.SetFloat("_Surface", 1f);
+            leafFade.SetFloat("_Blend", 0f);
+            leafFade.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            leafFade.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            leafFade.SetFloat("_SrcBlendAlpha", (float)BlendMode.One);
+            leafFade.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
+            leafFade.SetFloat("_ZWrite", 0f);
+            leafFade.SetFloat("_Cull", 0f);
+            leafFade.SetFloat("_Smoothness", 0f);
+            leafFade.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            leafFade.SetOverrideTag("RenderType", "Transparent");
+            leafFade.renderQueue = (int)RenderQueue.Transparent;
+            leafFade.SetShaderPassEnabled("ShadowCaster", false);
+            leafFade.SetShaderPassEnabled("DepthOnly", false);
+            EditorUtility.SetDirty(leafFade);
+
+            // 파편 입자: 불투명 단색 (색은 입자마다)
+            var chip = Upsert("Chip", "Universal Render Pipeline/Particles/Unlit");
+            chip.SetFloat("_Surface", 0f);
+            chip.SetColor("_BaseColor", Color.white);
+            EditorUtility.SetDirty(chip);
+
             // 불꽃 입자: 더하기 섞기
             var fire = Upsert("Fire", "Universal Render Pipeline/Particles/Unlit");
             fire.SetFloat("_Surface", 1f);

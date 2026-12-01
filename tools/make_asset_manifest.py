@@ -9,10 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "art/asset_manifest.json"
 
+# 콘셉트 아트는 게임에 안 들어가는 참고용 — 화풍 기준 1장(concept_island)만 두고 더 주문하지 않는다 (2026-12-01 사용자 지적)
 CONCEPTS = [
-    ("concept_island", "small prehistoric island seen from above at an angle: south beach and grassy meadow with a tiny camp (campfire, hide tent), dense forest in the north-west, grey rocky hills in the east, ashen badlands in the north with a distant smoking volcano, a herd of herbivore dinosaurs grazing"),
-    ("concept_camp", "close view of the player's base camp: wooden stake fence, log workbench, storage chest, stone-ringed campfire, hide tent, meat drying rack, warm sunset light"),
-    ("concept_hunt", "at the forest edge a hunter in primitive leather clothes holds a stone spear facing two small raptors, dynamic but not violent, no blood"),
+    ("concept_island", "small prehistoric island seen from above at an angle (STYLE REFERENCE ONLY, not used in game)"),
 ]
 
 ICONS = [

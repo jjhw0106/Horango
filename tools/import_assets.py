@@ -25,6 +25,10 @@ JOBS = [
     (KAYKIT / "Textures", DST / "gear", ["*.png"]),
     # Quaternius Animated Dinosaurs
     (SRC / "quaternius-dinosaurs", DST / "dinos", ["*.glb"]),
+    # Kenney Survival Kit — 기지 건물(작업대·모루·상자·울타리). glb가 Textures/colormap.png 를 바깥에서 읽는다
+    (SRC / "kenney/survival-kit/Models/GLB format", DST / "build", ["workbench.glb", "workbench-anvil.glb", "chest.glb",
+                                                                   "fence-fortified.glb", "fence.glb", "campfire-pit.glb"]),
+    (SRC / "kenney/survival-kit/Models/GLB format/Textures", DST / "build/Textures", ["colormap.png"]),
 ]
 
 
