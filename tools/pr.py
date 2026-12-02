@@ -9,6 +9,8 @@
     python3 tools/pr.py comments [번호|브랜치]      사용자가 남긴 댓글·리뷰(줄 댓글 포함) 전부
     python3 tools/pr.py comment [번호|브랜치] --body "…" | --body-file …
     python3 tools/pr.py merged <브랜치>             머지된 PR 이 있으면 종료 코드 0 (worktree.sh done 이 씀)
+    python3 tools/pr.py retarget <옛 기준> <새 기준>   그 브랜치를 기준으로 쌓인 열린 PR 의 기준을 바꿈
+                        (쌓은 PR 의 기준 브랜치를 지우면 GitHub 가 그 PR 을 닫을 수 있어서 — worktree.sh done 이 지우기 전에 부름)
     python3 tools/pr.py template                    PR 본문 양식(.github/pull_request_template.md) 출력
 
 번호·브랜치를 빼면 지금 브랜치의 PR. 토큰은 `git credential fill`(윈도우 Git 로그인 관리자)로 받고 화면에 찍지 않는다.
@@ -260,6 +262,14 @@ def cmd_merged(a):
     sys.exit(1)
 
 
+def cmd_retarget(a):
+    owner, repo = repo_slug()
+    rows = call("GET", "/repos/%s/%s/pulls" % (owner, repo), query={"base": a.old, "state": "open", "per_page": 50}) or []
+    for p in rows:
+        call("PATCH", "/repos/%s/%s/pulls/%d" % (owner, repo, p["number"]), {"base": a.new})
+        print("[pr] #%d 기준 %s → %s" % (p["number"], a.old, a.new))
+
+
 def cmd_template(_a):
     with open(TEMPLATE, encoding="utf-8") as f:
         sys.stdout.write(f.read())
@@ -293,6 +303,9 @@ def main():
     cm.add_argument("--body-file")
     m = sub.add_parser("merged")
     m.add_argument("branch")
+    rt = sub.add_parser("retarget")
+    rt.add_argument("old")
+    rt.add_argument("new")
     sub.add_parser("template")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd](a)

@@ -33,6 +33,7 @@ tools/worktree.sh list                  # 작업 폴더·PR 목록
 ```
 - PR 본문은 코드 설명이 아니라 **무슨 작업을 했는지** 사용자가 확인하는 글 — 양식 `.github/pull_request_template.md`의 칸(한 줄 요약 · 왜 · 눈에 보이는 변화 · 한 일 · 바뀐 것 묶음 · 확인한 것 · 모바일 영향 · 확인·결정할 것 · 남은 일)을 빠짐없이 자세히.
 - GitHub 로그인은 윈도우 Git 로그인 관리자(GCM)를 쓴다. 작업 폴더의 `.git` 은 WSL 경로라 GCM 이 못 읽으므로, push·로그인 조회는 도구가 원본 폴더에서 한다(작업 폴더에서 `git push` 를 직접 치면 실패할 수 있음 → `pr.py create` 사용).
+- 앞 PR 이 머지되기 전에 그 위에 이어서 작업하면 `worktree.sh new <이름> --base <앞 브랜치>` → `pr.py create --base <앞 브랜치>` (쌓은 PR). 앞 PR 이 머지되면 `done` 이 브랜치를 지우기 전에 쌓은 PR 의 기준을 main 으로 옮긴다(`pr.py retarget`).
 - 개발 보드 `asset_board/board.json` 은 git 밖이다(브랜치마다 갈라지면 안 됨). 작업 폴더에서 `board.py` 를 돌려도 원본 폴더의 board.json 을 쓴다.
 
 ## 해 보기

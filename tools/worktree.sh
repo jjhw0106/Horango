@@ -205,6 +205,8 @@ cmd_cleanup() {
   g worktree remove --force "$path"
   g branch -q -D "$br"
   if g ls-remote --exit-code --heads origin "$br" >/dev/null 2>&1; then
+    # 이 브랜치를 기준으로 쌓인 열린 PR 이 있으면 먼저 기준을 main 으로 옮긴다(안 그러면 GitHub 가 닫을 수 있음)
+    [[ -f "$PR_PY" ]] && { python3 "$PR_PY" retarget "$br" main || die "쌓인 PR 기준 바꾸기 실패 — 원격 브랜치 $br 은 남겨 둠"; }
     g push -q origin --delete "$br" && say "원격 브랜치 $br 지움"
   fi
   say "정리 끝: $name"
