@@ -23,7 +23,7 @@
 ## 파일
 | 파일 | 내용 |
 |---|---|
-| `board.json` | 보드 내용 전부(에셋·직접 추가·할 일 `wishes`·패치노트 `releases`). 쓸 때마다 `rev`가 1씩 오른다 |
+| `board.json` | 보드 내용 전부(에셋·직접 추가·할 일 `wishes`·패치노트 `releases`). 쓸 때마다 `rev`가 1씩 오른다. **git 밖**(2026-12-02~) — 작업 폴더(`.claude/worktrees/<이름>/asset_board`)에서 `board.py`·`server.py`를 돌려도 원본 Horango 폴더의 이 파일을 쓴다 |
 | `../unity/Assets/Game/Resources/Data/model_catalog.json` | 모델 목록(다른 작업이 만듦). 보드는 읽기만 한다 |
 | `thumbs/<id>.png` | 모델 미리보기(있을 때만) |
 | `backups/` | 이전 판 최근 20개(2분에 한 번, 그리고 페이지↔Claude가 번갈아 쓸 때마다) |

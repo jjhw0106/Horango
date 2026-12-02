@@ -12,7 +12,19 @@ import time
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_BOARD = os.path.join(HERE, "board.json")
+
+
+def main_board_dir(here=HERE):
+    """보드 폴더. 작업 브랜치 폴더(<Horango>/.claude/worktrees/<이름>/asset_board)에서 돌아도
+    board.json 은 브랜치마다 갈라지면 안 되므로 원본 <Horango>/asset_board 를 쓴다(board.json 은 git 밖)."""
+    m = re.match(r"^(.*?)[\\/]\.claude[\\/]worktrees[\\/][^\\/]+[\\/](asset_board)$", here)
+    if m and os.path.isdir(os.path.join(m.group(1), m.group(2))):
+        return os.path.join(m.group(1), m.group(2))
+    return here
+
+
+BOARD_DIR = main_board_dir()
+DEFAULT_BOARD = os.path.join(BOARD_DIR, "board.json")
 DEFAULT_CATALOG_REL = "../unity/Assets/Game/Resources/Data/model_catalog.json"
 DEFAULT_CONCEPT_REL = "../../ConceptArt"  # 원화 폴더: <분류>/<이름>/<이름>_front.png (+_side/_back/_top)
 PORT = 38417
