@@ -1,6 +1,6 @@
 using System;
 
-namespace Primal.Core
+namespace Horango.Core
 {
     /// <summary>
     /// 결정적(같은 시드면 항상 같은 값) 잡음. 유니티 없이 돌아가야 해서 직접 구현한다.

@@ -1,6 +1,6 @@
 using System;
 
-namespace Primal.Core
+namespace Horango.Core
 {
     /// <summary>
     /// 섬의 연속 지형 함수. 어느 좌표(미터)에서든 높이·지역 비중을 계산한다.

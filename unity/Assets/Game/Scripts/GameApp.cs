@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.IO;
-using Primal.Core;
-using Primal.Input;
-using Primal.UI;
-using Primal.World;
+using Horango.Core;
+using Horango.Input;
+using Horango.UI;
+using Horango.World;
 using UnityEngine;
 
-namespace Primal
+namespace Horango
 {
     /// <summary>
     /// 시작점. 씬에는 이 컴포넌트 하나만 두고 섬·캐릭터·카메라·조명·UI를 전부 코드로 만든다.
@@ -33,7 +33,7 @@ namespace Primal
         {
             var json = Resources.Load<TextAsset>("Data/game_data");
             var data = GameData.Parse(json.text);
-            foreach (var e in data.Validate()) Debug.LogError("[primal] 데이터 오류: " + e);
+            foreach (var e in data.Validate()) Debug.LogError("[horango] 데이터 오류: " + e);
             return data;
         }
 
@@ -58,12 +58,12 @@ namespace Primal
                 var save = SaveData.FromJson(File.ReadAllText(SavePath));
                 if (save == null || save.Seed != Seed) return null;
                 var s = save.Restore(data, island);
-                Debug.Log("[primal] 이어하기: " + SavePath);
+                Debug.Log("[horango] 이어하기: " + SavePath);
                 return s;
             }
             catch (System.Exception e)
             {
-                Debug.LogWarning("[primal] 저장 파일을 못 읽어 새로 시작: " + e.Message);
+                Debug.LogWarning("[horango] 저장 파일을 못 읽어 새로 시작: " + e.Message);
                 return null;
             }
         }
@@ -87,7 +87,7 @@ namespace Primal
                 ? (c.transform.position + Vector3.up * (c.Radius * 1.6f + 1.2f), (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
                 : ((Vector3, float, bool)?)null;
             Rig = CameraRig.Create(Player.transform);
-            Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "원시섬에 도착했어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
+            Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "원시 섬에 도착했어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
         }
 
         void Update()
@@ -131,7 +131,7 @@ namespace Primal
                 File.Move(tmp, SavePath);
                 Hud?.SetSaveNote("저장됨 " + System.DateTime.Now.ToString("HH:mm:ss"));
             }
-            catch (System.Exception e) { Debug.LogWarning("[primal] 저장 실패: " + e.Message); }
+            catch (System.Exception e) { Debug.LogWarning("[horango] 저장 실패: " + e.Message); }
         }
 
         void NewGame()
@@ -174,7 +174,7 @@ namespace Primal
                 byState[cs] = c;
             }
             state.CreatureChanged += cs => { if (byState.TryGetValue(cs, out var v) && v != null) v.OnStateChanged(); };
-            Debug.Log($"[primal] 섬 생성 {Time.realtimeSinceStartup - t0:F1}초 — 캘 것 {state.Nodes.Count}개, 건물 {state.Buildings.Count}개, 짐승 {ctx.Creatures.Count}마리");
+            Debug.Log($"[horango] 섬 생성 {Time.realtimeSinceStartup - t0:F1}초 — 캘 것 {state.Nodes.Count}개, 건물 {state.Buildings.Count}개, 짐승 {ctx.Creatures.Count}마리");
             return ctx;
         }
     }

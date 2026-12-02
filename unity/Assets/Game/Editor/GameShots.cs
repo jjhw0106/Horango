@@ -1,12 +1,12 @@
 using System.IO;
 using System.Text;
-using Primal.Core;
-using Primal.World;
+using Horango.Core;
+using Horango.World;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
-namespace Primal.EditorTools
+namespace Horango.EditorTools
 {
     /// <summary>
     /// 에디터에서 섬을 세워 사진을 찍는다 (플레이 없이 화면 확인용).
@@ -16,7 +16,7 @@ namespace Primal.EditorTools
     {
         const string Dir = "Build/shots";
 
-        [MenuItem("Primal/Capture Shots")]
+        [MenuItem("Horango/Capture Shots")]
         public static void Capture()
         {
             GameSetup.Run();
@@ -58,10 +58,10 @@ namespace Primal.EditorTools
             {
                 if (!shotSpecies.Add(c.SpeciesName)) continue;
                 string file = $"{Dir}/dino_{c.SpeciesName}.png";
-                ShootAt(cam, rig, file, ctx, c.State.Pos, Mathf.Max(10f, CreatureView.Table[c.SpeciesName].Length * 2.2f), 40f, 800, 600);
+                ShootAt(cam, rig, file, ctx, c.State.Pos, Mathf.Max(10f, c.Length * 2.2f), 40f, 800, 600);
             }
             WriteModelSizes($"{Dir}/model_sizes.txt");
-            Debug.Log("[primal] 사진 저장: " + Path.GetFullPath(Dir));
+            Debug.Log("[horango] 사진 저장: " + Path.GetFullPath(Dir));
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
 

@@ -5,11 +5,11 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace Primal.EditorTools
+namespace Horango.EditorTools
 {
     /// <summary>
     /// 프로젝트 설정을 코드로 맞춘다 (에디터 클릭 대신). 여러 번 실행해도 결과가 같다.
-    ///   메뉴: Primal ▸ Setup
+    ///   메뉴: Horango ▸ Setup
     ///   명령줄: tools/unity.sh setup
     /// </summary>
     public static class GameSetup
@@ -17,7 +17,7 @@ namespace Primal.EditorTools
         public const string ScenePath = "Assets/Game/Scenes/Main.unity";
         const string MatDir = "Assets/Game/Resources/Materials";
 
-        [MenuItem("Primal/Setup")]
+        [MenuItem("Horango/Setup")]
         public static void Run()
         {
             EnsureMaterials();
@@ -27,7 +27,7 @@ namespace Primal.EditorTools
             ConfigurePlayer();
             ConfigurePipeline();
             AssetDatabase.SaveAssets();
-            Debug.Log("[primal] Setup 완료");
+            Debug.Log("[horango] Setup 완료");
         }
 
         static Material Upsert(string name, string shaderName)
@@ -139,9 +139,9 @@ namespace Primal.EditorTools
         /// <summary>
         /// 잎·풀처럼 구멍 뚫린(알파) 텍스처는 멀리서 볼 때 잎이 숭숭 빠져 보이지 않게 밉맵 덮임 보존을 켠다.
         /// </summary>
-        static void ConfigureTextures()
+        public static void ConfigureTextures()
         {
-            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/Game/Resources/Models/nature" }))
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { ModelFiles.Root + "/environment" }))
             {
                 var path = AssetDatabase.GUIDToAssetPath(guid);
                 if (!(AssetImporter.GetAtPath(path) is TextureImporter ti)) continue;
@@ -154,20 +154,28 @@ namespace Primal.EditorTools
         }
 
         /// <summary>
-        /// 뼈대 있는 glTF(사람·공룡)는 Legacy 애니메이션으로 가져와야 컨트롤러 없이 Animation 컴포넌트로 바로 재생된다.
+        /// 뼈대 있는 모델(모델 목록에서 rigged: true — 사람·공룡)은 Legacy 애니메이션으로 가져와야
+        /// 컨트롤러 없이 Animation 컴포넌트로 바로 재생된다. glTF(glTFast)와 FBX 둘 다.
         /// </summary>
-        static void ConfigureModels()
+        public static void ConfigureModels()
         {
-            foreach (var dir in new[] { "Assets/Game/Resources/Models/chars", "Assets/Game/Resources/Models/dinos" })
-            foreach (var guid in AssetDatabase.FindAssets("", new[] { dir }))
+            foreach (var e in ModelFiles.LoadCatalog().Models)
             {
-                var path = AssetDatabase.GUIDToAssetPath(guid);
-                if (!path.EndsWith(".glb")) continue;
+                if (e == null || !e.Rigged) continue;
+                var path = ModelFiles.AssetPath(e);
+                if (path == null) continue;
                 var importer = AssetImporter.GetAtPath(path);
                 if (importer == null) continue;
+                if (importer is ModelImporter fbx)
+                {
+                    if (fbx.animationType == ModelImporterAnimationType.Legacy) continue;
+                    fbx.animationType = ModelImporterAnimationType.Legacy;
+                    fbx.SaveAndReimport();
+                    continue;
+                }
                 var so = new SerializedObject(importer);
                 var prop = so.FindProperty("importSettings.animationMethod");
-                if (prop == null) { Debug.LogWarning("[primal] glTF 가져오기 설정(animationMethod)을 못 찾음: " + path); continue; }
+                if (prop == null) { Debug.LogWarning("[horango] glTF 가져오기 설정(animationMethod)을 못 찾음: " + path); continue; }
                 if (prop.intValue == 1) continue; // 1 = Legacy
                 prop.intValue = 1;
                 so.ApplyModifiedPropertiesWithoutUndo();
@@ -189,8 +197,8 @@ namespace Primal.EditorTools
 
         static void ConfigurePlayer()
         {
-            PlayerSettings.companyName = "PrimalIsle";
-            PlayerSettings.productName = "PrimalIsle";
+            PlayerSettings.companyName = "Horango";
+            PlayerSettings.productName = "Horango";
             PlayerSettings.runInBackground = true;
             PlayerSettings.defaultScreenWidth = 1600;
             PlayerSettings.defaultScreenHeight = 900;

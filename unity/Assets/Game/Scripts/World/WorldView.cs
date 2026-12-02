@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Primal.Core;
+using Horango.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>
     /// 섬 위의 것들을 세운다: 캘 수 있는 나무·바위·덤불(칸을 차지), 풀·꽃·자갈 같은 장식(판정 없음), 야영지 모닥불.
@@ -98,16 +98,17 @@ namespace Primal.World
             else if (show && animate) Shaker.Shake(go, n.Def.Kind.StartsWith("tree") ? 3f : 5f);
         }
 
-        // 종류 → (모델 이름들, 맞출 키(m) 또는 폭(m))
-        static readonly Dictionary<string, (string[] models, float height, float width)> NodeLooks = new Dictionary<string, (string[], float, float)>
+        // 종류 → (모델 목록 id들 — 개체마다 돌려 씀, 크기 배수). 크기(m)는 model_catalog.json 의 size_m.
+        static readonly string[] Rocks = { "environment.rock_medium_1", "environment.rock_medium_2", "environment.rock_medium_3" };
+        static readonly Dictionary<string, (string[] models, float mul)> NodeLooks = new Dictionary<string, (string[], float)>
         {
-            ["tree_common"] = (new[] { "CommonTree_1", "CommonTree_2", "CommonTree_3", "CommonTree_4", "CommonTree_5" }, 5.6f, 0),
-            ["tree_pine"] = (new[] { "Pine_1", "Pine_2", "Pine_3", "Pine_4", "Pine_5" }, 7.0f, 0),
-            ["tree_twisted"] = (new[] { "TwistedTree_1", "TwistedTree_2", "TwistedTree_3", "TwistedTree_4", "TwistedTree_5" }, 5.4f, 0),
-            ["tree_dead"] = (new[] { "DeadTree_1", "DeadTree_2", "DeadTree_3", "DeadTree_4", "DeadTree_5" }, 4.6f, 0),
-            ["rock"] = (new[] { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" }, 0, 1.5f),
-            ["rock_dark"] = (new[] { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" }, 0, 1.6f),
-            ["bush"] = (new[] { "Bush_Common_Flowers" }, 0, 1.4f),
+            ["tree_common"] = (new[] { "environment.common_tree_1", "environment.common_tree_2", "environment.common_tree_3", "environment.common_tree_4", "environment.common_tree_5" }, 1f),
+            ["tree_pine"] = (new[] { "environment.pine_1", "environment.pine_2", "environment.pine_3", "environment.pine_4", "environment.pine_5" }, 1f),
+            ["tree_twisted"] = (new[] { "environment.twisted_tree_1", "environment.twisted_tree_2", "environment.twisted_tree_3", "environment.twisted_tree_4", "environment.twisted_tree_5" }, 1f),
+            ["tree_dead"] = (new[] { "environment.dead_tree_1", "environment.dead_tree_2", "environment.dead_tree_3", "environment.dead_tree_4", "environment.dead_tree_5" }, 1f),
+            ["rock"] = (Rocks, 1f),
+            ["rock_dark"] = (Rocks, 1.07f), // 검은 바위는 조금 더 크게 (약 1.6m)
+            ["bush"] = (new[] { "environment.bush_common_flowers" }, 1f),
         };
 
         void BuildNodes(Island island, TerrainView terrain)
@@ -117,10 +118,9 @@ namespace Primal.World
             foreach (var node in island.Nodes)
             {
                 if (!NodeLooks.TryGetValue(node.Kind, out var look)) continue;
-                string model = "nature/" + look.models[node.Variant % look.models.Length];
+                string model = look.models[node.Variant % look.models.Length];
                 var pos = new Vector3(node.X, terrain.HeightAt(node.X, node.Z) - 0.05f, node.Z);
-                var go = Models.Place(model, parent, pos, node.Yaw,
-                    width: look.width * node.Scale, height: look.height * node.Scale);
+                var go = Models.Place(model, parent, pos, node.Yaw, mul: look.mul * node.Scale);
                 if (go == null) continue;
                 go.name = $"{node.Kind}#{node.Id}";
                 if (node.Kind == "rock_dark") TintDark(go);
@@ -129,38 +129,38 @@ namespace Primal.World
             }
         }
 
-        // 장식: (모델, 바닥별 칸당 확률, 키(m) 범위 — Width 면 폭(m) 기준, 그림자)
+        // 장식: (모델 목록 id, 바닥별 칸당 확률, 크기 흔들림 ±비율, 그림자)
         struct Decor
         {
             public string Model;
             public float Grass, Forest, Rock, Ash, Sand, Dirt;
-            public float Min, Max;
-            public bool Width;
+            public float Spread;
             public bool Shadow;
         }
 
-        // 에셋 원래 크기가 실제보다 2~4배 커서(풀 1.3m, 고사리 폭 9m) 미터 단위로 맞춘다. 캐릭터 키 1.9m 기준.
+        // 크기(m)는 model_catalog.json 의 size_m (에셋 원래 크기가 실제보다 2~4배 커서 미터로 맞춤, 캐릭터 키 1.9m 기준).
+        // 여기서는 포기마다 크기를 ±Spread 만큼 흔든다 (0.25 → 0.75~1.25배).
         static readonly Decor[] Decors =
         {
-            new Decor { Model = "Grass_Common_Short", Grass = 1.7f, Forest = 0.7f, Rock = 0.3f, Dirt = 0.06f, Sand = 0.05f, Min = 0.3f, Max = 0.5f },
-            new Decor { Model = "Grass_Wispy_Short", Grass = 0.6f, Forest = 0.2f, Rock = 0.35f, Ash = 0.2f, Sand = 0.08f, Min = 0.26f, Max = 0.42f },
-            new Decor { Model = "Grass_Common_Tall", Grass = 0.06f, Forest = 0.16f, Min = 0.55f, Max = 0.8f },
-            new Decor { Model = "Grass_Wispy_Tall", Grass = 0.04f, Sand = 0.04f, Ash = 0.05f, Rock = 0.03f, Min = 0.45f, Max = 0.65f },
-            new Decor { Model = "Clover_1", Grass = 0.15f, Forest = 0.12f, Min = 0.16f, Max = 0.24f },
-            new Decor { Model = "Clover_2", Grass = 0.06f, Forest = 0.06f, Min = 0.16f, Max = 0.24f },
-            new Decor { Model = "Flower_3_Group", Grass = 0.03f, Min = 0.38f, Max = 0.55f },
-            new Decor { Model = "Flower_4_Group", Grass = 0.025f, Forest = 0.008f, Min = 0.38f, Max = 0.55f },
-            new Decor { Model = "Flower_3_Single", Grass = 0.03f, Min = 0.3f, Max = 0.45f },
-            new Decor { Model = "Fern_1", Forest = 0.1f, Grass = 0.005f, Min = 0.35f, Max = 0.5f, Shadow = true },
-            new Decor { Model = "Plant_1", Forest = 0.05f, Grass = 0.01f, Min = 0.3f, Max = 0.45f },
-            new Decor { Model = "Plant_7", Forest = 0.03f, Grass = 0.008f, Min = 0.5f, Max = 0.8f, Width = true },
-            new Decor { Model = "Mushroom_Common", Forest = 0.03f, Grass = 0.004f, Min = 0.15f, Max = 0.25f },
-            new Decor { Model = "Mushroom_Laetiporus", Forest = 0.012f, Min = 0.18f, Max = 0.28f },
-            new Decor { Model = "Pebble_Round_1", Rock = 0.07f, Ash = 0.06f, Sand = 0.02f, Dirt = 0.03f, Grass = 0.006f, Min = 0.22f, Max = 0.42f, Width = true },
-            new Decor { Model = "Pebble_Round_3", Rock = 0.06f, Ash = 0.05f, Sand = 0.015f, Dirt = 0.02f, Min = 0.22f, Max = 0.42f, Width = true },
-            new Decor { Model = "Pebble_Square_2", Rock = 0.06f, Ash = 0.05f, Dirt = 0.015f, Min = 0.2f, Max = 0.38f, Width = true },
-            new Decor { Model = "Pebble_Square_5", Rock = 0.05f, Ash = 0.04f, Min = 0.2f, Max = 0.38f, Width = true },
-            new Decor { Model = "Bush_Common", Forest = 0.03f, Grass = 0.01f, Rock = 0.012f, Min = 0.7f, Max = 1.0f, Shadow = true },
+            new Decor { Model = "environment.grass_common_short", Grass = 1.7f, Forest = 0.7f, Rock = 0.3f, Dirt = 0.06f, Sand = 0.05f, Spread = 0.25f },
+            new Decor { Model = "environment.grass_wispy_short", Grass = 0.6f, Forest = 0.2f, Rock = 0.35f, Ash = 0.2f, Sand = 0.08f, Spread = 0.24f },
+            new Decor { Model = "environment.grass_common_tall", Grass = 0.06f, Forest = 0.16f, Spread = 0.19f },
+            new Decor { Model = "environment.grass_wispy_tall", Grass = 0.04f, Sand = 0.04f, Ash = 0.05f, Rock = 0.03f, Spread = 0.18f },
+            new Decor { Model = "environment.clover_1", Grass = 0.15f, Forest = 0.12f, Spread = 0.2f },
+            new Decor { Model = "environment.clover_2", Grass = 0.06f, Forest = 0.06f, Spread = 0.2f },
+            new Decor { Model = "environment.flower_3_group", Grass = 0.03f, Spread = 0.18f },
+            new Decor { Model = "environment.flower_4_group", Grass = 0.025f, Forest = 0.008f, Spread = 0.18f },
+            new Decor { Model = "environment.flower_3_single", Grass = 0.03f, Spread = 0.2f },
+            new Decor { Model = "environment.fern_1", Forest = 0.1f, Grass = 0.005f, Spread = 0.18f, Shadow = true },
+            new Decor { Model = "environment.plant_1", Forest = 0.05f, Grass = 0.01f, Spread = 0.2f },
+            new Decor { Model = "environment.plant_7", Forest = 0.03f, Grass = 0.008f, Spread = 0.23f },
+            new Decor { Model = "environment.mushroom_common", Forest = 0.03f, Grass = 0.004f, Spread = 0.25f },
+            new Decor { Model = "environment.mushroom_laetiporus", Forest = 0.012f, Spread = 0.22f },
+            new Decor { Model = "environment.pebble_round_1", Rock = 0.07f, Ash = 0.06f, Sand = 0.02f, Dirt = 0.03f, Grass = 0.006f, Spread = 0.31f },
+            new Decor { Model = "environment.pebble_round_3", Rock = 0.06f, Ash = 0.05f, Sand = 0.015f, Dirt = 0.02f, Spread = 0.31f },
+            new Decor { Model = "environment.pebble_square_2", Rock = 0.06f, Ash = 0.05f, Dirt = 0.015f, Spread = 0.31f },
+            new Decor { Model = "environment.pebble_square_5", Rock = 0.05f, Ash = 0.04f, Spread = 0.31f },
+            new Decor { Model = "environment.bush_common", Forest = 0.03f, Grass = 0.01f, Rock = 0.012f, Spread = 0.18f, Shadow = true },
         };
 
         void BuildDecor(Island island, TerrainView terrain)
@@ -199,9 +199,9 @@ namespace Primal.World
                         float fx = x + 0.05f + Noise.Hash01(x, z, salt + 1) * 0.9f;
                         float fz = z + 0.05f + Noise.Hash01(x, z, salt + 2) * 0.9f;
                         if (terrain.HeightAt(fx, fz) < 0.08f) continue;
-                        float size = Mathf.Lerp(d.Min, d.Max, Noise.Hash01(x, z, salt + 3));
-                        var go = Models.Place("nature/" + d.Model, parent, new Vector3(fx, terrain.HeightAt(fx, fz) - 0.03f, fz),
-                            Noise.Hash01(x, z, salt + 4) * 360f, width: d.Width ? size : 0, height: d.Width ? 0 : size);
+                        float mul = Mathf.Lerp(1f - d.Spread, 1f + d.Spread, Noise.Hash01(x, z, salt + 3));
+                        var go = Models.Place(d.Model, parent, new Vector3(fx, terrain.HeightAt(fx, fz) - 0.03f, fz),
+                            Noise.Hash01(x, z, salt + 4) * 360f, mul: mul);
                         if (go == null) continue;
                         if (!d.Shadow)
                             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
@@ -209,7 +209,7 @@ namespace Primal.World
                     }
                 }
             }
-            Debug.Log($"[primal] 장식 {count}개");
+            Debug.Log($"[horango] 장식 {count}개");
         }
 
         /// <summary>검은 바위(흑요석): 짙은 보랏빛 돌.</summary>

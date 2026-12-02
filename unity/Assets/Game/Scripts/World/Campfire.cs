@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>야영지 모닥불: 돌 테두리 + 장작 + 불꽃 입자 + 일렁이는 불빛.</summary>
     public sealed class Campfire : MonoBehaviour
@@ -68,26 +68,26 @@ namespace Primal.World
 
             if (forge)
             {
-                // 화로: 큰 돌 두 층을 둥글게 쌓음
-                string[] rocks = { "Rock_Medium_1", "Rock_Medium_2", "Rock_Medium_3" };
+                // 화로: 큰 돌 두 층을 둥글게 쌓음 — 캐는 바위 모델을 0.28배·0.24배로 (목록 크기 1.5m → 0.42m·0.36m)
+                string[] rocks = { "environment.rock_medium_1", "environment.rock_medium_2", "environment.rock_medium_3" };
                 for (int layer = 0; layer < 2; layer++)
                 for (int i = 0; i < 6; i++)
                 {
                     float a = (i + layer * 0.5f) * Mathf.PI * 2 / 6;
                     var p = pos + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * (0.36f - layer * 0.06f) + Vector3.up * layer * 0.22f;
-                    Models.Place("nature/" + rocks[(i + layer) % 3], root.transform, p, i * 61f, width: 0.42f - layer * 0.06f);
+                    Models.Place(rocks[(i + layer) % 3], root.transform, p, i * 61f, mul: 0.28f - layer * 0.04f);
                 }
             }
             else
             {
-            // 돌 테두리
-            string[] pebbles = { "Pebble_Round_1", "Pebble_Round_2", "Pebble_Round_3", "Pebble_Round_4", "Pebble_Round_5" };
+            // 돌 테두리 — 둥근 자갈을 목록 크기(0.32m)의 1.125~1.44배로 (0.36~0.46m)
+            string[] pebbles = { "environment.pebble_round_1", "environment.pebble_round_2", "environment.pebble_round_3", "environment.pebble_round_4", "environment.pebble_round_5" };
             const int stones = 9;
             for (int i = 0; i < stones; i++)
             {
                 float a = i * Mathf.PI * 2 / stones;
                 var p = pos + new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)) * 0.62f;
-                Models.Place("nature/" + pebbles[i % pebbles.Length], root.transform, p, i * 47f, width: 0.36f + (i % 3) * 0.05f);
+                Models.Place(pebbles[i % pebbles.Length], root.transform, p, i * 47f, mul: 1.125f + (i % 3) * 0.15625f);
             }
 
             // 장작: 통나무 여섯 개를 가운데로 기대 세운 천막 모양

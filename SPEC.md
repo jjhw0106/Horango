@@ -1,4 +1,4 @@
-# 원시섬(가제, PrimalIsle) — 개발 스펙 v0.1
+# Horango — 개발 스펙 v0.1
 
 > 작성 2026-12-01 · 1인 개발 + Claude Code · 엔진 Unity 6.6 (URP) · 결정 기록은 `docs/decisions.md`
 
@@ -19,12 +19,12 @@
 | # | 결정 | 내용 |
 |---|---|---|
 | D1 | 어디에 | Plaza에서 갈라 나온 **새 유니티 프로젝트** (이 폴더). Plaza의 명령줄 빌드·캡처 방식을 이어받음 |
-| D2 | 혼자/같이 | **혼자(싱글) 먼저**. 규칙은 엔진과 분리한 순수 C#(`Primal.Core`)으로 — 나중에 협동을 붙일 여지 |
+| D2 | 혼자/같이 | **혼자(싱글) 먼저**. 규칙은 엔진과 분리한 순수 C#(`Horango.Core`)으로 — 나중에 협동을 붙일 여지 |
 | D3 | 전투 | **사냥형**: 큰 짐승 패턴을 보고 잡아 재료를 얻음 + 작은 무리 사냥 |
 | D4 | 월드 | 시드로 만드는 **고정 섬 하나** (지역 4개). 무작위 생성 확장은 후순위 |
 | D5 | 시점·조작 | 쿼터뷰 3D, WASD 이동, E/스페이스 상호작용, 마우스·키 공격 |
-| D6 | 기기 | **PC(윈도우 실행 파일) 먼저**, 웹은 나중 |
-| D7 | 그림 | 3D는 **CC0 에셋**(Quaternius 자연·공룡, KayKit 캐릭터)으로 화풍 통일, 2D(아이콘·UI·콘셉트)는 **안티그래비티가 제작** (`docs/agy_asset_brief.md`) |
+| D6 | 기기 | **PC(윈도우)와 모바일(Android/iOS)을 함께 노림** (2026-12-02 사용자 지시 — 조작·UI·성능·모델 면 수를 모바일 기준으로도 따짐). 빌드는 PC 먼저, 모바일 빌드 모듈은 설치 필요. 웹은 나중 |
+| D7 | 그림 | 3D는 **CC0 에셋**(Quaternius 자연·공룡, KayKit 캐릭터)으로 화풍 통일, 2D(아이콘·UI·콘셉트)는 **안티그래비티가 제작** (`docs/agy_asset_brief.md`) — 2026-12-02 그림 주문 중단, 원화는 사용자가 제미나이로 → `ConceptArt` |
 
 ## 4. 섬 구성 (`IslandField`)
 | 지역 | 위치 | 바닥 | 사는 것 | 단계 |
@@ -65,13 +65,17 @@
 | M3 저장 | ✅ 30초마다·F5·종료 시 자동 저장, 켤 때 이어하기, F9 두 번 = 새 게임 | 〃 (저장→불러오기 비교) |
 | M4 사냥 | ✅ 공룡 6종 행동(도망·반격·선제공격), 체력·피해·방어, 드랍, 부활 | 〃 |
 | M5 장비 | ✅ 무기·머리·몸 장착, 손에 든 무기·투구·망토 모습 | 〃 |
-| 2D 아이콘·UI | ⏳ 안티그래비티 이미지 한도로 2/42장 — 없는 아이콘은 색 칸+글자로 임시 표시 | `tools/import_agy_art.py` 로 넣기 |
+| 2D 아이콘·UI | ⏸ 2/42장에서 그림 주문 중단(2026-12-02) — 사용자가 원한 건 2D 그림이 아니라 3D 모델. 아이콘은 3D 모델을 촬영장(`ModelThumbnails.cs`)에서 찍는 방안 제안, **사용자 확인 대기**. 없는 아이콘은 색 칸+글자로 임시 표시 | — |
+| 모델 손보기 준비 | ✅ 모델 목록·폴더 정리, `check-models`, 에셋 보드(`asset_board/`), 원화 보관함(`../ConceptArt`), 무료 3D 조사(`docs/research/`) | `asset_board/open_board.bat` · `python3 asset_board/board.py summary` |
 
 **조작**: WASD 이동 · E 캐기/상자 열기(누르고 있으면 계속) · Space/왼쪽 클릭 공격 · Tab 가방(누르면 장착·먹기) · C 제작 · B 건축(Q/E 바꾸기·R 돌리기·Space 짓기·X 철거) · F5 저장 · F9 두 번 새 게임 · Esc 닫기
 
 ## 7. 기술 구조
-- `unity/Assets/Game/Scripts/Core` — **Primal.Core** (유니티 없는 순수 C#): 섬 생성(`IslandField`·`IslandGenerator`), 칸 지도(`WorldMap`), 이동(`Movement`). 이후 아이템·레시피·전투 공식도 여기. EditMode 테스트 대상.
-- `unity/Assets/Game/Scripts` — **Primal.Runtime**: 화면(지형·장식·캐릭터·공룡·조명), 입력, UI.
-- `unity/Assets/Game/Editor` — 설정·캡처·빌드 (`tools/unity.sh setup|test|shots|build-win`).
+- `unity/Assets/Game/Scripts/Core` — **Horango.Core** (유니티 없는 순수 C#): 섬 생성(`IslandField`·`IslandGenerator`), 칸 지도(`WorldMap`), 이동(`Movement`). 이후 아이템·레시피·전투 공식도 여기. EditMode 테스트 대상.
+- `unity/Assets/Game/Scripts` — **Horango.Runtime**: 화면(지형·장식·캐릭터·공룡·조명), 입력, UI.
+- `unity/Assets/Game/Editor` — 설정·캡처·빌드·모델 점검 (`tools/unity.sh setup|test|playtest|shots|check-models|build-win`).
 - 칸(1m)은 판정에만 쓰고 화면은 0.5m 높이·4px/m 색으로 그려 칸이 드러나지 않게 한다.
 - 데이터(아이템·레시피·몬스터·드랍)는 M1부터 표 파일로 분리해 밸런스 조정 시 코드를 건드리지 않는다.
+- **3D 모델 목록** `Resources/Data/model_catalog.json` — 게임이 쓰는 모델은 전부 여기 id(`분류.이름`, 예: `creatures.velociraptor`)로 부른다. 파일 경로·맞출 크기(m)·뼈대·동작 이름·출처·쓰는 곳은 목록에만 적고, 코드는 `Models.Place(id, …, mul: 배수)`만 쓴다 (경로를 코드에 적으면 `ModelCatalogTests`가 실패). 모델 바꾸기 = 파일 넣기 → 목록 한 항목 고치기 → `check-models` (순서는 `docs/model_workflow.md`).
+- **모델 폴더** `Resources/Models/`: `characters/` 사람 · `creatures/` 공룡 · `environment/{trees,rocks,plants,grass,ground,textures}/` 자연 · `buildings/` 건물·설치물 · `equipment/{weapons,armor,textures}/` 무기·방어구 · `props/` 소품. 맨 위 6개 이름은 고정(보드·점검이 씀). 안 쓰는 모델은 지우지 않고 목록에 `used_by: []`로 표시.
+- **모델 점검** `tools/unity.sh check-models [--baseline]` (`Editor/ModelCheck.cs`) — 목록의 모든 모델을 세워 불러오기·게임 크기·삼각형 수·뼈대·동작·텍스처·분홍 재질·목록에 없는 파일을 확인하고 투명 배경 썸네일(`asset_board/thumbs/<id>.png`, 촬영장 `ModelThumbnails.cs`)을 찍는다. 결과 `unity/Build/model_check/report.md`·`report.json`·분류별 모아 보기·기준 사진과 달라진 모델의 전·후 그림(`compare/`).

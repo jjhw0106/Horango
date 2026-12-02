@@ -1,4 +1,4 @@
-# 원시섬(가제, PrimalIsle) 아트 스타일 가이드
+# Horango 아트 스타일 가이드
 
 모든 `image-generator` 프롬프트는 이 문서를 최우선 기준으로 삼는다. 만들 목록은 같은 폴더의 `asset_manifest.json`.
 

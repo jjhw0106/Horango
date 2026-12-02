@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Primal.Core;
+using Horango.Core;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Primal.UI
+namespace Horango.UI
 {
     /// <summary>
     /// 코드로 uGUI를 만드는 도구 모음 + 색. 안티그래비티 UI 그림(Resources/UI/ui_panel 등)이 있으면 그걸 쓰고, 없으면 단색 판.

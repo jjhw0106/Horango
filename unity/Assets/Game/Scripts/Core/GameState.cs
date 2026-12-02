@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Primal.Core
+namespace Horango.Core
 {
     public sealed class NodeState
     {

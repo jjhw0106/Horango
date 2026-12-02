@@ -1,4 +1,4 @@
-# 프로젝트 전용 Antigravity 규칙 (게임 에셋 전담) — 원시섬(PrimalIsle)
+# 프로젝트 전용 Antigravity 규칙 (게임 에셋 전담) — Horango
 
 ## 1. 역할 및 경계
 - 이 프로젝트에서 Antigravity의 역할은 **2D 게임 에셋(콘셉트 아트·아이템 아이콘·UI) 제작·검수·후처리 전담**이다.

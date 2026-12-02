@@ -4,7 +4,7 @@ using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
 
-namespace Primal.Tests
+namespace Horango.Tests
 {
     /// <summary>
     /// 실제 게임을 띄워 자동 시연으로 한 바퀴를 돌린다 (Update·AI·UI·입력 경로 포함). 사진은 unity/Build/demo/.

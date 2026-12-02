@@ -1,0 +1,297 @@
+"""Horango 에셋 보드 — 작은 로컬 서버 (윈도우 파이썬 3.12, 표준 라이브러리만).
+
+    pythonw server.py --open            # 서버를 띄우고 브라우저로 연다(이미 떠 있으면 브라우저만)
+    python  server.py --port 38418 --board X --catalog Y --thumbs Z   # 시험용
+
+127.0.0.1 에만 열고, 15분 동안 아무 요청이 없으면 스스로 꺼진다(페이지가 열려 있으면 3초마다 확인하므로 안 꺼짐).
+"""
+import argparse
+import json
+import mimetypes
+import os
+import socket
+import sys
+import threading
+import time
+import traceback
+import urllib.error
+import urllib.parse
+import urllib.request
+import webbrowser
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import boardlib as bl  # noqa: E402
+
+IDLE_SEC = int(os.environ.get("ASSET_BOARD_IDLE_SEC") or 15 * 60)  # 시험할 때만 줄여 씀
+
+
+class Ctx:
+    board = bl.DEFAULT_BOARD
+    catalog_override = None
+    thumbs = os.path.join(bl.HERE, "thumbs")
+    concept_override = None
+    project_root = os.path.dirname(bl.HERE)
+    last_hit = time.time()
+    log_path = os.path.join(bl.HERE, "server.log")
+
+
+def log(msg):
+    try:
+        with open(Ctx.log_path, "a", encoding="utf-8") as f:
+            f.write("%s %s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), msg))
+    except OSError:
+        pass
+
+
+def message_box(text):
+    """콘솔 없이(pythonw) 돌 때 사용자에게 알리는 창."""
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(0, text, "Horango 에셋 보드", 0x30)
+    except Exception:  # noqa
+        print(text)
+
+
+def catalog_file():
+    return bl.catalog_path(bl.load_board(Ctx.board), Ctx.board, Ctx.catalog_override)
+
+
+def concept_dir():
+    return bl.concept_root(bl.load_board(Ctx.board), Ctx.board, Ctx.concept_override)
+
+
+def inside(path, root):
+    root = os.path.normcase(os.path.abspath(root))
+    return os.path.normcase(os.path.abspath(path)).startswith(root + os.sep)
+
+
+def mtime(p):
+    try:
+        return int(os.path.getmtime(p) * 1000)
+    except OSError:
+        return 0
+
+
+def thumbs_index():
+    out = {}
+    try:
+        for e in os.scandir(Ctx.thumbs):
+            if e.is_file() and e.name.lower().endswith(".png"):
+                out[e.name[:-4]] = int(e.stat().st_mtime)
+    except OSError:
+        pass
+    return out
+
+
+class Handler(BaseHTTPRequestHandler):
+    server_version = "AssetBoard/1"
+
+    def log_message(self, fmt, *args):  # 요청마다 기록하지 않는다
+        pass
+
+    # ---- 응답 도우미 ----
+    def send_json(self, obj, code=200):
+        body = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def send_file(self, path, ctype=None, cache="no-store"):
+        try:
+            with open(path, "rb") as f:
+                data = f.read()
+        except OSError:
+            return self.send_json({"ok": False, "error": "없어요"}, 404)
+        self.send_response(200)
+        self.send_header("Content-Type", ctype or mimetypes.guess_type(path)[0] or "application/octet-stream")
+        self.send_header("Cache-Control", cache)
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    def _local_only(self):
+        host = (self.headers.get("Host") or "").split(":")[0]
+        if host not in ("127.0.0.1", "localhost"):  # 다른 사이트가 이 주소를 빌려 쓰는 것 막기
+            self.send_json({"ok": False, "error": "host"}, 403)
+            return False
+        return True
+
+    # ---- GET ----
+    def do_GET(self):
+        Ctx.last_hit = time.time()
+        if not self._local_only():
+            return
+        u = urllib.parse.urlparse(self.path)
+        p = u.path
+        q = urllib.parse.parse_qs(u.query)
+        try:
+            if p in ("/", "/index.html"):
+                return self.send_file(os.path.join(bl.HERE, "index.html"), "text/html; charset=utf-8")
+            if p == "/api/ping":
+                return self.send_json({"app": bl.APP_ID, "ok": True, "pid": os.getpid()})
+            if p == "/api/state":
+                b = bl.load_board(Ctx.board)
+                cat = bl.catalog_path(b, Ctx.board, Ctx.catalog_override)
+                th = thumbs_index()
+                ci = bl.concept_index(bl.concept_root(b, Ctx.board, Ctx.concept_override))
+                return self.send_json({"ok": True, "rev": b["rev"], "updated_by": b["updated_by"],
+                                       "catalog_mtime": mtime(cat),
+                                       "thumbs_sig": "%d:%d" % (len(th), max(th.values()) if th else 0),
+                                       "concept_sig": "%d:%d" % (len(ci), max([x["v"] for x in ci.values()] or [0]))})
+            if p == "/api/board":
+                return self.send_json({"ok": True, "board": bl.load_board(Ctx.board)})
+            if p == "/api/catalog":
+                cat = catalog_file()
+                c, err = bl.load_catalog(cat)
+                return self.send_json({"ok": c is not None, "error": err, "path": cat,
+                                       "mtime": mtime(cat), "catalog": c})
+            if p == "/api/thumbs":
+                return self.send_json({"ok": True, "thumbs": thumbs_index()})
+            if p == "/api/concepts":
+                root = concept_dir()
+                return self.send_json({"ok": True, "root": root, "concepts": bl.concept_index(root)})
+            if p.startswith("/art/"):  # 원화 폴더(읽기만): 그림 파일만
+                root = concept_dir()
+                full = os.path.normpath(os.path.join(root, urllib.parse.unquote(p[len("/art/"):])))
+                if not inside(full, root) or not full.lower().endswith(bl.IMAGE_EXT):
+                    return self.send_json({"ok": False}, 404)
+                return self.send_file(full, cache="max-age=60")
+            if p.startswith("/thumbs/"):
+                name = os.path.basename(urllib.parse.unquote(p[len("/thumbs/"):]))
+                if not name.lower().endswith(".png"):
+                    return self.send_json({"ok": False}, 404)
+                return self.send_file(os.path.join(Ctx.thumbs, name), "image/png", "max-age=60")
+            if p == "/api/file":  # 원화 미리보기: Horango 폴더나 원화 폴더 안의 그림만
+                croot = concept_dir()
+                full = bl.find_art((q.get("p") or [""])[0], Ctx.project_root, croot)
+                if (not full or not (inside(full, Ctx.project_root) or inside(full, croot))
+                        or not full.lower().endswith(bl.IMAGE_EXT)):
+                    return self.send_json({"ok": False, "error": "Horango 폴더나 원화 폴더 안의 그림 파일만 볼 수 있어요"}, 403)
+                return self.send_file(full)
+            return self.send_json({"ok": False, "error": "없는 주소"}, 404)
+        except Exception as e:  # noqa
+            log("GET %s 오류: %s" % (p, traceback.format_exc()))
+            return self.send_json({"ok": False, "error": str(e)}, 500)
+
+    # ---- PUT /api/board  {base_rev, board} ----
+    def do_PUT(self):
+        Ctx.last_hit = time.time()
+        if not self._local_only():
+            return
+        if urllib.parse.urlparse(self.path).path != "/api/board":
+            return self.send_json({"ok": False, "error": "없는 주소"}, 404)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > 8 * 1024 * 1024:
+                return self.send_json({"ok": False, "error": "크기"}, 400)
+            req = json.loads(self.rfile.read(n).decode("utf-8"))
+            if not isinstance(req, dict) or not isinstance(req.get("board"), dict) or "base_rev" not in req:
+                return self.send_json({"ok": False, "error": "base_rev 와 board 가 필요해요"}, 400)
+            saved = bl.write_board(Ctx.board, req["board"], "page", base_rev=int(req["base_rev"]))
+            return self.send_json({"ok": True, "rev": saved["rev"], "board": saved})
+        except bl.Conflict as c:
+            return self.send_json({"ok": False, "error": "conflict", "rev": c.current["rev"], "board": c.current}, 409)
+        except Exception as e:  # noqa
+            log("PUT 오류: %s" % traceback.format_exc())
+            return self.send_json({"ok": False, "error": str(e)}, 500)
+
+    def do_POST(self):
+        return self.do_PUT()
+
+
+class Server(ThreadingHTTPServer):
+    allow_reuse_address = False  # 윈도우에서 True 면 같은 포트를 두 번 잡을 수 있음
+    daemon_threads = True
+
+    def server_bind(self):
+        if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
+
+def ping(port):
+    """'ours' / 'foreign' / 'free'"""
+    try:
+        with urllib.request.urlopen("http://127.0.0.1:%d/api/ping" % port, timeout=1.5) as r:
+            data = json.loads(r.read().decode("utf-8"))
+            return "ours" if data.get("app") == bl.APP_ID else "foreign"
+    except urllib.error.HTTPError:
+        return "foreign"
+    except (urllib.error.URLError, OSError, ValueError):
+        pass
+    s = socket.socket()
+    s.settimeout(0.5)
+    try:
+        return "foreign" if s.connect_ex(("127.0.0.1", port)) == 0 else "free"
+    finally:
+        s.close()
+
+
+def idle_watch(httpd):
+    while True:
+        time.sleep(min(20, max(1, IDLE_SEC / 3)))
+        if time.time() - Ctx.last_hit > IDLE_SEC:
+            log("%d초 동안 요청이 없어 종료" % IDLE_SEC)
+            httpd.shutdown()
+            return
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Horango 에셋 보드 서버")
+    ap.add_argument("--port", type=int, default=bl.PORT)
+    ap.add_argument("--board", default=bl.DEFAULT_BOARD)
+    ap.add_argument("--catalog", default=None, help="모델 목록 파일(기본: board.json 의 catalog)")
+    ap.add_argument("--thumbs", default=None)
+    ap.add_argument("--concepts", default=None, help="원화 폴더(기본: board.json 의 concept_dir)")
+    ap.add_argument("--open", action="store_true", help="브라우저로 열기")
+    a = ap.parse_args()
+
+    Ctx.board = bl.resolve(os.getcwd(), a.board)
+    Ctx.catalog_override = bl.resolve(os.getcwd(), a.catalog) if a.catalog else None
+    if a.thumbs:
+        Ctx.thumbs = bl.resolve(os.getcwd(), a.thumbs)
+    if a.concepts:
+        Ctx.concept_override = bl.resolve(os.getcwd(), a.concepts)
+    Ctx.log_path = os.path.join(os.path.dirname(Ctx.board), "server.log")
+    url = "http://127.0.0.1:%d/" % a.port
+
+    state = ping(a.port)
+    if state == "ours":
+        log("이미 떠 있음 → 브라우저만 엶")
+        if a.open:
+            webbrowser.open(url)
+        return 0
+    if state == "foreign":
+        msg = ("포트 %d 을(를) 다른 프로그램이 쓰고 있어서 에셋 보드를 열 수 없어요.\n"
+               "그 프로그램을 끄거나, server.py 의 --port 로 다른 번호를 주세요." % a.port)
+        log(msg)
+        message_box(msg)
+        return 2
+    try:
+        httpd = Server(("127.0.0.1", a.port), Handler)
+    except OSError as e:
+        msg = "포트 %d 을(를) 열지 못했어요: %s" % (a.port, e)
+        log(msg)
+        message_box(msg)
+        return 2
+    if not os.path.exists(Ctx.board):
+        bl.atomic_write_json(Ctx.board, bl.empty_board())
+    log("시작 %s (board=%s)" % (url, Ctx.board))
+    threading.Thread(target=idle_watch, args=(httpd,), daemon=True).start()
+    if a.open:
+        threading.Timer(0.3, lambda: webbrowser.open(url)).start()
+    try:
+        httpd.serve_forever(poll_interval=0.5)
+    finally:
+        httpd.server_close()
+    return 0
+
+
+if __name__ == "__main__":
+    if sys.stdout is None:  # pythonw 는 stdout 이 없다
+        sys.stdout = sys.stderr = open(os.devnull, "w")
+    sys.exit(main())

@@ -1,8 +1,8 @@
 using System.Collections.Generic;
 using NUnit.Framework;
-using Primal.Core;
+using Horango.Core;
 
-namespace Primal.Tests
+namespace Horango.Tests
 {
     public class IslandTests
     {

@@ -2,16 +2,16 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using Primal.Core;
-using Primal.UI;
-using Primal.World;
+using Horango.Core;
+using Horango.UI;
+using Horango.World;
 using UnityEngine;
 
-namespace Primal
+namespace Horango
 {
     /// <summary>
     /// 자동 시연: 실제 게임 화면·입력 경로로 한 바퀴(채집 → 제작 → 건축 → 사냥 → 장비 → 저장)를 돌며 사진을 찍고 점검 결과를 남긴다.
-    ///   PrimalIsle.exe -demo [폴더]  또는  PlayMode 테스트(DemoPlayTest)에서 사용.
+    ///   Horango.exe -demo [폴더]  또는  PlayMode 테스트(DemoPlayTest)에서 사용.
     /// 시간을 아끼려고 먼 거리는 순간이동, 반복 채집 일부는 재료를 바로 넣는다(“보충”으로 기록).
     /// </summary>
     public sealed class DemoDirector : MonoBehaviour

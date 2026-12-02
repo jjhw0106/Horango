@@ -1,12 +1,12 @@
 using System.Collections.Generic;
 using System.Linq;
-using Primal.Core;
+using Horango.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
-namespace Primal.UI
+namespace Horango.UI
 {
     /// <summary>
     /// 화면 UI 전부: 체력·능력치, 안내 문구, 알림, 떠오르는 숫자, 공룡 체력 막대, 가방·제작·상자 창, 건축 막대, 쓰러짐 화면.

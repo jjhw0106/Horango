@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
-namespace Primal.Input
+namespace Horango.Input
 {
     /// <summary>키보드·마우스·게임패드 입력을 게임 동작 이름으로 읽는다. 자동 시연(Demo)이 대신 눌러 줄 수도 있다.</summary>
     public sealed class InputReader

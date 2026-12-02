@@ -1,7 +1,7 @@
-using Primal.Core;
+using Horango.Core;
 using UnityEngine;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>
     /// 사람 캐릭터(KayKit 모델, 동작 76개) 화면. 반복 동작(서기·달리기)과 한 번 동작(베기·줍기)을 섞어 튼다.
@@ -9,16 +9,17 @@ namespace Primal.World
     /// </summary>
     public sealed class CharacterView : MonoBehaviour
     {
-        public const float Height = 1.9f;
+        /// <summary>주인공 모델 (모델 목록 id). 키 1.9m 등 크기는 model_catalog.json.</summary>
+        public const string PlayerModel = "characters.barbarian";
         Animation anim;
         string loop;
         float oneShotUntil;
 
         public Animation Animation => anim;
 
-        public static CharacterView Create(Transform parent, Vector3 pos, float yaw, string model = "chars/Barbarian")
+        public static CharacterView Create(Transform parent, Vector3 pos, float yaw, string model = PlayerModel)
         {
-            var holder = Models.Place(model, parent, pos, yaw, height: Height, pose: "Idle");
+            var holder = Models.Place(model, parent, pos, yaw, pose: "Idle");
             if (holder == null) holder = new GameObject("Character (모델 없음)");
             var view = holder.AddComponent<CharacterView>();
             view.Init();

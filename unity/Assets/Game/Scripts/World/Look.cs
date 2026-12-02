@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>
     /// 화면 분위기: 해(그림자), 주변광, 안개, 후처리(색 보정·톤 매핑·빛 번짐·가장자리 어둡게).

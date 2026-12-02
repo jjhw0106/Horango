@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace Primal.Core
+namespace Horango.Core
 {
     /// <summary>
     /// 게임 데이터 표 (아이템·캘 것·짐승·건물·레시피). 원본은 Resources/Data/game_data.json —

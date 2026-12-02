@@ -97,7 +97,7 @@ def main():
     assets = [concept(*c) for c in CONCEPTS] + [icon(*i) for i in ICONS] + [ui(*u) for u in UI]
     assets = [old[a["id"]] if old.get(a["id"], {}).get("status") == "done" else a for a in assets]
     manifest = {
-        "project": "PrimalIsle",
+        "project": "Horango",
         "style_brief": "style_brief.md",
         "output_root": "final",
         "raw_root": "_raw",

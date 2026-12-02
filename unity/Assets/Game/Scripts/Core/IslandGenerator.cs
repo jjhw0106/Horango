@@ -1,6 +1,6 @@
 using System;
 
-namespace Primal.Core
+namespace Horango.Core
 {
     /// <summary>
     /// 시드 하나로 섬 전체(칸 지도·나무·바위·짐승 자리)를 만든다. 같은 시드면 항상 같은 섬.

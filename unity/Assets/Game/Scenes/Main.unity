@@ -147,7 +147,7 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 81cc1226779456a4796b77778275ad19, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Primal.Runtime::Primal.GameApp
+  m_EditorClassIdentifier: Horango.Runtime::Horango.GameApp
   Seed: 20261201
 --- !u!4 &1902685414
 Transform:

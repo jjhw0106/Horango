@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>쿼터뷰 카메라. 북쪽(+Z)을 보고 비스듬히 내려다보며 대상을 부드럽게 따라간다.</summary>
     public sealed class CameraRig : MonoBehaviour

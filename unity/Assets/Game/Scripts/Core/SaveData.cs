@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Newtonsoft.Json;
 
-namespace Primal.Core
+namespace Horango.Core
 {
     /// <summary>저장 파일 내용. 섬 자체는 시드로 다시 만들고, 바뀐 것(가방·건물·캔 자리·쓰러진 짐승)만 담는다.</summary>
     public sealed class SaveData

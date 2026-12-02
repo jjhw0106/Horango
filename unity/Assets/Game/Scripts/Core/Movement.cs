@@ -1,6 +1,6 @@
 using System;
 
-namespace Primal.Core
+namespace Horango.Core
 {
     /// <summary>
     /// 칸 지도 위 이동. 물리 엔진 없이 몸통(정사각형 반폭 radius)이 막힌 칸에 닿지 않게 움직인다.

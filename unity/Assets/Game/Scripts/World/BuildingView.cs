@@ -1,9 +1,9 @@
 using System.Collections.Generic;
-using Primal.Core;
+using Horango.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>
     /// 지은 건물을 세운다 (모닥불·작업대·보관 상자·울타리·돌 화로·뼈 모루). 상태 변화(짓기·철거)를 받아 따라간다.
@@ -52,12 +52,13 @@ namespace Primal.World
             {
                 case "campfire": return Campfire.Create(parent, pos).gameObject;
                 case "stone_forge": return Campfire.Create(parent, pos, forge: true).gameObject;
-                case "workbench": return Wooden(Models.Place("build/workbench", parent, pos, yaw, width: 1.15f));
-                case "storage_chest": return Wooden(Models.Place("build/chest", parent, pos, yaw, width: 0.85f));
-                case "wood_wall": return Wooden(Models.Place("build/fence-fortified", parent, pos, yaw, width: 1.02f));
+                // 모델·크기는 model_catalog.json (건물 id → 모델 목록 id)
+                case "workbench": return Wooden(Models.Place("buildings.workbench", parent, pos, yaw));
+                case "storage_chest": return Wooden(Models.Place("buildings.chest", parent, pos, yaw));
+                case "wood_wall": return Wooden(Models.Place("buildings.fence_fortified", parent, pos, yaw));
                 case "bone_anvil":
                 {
-                    var go = Models.Place("build/workbench-anvil", parent, pos, yaw, width: 1.1f);
+                    var go = Models.Place("buildings.workbench_anvil", parent, pos, yaw);
                     if (go != null) Tint(go, new Color(0.95f, 0.9f, 0.8f));
                     return go;
                 }

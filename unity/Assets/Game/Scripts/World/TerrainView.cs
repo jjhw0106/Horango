@@ -1,8 +1,8 @@
-using Primal.Core;
+using Horango.Core;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>
     /// 섬 지형을 그린다: 높낮이가 있는 메시 + 지역별로 자연스럽게 섞인 색 텍스처 + 바다.

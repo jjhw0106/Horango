@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace Primal.Core
+namespace Horango.Core
 {
     /// <summary>
     /// 게임 판정용 칸 지도 (1칸 = 1m). 바닥 종류·높이는 IslandField에서 칸 가운데를 재서 채우고,

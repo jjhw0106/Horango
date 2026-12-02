@@ -1,35 +1,83 @@
 using System.Collections.Generic;
+using Horango.Core;
 using UnityEngine;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>
-    /// Resources/Models 아래의 3D 모델(외부 CC0 에셋)을 세운다.
-    /// 에셋마다 크기 단위·원점이 달라서, 세울 때 실제 크기를 재서 원하는 크기에 맞추고 바닥에 붙인다.
+    /// Resources/Models 아래의 3D 모델(외부 CC0 에셋)을 세운다. 모델은 언제나 <b>모델 목록 id</b>로 부른다
+    /// (<c>Resources/Data/model_catalog.json</c>, 예: "creatures.velociraptor"). 파일 경로·크기는 목록에만 적는다.
+    /// 에셋마다 크기 단위·원점이 달라서, 세울 때 실제 크기를 재서 목록의 크기(size_m)에 맞추고 바닥에 붙인다.
     /// </summary>
     public static class Models
     {
+        public const string CatalogResource = "Data/model_catalog";
+        /// <summary>굽은 나무·덤불 잎을 초록으로 칠할 때 쓰는 흰 바탕 잎 텍스처 (모델이 아니라 목록에 없음).</summary>
+        public const string LeafGreyTexture = "Models/environment/textures/Leaves_TwistedTree";
+
+        static ModelCatalog catalog;
         static readonly Dictionary<string, GameObject> cache = new Dictionary<string, GameObject>();
         static readonly Dictionary<string, (Vector3 center, Vector3 size, float minY)> boundsCache = new Dictionary<string, (Vector3, Vector3, float)>();
+        static readonly HashSet<string> warned = new HashSet<string>();
 
-        public static GameObject Load(string path)
+        /// <summary>모델 목록 (처음 부를 때 한 번 읽음).</summary>
+        public static ModelCatalog Catalog
+        {
+            get
+            {
+                if (catalog != null) return catalog;
+                var json = Resources.Load<TextAsset>(CatalogResource);
+                if (json == null) Debug.LogError($"[horango] 모델 목록 없음: Resources/{CatalogResource}.json");
+                catalog = json != null ? ModelCatalog.Parse(json.text) : ModelCatalog.Parse("{}");
+                return catalog;
+            }
+        }
+
+        /// <summary>목록·모델 캐시를 비운다 (에디터 도구가 목록이나 파일을 바꾼 뒤 다시 읽을 때).</summary>
+        public static void Reload()
+        {
+            catalog = null;
+            cache.Clear();
+            boundsCache.Clear();
+            warned.Clear();
+        }
+
+        /// <summary>목록 항목. 없는 id면 경고 한 번 + null.</summary>
+        public static ModelEntry Entry(string id)
+        {
+            var e = Catalog.Get(id);
+            if (e == null && warned.Add(id ?? "")) Debug.LogWarning($"[horango] 모델 목록에 없는 id: {id}");
+            return e;
+        }
+
+        /// <summary>id 모델의 원본(프리팹). 없으면 null.</summary>
+        public static GameObject Load(string id)
+        {
+            var e = Entry(id);
+            return e == null ? null : LoadPath(e.Path);
+        }
+
+        static GameObject LoadPath(string path)
         {
             if (cache.TryGetValue(path, out var prefab)) return prefab;
             prefab = Resources.Load<GameObject>("Models/" + path);
-            if (prefab == null) Debug.LogWarning($"[primal] 모델 없음: Models/{path}");
+            if (prefab == null) Debug.LogWarning($"[horango] 모델 파일 없음: Models/{path}");
             cache[path] = prefab;
             return prefab;
         }
 
         /// <summary>
-        /// 모델을 pos(바닥 가운데)에 세운다. width &gt; 0 이면 가로(가장 긴 수평 변)를, height &gt; 0 이면 키를 맞춘다.
-        /// 둘 다 0이면 원래 크기 × scale. 모델이 없으면 null.
+        /// id 모델을 pos(바닥 가운데)에 세운다. 크기 = 목록의 size_m × mul
+        /// (width = 가장 긴 수평 변, height = 키, 둘 다 없으면 원래 크기 × mul). 모델이 없으면 null.
         /// </summary>
-        public static GameObject Place(string path, Transform parent, Vector3 pos, float yaw, float width = 0, float height = 0,
-            string pose = null, float scale = 1f)
+        public static GameObject Place(string id, Transform parent, Vector3 pos, float yaw, float mul = 1f, string pose = null)
         {
-            var prefab = Load(path);
+            var e = Entry(id);
+            if (e == null) return null;
+            var prefab = LoadPath(e.Path);
             if (prefab == null) return null;
+            string path = e.Path;
+            float width = e.Width * mul, height = e.Height * mul;
 
             var holder = new GameObject(prefab.name);
             holder.transform.SetParent(parent, false);
@@ -37,7 +85,7 @@ namespace Primal.World
             model.name = prefab.name;
             model.transform.localPosition = Vector3.zero;
 
-            FixMaterials(model, path);
+            FixMaterials(model, e.Category);
             if (pose != null) Pose(model, pose);
 
             // 뼈대 없는 모델은 크기를 한 번만 재서 기억 (수천 개를 흩뿌릴 때 빠르게)
@@ -46,13 +94,13 @@ namespace Primal.World
             if (!skinned && boundsCache.TryGetValue(path, out var cached)) (center, size, minY) = cached;
             else
             {
-                if (!TryBounds(model, out var b)) { holder.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); return holder; }
+                if (!MeasureBounds(model, out var b)) { holder.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0)); return holder; }
                 center = b.center - holder.transform.position;
                 size = b.size;
                 minY = b.min.y - holder.transform.position.y;
                 if (!skinned) boundsCache[path] = (center, size, minY);
             }
-            float k = scale;
+            float k = mul;
             if (width > 0) k = width / Mathf.Max(1e-5f, Mathf.Max(size.x, size.z));
             else if (height > 0) k = height / Mathf.Max(1e-5f, size.y);
             model.transform.localScale *= k;
@@ -62,7 +110,8 @@ namespace Primal.World
             return holder;
         }
 
-        static bool TryBounds(GameObject go, out Bounds bounds)
+        /// <summary>보이는 범위(월드 좌표). 뼈대 있는 모델은 지금 자세의 꼭짓점으로 잰다. 그릴 것이 없으면 false.</summary>
+        public static bool MeasureBounds(GameObject go, out Bounds bounds)
         {
             bounds = default;
             bool any = false;
@@ -96,11 +145,12 @@ namespace Primal.World
         /// <summary>
         /// 에셋 묶음마다 다른 재질 문제를 맞춘다 (원본 에셋은 건드리지 않고 복사본에).
         ///   공통: glTF 기본값이 금속이면 검게 나와서 금속 끄기, 반들거림 낮추기
-        ///   dinos: 회색에 가까운 색을 섬 분위기에 맞게 채도·밝기 올리기
+        ///   environment: 굽은 나무·덤불의 빨간 단풍 잎을 초록으로
+        ///   creatures: 회색에 가까운 색을 섬 분위기에 맞게 채도·밝기 올리기
         /// </summary>
-        static void FixMaterials(GameObject model, string path)
+        static void FixMaterials(GameObject model, string category)
         {
-            string kit = path.Substring(0, path.IndexOf('/'));
+            string kit = category ?? "";
             foreach (var r in model.GetComponentsInChildren<Renderer>())
             {
                 var mats = r.sharedMaterials;
@@ -115,16 +165,16 @@ namespace Primal.World
                         if (m.HasProperty("roughnessFactor")) m.SetFloat("roughnessFactor", 0.92f);
                         if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0.08f);
                         // 꼬인 나무·덤불 잎은 원래 빨간 단풍색 — 흰 바탕 텍스처로 바꿔 짙은 초록으로 칠한다
-                        if (kit == "nature" && src.name.Contains("TwistedTree") && src.name.Contains("Leaves"))
+                        if (kit == "environment" && src.name.Contains("TwistedTree") && src.name.Contains("Leaves"))
                         {
-                            leafGrey ??= Resources.Load<Texture2D>("Models/nature/Leaves_TwistedTree");
+                            leafGrey ??= Resources.Load<Texture2D>(LeafGreyTexture);
                             foreach (var t in new[] { "baseColorTexture", "_BaseMap", "_MainTex" })
                                 if (m.HasProperty(t) && leafGrey != null) m.SetTexture(t, leafGrey);
                             var green = new Color(0.36f, 0.55f, 0.24f);
                             foreach (var c in new[] { "baseColorFactor", "_BaseColor", "_Color" })
                                 if (m.HasProperty(c)) m.SetColor(c, green);
                         }
-                        if (kit == "dinos" && m.HasProperty("baseColorFactor"))
+                        if (kit == "creatures" && m.HasProperty("baseColorFactor"))
                         {
                             var dc = m.GetColor("baseColorFactor");
                             Color.RGBToHSV(dc, out float dh, out float ds, out float dv);
@@ -146,9 +196,9 @@ namespace Primal.World
         public static void Pose(GameObject go, string keyword)
         {
             var anim = go.GetComponentInChildren<Animation>();
-            if (anim == null) { Debug.LogWarning("[primal] Animation 없음: " + go.name); return; }
+            if (anim == null) { Debug.LogWarning("[horango] Animation 없음: " + go.name); return; }
             var clip = FindClip(anim, keyword);
-            if (clip == null) { Debug.LogWarning($"[primal] '{keyword}' 애니메이션 없음: {go.name}"); return; }
+            if (clip == null) { Debug.LogWarning($"[horango] '{keyword}' 애니메이션 없음: {go.name}"); return; }
             clip.SampleAnimation(anim.gameObject, 0f);
         }
 

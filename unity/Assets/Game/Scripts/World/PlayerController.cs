@@ -1,11 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
-using Primal.Core;
-using Primal.Input;
-using Primal.UI;
+using Horango.Core;
+using Horango.Input;
+using Horango.UI;
 using UnityEngine;
 
-namespace Primal.World
+namespace Horango.World
 {
     /// <summary>
     /// 내 캐릭터: 이동, 캐기(E), 공격(Space·왼쪽 클릭), 상자 열기, 건축 모드(B), 쓰러짐·부활.
