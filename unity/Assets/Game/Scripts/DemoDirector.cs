@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Horango.Core;
+using Horango.Input;
 using Horango.UI;
 using Horango.World;
 using UnityEngine;
@@ -107,7 +108,7 @@ namespace Horango
             yield return PlaceWithBuildMode("wood_wall");
 
             // 6) 돌창 들고 파라사우롤로푸스 사냥
-            Check(S.Equip("stone_spear").Ok, "돌창 장착");
+            Check(S.Gear.Equip("stone_spear").Ok, "돌창 장착");
             var para = S.Creatures.First(c => c.Def.Species == "Parasaurolophus" && !c.Dead);
             yield return Hunt(para, "08_hunt_para");
             Check(para.Dead, "파라사우롤로푸스 사냥");
@@ -117,7 +118,7 @@ namespace Horango
             TopUp(("hide", 8), ("fiber", 6));
             yield return GoToCamp(new Vec2(3f, -1f));
             Check(Craft("hide_armor") && Craft("hide_helmet"), "가죽옷·가죽 두건 제작");
-            Check(S.Equip("hide_armor").Ok && S.Equip("hide_helmet").Ok, $"방어구 장착 → 방어 {S.Armor}");
+            Check(S.Gear.Equip("hide_armor").Ok && S.Gear.Equip("hide_helmet").Ok, $"방어구 장착 → 방어 {S.Gear.Armor}");
             yield return GoToCamp(new Vec2(1.3f, -1.2f));
             Check(Craft("meat_cooked"), "모닥불에서 고기 굽기");
             app.Hud.ShowInventory(true);
@@ -136,8 +137,8 @@ namespace Horango
             TopUp(("bone", 4), ("raptor_fang", 2), ("fiber", 2));
             yield return GoToCamp(new Vec2(3f, -1f));
             Check(Craft("bone_spear"), "뼈창 제작 (랩터 이빨)");
-            int before = S.AttackDamage;
-            Check(S.Equip("bone_spear").Ok && S.AttackDamage > before, $"뼈창 장착 → 공격 {before} → {S.AttackDamage}");
+            int before = S.Gear.AttackDamage;
+            Check(S.Gear.Equip("bone_spear").Ok && S.Gear.AttackDamage > before, $"뼈창 장착 → 공격 {before} → {S.Gear.AttackDamage}");
             yield return Wait(0.6f);
             yield return Shot("11_upgraded", 9f, 38f);
 
@@ -175,7 +176,7 @@ namespace Horango
         bool Craft(string id)
         {
             var r = S.Data.Recipes.First(x => x.Out == id);
-            var res = S.Craft(r);
+            var res = S.Crafting.Craft(r);
             if (!res.Ok) Debug.Log($"[demo] {id} 제작 실패: {res.Message}");
             return res.Ok;
         }
@@ -208,17 +209,17 @@ namespace Horango
                 if (Time.time - lastProgress > 1.5f)
                 {
                     // 막힘: 옆으로 비켜 가기
-                    app.Input.FakeMove = new Vector2(-to.Z / d, to.X / d);
+                    app.Input.Scripted.MoveOverride = new Vector2(-to.Z / d, to.X / d);
                     yield return Wait(0.35f);
                     lastProgress = Time.time;
                     continue;
                 }
-                app.Input.FakeMove = new Vector2(to.X / d, to.Z / d);
+                app.Input.Scripted.MoveOverride = new Vector2(to.X / d, to.Z / d);
                 yield return null;
             }
-            app.Input.FakeMove = Vector2.zero;
+            app.Input.Scripted.MoveOverride = Vector2.zero;
             yield return null;
-            app.Input.FakeMove = null;
+            app.Input.Scripted.MoveOverride = null;
         }
 
         IEnumerator GoToCamp(Vec2? offset = null)
@@ -235,10 +236,10 @@ namespace Horango
             var dir = new Vector2(Mathf.Sin(yawDeg * Mathf.Deg2Rad), Mathf.Cos(yawDeg * Mathf.Deg2Rad));
             for (int i = 0; i < 30 && Mathf.Abs(Mathf.DeltaAngle(app.Player.Yaw, yawDeg)) > 3f; i++)
             {
-                app.Input.FakeMove = dir * 0.16f; // 거의 제자리에서 몸만 돌림
+                app.Input.Scripted.MoveOverride = dir * 0.16f; // 거의 제자리에서 몸만 돌림
                 yield return null;
             }
-            app.Input.FakeMove = null;
+            app.Input.Scripted.MoveOverride = null;
             yield return null;
         }
 
@@ -247,22 +248,22 @@ namespace Horango
             int count = 0, lastHp = node.Hp;
             bool shot = false;
             float end = Time.time + 25f;
-            app.Input.FakeInteract = true;
+            app.Input.Scripted.Hold(GameAction.Interact, true);
             while (!node.Depleted && Time.time < end)
             {
                 if (node.Hp != lastHp) { count++; lastHp = node.Hp; }
                 if (!shot && shotName != null && app.Player.GetComponent<CharacterView>().Busy && Time.time > end - 24f)
                 {
                     shot = true;
-                    app.Input.FakeInteract = false;
+                    app.Input.Scripted.Hold(GameAction.Interact, false);
                     yield return Wait(0.25f);
                     yield return Shot(shotName, 9f, 40f);
-                    app.Input.FakeInteract = true;
+                    app.Input.Scripted.Hold(GameAction.Interact, true);
                 }
                 yield return null;
             }
             if (node.Depleted) count++;
-            app.Input.FakeInteract = false;
+            app.Input.Scripted.Hold(GameAction.Interact, false);
             swings?.Invoke(count);
             yield return Wait(0.5f);
         }
@@ -274,10 +275,10 @@ namespace Horango
             yield return null;
             yield return Wait(0.3f);
             if (shotName != null) yield return Shot(shotName, 12f, 48f);
-            app.Input.FakeAttack = true;
+            app.Input.Scripted.Hold(GameAction.Attack, true);
             yield return null;
             yield return null;
-            app.Input.FakeAttack = false;
+            app.Input.Scripted.Hold(GameAction.Attack, false);
             yield return Wait(0.6f);
             app.Player.ExitBuild();
         }
@@ -295,25 +296,25 @@ namespace Horango
                 float d = to.Length;
                 if (d > view.Radius + 1.6f)
                 {
-                    app.Input.FakeAttack = false;
-                    app.Input.FakeMove = new Vector2(to.X / d, to.Z / d);
+                    app.Input.Scripted.Hold(GameAction.Attack, false);
+                    app.Input.Scripted.MoveOverride = new Vector2(to.X / d, to.Z / d);
                 }
                 else
                 {
-                    app.Input.FakeMove = null;
-                    app.Input.FakeAttack = true;
+                    app.Input.Scripted.MoveOverride = null;
+                    app.Input.Scripted.Hold(GameAction.Attack, true);
                     if (!shot && target.Hp < target.Def.Hp * 0.75f)
                     {
                         shot = true;
-                        app.Input.FakeAttack = false;
+                        app.Input.Scripted.Hold(GameAction.Attack, false);
                         yield return Wait(0.2f);
                         yield return Shot(shotName, 13f, 45f);
                     }
                 }
                 yield return null;
             }
-            app.Input.FakeAttack = false;
-            app.Input.FakeMove = null;
+            app.Input.Scripted.Hold(GameAction.Attack, false);
+            app.Input.Scripted.MoveOverride = null;
             yield return Wait(1.2f);
         }
 

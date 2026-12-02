@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Horango.Core;
+using Horango.Fx;
 using UnityEngine;
 using UnityEngine.Rendering;
 
