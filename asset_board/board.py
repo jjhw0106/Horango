@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Horango 에셋 보드 — Claude 용 명령줄 (WSL python3, 표준 라이브러리만). 한 줄에 하나씩 짧게 출력한다.
+"""Horango Dev Board — Claude 용 명령줄 (WSL python3, 표준 라이브러리만). 한 줄에 하나씩 짧게 출력한다.
 
   board.py summary                         전체 숫자
   board.py list [--cat C] [--status S] [--changed] [--q 글자]
-  board.py wishes [--open]                 '바꾸고 싶은 것' 목록
+  board.py wishes [--open]                 '할 일(Todo)' 목록 (별칭: todo)
   board.py inbox                           사용자가 쓴 뒤 아직 Claude 가 답 안 한 것
-  board.py show <id>
+  board.py show <id|r1>
   board.py reply <id|u1|w1> "답"           Claude 답(빈 글자면 지움)
   board.py set <id> --status 진행 --step 원화=1 --step 아이콘=0 --art art/final/x.png
   board.py set w1 --state 반영함 --prio 낮음
-  board.py add-wish "글" [--asset id] [--prio 높음]
+  board.py set r1 --title "제목" --summary "요약" --wish w1,w2
+  board.py add-wish "글" [--asset id] [--prio 높음]   (별칭: add-todo)
   board.py add-asset --cat creatures "익룡" [--sub 하늘]
-  board.py rm <u1|w1|빠진 id>              직접 추가한 줄·바람·목록에서 빠진 메모 지우기
+  board.py releases                        패치노트 목록 (별칭: release list)
+  board.py add-release v0.1.0 --title "제목" --change "내용" --wish w1,w2 --close-wishes
+  board.py release {list|add|show|rm} ...  패치노트 하위 명령
+  board.py rm <u1|w1|r1|빠진 id>           직접 추가한 줄·할 일·패치노트·빠진 메모 지우기
   board.py sync                            모델 목록을 다시 읽어 새로/빠짐 보고(메모는 그대로),
                                            원화 칸이 비었는데 ConceptArt/<분류>/<이름>/ 폴더가 있으면 그 경로를 채움
   공통: --board PATH  --catalog PATH  --concepts PATH(시험용)
@@ -19,6 +23,7 @@ id 는 정확히 안 써도 됨: 'trex' → creatures.trex 처럼 끝부분·이
 """
 import argparse
 import os
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -106,16 +111,19 @@ class Ctx:
         return out
 
     def find(self, key):
-        """정확한 id → 끝부분/이름 일치 순으로 찾는다. ('cat'|'custom'|'wish'|'missing', id)"""
+        """정확한 id → 끝부분/이름 일치 순으로 찾는다. ('cat'|'custom'|'wish'|'release'|'missing', id)"""
         b = self.board
         wish_ids = {w["id"] for w in b["wishes"]}
         cust_ids = {c["id"] for c in b["custom"]}
+        rel_ids = {r["id"] for r in b["releases"]}
         if key in self.models:
             return "cat", key
         if key in cust_ids:
             return "custom", key
         if key in wish_ids:
             return "wish", key
+        if key in rel_ids:
+            return "release", key
         if key in b["assets"]:
             return "missing", key
         k = key.lower()
@@ -126,6 +134,11 @@ class Ctx:
             return ("custom" if hits[0] in cust_ids else "cat"), hits[0]
         if len(hits) > 1:
             die("여러 개가 맞아요: " + ", ".join(hits[:10]))
+        vhits = [r["id"] for r in b["releases"] if (r.get("version") or "").lower() == k]
+        if len(vhits) == 1:
+            return "release", vhits[0]
+        if len(vhits) > 1:
+            die("여러 개가 맞아요: " + ", ".join(vhits[:10]))
         cand = [mid for mid in self.models if k in mid.lower()][:8]
         die("없는 id: %s%s" % (key, ("  (비슷한 것: " + ", ".join(cand) + ")") if cand else ""))
 
@@ -182,6 +195,56 @@ def wish_line(w):
     return " ".join(parts)
 
 
+def _rel_num(rid):
+    m = re.match(r"^r(\d+)$", str(rid))
+    return int(m.group(1)) if m else 0
+
+
+def _split_csv(vals):
+    out = []
+    seen = set()
+    for item in vals or []:
+        for part in re.split(r"[,\s]+", item or ""):
+            p = part.strip()
+            if p and p not in seen:
+                seen.add(p)
+                out.append(p)
+    return out
+
+
+def _resolve_asset_id(c, key):
+    k = key.strip()
+    if not k:
+        return ""
+    if k in c.models or any(x["id"] == k for x in c.board["custom"]):
+        return k
+    kl = k.lower()
+    hits = [mid for mid, m in c.models.items()
+            if mid.lower().split(".")[-1] == kl or (m.get("name_ko") or "") == k or mid.lower().endswith("." + kl)]
+    hits += [x["id"] for x in c.board["custom"] if x["name"] == k]
+    return hits[0] if len(hits) == 1 else k
+
+
+def release_line(r):
+    ver = r.get("version") or r["id"]
+    dt = r.get("date") or "-"
+    head = "%s [%s / %s]" % (r["id"], ver, dt)
+    tail = []
+    if r.get("title"):
+        tail.append(short(r["title"], 45))
+    elif r.get("summary"):
+        tail.append(short(r["summary"], 45))
+    if r.get("changes"):
+        tail.append("변경 %d" % len(r["changes"]))
+    if r.get("wishes"):
+        tail.append("할일 " + ",".join(r["wishes"]))
+    if r.get("assets"):
+        tail.append("에셋 " + ",".join(r["assets"][:4]) + ("…" if len(r["assets"]) > 4 else ""))
+    if r.get("build"):
+        tail.append("build:" + os.path.basename(r["build"].replace("\\", "/")))
+    return head + (" " + " · ".join(tail) if tail else "")
+
+
 # ---------- 명령 ----------
 def cmd_summary(c, a):
     c.warn_catalog()
@@ -208,6 +271,12 @@ def cmd_summary(c, a):
     print("바꾸고 싶은 것 %d (%s) · 답 필요 %d · 목록에서 빠짐 %d · 새 모델 %d%s" % (
         len(b["wishes"]), " · ".join("%s %d" % (bl.WSTATE[k], v) for k, v in ws.items()), reply,
         len(c.missing_ids()), len(new), "" if b["known_ids"] else " (sync 전)"))
+    rels = b.get("releases") or []
+    if rels:
+        latest = max(rels, key=lambda r: (r.get("date") or "", _rel_num(r["id"])))
+        print("패치노트 %d (최신 %s, %s)" % (len(rels), latest.get("version") or latest["id"], latest.get("date") or "-"))
+    else:
+        print("패치노트 0")
 
 
 def cmd_list(c, a):
@@ -276,6 +345,31 @@ def cmd_show(c, a):
         if w["user_note"]:
             print("내 메모 (%s): %s" % (local_time(w["user_at"]), w["user_note"]))
         print(claude_line(w))
+        for r in b["releases"]:
+            if rid in r.get("wishes", []):
+                print("반영 배포: %s (%s, %s)" % (r["id"], r.get("version") or "-", r.get("date") or "-"))
+        return
+    if kind == "release":
+        r = next(x for x in b["releases"] if x["id"] == rid)
+        print("%s [%s / %s] 작성 %s" % (r["id"], r.get("version") or "-", r.get("date") or "-", r.get("by") or "user"))
+        if r.get("title"):
+            print("제목: " + r["title"])
+        if r.get("build"):
+            print("빌드: " + r["build"])
+        if r.get("summary"):
+            print("요약: " + r["summary"])
+        if r.get("changes"):
+            print("변경 내역:")
+            for ch_line in r["changes"]:
+                print("  - " + ch_line)
+        if r.get("wishes"):
+            w_map = {x["id"]: x for x in b["wishes"]}
+            print("연결된 할 일:")
+            for wid in r["wishes"]:
+                w_obj = w_map.get(wid)
+                print("  - %s%s" % (wid, (" · " + short(w_obj["text"], 50)) if w_obj else " (없음)"))
+        if r.get("assets"):
+            print("연결된 에셋: " + ", ".join(r["assets"]))
         return
     if kind == "custom":
         s = next(x for x in b["custom"] if x["id"] == rid)
@@ -318,6 +412,8 @@ def _target(b, kind, rid):
     """고칠 dict 를 돌려준다(카탈로그 줄은 없으면 만든다)."""
     if kind == "wish":
         return next(x for x in b["wishes"] if x["id"] == rid)
+    if kind == "release":
+        return next(x for x in b["releases"] if x["id"] == rid)
     if kind == "custom":
         return next(x for x in b["custom"] if x["id"] == rid)
     if rid not in b["assets"]:
@@ -332,6 +428,8 @@ def save(c, fn):
 
 def cmd_reply(c, a):
     kind, rid = c.find(a.id)
+    if kind == "release":
+        die("패치노트(r)에는 reply 대신 set r1 --summary … 를 쓰세요")
 
     def fn(b):
         t = _target(b, kind, rid)
@@ -344,11 +442,19 @@ def cmd_reply(c, a):
 def cmd_set(c, a):
     kind, rid = c.find(a.id)
     ch = []
-    if kind == "wish":
-        if a.status or a.step or a.art is not None or a.name or a.sub is not None or a.cat:
+    rel_only = any(x is not None for x in (a.version, a.title, a.date, a.build, a.summary)) or bool(a.change is not None or a.wish is not None)
+    wish_only = bool(a.state or a.prio or a.text is not None)
+    if kind == "release":
+        if a.status or a.step or a.art is not None or a.name or a.sub is not None or a.cat or wish_only:
+            die("패치노트(r)에는 --version --title --date --build --summary --change --wish --asset 만 돼요")
+    elif kind == "wish":
+        if rel_only or a.status or a.step or a.art is not None or a.name or a.sub is not None or a.cat:
             die("바람(w)에는 --state --prio --asset --text 만 돼요")
-    elif a.state or a.prio or a.asset is not None or a.text:
-        die("--state --prio --asset --text 는 바람(w)에만 돼요")
+    else:
+        if rel_only:
+            die("--version --title --date --build --summary --change --wish 는 패치노트(r)에만 돼요")
+        if wish_only or a.asset is not None:
+            die("--state --prio --asset --text 는 바람(w)/패치노트(r)에만 돼요")
     if (a.name or a.sub is not None or a.cat) and kind != "custom":
         die("--name --sub --cat 은 직접 추가한 줄(u)에만 돼요")
     st = pick(ALIAS_STATUS, a.status, "상태") if a.status else None
@@ -359,6 +465,33 @@ def cmd_set(c, a):
 
     def fn(b):
         t = _target(b, kind, rid)
+        if kind == "release":
+            for key in ("version", "title", "date", "build", "summary"):
+                val = getattr(a, key)
+                if val is not None:
+                    t[key] = val.strip()
+                    ch.append(key)
+            if a.change is not None:
+                new_changes = []
+                for item in a.change:
+                    new_changes.extend(bl._str_list(item, by_line=True, dedup=False))
+                t["changes"] = new_changes
+                ch.append("changes(%d)" % len(new_changes))
+            if a.wish is not None:
+                t["wishes"] = _split_csv(a.wish)
+                ch.append("wishes(%d)" % len(t["wishes"]))
+            if a.asset is not None:
+                raw_assets = _split_csv([a.asset])
+                assets = []
+                seen_a = set()
+                for x in raw_assets:
+                    rx = _resolve_asset_id(c, x)
+                    if rx and rx not in seen_a:
+                        seen_a.add(rx)
+                        assets.append(rx)
+                t["assets"] = assets
+                ch.append("assets(%d)" % len(assets))
+            return
         if st:
             t["status"] = st
             ch.append("상태=" + bl.STATUS[st])
@@ -376,8 +509,8 @@ def cmd_set(c, a):
             if val is not None:
                 t[key] = val
                 ch.append(key)
-    if not (st or steps or a.art is not None or a.prio or a.state or a.asset is not None or a.text or a.name
-            or a.sub is not None or a.cat):
+    if not (st or steps or a.art is not None or a.prio or a.state or a.asset is not None or a.text is not None or a.name
+            or a.sub is not None or a.cat or rel_only):
         die("바꿀 것이 없어요 (--status --step --art …)")
     _, rev = save(c, fn)
     print("ok rev %d %s %s" % (rev, rid, " ".join(ch)))
@@ -419,6 +552,61 @@ def cmd_add_asset(c, a):
     print("ok rev %d %s (%s, 바꿀 예정)" % (rev, uid, c.cats[cat]))
 
 
+def cmd_releases(c, a):
+    rels = sorted(c.board["releases"], key=lambda r: (r.get("date") or "", _rel_num(r["id"])), reverse=True)
+    for r in rels:
+        print(release_line(r))
+    if not rels:
+        print("(없음)")
+
+
+def cmd_add_release(c, a):
+    wishes = _split_csv(a.wish)
+    raw_assets = _split_csv(a.asset)
+    assets = []
+    seen_a = set()
+    for x in raw_assets:
+        rx = _resolve_asset_id(c, x)
+        if rx and rx not in seen_a:
+            seen_a.add(rx)
+            assets.append(rx)
+    changes = []
+    for ch_item in (a.change or []):
+        changes.extend(bl._str_list(ch_item, by_line=True, dedup=False))
+    dt = (a.date or "").strip() or bl.today()
+    closed = []
+
+    def fn(b):
+        b["seq"]["r"] += 1
+        rid = "r%d" % b["seq"]["r"]
+        b["releases"].append({
+            "id": rid,
+            "version": a.version.strip(),
+            "date": dt,
+            "build": (a.build or "").strip(),
+            "title": (a.title or "").strip(),
+            "summary": (a.summary or "").strip(),
+            "changes": changes,
+            "wishes": wishes,
+            "assets": assets,
+            "by": "claude",
+            "created": bl.now_utc(),
+        })
+        if a.close_wishes and wishes:
+            wset = set(wishes)
+            for w in b["wishes"]:
+                if w["id"] in wset and w["state"] != "done":
+                    w["state"] = "done"
+                    closed.append(w["id"])
+        return rid
+
+    rid, rev = save(c, fn)
+    msg = "ok rev %d %s (%s)" % (rev, rid, a.version.strip())
+    if closed:
+        msg += " · 반영함: " + ",".join(closed)
+    print(msg)
+
+
 def cmd_rm(c, a):
     kind, rid = c.find(a.id)
     if kind == "cat":
@@ -427,6 +615,8 @@ def cmd_rm(c, a):
     def fn(b):
         if kind == "wish":
             b["wishes"] = [w for w in b["wishes"] if w["id"] != rid]
+        elif kind == "release":
+            b["releases"] = [r for r in b["releases"] if r["id"] != rid]
         elif kind == "custom":
             b["custom"] = [x for x in b["custom"] if x["id"] != rid]
         else:
@@ -466,12 +656,24 @@ def cmd_sync(c, a):
         print("원화 칸 채움 %d: %s" % (len(filled), ", ".join(filled[:20]) + (" …" if len(filled) > 20 else "")))
 
 
+def _add_release_args(p):
+    p.add_argument("version", help="버전 (예: v0.1.0)")
+    p.add_argument("--title", default="")
+    p.add_argument("--date", default="")
+    p.add_argument("--build", default="")
+    p.add_argument("--summary", default="")
+    p.add_argument("--change", action="append", help="변경 항목 (여러 번 지정 가능)")
+    p.add_argument("--wish", action="append", help="연결할 할 일 id (쉼표/공백 구분 또는 반복)")
+    p.add_argument("--asset", action="append", help="연결할 에셋 id/이름 (쉼표 구분 또는 반복)")
+    p.add_argument("--close-wishes", action="store_true", help="연결한 할 일을 '반영함'으로 표시")
+
+
 def main(argv=None):
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--board", default=argparse.SUPPRESS)
     common.add_argument("--catalog", default=argparse.SUPPRESS)
     common.add_argument("--concepts", default=argparse.SUPPRESS)
-    ap = argparse.ArgumentParser(prog="board.py", description="Horango 에셋 보드 (Claude 용)", parents=[common])
+    ap = argparse.ArgumentParser(prog="board.py", description="Horango Dev Board (Claude 용)", parents=[common])
     sp = ap.add_subparsers(dest="cmd", required=True)
     sp.add_parser("summary", parents=[common])
     p = sp.add_parser("list", parents=[common])
@@ -479,7 +681,7 @@ def main(argv=None):
     p.add_argument("--status")
     p.add_argument("--changed", action="store_true")
     p.add_argument("--q")
-    p = sp.add_parser("wishes", parents=[common])
+    p = sp.add_parser("wishes", aliases=["todo"], parents=[common])
     p.add_argument("--open", action="store_true")
     sp.add_parser("inbox", parents=[common])
     p = sp.add_parser("show", parents=[common])
@@ -489,10 +691,13 @@ def main(argv=None):
     p.add_argument("text")
     p = sp.add_parser("set", parents=[common])
     p.add_argument("id")
-    for f in ("--status", "--art", "--prio", "--state", "--asset", "--text", "--name", "--sub", "--cat"):
+    for f in ("--status", "--art", "--prio", "--state", "--asset", "--text", "--name", "--sub", "--cat",
+              "--version", "--title", "--date", "--build", "--summary"):
         p.add_argument(f)
     p.add_argument("--step", action="append", help="원화=1 / 모델=0 …")
-    p = sp.add_parser("add-wish", parents=[common])
+    p.add_argument("--change", action="append", help="패치노트 변경 항목 교체")
+    p.add_argument("--wish", action="append", help="패치노트 연결 할 일 교체")
+    p = sp.add_parser("add-wish", aliases=["add-todo"], parents=[common])
     p.add_argument("text")
     p.add_argument("--asset")
     p.add_argument("--prio")
@@ -500,6 +705,17 @@ def main(argv=None):
     p.add_argument("name")
     p.add_argument("--cat", required=True)
     p.add_argument("--sub")
+    sp.add_parser("releases", parents=[common])
+    p = sp.add_parser("add-release", parents=[common])
+    _add_release_args(p)
+    sp_rel = sp.add_parser("release", parents=[common])
+    rsp = sp_rel.add_subparsers(dest="rcmd", required=True)
+    rsp.add_parser("list", parents=[common])
+    _add_release_args(rsp.add_parser("add", parents=[common]))
+    p_rshow = rsp.add_parser("show", parents=[common])
+    p_rshow.add_argument("id")
+    p_rrm = rsp.add_parser("rm", parents=[common])
+    p_rrm.add_argument("id")
     p = sp.add_parser("rm", parents=[common])
     p.add_argument("id")
     sp.add_parser("sync", parents=[common])
@@ -508,9 +724,14 @@ def main(argv=None):
     a.catalog = getattr(a, "catalog", None)
     a.concepts = getattr(a, "concepts", None)
     c = Ctx(a)
-    {"summary": cmd_summary, "list": cmd_list, "wishes": cmd_wishes, "inbox": cmd_inbox, "show": cmd_show,
-     "reply": cmd_reply, "set": cmd_set, "add-wish": cmd_add_wish, "add-asset": cmd_add_asset, "rm": cmd_rm,
-     "sync": cmd_sync}[a.cmd](c, a)
+    if a.cmd == "release":
+        {"list": cmd_releases, "add": cmd_add_release, "show": cmd_show, "rm": cmd_rm}[a.rcmd](c, a)
+        return
+    {"summary": cmd_summary, "list": cmd_list, "wishes": cmd_wishes, "todo": cmd_wishes,
+     "inbox": cmd_inbox, "show": cmd_show, "reply": cmd_reply, "set": cmd_set,
+     "add-wish": cmd_add_wish, "add-todo": cmd_add_wish, "add-asset": cmd_add_asset,
+     "releases": cmd_releases, "add-release": cmd_add_release,
+     "rm": cmd_rm, "sync": cmd_sync}[a.cmd](c, a)
 
 
 if __name__ == "__main__":
