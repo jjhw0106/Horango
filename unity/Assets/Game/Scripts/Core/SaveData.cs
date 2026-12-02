@@ -91,7 +91,7 @@ namespace Horango.Core
             {
                 if (data.Building(b.Type) == null) continue;
                 if (island.Map.OccupantAt(b.X, b.Z) != 0) continue; // 그 자리에 나무가 다시 자랐으면 건너뜀
-                var built = g.AddBuilding(b.Type, b.X, b.Z, b.Rot, b.Id);
+                var built = g.Construction.AddBuilding(b.Type, b.X, b.Z, b.Rot, b.Id);
                 if (built.Storage != null) Fill(built.Storage, b.Storage);
             }
             return g;
