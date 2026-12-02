@@ -24,3 +24,6 @@
 | 2026-12-02 | 프로젝트 이름 `PrimalIsle`(원시섬) → **Horango**. 폴더·제품/회사 이름·코드 네임스페이스와 어셈블리(`Horango.*`)·로그 꼬리표 `[horango]`·스킬 이름까지 모두 바꿈, 앱 ID `com.horango.game` | 사용자 지시. 제품 이름이 바뀌어 저장 파일 위치(persistentDataPath)도 바뀜 — 개발 중 저장은 새로 시작 |
 | 2026-12-02 | 가방 아이콘: 그림 주문 중단, 3D 모델 촬영 방식도 하지 않음(보류) — 지금처럼 색 칸+글자. agy 규칙(`GEMINI.md`)은 "조사 담당"으로 개정 | 사용자 결정 |
 | 2026-12-02 | **PC와 모바일을 함께 노린다** (SPEC D6 변경). 새 조작은 터치로도, UI는 손가락 크기·안전 영역, 모델·장식은 모바일 성능 기준으로 면 수를 아낀다 | 사용자 지시. 지금은 키보드·마우스·패드만, Android/iOS 빌드 모듈 미설치 |
+| 2026-12-02 | **작업은 브랜치 폴더 → PR → 사용자 머지**. main 은 직접 고치지 않음. `tools/worktree.sh new/list/done/sync`(폴더 `.claude/worktrees/<이름>`, origin/main 에서 새 브랜치, 유니티 Library는 robocopy로 복사), `tools/pr.py create/edit/list/view/comments/comment/merged`(gh 없이 GitHub REST, 토큰은 `git credential fill`로 받아 출력하지 않음), PR 본문 양식 `.github/pull_request_template.md` | 사용자 지시: "소스코드를 직접 본다는 개념보다는 무슨 작업을 했는지 확인하기 위함이니까 상세하게". PR 머지는 사용자만 |
+| 2026-12-02 | 개발 보드 `asset_board/board.json`을 git에서 뺌(.gitignore). 작업 폴더에서도 `boardlib`가 원본 폴더의 board.json을 쓰고, `worktree.sh sync`는 받기 전 `asset_board/backups/sync-board-*.json`으로 백업 → 받은 뒤 복원 | 보드는 사용자와 Claude가 같이 쓰는 살아 있는 메모라 브랜치마다 갈라지면 안 됨 |
+| 2026-12-02 | 작업 폴더의 `.git`은 WSL 경로를 가리키는 파일이라 윈도우 GCM이 못 읽음("not a git repository") → push·로그인 조회는 원본 폴더에서(`pr.py`가 알아서) | 직접 겪음. 작업 폴더에서 `git push`를 그냥 치지 말 것 |
