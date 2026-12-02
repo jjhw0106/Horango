@@ -5,7 +5,7 @@
 ## 명령 (WSL)
 ```bash
 tools/unity.sh setup      # 프로젝트 설정·재질·씬
-tools/unity.sh test       # EditMode 테스트 (규칙 15개 + 모델 목록 5개)
+tools/unity.sh test       # EditMode 테스트 (규칙 15개 + 모델 목록 5개 + Mathf 일치 1개)
 tools/unity.sh playtest   # 자동 시연: 실제 게임으로 한 바퀴 + 사진 → unity/Build/demo/
 tools/unity.sh shots      # 화면 캡처 → unity/Build/shots/
 tools/unity.sh check-models             # 3D 모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
@@ -39,8 +39,8 @@ tools/worktree.sh list                  # 작업 폴더·PR 목록
 `unity\Build\Windows\Horango.exe` 더블클릭. 조작은 SPEC.md 6-1. 저장 파일: `%USERPROFILE%\AppData\LocalLow\Horango\Horango\save.json`
 
 ## 구조
-- `unity/Assets/Game/Scripts/Core` — 규칙(순수 C#, 테스트 대상): 섬 생성, 칸 지도, 이동 …
-- `unity/Assets/Game/Scripts` — 화면·입력·UI
+- `unity/Assets/Game/Scripts/Core` — 규칙(순수 C#, 테스트 대상): 섬 생성, 칸 지도, 이동, `GameState`(데이터·알림) + `Systems/`(장비·채집·제작·건축·전투·시간·공룡 행동)
+- `unity/Assets/Game/Scripts` — 화면 `World/` · 내 캐릭터 `Player/` · 입력 `Input/`(행동 단위) · UI `UI/`(창별) · 연출 `Fx/` — 자세히는 SPEC §7
 - `unity/Assets/Game/Editor` — 설정·캡처·빌드·모델 점검
 - `unity/Assets/Game/Resources/Models` — 3D 모델 (`characters` `creatures` `environment` `buildings` `equipment` `props`), 목록은 `Resources/Data/model_catalog.json`. 모델 바꾸기·넣기 순서: [docs/model_workflow.md](docs/model_workflow.md)
 - `asset_board/` — 에셋 체크리스트 보드(`open_board.bat` 더블클릭). Claude는 `python3 asset_board/board.py summary|inbox|reply …`로 읽고 답한다. 사용법은 그 안 README

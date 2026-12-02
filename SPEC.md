@@ -71,8 +71,16 @@
 **조작**: WASD 이동 · E 캐기/상자 열기(누르고 있으면 계속) · Space/왼쪽 클릭 공격 · Tab 가방(누르면 장착·먹기) · C 제작 · B 건축(Q/E 바꾸기·R 돌리기·Space 짓기·X 철거) · F5 저장 · F9 두 번 새 게임 · Esc 닫기
 
 ## 7. 기술 구조
-- `unity/Assets/Game/Scripts/Core` — **Horango.Core** (유니티 없는 순수 C#): 섬 생성(`IslandField`·`IslandGenerator`), 칸 지도(`WorldMap`), 이동(`Movement`). 이후 아이템·레시피·전투 공식도 여기. EditMode 테스트 대상.
-- `unity/Assets/Game/Scripts` — **Horango.Runtime**: 화면(지형·장식·캐릭터·공룡·조명), 입력, UI.
+- `unity/Assets/Game/Scripts/Core` — **Horango.Core** (유니티 없는 순수 C#, EditMode 테스트 대상): 섬 생성(`IslandField`·`IslandGenerator`), 칸 지도(`WorldMap`), 이동(`Movement`), 데이터(`GameData`·`Inventory`·`SaveData`·`ModelCatalog`), 유니티 Mathf와 같은 계산(`UMath`).
+  - `GameState` — **데이터와 알림(이벤트)만**: 가방·장비·자원·건물·공룡 상태, 체력·위치·시간, `NodeChanged`·`PlayerHurt` 등.
+  - `Core/Systems/` — **규칙은 시스템별로** (`state.Gear.Equip(…)`처럼 부름): 장비·도구·능력치 `GearSystem`(Gear) · 채집 `GatheringSystem`(Gathering) · 제작 `CraftingSystem`(Crafting) · 건축 `ConstructionSystem`(Construction) · 전투·부활 `CombatSystem`(Combat) · 시간(회복·다시 나타남) `ClockSystem`(Clock) · 공룡 행동 판단(배회·도망·추격·공격 타이밍) `CreatureBrain`.
+- `unity/Assets/Game/Scripts` — **Horango.Runtime** (화면·입력·UI):
+  - `World/` 화면 — 지형·장식·건물·캐릭터·공룡(`CreatureView`는 모델·애니메이션만, 판단은 `CreatureBrain`)·카메라·조명.
+  - `Player/` 내 캐릭터 — `PlayerController`(조립·순서·쓰러짐) + 부품: 이동 `PlayerMotor`(나중 구르기·달리기) · 캐기·상자 `PlayerInteraction`(나중 작업대 E) · 공격 `PlayerCombat`(나중 원거리·Tab 타겟) · 건축 모드 `PlayerBuildMode`.
+  - `Input/` — 입력은 **행동 단위**(`GameAction`: Interact·Attack·Inventory·Craft·Build·…). 장치마다 `IInputSource`(`KeyboardMouseInput`·`GamepadInput`·자동 시연 `ScriptedInput`, 나중에 터치)를 두고 `InputReader.Held/Pressed(행동)`로 모아 읽는다 — 게임 코드는 키를 모른다. 새 행동은 `GameAction`에 더하고 장치마다 묶는다.
+  - `UI/` — `Hud`(조립·창구, 체력·안내·쓰러짐) + 창별: 가방 `InventoryPanel` · 제작 `CraftPanel` · 상자 `ChestPanel` · 건축 막대 `BuildBar` · 알림 `Toasts` · 떠오르는 숫자 `FloatingTexts` · 공룡 체력 막대 `WorldBars`. `Hud.Build()`의 만드는 순서 = 겹치는 순서.
+  - `Fx/` — 연출: 화면 흔들림 `CameraShake` · 파편 `Chips` · 톡 튀어나오기 `PopIn` · 흔들기 `Shaker`.
+  - `GameApp`(시작점·저장) · `DemoDirector`(자동 시연).
 - `unity/Assets/Game/Editor` — 설정·캡처·빌드·모델 점검 (`tools/unity.sh setup|test|playtest|shots|check-models|build-win`).
 - 칸(1m)은 판정에만 쓰고 화면은 0.5m 높이·4px/m 색으로 그려 칸이 드러나지 않게 한다.
 - 데이터(아이템·레시피·몬스터·드랍)는 M1부터 표 파일로 분리해 밸런스 조정 시 코드를 건드리지 않는다.
