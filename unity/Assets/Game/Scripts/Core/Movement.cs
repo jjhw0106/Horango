@@ -25,6 +25,10 @@ namespace Horango.Core
             return new Vec2(nx, nz);
         }
 
+        /// <summary>칸 (cx, cz)가 p를 중심으로 한 반폭 r 정사각형 몸통과 겹치나.</summary>
+        public static bool CellTouchesBox(int cx, int cz, Vec2 p, float r) =>
+            p.X + r > cx && p.X - r < cx + 1 && p.Z + r > cz && p.Z - r < cz + 1;
+
         /// <summary>입력을 길이 1 이하로 (대각선이 더 빠르지 않게), 작은 흔들림은 0.</summary>
         public static Vec2 NormalizeInput(float x, float z)
         {

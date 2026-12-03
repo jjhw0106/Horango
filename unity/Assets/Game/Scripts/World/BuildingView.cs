@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Horango.Core;
+using Horango.Fx;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -122,47 +123,6 @@ namespace Horango.World
                 mpb.SetColor("_BaseColor", c);
                 r.SetPropertyBlock(mpb);
             }
-        }
-    }
-
-    /// <summary>새로 지은 건물이 톡 튀어나오는 연출.</summary>
-    public sealed class PopIn : MonoBehaviour
-    {
-        float t;
-        Vector3 full;
-        void Start() { full = transform.localScale; transform.localScale = full * 0.2f; }
-        void Update()
-        {
-            t += Time.deltaTime * 5f;
-            float k = t < 1 ? 1f + Mathf.Sin(t * Mathf.PI) * 0.15f : 1f;
-            transform.localScale = full * Mathf.Lerp(0.2f, 1f, Mathf.Clamp01(t)) * k;
-            if (t >= 1.2f) { transform.localScale = full; Destroy(this); }
-        }
-    }
-
-    /// <summary>맞은 물체가 잠깐 흔들린다 (나무·바위·공룡).</summary>
-    public sealed class Shaker : MonoBehaviour
-    {
-        float until, strength;
-        Quaternion baseRot;
-        bool active;
-
-        public static void Shake(GameObject go, float strength = 6f, float time = 0.25f)
-        {
-            if (go == null) return;
-            var s = go.GetComponent<Shaker>() ?? go.AddComponent<Shaker>();
-            if (!s.active) s.baseRot = go.transform.localRotation;
-            s.active = true;
-            s.until = Time.time + time;
-            s.strength = strength;
-        }
-
-        void Update()
-        {
-            if (!active) return;
-            if (Time.time >= until) { transform.localRotation = baseRot; active = false; return; }
-            float k = (until - Time.time) * 4f;
-            transform.localRotation = baseRot * Quaternion.Euler(Mathf.Sin(Time.time * 60f) * strength * k, 0, Mathf.Cos(Time.time * 50f) * strength * k);
         }
     }
 }

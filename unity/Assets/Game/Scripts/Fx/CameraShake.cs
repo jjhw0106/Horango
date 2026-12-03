@@ -1,0 +1,11 @@
+using UnityEngine;
+
+namespace Horango.Fx
+{
+    /// <summary>카메라 살짝 흔들기 (맞을 때·잡을 때). 세기는 GameApp이 매 프레임 줄여 가며 카메라에 더한다.</summary>
+    public static class CameraShake
+    {
+        public static float Amount;
+        public static void Kick(float amount) => Amount = Mathf.Max(Amount, amount);
+    }
+}

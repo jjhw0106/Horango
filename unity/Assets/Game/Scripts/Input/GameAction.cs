@@ -1,0 +1,34 @@
+namespace Horango.Input
+{
+    /// <summary>
+    /// 게임 행동 이름. 키보드·마우스·게임패드(나중에 터치 화면 버튼도)가 모두 이 이름으로 들어온다 —
+    /// 게임 코드는 어떤 키인지 모르고 행동만 묻는다. 새 행동(구르기·타겟 등)은 여기에 더하고 장치마다 묶는다.
+    /// </summary>
+    public enum GameAction
+    {
+        /// <summary>캐기(누르고 있으면 계속)·상자 열기 — E · 패드 서쪽 버튼</summary>
+        Interact,
+        /// <summary>공격, 건축 모드에서는 짓기 — Space · 왼쪽 클릭 · 패드 남쪽 버튼</summary>
+        Attack,
+        /// <summary>가방 — Tab · I · 패드 북쪽 버튼</summary>
+        Inventory,
+        /// <summary>제작 — C · 패드 Select</summary>
+        Craft,
+        /// <summary>건축 모드 — B · 패드 오른쪽 어깨</summary>
+        Build,
+        /// <summary>창 닫기·건축 끝 — Esc · 패드 동쪽 버튼</summary>
+        Cancel,
+        /// <summary>저장 — F5</summary>
+        Save,
+        /// <summary>새 게임(두 번) — F9</summary>
+        NewGame,
+        /// <summary>건축: 다음 건물 — E · 휠 아래</summary>
+        BuildNext,
+        /// <summary>건축: 이전 건물 — Q · 휠 위</summary>
+        BuildPrev,
+        /// <summary>건축: 돌리기 — R</summary>
+        BuildRotate,
+        /// <summary>건축: 철거 — X</summary>
+        Demolish,
+    }
+}

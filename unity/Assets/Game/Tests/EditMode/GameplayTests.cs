@@ -81,7 +81,7 @@ namespace Horango.Tests
             var g = NewGame();
             var tree = g.Nodes.Values.First(n => n.Def.Kind == "tree_common");
             int hits = 0;
-            while (!g.Nodes[tree.Id].Depleted) { Assert.IsTrue(g.Gather(tree.Id).Ok); hits++; }
+            while (!g.Nodes[tree.Id].Depleted) { Assert.IsTrue(g.Gathering.Gather(tree.Id).Ok); hits++; }
             Assert.AreEqual(tree.Def.Hp, hits, "맨손은 힘 1");
             Assert.GreaterOrEqual(g.Inventory.Count("wood"), 3);
             Assert.AreEqual(0, g.Map.OccupantAt(tree.Spawn.CellX, tree.Spawn.CellZ), "다 벤 자리는 지나갈 수 있음");
@@ -89,12 +89,12 @@ namespace Horango.Tests
             Give(g, ("stone_axe", 1));
             var tree2 = g.Nodes.Values.First(n => n.Def.Kind == "tree_common" && !n.Depleted);
             hits = 0;
-            while (!g.Nodes[tree2.Id].Depleted) { g.Gather(tree2.Id); hits++; }
+            while (!g.Nodes[tree2.Id].Depleted) { g.Gathering.Gather(tree2.Id); hits++; }
             Assert.AreEqual((tree2.Def.Hp + 1) / 2, hits, "돌도끼는 힘 2");
 
             // 다시 자람
             g.PlayerPos = new Vec2(0.5f, 0.5f);
-            g.Tick((float)tree.Def.Respawn + 1);
+            g.Clock.Tick((float)tree.Def.Respawn + 1);
             Assert.IsFalse(g.Nodes[tree.Id].Depleted);
             Assert.AreEqual(tree.Id, g.Map.OccupantAt(tree.Spawn.CellX, tree.Spawn.CellZ));
         }
@@ -105,33 +105,33 @@ namespace Horango.Tests
             var g = NewGame();
             var dark = g.Nodes.Values.FirstOrDefault(n => n.Def.Kind == "rock_dark");
             Assert.IsNotNull(dark, "황무지에 검은 바위가 없음");
-            Assert.IsFalse(g.Gather(dark.Id).Ok);
+            Assert.IsFalse(g.Gathering.Gather(dark.Id).Ok);
             Give(g, ("stone_pickaxe", 1));
-            Assert.IsTrue(g.Gather(dark.Id).Ok);
+            Assert.IsTrue(g.Gathering.Gather(dark.Id).Ok);
         }
 
         [Test]
         public void CraftingNeedsMaterialsAndStation()
         {
             var g = NewGame();
-            Assert.IsFalse(g.Craft(Recipe("stone_axe")).Ok, "재료 없음");
+            Assert.IsFalse(g.Crafting.Craft(Recipe("stone_axe")).Ok, "재료 없음");
             Give(g, ("wood", 20), ("stone", 10), ("fiber", 5), ("flint", 4));
-            Assert.IsTrue(g.Craft(Recipe("stone_axe")).Ok);
+            Assert.IsTrue(g.Crafting.Craft(Recipe("stone_axe")).Ok);
             Assert.AreEqual(1, g.Inventory.Count("stone_axe"));
             Assert.AreEqual(17, g.Inventory.Count("wood"));
 
             // 돌창은 작업대 옆에서만
             g.PlayerPos = g.Island.Field.Camp + new Vec2(20, 0);
-            Assert.IsFalse(g.Craft(Recipe("stone_spear")).Ok);
-            Assert.IsTrue(g.Craft(Recipe("workbench")).Ok);
+            Assert.IsFalse(g.Crafting.Craft(Recipe("stone_spear")).Ok);
+            Assert.IsTrue(g.Crafting.Craft(Recipe("workbench")).Ok);
             var spot = g.Map.NearestFree((int)g.PlayerPos.X + 1, (int)g.PlayerPos.Z);
-            Assert.IsTrue(g.Place("workbench", spot.x, spot.z, 0).Ok);
-            Assert.IsTrue(g.Craft(Recipe("stone_spear")).Ok);
+            Assert.IsTrue(g.Construction.Place("workbench", spot.x, spot.z, 0).Ok);
+            Assert.IsTrue(g.Crafting.Craft(Recipe("stone_spear")).Ok);
 
             // 고기 굽기는 처음 모닥불 옆에서
             Give(g, ("meat_raw", 1));
             g.PlayerPos = g.Island.Field.Camp + new Vec2(1.5f, 0);
-            Assert.IsTrue(g.Craft(Recipe("meat_cooked")).Ok);
+            Assert.IsTrue(g.Crafting.Craft(Recipe("meat_cooked")).Ok);
         }
 
         [Test]
@@ -142,13 +142,13 @@ namespace Horango.Tests
             var p = g.PlayerPos;
             int x = (int)p.X + 2, z = (int)p.Z;
             var (fx, fz) = g.Map.NearestFree(x, z);
-            Assert.IsTrue(g.Place("wood_wall", fx, fz, 0).Ok);
+            Assert.IsTrue(g.Construction.Place("wood_wall", fx, fz, 0).Ok);
             Assert.IsTrue(g.Map.IsSolid(fx, fz));
-            Assert.IsFalse(g.Place("wood_wall", fx, fz, 0).Ok, "같은 칸 두 번");
+            Assert.IsFalse(g.Construction.Place("wood_wall", fx, fz, 0).Ok, "같은 칸 두 번");
             int px = (int)p.X, pz = (int)p.Z;
-            Assert.IsFalse(g.CanPlace("wood_wall", px, pz, out _), "서 있는 칸");
-            var b = g.BuildingAt(fx, fz);
-            Assert.IsTrue(g.Demolish(b.Id).Ok);
+            Assert.IsFalse(g.Construction.CanPlace("wood_wall", px, pz, out _), "서 있는 칸");
+            var b = g.Construction.BuildingAt(fx, fz);
+            Assert.IsTrue(g.Construction.Demolish(b.Id).Ok);
             Assert.AreEqual(2, g.Inventory.Count("wood_wall"));
             Assert.IsFalse(g.Map.IsSolid(fx, fz));
         }
@@ -158,24 +158,24 @@ namespace Horango.Tests
         {
             var g = NewGame();
             var raptor = g.Creatures.First(c => c.Def.Species == "Velociraptor");
-            Assert.AreEqual(Data.Player.HandDamage, g.HitCreature(raptor).Damage);
+            Assert.AreEqual(Data.Player.HandDamage, g.Combat.HitCreature(raptor).Damage);
             Give(g, ("stone_spear", 1));
-            g.Equip("stone_spear");
-            Assert.AreEqual(12, g.HitCreature(raptor).Damage);
+            g.Gear.Equip("stone_spear");
+            Assert.AreEqual(12, g.Combat.HitCreature(raptor).Damage);
 
             float before = g.Hp;
-            g.CreatureHitsPlayer(raptor);
+            g.Combat.CreatureHitsPlayer(raptor);
             Assert.AreEqual(before - raptor.Def.Damage, g.Hp, 0.01f, "방어구 없으면 그대로");
             Give(g, ("hide_armor", 1));
-            g.Equip("hide_armor");
-            Assert.AreEqual(8, g.Armor);
-            Assert.Less(GameState.ReduceByArmor(raptor.Def.Damage, g.Armor), raptor.Def.Damage);
+            g.Gear.Equip("hide_armor");
+            Assert.AreEqual(8, g.Gear.Armor);
+            Assert.Less(CombatSystem.ReduceByArmor(raptor.Def.Damage, g.Gear.Armor), raptor.Def.Damage);
 
             int hits = 0;
-            while (!raptor.Dead && hits < 100) { g.HitCreature(raptor); hits++; }
+            while (!raptor.Dead && hits < 100) { g.Combat.HitCreature(raptor); hits++; }
             Assert.IsTrue(raptor.Dead);
             Assert.GreaterOrEqual(g.Inventory.Count("raptor_fang"), 1, "랩터는 이빨을 준다");
-            g.Tick(raptor.Def.Respawn + 1);
+            g.Clock.Tick(raptor.Def.Respawn + 1);
             Assert.IsFalse(raptor.Dead, "다시 나타남");
         }
 
@@ -186,8 +186,8 @@ namespace Horango.Tests
             var trex = g.Creatures.First(c => c.Def.Species == "Trex");
             g.PlayerPos = trex.Pos;
             Give(g, ("wood", 7));
-            while (!g.Dead) g.CreatureHitsPlayer(trex);
-            g.Revive();
+            while (!g.Dead) g.Combat.CreatureHitsPlayer(trex);
+            g.Combat.Revive();
             Assert.AreEqual(g.MaxHp, g.Hp);
             Assert.Less(Vec2.Distance(g.PlayerPos, g.Island.Field.Camp), 4f, "모닥불 옆에서 일어남");
             Assert.AreEqual(7, g.Inventory.Count("wood"), "가방은 그대로");
@@ -198,16 +198,16 @@ namespace Horango.Tests
         {
             var g = NewGame();
             Give(g, ("wood", 33), ("storage_chest", 1), ("stone_spear", 1), ("hide", 2));
-            g.Equip("stone_spear");
+            g.Gear.Equip("stone_spear");
             var tree = g.Nodes.Values.First(n => n.Def.Kind == "tree_common");
-            while (!g.Nodes[tree.Id].Depleted) g.Gather(tree.Id);
+            while (!g.Nodes[tree.Id].Depleted) g.Gathering.Gather(tree.Id);
             var (cx, cz) = g.Map.NearestFree((int)g.PlayerPos.X + 2, (int)g.PlayerPos.Z);
-            Assert.IsTrue(g.Place("storage_chest", cx, cz, 1).Ok);
-            g.BuildingAt(cx, cz).Storage.Add("hide", 2);
+            Assert.IsTrue(g.Construction.Place("storage_chest", cx, cz, 1).Ok);
+            g.Construction.BuildingAt(cx, cz).Storage.Add("hide", 2);
             g.Inventory.Remove("hide", 2);
             var raptor = g.Creatures.First(c => c.Def.Species == "Velociraptor");
-            while (!raptor.Dead) g.HitCreature(raptor);
-            g.Tick(10);
+            while (!raptor.Dead) g.Combat.HitCreature(raptor);
+            g.Clock.Tick(10);
 
             string json = SaveData.From(g).ToJson();
             var back = SaveData.FromJson(json).Restore(Data, IslandGenerator.Generate());
@@ -216,7 +216,7 @@ namespace Horango.Tests
             Assert.AreEqual("stone_spear", back.Equipped[EquipSlot.Weapon]);
             Assert.IsTrue(back.Nodes[tree.Id].Depleted);
             Assert.AreEqual(0, back.Map.OccupantAt(tree.Spawn.CellX, tree.Spawn.CellZ));
-            var chest = back.BuildingAt(cx, cz);
+            var chest = back.Construction.BuildingAt(cx, cz);
             Assert.IsNotNull(chest);
             Assert.AreEqual(1, chest.Rot);
             Assert.AreEqual(2, chest.Storage.Count("hide"));

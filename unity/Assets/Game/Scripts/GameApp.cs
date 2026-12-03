@@ -1,7 +1,9 @@
 using System.Collections.Generic;
 using System.IO;
 using Horango.Core;
+using Horango.Fx;
 using Horango.Input;
+using Horango.Player;
 using Horango.UI;
 using Horango.World;
 using UnityEngine;
@@ -94,14 +96,14 @@ namespace Horango
         {
             if (State == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
-            State.Tick(dt);
+            State.Clock.Tick(dt);
 
-            if (Input.Inventory) Hud.ToggleInventory();
-            if (Input.Craft) Hud.ToggleCraft();
-            if (Input.Build) Player.ToggleBuild();
-            if (Input.Cancel) { Hud.CloseAll(); Player.ExitBuild(); }
-            if (Input.Save) { Save(); Hud.Toast("저장했어요", UiKit.Good); }
-            if (Input.NewGame)
+            if (Input.Pressed(GameAction.Inventory)) Hud.ToggleInventory();
+            if (Input.Pressed(GameAction.Craft)) Hud.ToggleCraft();
+            if (Input.Pressed(GameAction.Build)) Player.ToggleBuild();
+            if (Input.Pressed(GameAction.Cancel)) { Hud.CloseAll(); Player.ExitBuild(); }
+            if (Input.Pressed(GameAction.Save)) { Save(); Hud.Toast("저장했어요", UiKit.Good); }
+            if (Input.Pressed(GameAction.NewGame))
             {
                 if (Time.time < newGameArmed) { NewGame(); return; }
                 newGameArmed = Time.time + 2f;
