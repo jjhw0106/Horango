@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Horango 에셋 보드</title>
+<title>Horango Dev Board</title>
 <style>
 :root {
   --bg: #f5f4ef; --surface: #ffffff; --surface2: #faf9f5; --text: #24221d; --muted: #6d695f; --faint: #9a958a;
@@ -39,8 +39,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 .wrap { max-width: 1680px; margin: 0 auto; padding: 0 24px; }
 [hidden] { display: none !important; }
-.row, .wish, section.cat, #wishes, #list { scroll-margin-top: 110px; }
-@media (max-width: 1099px) { .row, .wish, section.cat, #wishes, #list { scroll-margin-top: 12px; } }
+.row, section.cat, #list { scroll-margin-top: 110px; }
+.wish, .release, #wishes, #releases { scroll-margin-top: 24px; }
+@media (max-width: 1099px) { .row, .wish, .release, section.cat, #wishes, #releases, #list { scroll-margin-top: 12px; } }
 
 /* ---------- 머리 ---------- */
 header.top { padding: 20px 0 6px; }
@@ -88,9 +89,21 @@ header.top { padding: 20px 0 6px; }
 .steps-sum .num small { font-weight: 400; color: var(--faint); font-size: 12px; }
 .minibar { height: 5px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 4px; }
 .minibar i { display: block; height: 100%; background: var(--done); }
-.wish-sum { font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
-.wish-sum a { color: var(--accent); text-decoration: none; }
-.wish-sum a:hover { text-decoration: underline; }
+.wish-sum { font-size: 13px; display: flex; flex-direction: column; gap: 5px; }
+.wish-sum a, .wish-sum button.linkbtn { border: 0; background: none; padding: 0; text-align: left; color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.wish-sum a:hover, .wish-sum button.linkbtn:hover { text-decoration: underline; }
+.wish-sum .mutedline { color: var(--muted); font-size: 12.5px; }
+
+/* 메인 탭 */
+.tabs { display: flex; gap: 6px; margin: 14px 0 2px; border-bottom: 1px solid var(--line2); padding: 2px 0 0; overflow-x: auto; overflow-y: hidden; }
+.tabbtn { position: relative; border: 1px solid transparent; border-bottom: 0; background: transparent; padding: 9px 16px; border-radius: 10px 10px 0 0; font-size: 14.5px; font-weight: 600; color: var(--muted); display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; transition: color .15s, background .15s; }
+.tabbtn:hover { color: var(--text); background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.tabbtn.active { background: var(--surface); color: var(--accent); border-color: var(--line2); box-shadow: 0 -1px 3px rgba(40,35,20,.04); }
+.tabbtn.active::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 0; height: 2.5px; background: var(--accent); border-radius: 2px; }
+.tabcnt { font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 999px; background: var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tabbtn.active .tabcnt { background: var(--accent-bg); color: var(--accent); }
+.tabnew { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: var(--claude); color: #fff; }
+.tabpanel { padding-top: 2px; }
 
 /* 도구줄 */
 .sticky { position: sticky; top: 0; z-index: 20; background: var(--bg); padding-top: 12px; }
@@ -212,12 +225,14 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
 .cat.missing .cat-head { background: var(--err-bg); }
 .cat.missing .desc { font-size: 12px; color: var(--muted); padding: 8px 14px 0; }
 
-/* ---------- 바꾸고 싶은 것 ---------- */
-.wishes { margin: 40px 0 60px; padding-top: 26px; border-top: 3px double var(--line2); }
+/* ---------- 할 일 (Todo) ---------- */
+.wishes { margin: 16px 0 60px; }
 .wishes-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
 .wishes-head h2 { margin: 0; font-size: 20px; }
 .wishes-head p { margin: 0; color: var(--muted); font-size: 13px; flex: 1; min-width: 240px; }
-.wishform { margin: 14px 0; display: grid; grid-template-columns: minmax(0, 1fr) 220px 110px auto; gap: 8px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
+.todo-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }
+.todo-toolbar input[type=search] { flex: 1 1 220px; min-width: 160px; max-width: 340px; }
+.wishform { margin: 12px 0 14px; display: grid; grid-template-columns: minmax(0, 1fr) 220px 110px auto; gap: 8px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow); }
 .wishform textarea { min-height: 38px; field-sizing: content; max-height: 200px; resize: vertical; }
 .wishform input, .wishform select { background: var(--surface2); min-height: 38px; }
 .wishform .btn { min-height: 38px; padding: 0 18px; }
@@ -226,7 +241,8 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
 .wish.p-high { border-left-color: var(--err); }
 .wish.p-normal { border-left-color: var(--plan); }
 .wish.p-low { border-left-color: var(--keep); }
-.wish.s-done, .wish.s-hold { opacity: .72; }
+.wish.s-done, .wish.s-hold { opacity: .76; }
+.wish.target, .release.target { animation: target 2.5s ease-out; }
 .wish-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
 .wish-top .wid { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 .wish-top select { border: 1px solid var(--line2); background: var(--surface2); border-radius: 7px; padding: 2px 4px; font-size: 12px; }
@@ -234,10 +250,55 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
 .wish-top .relwrap input { width: 100%; border: 1px solid var(--line2); background: var(--surface2); border-radius: 7px; padding: 2px 6px; font-size: 12px; }
 .wish-top .relwrap a { color: var(--accent); text-decoration: none; white-space: nowrap; }
 .wish-top .by { color: var(--claude); font-weight: 600; }
+.tag.relchip { color: var(--done); border-color: color-mix(in srgb, var(--done) 45%, transparent); background: var(--done-bg); cursor: pointer; }
+.tag.relchip:hover { filter: brightness(.95); }
 .wish textarea.wtext { font-size: 14px; background: var(--surface); }
 .wish-bottom { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .wish-bottom .lbl { font-size: 11px; color: var(--muted); margin-bottom: 2px; display: block; }
 .wish-empty { color: var(--muted); padding: 20px; text-align: center; border: 1px dashed var(--line2); border-radius: var(--radius); }
+
+/* ---------- 패치노트 (Releases) ---------- */
+.releases { margin: 16px 0 60px; }
+.releases-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.releases-head h2 { margin: 0; font-size: 20px; }
+.releases-head p { margin: 0; color: var(--muted); font-size: 13px; flex: 1; min-width: 240px; }
+.releases-head input[type=search] { flex: 0 1 240px; min-width: 170px; }
+.relform, .rel-edit-form { margin: 14px 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; }
+.rel-edit-form { margin: 0; border: 0; padding: 2px 0 0; box-shadow: none; background: transparent; }
+.relform-grid3 { display: grid; grid-template-columns: minmax(120px, .7fr) minmax(140px, .8fr) minmax(200px, 1.5fr); gap: 8px; }
+.relform-grid2 { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(180px, 1fr); gap: 8px; }
+.relform-lbl { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+.relform textarea, .rel-edit-form textarea { width: 100%; border: 1px solid var(--line2); background: var(--surface2); border-radius: 8px; padding: 7px 10px; font-size: 13px; min-height: 76px; resize: vertical; field-sizing: content; line-height: 1.5; }
+.relform .field, .rel-edit-form .field { width: 100%; font-size: 13px; }
+.relform-bottom { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.relform-bottom input { flex: 1 1 260px; }
+.wishpicker { display: flex; flex-wrap: wrap; gap: 6px; max-height: 165px; overflow-y: auto; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface2); }
+.wpick { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line2); background: var(--surface); font-size: 12px; cursor: pointer; user-select: none; max-width: 340px; }
+.wpick input { accent-color: var(--accent); margin: 0; }
+.wpick:has(input:checked) { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.wpick.is-done { opacity: .65; }
+.wpick .wpid { font-weight: 700; }
+.wpick .wptxt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wpick .wpst { font-size: 10.5px; color: var(--muted); }
+
+.releaselist { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+.release { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--radius); padding: 14px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px; }
+.release.flash { animation: flash 4.5s ease-out; }
+.rel-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); }
+.rver { font-weight: 700; font-size: 13px; color: #fff; background: var(--accent); padding: 2px 10px; border-radius: 999px; font-variant-numeric: tabular-nums; }
+.rid { font-weight: 600; color: var(--faint); font-variant-numeric: tabular-nums; }
+.rbuild { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; background: var(--surface2); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; color: var(--muted); word-break: break-all; }
+.rel-top .by { color: var(--claude); font-weight: 600; }
+.rel-actions { margin-left: auto; display: inline-flex; gap: 8px; align-items: center; }
+.rtitle { font-size: 16px; font-weight: 700; margin: 0; }
+.rsummary { margin: 0; font-size: 13.5px; color: var(--muted); }
+.rchanges { margin: 2px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 3px; font-size: 13.5px; }
+.rlinks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-top: 4px; border-top: 1px dashed var(--line); font-size: 12px; }
+.rlinks .rlbl { color: var(--muted); font-weight: 600; margin-right: 2px; }
+.rchip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line2); background: var(--surface2); border-radius: 999px; padding: 2px 9px; font-size: 12px; color: var(--text); text-decoration: none; cursor: pointer; }
+.rchip:hover { border-color: var(--accent); color: var(--accent); }
+.rchip.w { background: var(--done-bg); border-color: color-mix(in srgb, var(--done) 40%, transparent); color: var(--done); font-weight: 600; }
+.rchip.a { background: var(--accent-bg); border-color: color-mix(in srgb, var(--accent) 40%, transparent); color: var(--accent); }
 
 .foot { color: var(--faint); font-size: 12px; text-align: center; padding: 0 0 30px; }
 
@@ -293,7 +354,8 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
   .wishform { grid-template-columns: 1fr auto; }
   .wishform .relin { grid-column: 1 / -1; }
   .wish-bottom { grid-template-columns: 1fr; }
-  .toolbar input[type=search] { max-width: none; flex-basis: 100%; }
+  .relform-grid3, .relform-grid2 { grid-template-columns: 1fr; }
+  .toolbar input[type=search], .todo-toolbar input[type=search], .releases-head input[type=search] { max-width: none; flex-basis: 100%; }
   .tb-right { margin-left: 0; }
 }
 </style>
@@ -302,8 +364,8 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
 <div class="wrap">
   <header class="top">
     <div class="titlebar">
-      <h1>Horango 에셋 보드</h1>
-      <span class="sub">게임에 들어가는 3D 모델을 하나씩 손보기 위한 체크리스트</span>
+      <h1>Horango Dev Board</h1>
+      <span class="sub">에셋 · 할 일 · 배포 패치노트 통합 보드</span>
       <span class="grow"></span>
       <span class="revinfo" id="revinfo"></span>
       <span class="save" id="saveState">불러오는 중…</span>
@@ -312,43 +374,102 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
     <section class="summary" id="summary"></section>
   </header>
 
-  <div class="sticky">
-    <div class="toolbar">
-      <input type="search" id="q" class="field" placeholder="이름·메모로 찾기" autocomplete="off">
-      <select id="fCat" class="field"><option value="">모든 분류</option></select>
-      <select id="fStatus" class="field">
-        <option value="">모든 상태</option><option value="keep">그대로 둠</option><option value="plan">바꿀 예정</option>
-        <option value="doing">진행 중</option><option value="done">끝</option>
-      </select>
-      <label class="chk"><input type="checkbox" id="fMemo"> 메모 있는 것만</label>
-      <span id="specialChip"></span>
-      <span class="count" id="resultCount"></span>
-      <span class="tb-right">
-        <button class="btn ghost small" id="expandAll">모두 펼치기</button>
-        <button class="btn ghost small" id="collapseAll">모두 접기</button>
-      </span>
+  <nav class="tabs" id="mainTabs" role="tablist" aria-label="보드 영역">
+    <button type="button" class="tabbtn active" role="tab" data-tab="assets" aria-selected="true">Asset <span class="tabcnt" id="tabCntAssets"></span></button>
+    <button type="button" class="tabbtn" role="tab" data-tab="todo" aria-selected="false">Todo <span class="tabcnt" id="tabCntTodo"></span></button>
+    <button type="button" class="tabbtn" role="tab" data-tab="releases" aria-selected="false">패치노트 <span class="tabcnt" id="tabCntReleases"></span></button>
+  </nav>
+
+  <div id="tab-assets" class="tabpanel" role="tabpanel">
+    <div class="sticky">
+      <div class="toolbar">
+        <input type="search" id="q" class="field" placeholder="이름·메모로 찾기" autocomplete="off">
+        <select id="fCat" class="field"><option value="">모든 분류</option></select>
+        <select id="fStatus" class="field">
+          <option value="">모든 상태</option><option value="keep">그대로 둠</option><option value="plan">바꿀 예정</option>
+          <option value="doing">진행 중</option><option value="done">끝</option>
+        </select>
+        <label class="chk"><input type="checkbox" id="fMemo"> 메모 있는 것만</label>
+        <span id="specialChip"></span>
+        <span class="count" id="resultCount"></span>
+        <span class="tb-right">
+          <button class="btn ghost small" id="expandAll">모두 펼치기</button>
+          <button class="btn ghost small" id="collapseAll">모두 접기</button>
+        </span>
+      </div>
+      <div class="colhead" aria-hidden="true">
+        <span></span><span>이름 · 분류</span><span>게임 속 크기 · 움직임</span><span>단계</span><span>상태</span><span>원화</span><span>내 메모</span><span>Claude 답</span>
+      </div>
     </div>
-    <div class="colhead" aria-hidden="true">
-      <span></span><span>이름 · 분류</span><span>게임 속 크기 · 움직임</span><span>단계</span><span>상태</span><span>원화</span><span>내 메모</span><span>Claude 답</span>
-    </div>
+
+    <main id="list"></main>
   </div>
 
-  <main id="list"></main>
+  <div id="tab-todo" class="tabpanel" role="tabpanel" hidden>
+    <section class="wishes" id="wishes">
+      <div class="wishes-head">
+        <h2>할 일 (Todo)</h2>
+        <p>기능 요청·수정 사항·아이디어를 적어 두세요. Claude가 읽고 답을 달아요.</p>
+      </div>
+      <div class="todo-toolbar">
+        <input type="search" id="wQ" class="field" placeholder="내용·메모·Claude 답·관련 모델 찾기" autocomplete="off">
+        <select id="wStateFilter" class="field">
+          <option value="">모든 상태</option><option value="open">열림</option><option value="done">반영함</option><option value="hold">보류</option>
+        </select>
+        <select id="wPrioFilter" class="field">
+          <option value="">모든 중요도</option><option value="high">높음</option><option value="normal">보통</option><option value="low">낮음</option>
+        </select>
+        <span class="count" id="wCount"></span>
+      </div>
+      <form class="wishform" id="wishForm" autocomplete="off">
+        <textarea id="wText" placeholder="예: 보관 상자 모두 넣기 단축키 추가 / 티라노가 너무 작아 보여요" rows="1"></textarea>
+        <input id="wAsset" class="relin" list="assetOptions" placeholder="관련 모델 (선택)">
+        <select id="wPrio"><option value="high">높음</option><option value="normal" selected>보통</option><option value="low">낮음</option></select>
+        <button class="btn primary" type="submit">추가</button>
+      </form>
+      <div class="wishlist" id="wishList"></div>
+    </section>
+  </div>
 
-  <section class="wishes" id="wishes">
-    <div class="wishes-head">
-      <h2>바꾸고 싶은 것</h2>
-      <p>어떤 모델이든, 아직 없는 것이든 떠오르는 대로 적어 두세요. Claude가 읽고 답을 달아요.</p>
-      <label class="chk"><input type="checkbox" id="wOpenOnly"> 열린 것만</label>
-    </div>
-    <form class="wishform" id="wishForm" autocomplete="off">
-      <textarea id="wText" placeholder="예: 티라노가 너무 작아 보여요. 1.5배쯤 크게" rows="1"></textarea>
-      <input id="wAsset" class="relin" list="assetOptions" placeholder="관련 모델 (선택)">
-      <select id="wPrio"><option value="high">높음</option><option value="normal" selected>보통</option><option value="low">낮음</option></select>
-      <button class="btn primary" type="submit">추가</button>
-    </form>
-    <div class="wishlist" id="wishList"></div>
-  </section>
+  <div id="tab-releases" class="tabpanel" role="tabpanel" hidden>
+    <section class="releases" id="releases">
+      <div class="releases-head">
+        <h2>패치노트</h2>
+        <p>실행파일(Horango.exe) 배포 단위로 반영된 기능·에셋 변경 내역을 기록해요.</p>
+        <input type="search" id="rQ" class="field" placeholder="버전·제목·변경 내역 찾기" autocomplete="off">
+        <button type="button" class="btn primary small" id="toggleRelForm">+ 새 패치노트 작성</button>
+      </div>
+      <form class="relform" id="releaseForm" autocomplete="off" hidden>
+        <div class="relform-grid3">
+          <div><label class="relform-lbl" for="rVer">버전 *</label><input id="rVer" class="field" placeholder="예: v0.1.0" required></div>
+          <div><label class="relform-lbl" for="rDate">배포 날짜</label><input id="rDate" class="field" type="date"></div>
+          <div><label class="relform-lbl" for="rBuild">실행파일 / 빌드 경로</label><input id="rBuild" class="field" placeholder="unity/Build/Windows/Horango.exe"></div>
+        </div>
+        <div class="relform-grid2">
+          <div><label class="relform-lbl" for="rTitle">배포 제목</label><input id="rTitle" class="field" placeholder="예: 인벤토리·전투 개선 1차 배포"></div>
+          <div><label class="relform-lbl" for="rSummary">한 줄 요약 (선택)</label><input id="rSummary" class="field" placeholder="이번 빌드의 핵심 변화를 한 줄로"></div>
+        </div>
+        <div>
+          <div class="relform-lbl">
+            <span>반영된 Todo 선택</span>
+            <button type="button" class="btn small ghost" id="rFillFromWishes">선택한 Todo로 변경 내용 채우기</button>
+            <label class="chk"><input type="checkbox" id="rCloseWishes" checked> 등록 시 선택한 Todo를 '반영함'으로 변경</label>
+          </div>
+          <div class="wishpicker" id="rWishPicker"></div>
+        </div>
+        <div>
+          <label class="relform-lbl" for="rChanges">변경 내용 (한 줄에 하나씩)</label>
+          <textarea id="rChanges" rows="3" placeholder="예: 보관 상자 모두 넣기 단축키 추가&#10;작업대 상호작용 버튼 추가"></textarea>
+        </div>
+        <div class="relform-bottom">
+          <input id="rAssets" class="field" list="assetOptions" placeholder="관련 모델/에셋 (선택 · 쉼표로 구분, 예: buildings.chest, characters.barbarian)">
+          <button class="btn primary" type="submit">패치노트 등록</button>
+          <button class="btn ghost" type="button" id="cancelRelForm">닫기</button>
+        </div>
+      </form>
+      <div class="releaselist" id="releaseList"></div>
+    </section>
+  </div>
   <div class="foot" id="foot"></div>
 </div>
 <datalist id="assetOptions"></datalist>
@@ -371,14 +492,19 @@ const S = {
   catalog: null, catErr: "", catPath: "", catMtime: -1, cats: { ...DEFAULT_CATS }, models: new Map(),
   base: null, ops: [], view: null, inflight: 0, saving: false, offline: false, conflictTries: 0,
   thumbs: {}, thumbsSig: "", concepts: {}, conceptSig: "", seen: {}, ui: { closed: [], opened: [], open: [] },
-  f: { q: "", cat: "", status: "", memo: false, special: "" }, wOpenOnly: false,
-  needRebuild: false, needWishRebuild: false, saveTimer: 0,
+  tab: "assets", serverSupportsReleases: true,
+  f: { q: "", cat: "", status: "", memo: false, special: "" },
+  wFilter: { q: "", state: "", prio: "" },
+  rFilter: { q: "" },
+  editingRel: new Set(),
+  needRebuild: false, needWishRebuild: false, needReleaseRebuild: false, saveTimer: 0,
 };
 
 // ================= 도우미 =================
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const clone = o => JSON.parse(JSON.stringify(o));
+const shortTxt = (s, n = 28) => { s = String(s ?? "").replace(/\s+/g, " ").trim(); return s.length <= n ? s : s.slice(0, n - 1) + "…"; };
 const nowIso = () => new Date().toISOString().slice(0, 19) + "Z";
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 function fmtTime(iso) {
@@ -389,6 +515,16 @@ function fmtTime(iso) {
 }
 function store(key, val) { try { if (val === undefined) return JSON.parse(localStorage.getItem(key) || "null"); localStorage.setItem(key, JSON.stringify(val)); } catch (e) { return null; } }
 function defState() { return { status: "keep", steps: { art: false, model: false, check: false, icon: false }, art: "", user_note: "", user_at: "", claude_note: "", claude_at: "" }; }
+function ensureBoardShape(b) {
+  if (!b || typeof b !== "object") return b;
+  b.seq = { u: 0, w: 0, r: 0, ...(b.seq || {}) };
+  if (!Array.isArray(b.custom)) b.custom = [];
+  if (!Array.isArray(b.wishes)) b.wishes = [];
+  if (!Array.isArray(b.releases)) b.releases = [];
+  if (!b.assets || typeof b.assets !== "object") b.assets = {};
+  if (!Array.isArray(b.known_ids)) b.known_ids = [];
+  return b;
+}
 let toastTimer = 0;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200); }
 async function getJSON(url) { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
@@ -398,6 +534,7 @@ function target(b, k, id, create) {
   if (k === "a") { if (!b.assets[id]) { if (!create) return null; b.assets[id] = defState(); } return b.assets[id]; }
   if (k === "u") return b.custom.find(x => x.id === id) || null;
   if (k === "w") return b.wishes.find(x => x.id === id) || null;
+  if (k === "r") return (b.releases || []).find(x => x.id === id) || null;
   return null;
 }
 function applyOp(b, op, ops) {
@@ -405,8 +542,9 @@ function applyOp(b, op, ops) {
     const t = target(b, op.k, op.id, true); if (!t) return;   // 그사이 지워진 줄이면 버림
     if (op.f.startsWith("steps.")) t.steps[op.f.slice(6)] = !!op.v; else t[op.f] = op.v;
     if (op.f === "user_note" || op.f === "text") t.user_at = op.at;
-  } else if (op.t === "addU" || op.t === "addW") {
-    const k = op.t === "addU" ? "u" : "w", arr = k === "u" ? b.custom : b.wishes, row = op.row;
+  } else if (op.t === "addU" || op.t === "addW" || op.t === "addR") {
+    const k = op.t === "addU" ? "u" : op.t === "addW" ? "w" : "r";
+    const arr = k === "u" ? b.custom : k === "w" ? b.wishes : (b.releases || (b.releases = [])), row = op.row;
     let num = parseInt(row.id.slice(1), 10);
     if (!(num > b.seq[k]) || arr.some(x => x.id === row.id)) {   // Claude 가 같은 번호를 먼저 썼으면 새 번호
       const old = row.id; num = b.seq[k] + 1; row.id = k + num;
@@ -414,16 +552,18 @@ function applyOp(b, op, ops) {
         if (o !== op && o.k === k && o.id === old) o.id = row.id;
         if (k === "u" && o.t === "addW" && o.row.asset === old) o.row.asset = row.id;
         if (k === "u" && o.t === "set" && o.k === "w" && o.f === "asset" && o.v === old) o.v = row.id;
+        if (k === "w" && o.t === "addR" && Array.isArray(o.row.wishes)) o.row.wishes = o.row.wishes.map(x => x === old ? row.id : x);
       }
     }
     b.seq[k] = Math.max(b.seq[k], num);
     arr.push(clone(row));
   } else if (op.t === "delU") b.custom = b.custom.filter(x => x.id !== op.id);
   else if (op.t === "delW") b.wishes = b.wishes.filter(x => x.id !== op.id);
+  else if (op.t === "delR") b.releases = (b.releases || []).filter(x => x.id !== op.id);
   else if (op.t === "delA") delete b.assets[op.id];
   else if (op.t === "known") b.known_ids = op.ids.slice();
 }
-function applyAll(base, ops) { const b = clone(base); for (const op of ops) applyOp(b, op, ops); return b; }
+function applyAll(base, ops) { const b = ensureBoardShape(clone(base)); for (const op of ops) applyOp(b, op, ops); return b; }
 
 // ================= 고치기 · 저장 =================
 function addOp(op) {
@@ -449,12 +589,12 @@ async function save() {
     const j = await r.json();
     if (r.status === 200 && j.ok) {
       const old = S.view;
-      S.base = j.board; S.ops.splice(0, S.inflight); S.offline = false; S.conflictTries = 0;
+      S.base = ensureBoardShape(j.board); S.ops.splice(0, S.inflight); S.offline = false; S.conflictTries = 0;
       S.view = applyAll(S.base, S.ops);
       afterBaseChange(old, "self");
     } else if (r.status === 409 && j.board) {   // 그사이 Claude(또는 다른 창)가 먼저 저장함 → 그 판 위에 내 고침을 다시 얹어 저장
       const old = S.view;
-      S.base = j.board; S.view = applyAll(S.base, S.ops); S.offline = false;
+      S.base = ensureBoardShape(j.board); S.view = applyAll(S.base, S.ops); S.offline = false;
       afterBaseChange(old, j.board.updated_by === "claude" ? "claude" : "other");
       toast(j.board.updated_by === "claude" ? "Claude가 그사이 고친 내용과 합쳐서 저장했어요" : "다른 창에서 고친 내용과 합쳐서 저장했어요");
       again = ++S.conflictTries < 6;
@@ -476,7 +616,7 @@ async function poll() {
       const j = await getJSON("/api/board");
       if (!S.saving && j.board.rev !== S.base.rev) {
         const old = S.view;
-        S.base = j.board; S.view = applyAll(S.base, S.ops);
+        S.base = ensureBoardShape(j.board); S.view = applyAll(S.base, S.ops);
         afterBaseChange(old, j.board.updated_by === "claude" ? "claude" : "other");
       }
     }
@@ -505,6 +645,7 @@ function setSaveState() {
 function keysOf(v) {
   return {
     u: v.custom.map(x => x.id).join("|"), w: v.wishes.map(x => x.id).join("|"),
+    r: (v.releases || []).map(x => x.id).join("|"),
     gone: missingIds(v).join("|"), known: v.known_ids.length,
   };
 }
@@ -513,6 +654,7 @@ function afterBaseChange(old, source) {
   const ko = keysOf(old), kn = keysOf(nv);
   const structural = ko.u !== kn.u || ko.gone !== kn.gone || ko.known !== kn.known;
   const wishStruct = ko.w !== kn.w;
+  const relStruct = ko.r !== kn.r;
   const changed = [];
   const ids = new Set([...Object.keys(old.assets), ...Object.keys(nv.assets)]);
   for (const id of ids) if (JSON.stringify(old.assets[id] || defState()) !== JSON.stringify(nv.assets[id] || defState())) changed.push("a:" + id);
@@ -520,23 +662,29 @@ function afterBaseChange(old, source) {
   for (const x of nv.custom) if (JSON.stringify(om.get(x.id)) !== JSON.stringify(x)) changed.push("u:" + x.id);
   const ow = new Map(old.wishes.map(x => [x.id, x]));
   for (const x of nv.wishes) if (JSON.stringify(ow.get(x.id)) !== JSON.stringify(x)) changed.push("w:" + x.id);
+  const or = new Map((old.releases || []).map(x => [x.id, x]));
+  for (const x of (nv.releases || [])) if (JSON.stringify(or.get(x.id)) !== JSON.stringify(x)) changed.push("r:" + x.id);
 
-  if (structural) rebuildSafe(); else for (const key of changed) if (key[0] !== "w") fillRow(key);
-  if (wishStruct) rebuildWishesSafe(); else for (const key of changed) if (key[0] === "w") fillWish(key);
-  updateGroups(); updateCatHeads(); renderSummary(); renderNotices(); setSaveState();
+  if (structural) rebuildSafe(); else for (const key of changed) if (key[0] !== "w" && key[0] !== "r") fillRow(key);
+  if (wishStruct || relStruct || changed.some(k => k[0] === "r")) rebuildWishesSafe(); else for (const key of changed) if (key[0] === "w") fillWish(key);
+  if (relStruct || wishStruct) rebuildReleasesSafe(); else for (const key of changed) if (key[0] === "r") fillRelease(key);
+  if (changed.some(k => k[0] === "w")) renderWishPicker();
+  updateGroups(); updateCatHeads(); renderSummary(); renderTabBadges(); renderNotices(); setSaveState();
   if (source === "claude" || source === "other") {
     requestAnimationFrame(() => {
       for (const key of changed) { const el = document.querySelector(`[data-key="${CSS.escape(key)}"]`); if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); } }
     });
-    if (changed.length || structural || wishStruct) toast(source === "claude" ? `Claude가 보드를 고쳤어요 (${Math.max(changed.length, 1)}곳)` : "다른 창에서 고친 내용을 불러왔어요");
+    if (changed.length || structural || wishStruct || relStruct) toast(source === "claude" ? `Claude가 보드를 고쳤어요 (${Math.max(changed.length, 1)}곳)` : "다른 창에서 고친 내용을 불러왔어요");
   }
 }
 function typing() { const a = document.activeElement; return a && (a.tagName === "TEXTAREA" || (a.tagName === "INPUT" && a.type !== "checkbox")); }
 function rebuildSafe() { if (typing() && $("#list").contains(document.activeElement)) S.needRebuild = true; else rebuild(); }
 function rebuildWishesSafe() { if (typing() && $("#wishList").contains(document.activeElement)) S.needWishRebuild = true; else renderWishes(); }
+function rebuildReleasesSafe() { if (S.editingRel.size > 0 || (typing() && $("#releaseList").contains(document.activeElement))) S.needReleaseRebuild = true; else renderReleases(); }
 document.addEventListener("focusout", () => setTimeout(() => {
   if (S.needRebuild && !typing()) { S.needRebuild = false; rebuild(); }
   if (S.needWishRebuild && !typing()) { S.needWishRebuild = false; renderWishes(); }
+  if (S.needReleaseRebuild && S.editingRel.size === 0 && !typing()) { S.needReleaseRebuild = false; renderReleases(); }
 }, 0));
 
 // ================= 읽은 Claude 답 (이 브라우저에만 기억) =================
@@ -658,7 +806,13 @@ function rowHtml(key) {
   </div>`;
 }
 function splitKey(key) { const i = key.indexOf(":"); return [key.slice(0, i), key.slice(i + 1)]; }
-function stateOfKey(key) { const [k, id] = splitKey(key); if (k === "a") return S.view.assets[id] || defState(); if (k === "u") return S.view.custom.find(x => x.id === id); return S.view.wishes.find(x => x.id === id); }
+function stateOfKey(key) {
+  const [k, id] = splitKey(key);
+  if (k === "a") return S.view.assets[id] || defState();
+  if (k === "u") return S.view.custom.find(x => x.id === id);
+  if (k === "r") return (S.view.releases || []).find(x => x.id === id);
+  return S.view.wishes.find(x => x.id === id);
+}
 
 // 이미 그려진 줄을 제자리에서 고친다(입력 중인 칸은 건드리지 않음 — 한글 조합이 깨지지 않게)
 function fillRow(key) {
@@ -749,7 +903,7 @@ function rebuild() {
   }
   list.innerHTML = html;
   fillCatSelect(); fillAssetOptions();
-  updateGroups(true); applyFilter(); renderSummary(); renderNotices(); rebuildWishesSafe();
+  updateGroups(true); applyFilter(); renderSummary(); renderTabBadges(); renderNotices(); rebuildWishesSafe(); rebuildReleasesSafe();
 }
 
 function updateGroups(withThumb) {
@@ -848,27 +1002,80 @@ function allRows() {
   for (const x of S.view.custom) out.push(["u:" + x.id, x]);
   return out;
 }
+function relNum(id) { const m = /^r(\d+)$/.exec(id || ""); return m ? parseInt(m[1], 10) : 0; }
+function releaseOrder(a, b) { return (b.date || "").localeCompare(a.date || "") || (relNum(b.id) - relNum(a.id)); }
+function setTabNew(tab, n) {
+  const btn = document.querySelector(`#mainTabs .tabbtn[data-tab="${tab}"]`);
+  if (!btn) return;
+  let el = btn.querySelector(".tabnew");
+  if (!n) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("span"); el.className = "tabnew"; btn.appendChild(el); }
+  el.textContent = `새 답 ${n}`;
+}
+function renderTabBadges() {
+  if (!S.view) return;
+  const rows = allRows(), wsOpen = S.view.wishes.filter(w => w.state === "open").length, rels = S.view.releases || [];
+  const un = unseenKeys(), unA = un.filter(k => k[0] !== "w").length, unW = un.filter(k => k[0] === "w").length;
+  $("#tabCntAssets").textContent = String(rows.length);
+  $("#tabCntTodo").textContent = `열림 ${wsOpen}`;
+  if (rels.length) {
+    const latest = [...rels].sort(releaseOrder)[0];
+    $("#tabCntReleases").textContent = `${rels.length} · ${latest.version || latest.id}`;
+  } else {
+    $("#tabCntReleases").textContent = "0";
+  }
+  setTabNew("assets", unA);
+  setTabNew("todo", unW);
+}
+function switchTab(tab, pushHash = true) {
+  if (tab === "wishes") tab = "todo";
+  if (!["assets", "todo", "releases"].includes(tab)) tab = "assets";
+  S.tab = tab;
+  store("pi-ab-tab", tab);
+  for (const btn of document.querySelectorAll("#mainTabs .tabbtn")) {
+    const on = btn.dataset.tab === tab;
+    btn.classList.toggle("active", on);
+    btn.setAttribute("aria-selected", on ? "true" : "false");
+  }
+  $("#tab-assets").hidden = tab !== "assets";
+  $("#tab-todo").hidden = tab !== "todo";
+  $("#tab-releases").hidden = tab !== "releases";
+  if (pushHash) {
+    try { history.replaceState(null, "", "#" + tab); } catch (e) { }
+  }
+  if (tab === "releases") {
+    renderWishPicker();
+    if (!$("#rDate").value) $("#rDate").value = today();
+  }
+}
 function renderSummary() {
   const rows = allRows(), cnt = { keep: 0, plan: 0, doing: 0, done: 0 }, st = { art: 0, model: 0, check: 0, icon: 0 };
   let todo = 0;
   for (const [, s] of rows) { cnt[s.status]++; if (s.status !== "keep") todo++; for (const k in st) if (s.steps[k]) st[k]++; }
   const total = rows.length || 1;
   const ws = { open: 0, done: 0, hold: 0 }; for (const w of S.view.wishes) ws[w.state]++;
+  const rels = S.view.releases || [];
+  const latest = rels.length ? [...rels].sort(releaseOrder)[0] : null;
   const memo = rows.filter(([, s]) => s.user_note).length;
   $("#summary").innerHTML = `
-    <div class="card"><h3>상태 · 모두 ${rows.length}개</h3>
+    <div class="card"><h3>Asset 상태 · 모두 ${rows.length}개</h3>
       <div class="stackbar">${Object.keys(cnt).map(k => `<span class="c-${k}" style="width:${cnt[k] / total * 100}%" title="${STATUS[k]} ${cnt[k]}"></span>`).join("")}</div>
       <div class="legend">${Object.keys(cnt).map(k => `<button type="button" data-fstatus="${k}" title="${STATUS[k]}만 보기"><i class="dot c-${k}"></i><span class="lbl">${STATUS[k]}</span> <b>${cnt[k]}</b></button>`).join("")}</div></div>
-    <div class="card"><h3>단계 · 손볼 것(그대로 둠 말고) ${todo}개 기준</h3>
+    <div class="card"><h3>Asset 단계 · 손볼 것(그대로 둠 말고) ${todo}개 기준</h3>
       <div class="steps-sum">${Object.entries(STEPS).map(([k, l]) => `<div><div class="lbl">${l}</div><div class="num">${st[k]}<small> / ${todo}</small></div><div class="minibar"><i style="width:${todo ? Math.min(100, st[k] / todo * 100) : 0}%"></i></div></div>`).join("")}</div></div>
-    <div class="card"><h3>바꾸고 싶은 것 · 메모</h3>
-      <div class="wish-sum"><a href="#wishes">열림 <b>${ws.open}</b> · 반영함 ${ws.done} · 보류 ${ws.hold} ↓</a><span>메모 단 모델 ${memo}개</span></div></div>`;
+    <div class="card"><h3>Todo · 패치노트</h3>
+      <div class="wish-sum">
+        <button type="button" class="linkbtn" data-goto-tab="todo">할 일 열림 <b>${ws.open}</b> · 반영함 ${ws.done} · 보류 ${ws.hold} →</button>
+        <button type="button" class="linkbtn" data-goto-tab="releases">패치노트 <b>${rels.length}</b>건${latest ? ` (최신 ${esc(latest.version || latest.id)}, ${esc(latest.date || "-")})` : ""} →</button>
+        <span class="mutedline">메모 단 모델 ${memo}개</span>
+      </div></div>`;
 }
 function renderNotices() {
   if (!S.view) return;
   const out = [];
   if (S.offline) out.push(`<div class="notice err"><span class="msg"><b>보드 서버가 꺼져 있어요.</b> asset_board 폴더의 <b>open_board.bat</b>을 다시 눌러 주세요.${S.ops.length ? " 이 창을 닫지 않으면 고친 내용은 다시 켰을 때 저장돼요." : ""}</span></div>`);
-  if (!S.catalog) out.push(`<div class="notice warn"><span class="msg"><b>모델 목록 파일이 아직 없어요.</b> 만들어지면 자동으로 나타나요. 그동안에도 직접 추가와 '바꾸고 싶은 것'은 쓸 수 있어요.<small>${esc(S.catErr)} — ${esc(S.catPath)}</small></span></div>`);
+  if (!S.serverSupportsReleases) out.push(`<div class="notice warn"><span class="msg"><b>예전 버전 보드 서버가 실행 중이에요.</b> Asset·Todo는 저장되지만 패치노트를 저장하려면 실행 중인 서버(pythonw)가 꺼진 뒤 <b>open_board.bat</b>을 다시 눌러 주세요.</span></div>`);
+  if (!S.catalog) out.push(`<div class="notice warn"><span class="msg"><b>모델 목록 파일이 아직 없어요.</b> 만들어지면 자동으로 나타나요. 그동안에도 직접 추가와 Todo·패치노트는 쓸 수 있어요.<small>${esc(S.catErr)} — ${esc(S.catPath)}</small></span></div>`);
   const un = unseenKeys();
   if (un.length) out.push(`<div class="notice claude"><span class="msg"><b>Claude가 새 답을 ${un.length}개 남겼어요.</b> 읽으면 표시가 사라져요.</span><button class="btn small" type="button" data-notice="show-unseen">보기</button><button class="btn small ghost" type="button" data-notice="seen-all">모두 읽음</button></div>`);
   const nm = newModelIds();
@@ -913,14 +1120,17 @@ function assetLabel(id) {
   return id;
 }
 
-// ================= 바꾸고 싶은 것 =================
+// ================= 할 일 (Todo) =================
 function wishHtml(w) {
   const key = "w:" + w.id, rel = w.asset, relKey = relKeyOf(rel);
+  const relBadges = (S.view.releases || []).filter(r => (r.wishes || []).includes(w.id)).sort(releaseOrder)
+    .map(r => `<button type="button" class="tag relchip" data-reveal="r:${esc(r.id)}" title="${esc(r.title || r.summary || "패치노트 보기")}">${esc(r.version || r.id)} 반영</button>`).join("");
   return `<article class="wish p-${w.prio} s-${w.state}" data-key="${esc(key)}">
     <div class="wish-top"><span class="wid">${esc(w.id)}</span>
       <select data-k="w" data-id="${esc(w.id)}" data-f="state" aria-label="상태">${Object.entries(WSTATE).map(([v, l]) => `<option value="${v}"${v === w.state ? " selected" : ""}>${l}</option>`).join("")}</select>
       <select data-k="w" data-id="${esc(w.id)}" data-f="prio" aria-label="중요도">${Object.entries(PRIO).map(([v, l]) => `<option value="${v}"${v === w.prio ? " selected" : ""}>중요도 ${l}</option>`).join("")}</select>
       <span class="relwrap"><input data-k="w" data-id="${esc(w.id)}" data-f="asset" list="assetOptions" value="${esc(assetLabel(rel))}" placeholder="관련 모델 (선택)" aria-label="관련 모델">${relKey ? `<a href="#${esc(relKey)}" data-reveal="${esc(relKey)}" title="목록에서 보기">↗</a>` : ""}</span>
+      ${relBadges}
       ${w.by === "claude" ? '<span class="by">Claude가 씀</span>' : ""}<span>${esc((w.created || "").slice(5))}</span>
       <button class="delbtn" type="button" data-del="w" data-id="${esc(w.id)}">지우기</button></div>
     <textarea class="wtext" rows="1" data-k="w" data-id="${esc(w.id)}" data-f="text" aria-label="내용">${esc(w.text)}</textarea>
@@ -933,10 +1143,24 @@ function wishOrder(a, b) {
   const so = { open: 0, hold: 1, done: 2 }, po = { high: 0, normal: 1, low: 2 };
   return so[a.state] - so[b.state] || po[a.prio] - po[b.prio] || (parseInt(b.id.slice(1)) - parseInt(a.id.slice(1)));
 }
+function wishMatches(w) {
+  const wf = S.wFilter;
+  if (wf.state && w.state !== wf.state) return false;
+  if (wf.prio && w.prio !== wf.prio) return false;
+  if (wf.q) {
+    const h = [w.id, w.text, w.user_note, w.claude_note, w.asset, assetLabel(w.asset)].filter(Boolean).join(" ").toLowerCase();
+    for (const t of wf.q.toLowerCase().split(/\s+/).filter(Boolean)) if (!h.includes(t)) return false;
+  }
+  return true;
+}
 function renderWishes() {
   if (!S.view) return;
-  const ws = S.view.wishes.filter(w => !S.wOpenOnly || w.state === "open").sort(wishOrder);
-  $("#wishList").innerHTML = ws.length ? ws.map(wishHtml).join("") : `<div class="wish-empty">${S.view.wishes.length ? "열린 것이 없어요." : "아직 적어 둔 것이 없어요. 위 칸에 써서 추가해 보세요."}</div>`;
+  const all = S.view.wishes || [];
+  const ws = all.filter(wishMatches).sort(wishOrder);
+  const fActive = !!(S.wFilter.q || S.wFilter.state || S.wFilter.prio);
+  $("#wCount").textContent = fActive ? `찾은 것 ${ws.length} / ${all.length}개` : (all.length ? `${all.length}개` : "");
+  $("#wishList").innerHTML = ws.length ? ws.map(wishHtml).join("") : `<div class="wish-empty">${all.length ? "조건에 맞는 할 일이 없어요." : "아직 적어 둔 할 일이 없어요. 위 칸에 써서 추가해 보세요."}</div>`;
+  renderWishPicker();
 }
 function fillWish(key) {
   const el = document.querySelector(`.wish[data-key="${CSS.escape(key)}"]`); if (!el) return;
@@ -950,9 +1174,143 @@ function fillWish(key) {
   el.querySelector(".claudecell").innerHTML = `<span class="lbl">Claude 답</span>` + claudeHtml(key, w);
 }
 
+// ================= 패치노트 (Releases) =================
+function parseAssetList(str) {
+  const out = [], seen = new Set();
+  for (const raw of String(str || "").split(",")) {
+    const id = assetFromInput(raw);
+    if (id && !seen.has(id)) { seen.add(id); out.push(id); }
+  }
+  return out;
+}
+function parseLines(str) {
+  return String(str || "").split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+}
+function wishPickerHtml(container, selectedIds) {
+  const sel = new Set(selectedIds || []);
+  const ws = [...(S.view?.wishes || [])].sort(wishOrder);
+  if (!ws.length) return `<span style="font-size:12px;color:var(--muted)">아직 등록된 할 일이 없어요.</span>`;
+  return ws.map(w => `<label class="wpick${w.state === "done" ? " is-done" : ""}" title="${esc(w.text)}">
+    <input type="checkbox" value="${esc(w.id)}"${sel.has(w.id) ? " checked" : ""}>
+    <span class="wpid">${esc(w.id)}</span>
+    <span class="wptxt">${esc(shortTxt(w.text, 28))}</span>
+    <span class="wpst">${esc(WSTATE[w.state] || w.state)}</span>
+  </label>`).join("");
+}
+function renderWishPicker() {
+  const box = $("#rWishPicker");
+  if (!box || !S.view) return;
+  const checked = [...box.querySelectorAll("input:checked")].map(x => x.value);
+  box.innerHTML = wishPickerHtml(box, checked);
+}
+function setReleaseFormOpen(open) {
+  const form = $("#releaseForm"), btn = $("#toggleRelForm");
+  form.hidden = !open;
+  form.dataset.userToggled = "1";
+  btn.textContent = open ? "작성 폼 닫기" : "+ 새 패치노트 작성";
+  if (open) {
+    renderWishPicker();
+    if (!$("#rDate").value) $("#rDate").value = today();
+  }
+}
+function releaseMatches(r) {
+  const q = S.rFilter.q;
+  if (!q) return true;
+  const wMap = new Map((S.view.wishes || []).map(w => [w.id, w.text]));
+  const h = [r.id, r.version, r.date, r.build, r.title, r.summary, ...(r.changes || []), ...(r.wishes || []), ...(r.wishes || []).map(id => wMap.get(id) || ""), ...(r.assets || [])].filter(Boolean).join(" ").toLowerCase();
+  for (const t of q.toLowerCase().split(/\s+/).filter(Boolean)) if (!h.includes(t)) return false;
+  return true;
+}
+function releaseHtml(r) {
+  const key = "r:" + r.id;
+  if (S.editingRel.has(r.id)) {
+    return `<article class="release editing" data-key="${esc(key)}">
+      <div class="rel-top">
+        <span class="rver">${esc(r.version || r.id)}</span>
+        <span class="rid">${esc(r.id)} · 수정 중</span>
+        <span class="rel-actions">
+          <button type="button" class="btn primary small" data-rel-save="${esc(r.id)}">완료</button>
+          <button type="button" class="btn ghost small" data-rel-cancel="${esc(r.id)}">취소</button>
+        </span>
+      </div>
+      <div class="rel-edit-form">
+        <div class="relform-grid3">
+          <div><label class="relform-lbl">버전</label><input class="field" data-rel-f="version" value="${esc(r.version)}"></div>
+          <div><label class="relform-lbl">배포 날짜</label><input class="field" type="date" data-rel-f="date" value="${esc(r.date)}"></div>
+          <div><label class="relform-lbl">빌드 경로</label><input class="field" data-rel-f="build" value="${esc(r.build)}"></div>
+        </div>
+        <div class="relform-grid2">
+          <div><label class="relform-lbl">제목</label><input class="field" data-rel-f="title" value="${esc(r.title)}"></div>
+          <div><label class="relform-lbl">한 줄 요약</label><input class="field" data-rel-f="summary" value="${esc(r.summary)}"></div>
+        </div>
+        <div><label class="relform-lbl">반영된 Todo</label><div class="wishpicker rel-edit-wishes">${wishPickerHtml(null, r.wishes)}</div></div>
+        <div><label class="relform-lbl">변경 내용 (한 줄에 하나씩)</label><textarea data-rel-f="changes" rows="3">${esc((r.changes || []).join("\n"))}</textarea></div>
+        <div><label class="relform-lbl">관련 에셋 (쉼표 구분)</label><input class="field" list="assetOptions" data-rel-f="assets" value="${esc((r.assets || []).join(", "))}"></div>
+      </div>
+    </article>`;
+  }
+  const wMap = new Map((S.view.wishes || []).map(w => [w.id, w]));
+  const wChips = (r.wishes || []).map(wid => {
+    const w = wMap.get(wid);
+    return `<button type="button" class="rchip w" data-reveal="w:${esc(wid)}" title="${esc(w ? w.text : wid)}">${esc(wid)}${w ? " · " + esc(shortTxt(w.text, 24)) : ""}</button>`;
+  }).join("");
+  const aChips = (r.assets || []).map(aid => {
+    const rk = relKeyOf(aid), lbl = assetLabel(aid);
+    return rk ? `<button type="button" class="rchip a" data-reveal="${esc(rk)}">${esc(lbl)}</button>` : `<span class="rchip">${esc(lbl)}</span>`;
+  }).join("");
+  return `<article class="release" data-key="${esc(key)}">
+    <div class="rel-top">
+      <span class="rver">${esc(r.version || r.id)}</span>
+      <span class="rid">${esc(r.id)}</span>
+      <span>${esc(r.date || "")}</span>
+      ${r.build ? `<span class="rbuild" title="실행파일/빌드 경로">${esc(r.build)}</span>` : ""}
+      ${r.by === "claude" ? '<span class="by">Claude가 씀</span>' : ""}
+      <span class="rel-actions">
+        <button type="button" class="btn small ghost" data-rel-edit="${esc(r.id)}">수정</button>
+        <button type="button" class="delbtn" data-del="r" data-id="${esc(r.id)}">지우기</button>
+      </span>
+    </div>
+    ${r.title ? `<h3 class="rtitle">${esc(r.title)}</h3>` : ""}
+    ${r.summary ? `<p class="rsummary">${esc(r.summary)}</p>` : ""}
+    ${(r.changes && r.changes.length) ? `<ul class="rchanges">${r.changes.map(c => `<li>${esc(c)}</li>`).join("")}</ul>` : ""}
+    ${(wChips || aChips) ? `<div class="rlinks">${wChips ? `<span class="rlbl">반영된 Todo</span>${wChips}` : ""}${aChips ? `<span class="rlbl">관련 에셋</span>${aChips}` : ""}</div>` : ""}
+  </article>`;
+}
+function renderReleases() {
+  if (!S.view) return;
+  const all = S.view.releases || [];
+  if (!$("#releaseForm").dataset.userToggled) {
+    const show = all.length === 0;
+    $("#releaseForm").hidden = !show;
+    $("#toggleRelForm").textContent = show ? "작성 폼 닫기" : "+ 새 패치노트 작성";
+  }
+  const rs = [...all].filter(releaseMatches).sort(releaseOrder);
+  $("#releaseList").innerHTML = rs.length ? rs.map(releaseHtml).join("") : `<div class="wish-empty">${all.length ? "검색 조건에 맞는 패치노트가 없어요." : "아직 등록된 패치노트가 없어요. 위 폼에서 첫 배포를 기록해 보세요."}</div>`;
+}
+function fillRelease(key) {
+  const el = document.querySelector(`.release[data-key="${CSS.escape(key)}"]`); if (!el) return;
+  const r = stateOfKey(key); if (!r) return;
+  if (S.editingRel.has(r.id)) return;
+  el.outerHTML = releaseHtml(r);
+}
+
 // ================= 줄 찾아가기 =================
 function reveal(key, smooth = true) {
+  if (key && key[0] === "w") switchTab("todo");
+  else if (key && key[0] === "r") switchTab("releases");
+  else switchTab("assets");
   let el = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+  if (!el && key[0] === "w") {
+    S.wFilter = { q: "", state: "", prio: "" };
+    $("#wQ").value = ""; $("#wStateFilter").value = ""; $("#wPrioFilter").value = "";
+    renderWishes();
+    el = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+  }
+  if (!el && key[0] === "r") {
+    S.rFilter.q = ""; $("#rQ").value = "";
+    renderReleases();
+    el = document.querySelector(`[data-key="${CSS.escape(key)}"]`);
+  }
   if (!el) return;
   if (el.hidden || el.closest("[hidden]")) { clearFilters(); }
   const sec = el.closest("section.cat");
@@ -994,7 +1352,8 @@ function onFieldInput(e) {
   if (d.f === "status") { t.className = "status st-" + v; const row = t.closest(".row"); if (row) row.className = row.className.replace(/\bst-\w+/, "st-" + v); updateGroups(); renderSummary(); updateCatHeads(); }
   if (d.f.startsWith("steps.")) renderSummary();
   if (d.f === "art") { const row = t.closest(".row"); if (row) fillRow(row.dataset.key); }
-  if (d.k === "w" && (d.f === "state" || d.f === "prio")) { fillWish("w:" + d.id); renderSummary(); }
+  if (d.k === "w" && (d.f === "state" || d.f === "prio")) { fillWish("w:" + d.id); renderSummary(); renderTabBadges(); renderWishPicker(); }
+  if (d.k === "w" && d.f === "text") renderWishPicker();
   if (d.k === "w" && d.f === "asset") { t.value = assetLabel(v); setRelLink(t.closest(".relwrap"), v); }
   if (d.k === "u" && d.f === "name") fillAssetOptions();
 }
@@ -1009,12 +1368,16 @@ for (const root of [$("#list"), $("#wishList")]) { root.addEventListener("input"
 
 document.addEventListener("click", e => {
   const t = e.target;
+  const tabBtn = t.closest("#mainTabs .tabbtn");
+  if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
+  const gotoTab = t.closest("[data-goto-tab]");
+  if (gotoTab) { switchTab(gotoTab.dataset.gotoTab); return; }
   const seenBox = t.closest(".claude.unseen");
   if (seenBox) {
     markSeen(seenBox.dataset.seenKey, seenBox.dataset.at);
     const key = seenBox.dataset.seenKey;
     if (key[0] === "w") fillWish(key); else fillRow(key);
-    updateGroups(); renderNotices(); updateCatHeads();
+    updateGroups(); renderNotices(); renderTabBadges(); updateCatHeads();
     return;
   }
   const catT = t.closest("[data-cat-toggle]");
@@ -1034,28 +1397,62 @@ document.addEventListener("click", e => {
   }
   const add = t.closest("[data-addcat]");
   if (add) { openAddForm(add); return; }
+  const relEdit = t.closest("[data-rel-edit]");
+  if (relEdit) { S.editingRel.add(relEdit.dataset.relEdit); renderReleases(); return; }
+  const relCancel = t.closest("[data-rel-cancel]");
+  if (relCancel) { S.editingRel.delete(relCancel.dataset.relCancel); S.needReleaseRebuild = false; renderReleases(); return; }
+  const relSave = t.closest("[data-rel-save]");
+  if (relSave) {
+    const rid = relSave.dataset.relSave, card = relSave.closest(".release"), r = stateOfKey("r:" + rid);
+    if (card && r) {
+      const nv = {
+        version: card.querySelector('[data-rel-f="version"]').value.trim(),
+        date: card.querySelector('[data-rel-f="date"]').value.trim(),
+        build: card.querySelector('[data-rel-f="build"]').value.trim(),
+        title: card.querySelector('[data-rel-f="title"]').value.trim(),
+        summary: card.querySelector('[data-rel-f="summary"]').value.trim(),
+        changes: parseLines(card.querySelector('[data-rel-f="changes"]').value),
+        wishes: [...card.querySelectorAll('.rel-edit-wishes input:checked')].map(x => x.value),
+        assets: parseAssetList(card.querySelector('[data-rel-f="assets"]').value),
+      };
+      if (!nv.version) { toast("버전을 입력해 주세요"); return; }
+      for (const f of ["version", "date", "build", "title", "summary", "changes", "wishes", "assets"]) {
+        if (JSON.stringify(r[f] ?? null) !== JSON.stringify(nv[f])) edit("r", rid, f, nv[f]);
+      }
+      toast("패치노트를 고쳤어요");
+    }
+    S.editingRel.delete(rid); S.needReleaseRebuild = false;
+    renderReleases(); renderWishes(); renderSummary(); renderTabBadges();
+    return;
+  }
   const del = t.closest("[data-del]");
   if (del) {
     const kind = del.dataset.del, id = del.dataset.id;
-    const msg = kind === "w" ? `'${id}'를 지울까요?` : kind === "u" ? "직접 추가한 이 줄을 지울까요? 메모도 같이 지워져요." : "목록에서 빠진 이 줄과 메모를 지울까요?";
+    const msg = kind === "w" ? `'${id}'를 지울까요?` : kind === "r" ? `패치노트 '${id}'를 지울까요?` : kind === "u" ? "직접 추가한 이 줄을 지울까요? 메모도 같이 지워져요." : "목록에서 빠진 이 줄과 메모를 지울까요?";
     if (!confirm(msg)) return;
-    addOp({ t: kind === "w" ? "delW" : kind === "u" ? "delU" : "delA", id });
-    if (kind === "w") renderWishes(); else rebuild();
+    addOp({ t: kind === "w" ? "delW" : kind === "r" ? "delR" : kind === "u" ? "delU" : "delA", id });
+    if (kind === "w") { renderWishes(); renderSummary(); renderTabBadges(); }
+    else if (kind === "r") { S.editingRel.delete(id); renderReleases(); renderWishes(); renderSummary(); renderTabBadges(); }
+    else rebuild();
     toast("지웠어요"); return;
   }
   const rv = t.closest("[data-reveal]");
   if (rv) { e.preventDefault(); reveal(rv.dataset.reveal); return; }
   const fs = t.closest("[data-fstatus]");
-  if (fs) { S.f.status = fs.dataset.fstatus; $("#fStatus").value = S.f.status; applyFilter(); $("#list").scrollIntoView({ behavior: "smooth" }); return; }
+  if (fs) { switchTab("assets"); S.f.status = fs.dataset.fstatus; $("#fStatus").value = S.f.status; applyFilter(); $("#list").scrollIntoView({ behavior: "smooth" }); return; }
   if (t.closest("[data-clear-special]")) { S.f.special = ""; applyFilter(); return; }
   const nt = t.closest("[data-notice]");
   if (nt) {
     const a = nt.dataset.notice;
-    if (a === "show-unseen") { S.f.special = "unseen"; applyFilter(); const first = unseenKeys()[0]; if (first && first[0] === "w") reveal(first); else $("#list").scrollIntoView({ behavior: "smooth" }); }
+    if (a === "show-unseen") {
+      const un = unseenKeys(), hasAsset = un.some(k => k[0] !== "w"), firstW = un.find(k => k[0] === "w");
+      if (hasAsset) { switchTab("assets"); S.f.special = "unseen"; applyFilter(); $("#list").scrollIntoView({ behavior: "smooth" }); }
+      else if (firstW) { reveal(firstW); }
+    }
     if (a === "seen-all") { for (const k of unseenKeys()) markSeen(k, stateOfKey(k).claude_at); rebuild(); if (S.f.special === "unseen") S.f.special = ""; applyFilter(); }
-    if (a === "show-new") { S.f.special = "newmodel"; applyFilter(); $("#list").scrollIntoView({ behavior: "smooth" }); }
+    if (a === "show-new") { switchTab("assets"); S.f.special = "newmodel"; applyFilter(); $("#list").scrollIntoView({ behavior: "smooth" }); }
     if (a === "ack-new") { addOp({ t: "known", ids: [...S.models.keys()].sort() }); if (S.f.special === "newmodel") S.f.special = ""; rebuild(); toast("새 모델 표시를 지웠어요"); }
-    if (a === "show-missing") { const m = $("#missing"); if (m) { setClosed("__missing", false); m.classList.remove("closed"); m.scrollIntoView({ behavior: "smooth" }); } }
+    if (a === "show-missing") { switchTab("assets"); const m = $("#missing"); if (m) { setClosed("__missing", false); m.classList.remove("closed"); m.scrollIntoView({ behavior: "smooth" }); } }
   }
 });
 document.addEventListener("change", e => {
@@ -1094,10 +1491,61 @@ $("#wishForm").addEventListener("submit", e => {
   const id = "w" + (S.view.seq.w + 1);
   addOp({ t: "addW", row: { id, text, asset: assetFromInput($("#wAsset").value), prio: $("#wPrio").value, state: "open", created: today(), by: "user", user_note: "", user_at: nowIso(), claude_note: "", claude_at: "" } });
   $("#wText").value = ""; $("#wAsset").value = ""; $("#wPrio").value = "normal";
-  renderWishes(); renderSummary(); toast("추가했어요");
+  renderWishes(); renderSummary(); renderTabBadges(); toast("할 일을 추가했어요");
 });
 $("#wText").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("#wishForm").requestSubmit(); });
-$("#wOpenOnly").addEventListener("change", e => { S.wOpenOnly = e.target.checked; renderWishes(); });
+let wqTimer = 0;
+$("#wQ").addEventListener("input", e => { clearTimeout(wqTimer); wqTimer = setTimeout(() => { S.wFilter.q = e.target.value.trim(); renderWishes(); }, 150); });
+$("#wStateFilter").addEventListener("change", e => { S.wFilter.state = e.target.value; renderWishes(); });
+$("#wPrioFilter").addEventListener("change", e => { S.wFilter.prio = e.target.value; renderWishes(); });
+
+$("#toggleRelForm").addEventListener("click", () => setReleaseFormOpen($("#releaseForm").hidden));
+$("#cancelRelForm").addEventListener("click", () => setReleaseFormOpen(false));
+$("#rFillFromWishes").addEventListener("click", () => {
+  const ids = [...$("#rWishPicker").querySelectorAll("input:checked")].map(x => x.value);
+  if (!ids.length) { toast("먼저 반영된 Todo를 골라 주세요"); return; }
+  const wMap = new Map((S.view.wishes || []).map(w => [w.id, w]));
+  const cur = $("#rChanges").value.trim(), curLines = parseLines(cur);
+  const add = [];
+  for (const id of ids) {
+    const w = wMap.get(id); if (!w) continue;
+    const firstLine = w.text.replace(/\s+/g, " ").trim();
+    const line = `${firstLine} (${id})`;
+    if (!curLines.some(l => l.includes(`(${id})`) || l === firstLine)) add.push(line);
+  }
+  if (!add.length) { toast("이미 변경 내용에 들어가 있어요"); return; }
+  $("#rChanges").value = (cur ? cur + "\n" : "") + add.join("\n");
+});
+$("#releaseForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const ver = $("#rVer").value.trim(); if (!ver) { $("#rVer").focus(); return; }
+  if (!S.serverSupportsReleases) toast("예전 서버가 켜져 있어 패치노트가 저장되지 않을 수 있어요 — open_board.bat을 다시 열어 주세요");
+  const wishes = [...$("#rWishPicker").querySelectorAll("input:checked")].map(x => x.value);
+  const changes = parseLines($("#rChanges").value);
+  const assets = parseAssetList($("#rAssets").value);
+  const id = "r" + ((S.view.seq.r || 0) + 1);
+  addOp({
+    t: "addR",
+    row: {
+      id, version: ver, date: $("#rDate").value.trim() || today(),
+      build: $("#rBuild").value.trim(), title: $("#rTitle").value.trim(), summary: $("#rSummary").value.trim(),
+      changes, wishes, assets, by: "user", created: nowIso(),
+    },
+  });
+  if ($("#rCloseWishes").checked && wishes.length) {
+    for (const wid of wishes) {
+      const w = (S.view.wishes || []).find(x => x.id === wid);
+      if (w && w.state !== "done") edit("w", wid, "state", "done");
+    }
+  }
+  $("#rVer").value = ""; $("#rDate").value = today(); $("#rBuild").value = "";
+  $("#rTitle").value = ""; $("#rSummary").value = ""; $("#rChanges").value = ""; $("#rAssets").value = "";
+  $("#releaseForm").dataset.userToggled = "";
+  renderReleases(); renderWishes(); renderSummary(); renderTabBadges();
+  toast(`패치노트 '${ver}'을(를) 등록했어요`);
+});
+let rqTimer = 0;
+$("#rQ").addEventListener("input", e => { clearTimeout(rqTimer); rqTimer = setTimeout(() => { S.rFilter.q = e.target.value.trim(); renderReleases(); }, 150); });
 
 let qTimer = 0;
 $("#q").addEventListener("input", e => { clearTimeout(qTimer); qTimer = setTimeout(() => { S.f.q = e.target.value.trim(); applyFilter(); }, 150); });
@@ -1113,26 +1561,39 @@ $("#collapseAll").addEventListener("click", () => {
 });
 
 // ================= 시작 =================
+function handleHash(h) {
+  h = decodeURIComponent((h || "").replace(/^#/, ""));
+  if (!h) return false;
+  if (h === "assets" || h === "todo" || h === "wishes" || h === "releases") { switchTab(h, false); return true; }
+  setTimeout(() => reveal(h, false), 50);
+  return true;
+}
+window.addEventListener("hashchange", () => handleHash(location.hash));
 async function start() {
   S.seen = store("pi-ab-seen") || {};
   const ui = store("pi-ab-ui"); if (ui && Array.isArray(ui.closed) && Array.isArray(ui.open)) S.ui = { opened: [], ...ui };
+  const savedTab = store("pi-ab-tab");
+  if (["assets", "todo", "releases"].includes(savedTab)) S.tab = savedTab;
   if (location.protocol === "file:") {
     $("#notices").innerHTML = `<div class="notice err"><span class="msg"><b>이 파일은 바로 열면 안 돼요.</b> asset_board 폴더의 <b>open_board.bat</b>을 더블클릭해서 열어 주세요.</span></div>`;
     $("#saveState").textContent = "서버 없음"; return;
   }
   try {
-    const [b] = await Promise.all([getJSON("/api/board"), loadCatalog(), loadThumbs(), loadConcepts()]);
-    S.base = b.board; S.view = applyAll(S.base, S.ops);
+    const [pingRes, b] = await Promise.all([
+      getJSON("/api/ping").catch(() => ({})),
+      getJSON("/api/board"), loadCatalog(), loadThumbs(), loadConcepts(),
+    ]);
+    S.serverSupportsReleases = !!(pingRes && pingRes.supports_releases);
+    S.base = ensureBoardShape(b.board); S.view = applyAll(S.base, S.ops);
     const st = await getJSON("/api/state"); S.thumbsSig = st.thumbs_sig; S.conceptSig = st.concept_sig;
   } catch (e) {
     $("#notices").innerHTML = `<div class="notice err"><span class="msg"><b>보드를 불러오지 못했어요.</b> open_board.bat을 다시 눌러 주세요. (${esc(e.message)})</span></div>`;
     return;
   }
+  $("#rDate").value = today();
   rebuild(); setSaveState();
   $("#foot").textContent = "Claude는 같은 파일(board.json)을 읽고 써요. 이 페이지는 3초마다 바뀐 것이 있는지 확인해요.";
-  const h = decodeURIComponent(location.hash.slice(1));
-  if (h === "wishes") setTimeout(() => $("#wishes").scrollIntoView(), 50);
-  else if (h) setTimeout(() => reveal(h, false), 50);
+  if (!handleHash(location.hash)) switchTab(S.tab, false);
   schedulePoll();
 }
 start();

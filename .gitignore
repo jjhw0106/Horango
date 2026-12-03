@@ -2,3 +2,7 @@
 __pycache__/
 .vscode/
 art/_raw/
+# 작업 브랜치 폴더(tools/worktree.sh new) — 브랜치마다 따로 만든 작업 폴더
+.claude/worktrees/
+# 개발 보드 내용은 브랜치마다 갈라지면 안 돼서 git 밖에 둔다(원본 폴더 한 곳, 백업은 asset_board/backups/)
+asset_board/board.json

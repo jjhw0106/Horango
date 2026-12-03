@@ -1,4 +1,4 @@
-"""Horango 에셋 보드 — 작은 로컬 서버 (윈도우 파이썬 3.12, 표준 라이브러리만).
+"""Horango Dev Board — 작은 로컬 서버 (윈도우 파이썬 3.12, 표준 라이브러리만).
 
     pythonw server.py --open            # 서버를 띄우고 브라우저로 연다(이미 떠 있으면 브라우저만)
     python  server.py --port 38418 --board X --catalog Y --thumbs Z   # 시험용
@@ -48,7 +48,7 @@ def message_box(text):
     """콘솔 없이(pythonw) 돌 때 사용자에게 알리는 창."""
     try:
         import ctypes
-        ctypes.windll.user32.MessageBoxW(0, text, "Horango 에셋 보드", 0x30)
+        ctypes.windll.user32.MessageBoxW(0, text, "Horango Dev Board", 0x30)
     except Exception:  # noqa
         print(text)
 
@@ -132,7 +132,7 @@ class Handler(BaseHTTPRequestHandler):
             if p in ("/", "/index.html"):
                 return self.send_file(os.path.join(bl.HERE, "index.html"), "text/html; charset=utf-8")
             if p == "/api/ping":
-                return self.send_json({"app": bl.APP_ID, "ok": True, "pid": os.getpid()})
+                return self.send_json({"app": bl.APP_ID, "ok": True, "pid": os.getpid(), "supports_releases": True})
             if p == "/api/state":
                 b = bl.load_board(Ctx.board)
                 cat = bl.catalog_path(b, Ctx.board, Ctx.catalog_override)
@@ -241,7 +241,7 @@ def idle_watch(httpd):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Horango 에셋 보드 서버")
+    ap = argparse.ArgumentParser(description="Horango Dev Board 서버")
     ap.add_argument("--port", type=int, default=bl.PORT)
     ap.add_argument("--board", default=bl.DEFAULT_BOARD)
     ap.add_argument("--catalog", default=None, help="모델 목록 파일(기본: board.json 의 catalog)")

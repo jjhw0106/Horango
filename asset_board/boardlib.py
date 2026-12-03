@@ -12,7 +12,19 @@ import time
 from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_BOARD = os.path.join(HERE, "board.json")
+
+
+def main_board_dir(here=HERE):
+    """보드 폴더. 작업 브랜치 폴더(<Horango>/.claude/worktrees/<이름>/asset_board)에서 돌아도
+    board.json 은 브랜치마다 갈라지면 안 되므로 원본 <Horango>/asset_board 를 쓴다(board.json 은 git 밖)."""
+    m = re.match(r"^(.*?)[\\/]\.claude[\\/]worktrees[\\/][^\\/]+[\\/](asset_board)$", here)
+    if m and os.path.isdir(os.path.join(m.group(1), m.group(2))):
+        return os.path.join(m.group(1), m.group(2))
+    return here
+
+
+BOARD_DIR = main_board_dir()
+DEFAULT_BOARD = os.path.join(BOARD_DIR, "board.json")
 DEFAULT_CATALOG_REL = "../unity/Assets/Game/Resources/Data/model_catalog.json"
 DEFAULT_CONCEPT_REL = "../../ConceptArt"  # 원화 폴더: <분류>/<이름>/<이름>_front.png (+_side/_back/_top)
 PORT = 38417
@@ -43,8 +55,8 @@ def empty_board():
     return {
         "schema": 1, "rev": 0, "updated": "", "updated_by": "",
         "catalog": DEFAULT_CATALOG_REL, "concept_dir": DEFAULT_CONCEPT_REL,
-        "known_ids": [], "seq": {"u": 0, "w": 0},
-        "assets": {}, "custom": [], "wishes": [],
+        "known_ids": [], "seq": {"u": 0, "w": 0, "r": 0},
+        "assets": {}, "custom": [], "wishes": [], "releases": [],
     }
 
 
@@ -170,6 +182,27 @@ def is_default_state(s):
         s[k] for k in ("art", "user_note", "claude_note"))
 
 
+def _str_list(val, by_line=False, dedup=True):
+    if isinstance(val, str):
+        items = val.splitlines() if by_line else re.split(r"[\s,]+", val)
+    elif isinstance(val, list):
+        items = [str(x) for x in val if x is not None]
+    else:
+        items = []
+    out = []
+    seen = set()
+    for x in items:
+        s = x.strip()
+        if not s:
+            continue
+        if dedup:
+            if s in seen:
+                continue
+            seen.add(s)
+        out.append(s)
+    return out
+
+
 def normalize(b):
     if not isinstance(b, dict):
         b = {}
@@ -181,7 +214,7 @@ def normalize(b):
     if isinstance(b.get("known_ids"), list):
         out["known_ids"] = sorted({str(x) for x in b["known_ids"]})
     seq = b.get("seq") if isinstance(b.get("seq"), dict) else {}
-    out["seq"] = {"u": int(seq.get("u") or 0), "w": int(seq.get("w") or 0)}
+    out["seq"] = {"u": int(seq.get("u") or 0), "w": int(seq.get("w") or 0), "r": int(seq.get("r") or 0)}
     assets = b.get("assets") if isinstance(b.get("assets"), dict) else {}
     for aid, d in assets.items():
         s = _state(d)
@@ -208,8 +241,24 @@ def normalize(b):
             "user_note": str(d.get("user_note") or ""), "user_at": str(d.get("user_at") or ""),
             "claude_note": str(d.get("claude_note") or ""), "claude_at": str(d.get("claude_at") or ""),
         })
+    for d in b.get("releases") or []:
+        if not isinstance(d, dict) or not d.get("id"):
+            continue
+        out["releases"].append({
+            "id": str(d["id"]),
+            "version": str(d.get("version") or ""),
+            "date": str(d.get("date") or ""),
+            "build": str(d.get("build") or ""),
+            "title": str(d.get("title") or ""),
+            "summary": str(d.get("summary") or ""),
+            "changes": _str_list(d.get("changes"), by_line=True, dedup=False),
+            "wishes": _str_list(d.get("wishes"), by_line=False, dedup=True),
+            "assets": _str_list(d.get("assets"), by_line=False, dedup=True),
+            "by": "claude" if d.get("by") == "claude" else "user",
+            "created": str(d.get("created") or ""),
+        })
     # 번호표는 이미 쓴 번호보다 작아지지 않게
-    for key, rows in (("u", out["custom"]), ("w", out["wishes"])):
+    for key, rows in (("u", out["custom"]), ("w", out["wishes"]), ("r", out["releases"])):
         for r in rows:
             m = re.match(r"^%s(\d+)$" % key, r["id"])
             if m:
