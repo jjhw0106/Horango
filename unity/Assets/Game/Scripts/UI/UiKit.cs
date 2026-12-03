@@ -141,7 +141,7 @@ namespace Horango.UI
     }
 
     /// <summary>
-    /// 아이템 그림. 안티그래비티 아이콘(Resources/Icons/&lt;id&gt;)이 있으면 그걸, 없으면 단계 색 원판에 이름 앞 글자.
+    /// 아이템 그림. 아이콘(Resources/Icons/&lt;id&gt;, 원본은 conceptArt/ui/icons → tools/make_icons.py)이 있으면 그걸, 없으면 단계 색 원판에 이름 앞 글자.
     /// </summary>
     public static class Icons
     {
