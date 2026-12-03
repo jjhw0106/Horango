@@ -13,7 +13,8 @@ tools/unity.sh check-models --baseline  # 지금 썸네일을 기준 사진으�
 tools/unity.sh build-win  # PC 빌드 → unity/Build/Windows/Horango.exe
 python3 tools/import_assets.py        # CC0 에셋 원본에서 필요한 것만 복사 (분류 폴더로)
 python3 tools/make_asset_manifest.py  # 안티그래비티 2D 에셋 주문서(art/asset_manifest.json)
-"/mnt/c/workspace/00. tools/crawler_venv/bin/python" tools/import_agy_art.py  # 납품된 아이콘·UI를 게임으로
+"/mnt/c/workspace/00. tools/crawler_venv/bin/python" tools/make_icons.py     # 가방 아이콘 원본(conceptArt/ui/icons) → art/final/icons (✦ 표시·배경 빼고 256)
+"/mnt/c/workspace/00. tools/crawler_venv/bin/python" tools/import_agy_art.py  # art/final 아이콘·UI를 게임(Resources)으로
 ```
 - 유니티 6.6(6000.6.8f1): `C:\workspace\00. tools\unity\Editor\6000.6.8f1` (다른 곳이면 `UNITY_EXE`).
 - ⚠️ 라이선스 오류(exit 198, "No valid Unity Editor license")가 나면 Unity Hub를 한 번 띄워 로그인 토큰을 갱신할 것.
@@ -47,4 +48,4 @@ tools/worktree.sh list                  # 작업 폴더·PR 목록
 - `asset_board/` — 에셋 체크리스트 보드(`open_board.bat` 더블클릭). Claude는 `python3 asset_board/board.py summary|inbox|reply …`로 읽고 답한다. 사용법은 그 안 README
 - `conceptArt/` — 원화(3D용 설계 그림) 보관함. 확정 그림·메모만 git에 들어가고 `_inbox`·`drafts/`·`3d/`는 빠진다(규칙은 그 안 README). 제미나이용 규칙 프롬프트는 `art/gemini_원화_작업규칙.md`(원화)·`art/gemini_아이콘_작업규칙.md`(가방 아이콘)
 - `docs/research/` — 무료 3D 모델·그림→3D 변환 조사 (agy 작성, 맨 위 Claude 검증 결과부터 볼 것)
-- `art/` — 안티그래비티가 만드는 2D(`style_brief.md`, `asset_manifest.json`, `final/`). 규칙은 루트 `GEMINI.md`
+- `art/` — 2D 기준(`style_brief.md`)·게임용 아이콘 결과(`final/icons`, 256 투명). 가방 아이콘 원본은 사용자가 제미나이 웹으로 그린 `conceptArt/ui/icons/<id>.png`(12-03, 37/37). `asset_manifest.json`은 예전 안티그래비티 주문서

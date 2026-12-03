@@ -35,9 +35,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/wood.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "stone",
@@ -54,9 +54,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/stone.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "fiber",
@@ -73,9 +73,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/fiber.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "flint",
@@ -92,9 +92,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/flint.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "berry",
@@ -111,9 +111,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/berry.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "meat_raw",
@@ -130,9 +130,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/meat_raw.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "meat_cooked",
@@ -149,9 +149,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/meat_cooked.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "hide",
@@ -168,9 +168,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/hide.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "bone",
@@ -187,9 +187,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/bone.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "raptor_fang",
@@ -206,9 +206,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/raptor_fang.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "stego_plate",
@@ -225,9 +225,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/stego_plate.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "trike_horn",
@@ -244,9 +244,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/trike_horn.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "amber",
@@ -263,9 +263,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/amber.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "obsidian",
@@ -282,9 +282,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/obsidian.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "lava_core",
@@ -301,9 +301,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/lava_core.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "trex_tooth",
@@ -320,9 +320,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/trex_tooth.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "stone_axe",
@@ -358,9 +358,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/stone_pickaxe.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "stone_spear",
@@ -377,9 +377,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/stone_spear.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "bone_club",
@@ -396,9 +396,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/bone_club.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "bone_spear",
@@ -415,9 +415,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/bone_spear.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "fang_dagger",
@@ -434,9 +434,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/fang_dagger.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "obsidian_axe",
@@ -453,9 +453,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/obsidian_axe.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "obsidian_spear",
@@ -472,9 +472,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/obsidian_spear.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "lava_hammer",
@@ -491,9 +491,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/lava_hammer.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "hide_helmet",
@@ -510,9 +510,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/hide_helmet.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "hide_armor",
@@ -529,9 +529,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/hide_armor.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "bone_helmet",
@@ -548,9 +548,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/bone_helmet.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "bone_armor",
@@ -567,9 +567,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/bone_armor.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "scale_helmet",
@@ -586,9 +586,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/scale_helmet.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "scale_armor",
@@ -605,9 +605,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/scale_armor.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "campfire",
@@ -624,9 +624,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/campfire.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "workbench",
@@ -643,9 +643,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/workbench.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "storage_chest",
@@ -662,9 +662,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/storage_chest.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "wood_wall",
@@ -681,9 +681,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/wood_wall.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "stone_forge",
@@ -700,9 +700,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/stone_forge.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "bone_anvil",
@@ -719,9 +719,9 @@
       "pixel_art": false,
       "sheet_group": null,
       "output_file": "icons/bone_anvil.png",
-      "status": "pending",
-      "actual_size": null,
-      "notes": ""
+      "status": "done",
+      "actual_size": "256x256",
+      "notes": "2026-12-03 사용자가 제미나이 웹으로 그림 — 원본 conceptArt/ui/icons, tools/make_icons.py로 처리"
     },
     {
       "id": "ui_panel",

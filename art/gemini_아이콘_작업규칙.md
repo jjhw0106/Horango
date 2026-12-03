@@ -6,8 +6,9 @@ UI 4장(창 테두리·칸·버튼)은 지금 게임이 코드로 그리므로 �
 ## 시작 전에
 1. 첫 메시지에 아래 상자 + **기준 그림**을 같이 올린다: `art\_raw\stone_axe.png` (마젠타 배경 원본, 1024×1024) 또는 `conceptArt\references\style\icon_stone_axe.png`.
 2. 대화가 길어지면 화풍이 흐려질 수 있다 → A~D 묶음마다 새 대화로, 같은 프롬프트 + 기준 그림을 올리고 "B부터"처럼 시작.
-3. 받은 그림은 `art\_raw\`에 (git에서 빠지는 폴더). 이름은 `<영문id>.png`가 좋지만 그대로 둬도 Claude가 그림을 보고 맞춘다.
-4. 다 모이면 Claude에게 "아이콘 넣어줘" → 마젠타 배경 빼기·잘라 내기·256×256 → `unity/Assets/Game/Resources/Icons/<id>.png` (`UiKit`이 id로 찾음, 없으면 색 칸+글자) → playtest → PR.
+3. 받은 그림은 `conceptArt\ui\icons\<영문id>.png`에 (2026-12-03 첫 36장도 여기에, 목록은 같은 폴더 `manifest.json`). 이름이 id와 다르면 Claude가 그림을 보고 맞춘다.
+4. Claude에게 "아이콘 넣어줘" → `tools/make_icons.py`(제미나이 ✦ 표시를 섞임을 거꾸로 풀어 지우고, 마젠타 배경 → 투명, 잘라 256×256 → `art/final/icons/`) → `tools/import_agy_art.py`(→ `unity/Assets/Game/Resources/Icons/<id>.png`, `UiKit`이 id로 찾음, 없으면 색 칸+글자) → test·playtest → PR.
+5. 한 장만 다시 그렸으면 같은 이름으로 덮어쓰고 `make_icons.py <id>` → `import_agy_art.py`.
 
 ```
 너는 내 개인 게임 'Horango'의 아이템 아이콘 화가야. 이 그림들은 게임 속 가방·제작 창 칸에 실제로 들어가는 아이콘이야. 내가 배경색을 지워서 투명 PNG로 바꿔 쓰니까, 아래 배경 규칙을 꼭 지켜 줘.

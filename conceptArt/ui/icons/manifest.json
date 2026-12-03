@@ -1,0 +1,296 @@
+{
+  "project": "Horango",
+  "category": "ui/icons",
+  "background_hex": "#FF00FF",
+  "total_icons": 36,
+  "icons": [
+    {
+      "index": 1,
+      "id": "wood",
+      "name_ko": "나무",
+      "group": "materials",
+      "tier": 1,
+      "file": "wood.png"
+    },
+    {
+      "index": 2,
+      "id": "stone",
+      "name_ko": "돌",
+      "group": "materials",
+      "tier": 1,
+      "file": "stone.png"
+    },
+    {
+      "index": 3,
+      "id": "fiber",
+      "name_ko": "섬유",
+      "group": "materials",
+      "tier": 1,
+      "file": "fiber.png"
+    },
+    {
+      "index": 4,
+      "id": "flint",
+      "name_ko": "부싯돌",
+      "group": "materials",
+      "tier": 1,
+      "file": "flint.png"
+    },
+    {
+      "index": 5,
+      "id": "berry",
+      "name_ko": "열매",
+      "group": "materials",
+      "tier": 1,
+      "file": "berry.png"
+    },
+    {
+      "index": 6,
+      "id": "meat_raw",
+      "name_ko": "생고기",
+      "group": "materials",
+      "tier": 1,
+      "file": "meat_raw.png"
+    },
+    {
+      "index": 7,
+      "id": "meat_cooked",
+      "name_ko": "구운 고기",
+      "group": "materials",
+      "tier": 1,
+      "file": "meat_cooked.png"
+    },
+    {
+      "index": 8,
+      "id": "hide",
+      "name_ko": "가죽",
+      "group": "materials",
+      "tier": 1,
+      "file": "hide.png"
+    },
+    {
+      "index": 9,
+      "id": "bone",
+      "name_ko": "뼈",
+      "group": "materials",
+      "tier": 1,
+      "file": "bone.png"
+    },
+    {
+      "index": 10,
+      "id": "amber",
+      "name_ko": "호박",
+      "group": "materials",
+      "tier": 2,
+      "file": "amber.png"
+    },
+    {
+      "index": 11,
+      "id": "raptor_fang",
+      "name_ko": "랩터 이빨",
+      "group": "materials",
+      "tier": 2,
+      "file": "raptor_fang.png"
+    },
+    {
+      "index": 12,
+      "id": "stego_plate",
+      "name_ko": "스테고 등판",
+      "group": "materials",
+      "tier": 2,
+      "file": "stego_plate.png"
+    },
+    {
+      "index": 13,
+      "id": "trike_horn",
+      "name_ko": "트리케 뿔",
+      "group": "materials",
+      "tier": 2,
+      "file": "trike_horn.png"
+    },
+    {
+      "index": 14,
+      "id": "obsidian",
+      "name_ko": "흑요석",
+      "group": "materials",
+      "tier": 2,
+      "file": "obsidian.png"
+    },
+    {
+      "index": 15,
+      "id": "lava_core",
+      "name_ko": "용암 핵",
+      "group": "materials",
+      "tier": 3,
+      "file": "lava_core.png"
+    },
+    {
+      "index": 16,
+      "id": "trex_tooth",
+      "name_ko": "티렉스 이빨",
+      "group": "materials",
+      "tier": 3,
+      "file": "trex_tooth.png"
+    },
+    {
+      "index": 17,
+      "id": "stone_pickaxe",
+      "name_ko": "돌곡괭이",
+      "group": "tools_weapons",
+      "tier": 1,
+      "file": "stone_pickaxe.png"
+    },
+    {
+      "index": 18,
+      "id": "stone_spear",
+      "name_ko": "돌창",
+      "group": "tools_weapons",
+      "tier": 1,
+      "file": "stone_spear.png"
+    },
+    {
+      "index": 19,
+      "id": "bone_club",
+      "name_ko": "뼈 몽둥이",
+      "group": "tools_weapons",
+      "tier": 1,
+      "file": "bone_club.png"
+    },
+    {
+      "index": 20,
+      "id": "bone_spear",
+      "name_ko": "뼈창",
+      "group": "tools_weapons",
+      "tier": 2,
+      "file": "bone_spear.png"
+    },
+    {
+      "index": 21,
+      "id": "fang_dagger",
+      "name_ko": "이빨 단검",
+      "group": "tools_weapons",
+      "tier": 2,
+      "file": "fang_dagger.png"
+    },
+    {
+      "index": 22,
+      "id": "obsidian_axe",
+      "name_ko": "흑요석 도끼",
+      "group": "tools_weapons",
+      "tier": 2,
+      "file": "obsidian_axe.png"
+    },
+    {
+      "index": 23,
+      "id": "obsidian_spear",
+      "name_ko": "흑요석 창",
+      "group": "tools_weapons",
+      "tier": 3,
+      "file": "obsidian_spear.png"
+    },
+    {
+      "index": 24,
+      "id": "lava_hammer",
+      "name_ko": "용암 망치",
+      "group": "tools_weapons",
+      "tier": 3,
+      "file": "lava_hammer.png"
+    },
+    {
+      "index": 25,
+      "id": "hide_helmet",
+      "name_ko": "가죽 두건",
+      "group": "armor",
+      "tier": 1,
+      "file": "hide_helmet.png"
+    },
+    {
+      "index": 26,
+      "id": "hide_armor",
+      "name_ko": "가죽옷",
+      "group": "armor",
+      "tier": 1,
+      "file": "hide_armor.png"
+    },
+    {
+      "index": 27,
+      "id": "bone_helmet",
+      "name_ko": "뼈 투구",
+      "group": "armor",
+      "tier": 2,
+      "file": "bone_helmet.png"
+    },
+    {
+      "index": 28,
+      "id": "bone_armor",
+      "name_ko": "뼈 갑옷",
+      "group": "armor",
+      "tier": 2,
+      "file": "bone_armor.png"
+    },
+    {
+      "index": 29,
+      "id": "scale_helmet",
+      "name_ko": "비늘 투구",
+      "group": "armor",
+      "tier": 3,
+      "file": "scale_helmet.png"
+    },
+    {
+      "index": 30,
+      "id": "scale_armor",
+      "name_ko": "비늘 갑옷",
+      "group": "armor",
+      "tier": 3,
+      "file": "scale_armor.png"
+    },
+    {
+      "index": 31,
+      "id": "campfire",
+      "name_ko": "모닥불",
+      "group": "buildings",
+      "tier": 1,
+      "file": "campfire.png"
+    },
+    {
+      "index": 32,
+      "id": "workbench",
+      "name_ko": "작업대",
+      "group": "buildings",
+      "tier": 1,
+      "file": "workbench.png"
+    },
+    {
+      "index": 33,
+      "id": "storage_chest",
+      "name_ko": "보관 상자",
+      "group": "buildings",
+      "tier": 1,
+      "file": "storage_chest.png"
+    },
+    {
+      "index": 34,
+      "id": "wood_wall",
+      "name_ko": "통나무 울타리",
+      "group": "buildings",
+      "tier": 1,
+      "file": "wood_wall.png"
+    },
+    {
+      "index": 35,
+      "id": "stone_forge",
+      "name_ko": "돌 화로",
+      "group": "buildings",
+      "tier": 2,
+      "file": "stone_forge.png"
+    },
+    {
+      "index": 36,
+      "id": "bone_anvil",
+      "name_ko": "뼈 모루",
+      "group": "buildings",
+      "tier": 3,
+      "file": "bone_anvil.png"
+    }
+  ]
+}
