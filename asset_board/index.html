@@ -748,7 +748,7 @@ function artHref(p) {   // 링크나 그림 파일일 때만 '보기' (폴더 �
   if (/^https?:\/\//i.test(p)) return p;
   return isImg(p) ? "/api/file?p=" + encodeURIComponent(p) : "";
 }
-// 원화 앞모습: 원화 칸이 그림이면 그것, 아니면 ConceptArt/<분류>/<이름>/<이름>_front.png
+// 원화 앞모습: 원화 칸이 그림이면 그것, 아니면 conceptArt/<분류>/<이름>/<이름>_front.png
 function folderFront(key) {
   const [k, id] = splitKey(key);
   const c = k === "a" ? S.concepts[id.replace(".", "/")] : null;

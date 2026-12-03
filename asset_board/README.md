@@ -30,12 +30,12 @@
 | `server.py`, `boardlib.py`, `index.html`, `open_board.bat` | 서버·공통 함수·화면·실행 파일 |
 
 ## 원화 폴더
-원화는 `C:\workspace\02. programming\00. my-project\ConceptArt\`에 둔다.
+원화는 Horango 저장소 안 `conceptArt\`에 둔다(2026-12-03 `my-project\ConceptArt`에서 옮김 — 보드 설정 `concept_dir` = `../conceptArt`).
 모양은 `<분류>/<이름>/<이름>_front.png`(+ `_side`, `_back`, `_top`, `<이름>.txt`, `drafts/`), 분류 이름은 모델 목록과 같다
 (characters, creatures, environment, buildings, equipment, props). `<이름>`은 모델 id의 점 뒤 부분이다(예: `creatures.velociraptor`의 원화는 `creatures/velociraptor/`).
 - 보드는 이 폴더를 읽기만 한다. `_front.png`가 있으면 목록에 작은 그림으로 보여 준다.
-- 원화 칸에 그림 경로를 적으면 그 그림이 우선이다. 상대 경로는 Horango 폴더, my-project 폴더, 원화 폴더 순서로 찾는다.
-- `board.py sync`는 원화 칸이 비어 있고 폴더가 있으면 `ConceptArt/<분류>/<이름>/<이름>_front.png`(앞모습이 없으면 폴더)를 채운다.
+- 원화 칸에 그림 경로를 적으면 그 그림이 우선이다. 상대 경로는 Horango 폴더, 원화 폴더 순서로 찾는다.
+- `board.py sync`는 원화 칸이 비어 있고 폴더가 있으면 `conceptArt/<분류>/<이름>/<이름>_front.png`(앞모습이 없으면 폴더)를 채운다.
 
 ## Claude가 쓰는 법 (WSL)
 ```bash
@@ -46,7 +46,7 @@ python3 "$B" list --changed     # 메모·상태가 있는 줄만 (--cat creatur
 python3 "$B" wishes --open      # 할 일(Todo) 열린 것 (별칭: todo --open)
 python3 "$B" show trex          # 한 줄 자세히 (id는 끝부분·이름·버전만 써도 찾음)
 python3 "$B" reply trex "답"    # Claude 답 달기 (w3, u2 도 됨, "" 이면 지움)
-python3 "$B" set trex --status 진행 --step 원화=1 --art ConceptArt/creatures/trex/trex_front.png
+python3 "$B" set trex --status 진행 --step 원화=1 --art conceptArt/creatures/trex/trex_front.png
 python3 "$B" set w3 --state 반영함 --prio 낮음
 python3 "$B" add-wish "글" --asset 랩터 --prio 높음   # 별칭: add-todo
 python3 "$B" add-asset --cat creatures "익룡" --sub 하늘

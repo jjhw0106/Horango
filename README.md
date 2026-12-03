@@ -45,6 +45,6 @@ tools/worktree.sh list                  # 작업 폴더·PR 목록
 - `unity/Assets/Game/Editor` — 설정·캡처·빌드·모델 점검
 - `unity/Assets/Game/Resources/Models` — 3D 모델 (`characters` `creatures` `environment` `buildings` `equipment` `props`), 목록은 `Resources/Data/model_catalog.json`. 모델 바꾸기·넣기 순서: [docs/model_workflow.md](docs/model_workflow.md)
 - `asset_board/` — 에셋 체크리스트 보드(`open_board.bat` 더블클릭). Claude는 `python3 asset_board/board.py summary|inbox|reply …`로 읽고 답한다. 사용법은 그 안 README
-- 원화(3D용 설계 그림)는 저장소 밖 `../ConceptArt/` (규칙은 그 안 README), 제미나이용 규칙 프롬프트는 `art/gemini_원화_작업규칙.md`
+- `conceptArt/` — 원화(3D용 설계 그림) 보관함. 확정 그림·메모만 git에 들어가고 `_inbox`·`drafts/`·`3d/`는 빠진다(규칙은 그 안 README). 제미나이용 규칙 프롬프트는 `art/gemini_원화_작업규칙.md`(원화)·`art/gemini_아이콘_작업규칙.md`(가방 아이콘)
 - `docs/research/` — 무료 3D 모델·그림→3D 변환 조사 (agy 작성, 맨 위 Claude 검증 결과부터 볼 것)
 - `art/` — 안티그래비티가 만드는 2D(`style_brief.md`, `asset_manifest.json`, `final/`). 규칙은 루트 `GEMINI.md`

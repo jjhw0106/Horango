@@ -26,7 +26,7 @@ def main_board_dir(here=HERE):
 BOARD_DIR = main_board_dir()
 DEFAULT_BOARD = os.path.join(BOARD_DIR, "board.json")
 DEFAULT_CATALOG_REL = "../unity/Assets/Game/Resources/Data/model_catalog.json"
-DEFAULT_CONCEPT_REL = "../../ConceptArt"  # 원화 폴더: <분류>/<이름>/<이름>_front.png (+_side/_back/_top)
+DEFAULT_CONCEPT_REL = "../conceptArt"  # 원화 폴더: <분류>/<이름>/<이름>_front.png (+_side/_back/_top)
 PORT = 38417
 APP_ID = "horango-asset-board"
 
@@ -116,7 +116,7 @@ def concept_index(root):
 
 
 def find_art(p, project_root, c_root):
-    """원화 칸의 상대 경로는 Horango 폴더 → 원화 폴더의 부모(my-project) → 원화 폴더 순으로 찾는다."""
+    """원화 칸의 상대 경로는 Horango 폴더 → 원화 폴더의 부모 → 원화 폴더 순으로 찾는다(옛 위치 my-project/ConceptArt 경로도 찾게)."""
     p = to_local_path(p)
     if not p:
         return ""

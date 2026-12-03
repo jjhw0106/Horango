@@ -1,0 +1,121 @@
+{
+  "project": "원시섬 (Prehistoric Island)",
+  "category": "characters",
+  "background_hex": "#D9D9D9",
+  "characters": [
+    {
+      "id": "survivor_male_v1",
+      "name_ko": "기본 생존자 (남1)",
+      "height_m": 1.65,
+      "palette": [
+        "#9C6B43",
+        "#E6D3A0",
+        "#B39367",
+        "#8A5A36",
+        "#EDE3CC"
+      ],
+      "files": [
+        "survivor_male_v1/survivor_male_v1_front.png",
+        "survivor_male_v1/survivor_male_v1_side.png",
+        "survivor_male_v1/survivor_male_v1_back.png"
+      ],
+      "modeling_note": "얇은 허리와 팔다리 대비 손·팔목 보호대·부츠 덩어리를 과장해 쿼터뷰 실루엣 가독성 확보.",
+      "folder": "survivor_male_v1"
+    },
+    {
+      "id": "survivor_male_v2",
+      "name_ko": "야생 전사 (남2)",
+      "height_m": 1.65,
+      "palette": [
+        "#9C6B43",
+        "#E6D3A0",
+        "#B39367",
+        "#8A5A36",
+        "#EDE3CC"
+      ],
+      "files": [
+        "survivor_male_v2/survivor_male_v2_front.png",
+        "survivor_male_v2/survivor_male_v2_side.png",
+        "survivor_male_v2/survivor_male_v2_back.png"
+      ],
+      "modeling_note": "삐죽한 뒷머리 덩어리를 큰 면 위주로 정리하고, 팔목 보호대와 부츠 접힘부의 두께감 유지.",
+      "folder": "survivor_male_v2"
+    },
+    {
+      "id": "survivor_male_v3",
+      "name_ko": "탐색가 (남3)",
+      "height_m": 1.65,
+      "palette": [
+        "#9C6B43",
+        "#E6D3A0",
+        "#B39367",
+        "#8A5A36",
+        "#EDE3CC"
+      ],
+      "files": [
+        "survivor_male_v3/survivor_male_v3_front.png",
+        "survivor_male_v3/survivor_male_v3_side.png",
+        "survivor_male_v3/survivor_male_v3_back.png"
+      ],
+      "modeling_note": "땋은 머리는 굵은 원통 덩어리로 묶고, 머리띠 옆 깃털·뼈 장식은 별도 파츠로 분리.",
+      "folder": "survivor_male_v3"
+    },
+    {
+      "id": "survivor_female_v1",
+      "name_ko": "엽사 (여1)",
+      "height_m": 1.6,
+      "palette": [
+        "#9C6B43",
+        "#E6D3A0",
+        "#B39367",
+        "#8A5A36",
+        "#EDE3CC"
+      ],
+      "files": [
+        "survivor_female_v1/survivor_female_v1_front.png",
+        "survivor_female_v1/survivor_female_v1_side.png",
+        "survivor_female_v1/survivor_female_v1_back.png"
+      ],
+      "modeling_note": "높게 묶은 포니테일 덩어리와 털 카라 실루엣을 굵게 유지해 쿼터뷰에서 구분되게 처리.",
+      "folder": "survivor_female_v1"
+    },
+    {
+      "id": "survivor_female_v2",
+      "name_ko": "정찰가 (여2)",
+      "height_m": 1.6,
+      "palette": [
+        "#3FA7A0",
+        "#E6D3A0",
+        "#B39367",
+        "#9C6B43",
+        "#EDE3CC"
+      ],
+      "files": [
+        "survivor_female_v2/survivor_female_v2_front.png",
+        "survivor_female_v2/survivor_female_v2_side.png",
+        "survivor_female_v2/survivor_female_v2_back.png"
+      ],
+      "modeling_note": "청록색 어깨 망토는 몸통 메쉬와 겹치지 않게 살짝 띄우고, 양갈래 머리는 단순 본으로 리깅.",
+      "folder": "survivor_female_v2"
+    },
+    {
+      "id": "survivor_female_v3",
+      "name_ko": "생존주의자 (여3)",
+      "height_m": 1.6,
+      "palette": [
+        "#9C6B43",
+        "#E6D3A0",
+        "#B39367",
+        "#8A5A36",
+        "#EDE3CC"
+      ],
+      "files": [
+        "survivor_female_v3/survivor_female_v3_front.png",
+        "survivor_female_v3/survivor_female_v3_side.png",
+        "survivor_female_v3/survivor_female_v3_back.png"
+      ],
+      "modeling_note": "비대칭 어깨 망토는 팔 동작 시 뚫리지 않게 웨이트 여유를 주고, 허리 주머니는 박스형 저폴리 처리.",
+      "folder": "survivor_female_v3"
+    }
+  ]
+}
