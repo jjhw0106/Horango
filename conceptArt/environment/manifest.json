@@ -1,0 +1,378 @@
+{
+  "project": "원시섬 (Prehistoric Island)",
+  "category": "environment",
+  "reference_character_height_m": 1.65,
+  "background_hex": "#D9D9D9",
+  "total_asset_ids": 23,
+  "total_image_files": 28,
+  "assets": [
+    {
+      "id": "ground_sand",
+      "name_ko": "해변 모래 바닥",
+      "zone": "남쪽 해변",
+      "type": "ground_tile_2d",
+      "palette": [
+        "#E6D3A0",
+        "#EFE1B8",
+        "#CBB582"
+      ],
+      "modeling_note": "2D 지형 텍스처로 바로 사용하며, 엔진에서 스무스 블렌딩(Splat Map)과 함께 적용.",
+      "files": [
+        "ground_sand/ground_sand.png"
+      ],
+      "size_m": "2.0x2.0 (seamless tile)"
+    },
+    {
+      "id": "ground_grass",
+      "name_ko": "초원 풀밭 바닥",
+      "zone": "남쪽 초원",
+      "type": "ground_tile_2d",
+      "palette": [
+        "#86A94E",
+        "#9AB962",
+        "#5D7F3B"
+      ],
+      "modeling_note": "캐릭터·채집물 시인성을 위해 저대비 유지, 위 오브젝트(grass_tuft)와 채도 차이 확보.",
+      "files": [
+        "ground_grass/ground_grass.png"
+      ],
+      "size_m": "2.0x2.0 (seamless tile)"
+    },
+    {
+      "id": "ground_forest",
+      "name_ko": "숲 이끼·흙 바닥",
+      "zone": "서북쪽 숲",
+      "type": "ground_tile_2d",
+      "palette": [
+        "#5D7F3B",
+        "#B39367",
+        "#46632C"
+      ],
+      "modeling_note": "반복 패턴이 튀지 않도록 타일 스케일을 크게 잡거나 90도 랜덤 회전 배치.",
+      "files": [
+        "ground_forest/ground_forest.png"
+      ],
+      "size_m": "2.0x2.0 (seamless tile)"
+    },
+    {
+      "id": "ground_rock",
+      "name_ko": "바위 언덕 바닥",
+      "zone": "동쪽 언덕",
+      "type": "ground_tile_2d",
+      "palette": [
+        "#8E8C78",
+        "#7D7F80",
+        "#B39367"
+      ],
+      "modeling_note": "평탄한 암반·자갈 기반이며, 실제 단차는 cliff_rock_module 3D 부품으로 연출.",
+      "files": [
+        "ground_rock/ground_rock.png"
+      ],
+      "size_m": "2.0x2.0 (seamless tile)"
+    },
+    {
+      "id": "ground_ash",
+      "name_ko": "황무지 화산재 바닥",
+      "zone": "북쪽 황무지",
+      "type": "ground_tile_2d",
+      "palette": [
+        "#3B2F4A",
+        "#6E6A73",
+        "#4E4857"
+      ],
+      "modeling_note": "어두운 배경 톤 덕분에 흑요석·용암 발광 포인트와 거대 뼈 무더기가 뚜렷하게 돋보임.",
+      "files": [
+        "ground_ash/ground_ash.png"
+      ],
+      "size_m": "2.0x2.0 (seamless tile)"
+    },
+    {
+      "id": "tree_palm",
+      "name_ko": "야자수",
+      "zone": "구역 1. 남쪽 해변·초원",
+      "type": "3d_prop",
+      "palette": [
+        "#8A5A36",
+        "#86A94E",
+        "#5D7F3B"
+      ],
+      "modeling_note": "잎을 낱개로 쪼개지 말고 5~6개의 굵은 둥근 잎 덩어리로 묶어 쿼터뷰 실루엣 유지.",
+      "files": [
+        "tree_palm/tree_palm_front.png"
+      ],
+      "height_m": 5.5
+    },
+    {
+      "id": "tree_meadow",
+      "name_ko": "둥근 초원 나무",
+      "zone": "구역 1. 남쪽 해변·초원",
+      "type": "3d_prop",
+      "palette": [
+        "#86A94E",
+        "#8A5A36",
+        "#5D7F3B"
+      ],
+      "modeling_note": "수관을 구형 덩어리 3~4개 조합 저폴리로 구성해 벌목 애니메이션과 콜라이더 경량화.",
+      "files": [
+        "tree_meadow/tree_meadow_front.png"
+      ],
+      "height_m": 4.5
+    },
+    {
+      "id": "bush_berry",
+      "name_ko": "열매 덤불",
+      "zone": "구역 1. 남쪽 해변·초원",
+      "type": "3d_prop",
+      "palette": [
+        "#86A94E",
+        "#5D7F3B",
+        "#D94A38"
+      ],
+      "modeling_note": "채집 후 열매 숨김 상태 전환을 위해 빨간 열매만 별도 서브 메쉬로 분리.",
+      "files": [
+        "bush_berry/bush_berry_front.png"
+      ],
+      "height_m": 0.9
+    },
+    {
+      "id": "grass_tuft",
+      "name_ko": "풀줄기·섬유 덤불",
+      "zone": "구역 1. 남쪽 해변·초원",
+      "type": "3d_prop",
+      "palette": [
+        "#86A94E",
+        "#E6D3A0",
+        "#5D7F3B"
+      ],
+      "modeling_note": "바닥 타일과 묻히지 않게 끝부분 밝은 모래색(#E6D3A0) 대비를 살려 채집물 시인성 확보.",
+      "files": [
+        "grass_tuft/grass_tuft_front.png"
+      ],
+      "height_m": 0.6
+    },
+    {
+      "id": "rock_beach",
+      "name_ko": "둥근 해변·초원 돌",
+      "zone": "구역 1. 남쪽 해변·초원",
+      "type": "3d_prop",
+      "palette": [
+        "#8E8C78",
+        "#7D7F80"
+      ],
+      "modeling_note": "밑면을 넓게 잡아 경사면에 배치해도 붕 떠 보이지 않게 처리.",
+      "files": [
+        "rock_beach/rock_beach_front.png"
+      ],
+      "height_m": 1.0
+    },
+    {
+      "id": "tree_forest_tall",
+      "name_ko": "울창한 큰 나무",
+      "zone": "구역 2. 서북쪽 울창한 숲",
+      "type": "3d_prop",
+      "palette": [
+        "#5D7F3B",
+        "#8A5A36",
+        "#46632C"
+      ],
+      "modeling_note": "쿼터뷰 윗면 수관 실루엣이 층진 둥근 덩어리로 깔끔하게 읽히도록 모델링.",
+      "files": [
+        "tree_forest_tall/tree_forest_tall_front.png"
+      ],
+      "height_m": 6.5
+    },
+    {
+      "id": "fern_prehistoric",
+      "name_ko": "원시 양치식물",
+      "zone": "구역 2. 서북쪽 울창한 숲",
+      "type": "3d_prop",
+      "palette": [
+        "#5D7F3B",
+        "#86A94E",
+        "#B39367"
+      ],
+      "modeling_note": "구부러진 판(Plane) 6~8장에 손그림 텍스처를 입혀 폴리곤 최소화.",
+      "files": [
+        "fern_prehistoric/fern_prehistoric_front.png"
+      ],
+      "height_m": 1.0
+    },
+    {
+      "id": "log_fallen_moss",
+      "name_ko": "이끼 낀 쓰러진 통나무",
+      "zone": "구역 2. 서북쪽 울창한 숲",
+      "type": "3d_prop",
+      "palette": [
+        "#8A5A36",
+        "#5D7F3B",
+        "#B39367"
+      ],
+      "modeling_note": "통나무 원통 본체와 윗면 이끼 덩어리 단순 조합, 양쪽 단면 나이테는 텍스처 처리.",
+      "files": [
+        "log_fallen_moss/log_fallen_moss_front.png",
+        "log_fallen_moss/log_fallen_moss_side.png"
+      ],
+      "height_m": 1.0
+    },
+    {
+      "id": "node_amber_tree",
+      "name_ko": "호박 수액 고목",
+      "zone": "구역 2. 서북쪽 울창한 숲",
+      "type": "3d_prop",
+      "palette": [
+        "#8A5A36",
+        "#5D7F3B",
+        "#E8A33D"
+      ],
+      "modeling_note": "기둥의 호박(#E8A33D) 덩어리를 별도 서브 메쉬로 분리해 채집/재생성 연출 용이.",
+      "files": [
+        "node_amber_tree/node_amber_tree_front.png",
+        "node_amber_tree/node_amber_tree_side.png"
+      ],
+      "height_m": 4.5
+    },
+    {
+      "id": "cliff_rock_module",
+      "name_ko": "회색 절벽 블록",
+      "zone": "구역 3. 동쪽 회색 바위 언덕",
+      "type": "3d_prop",
+      "palette": [
+        "#8E8C78",
+        "#7D7F80"
+      ],
+      "modeling_note": "좌우 반복 배치 시 자연스럽게 겹치도록 측면 비스듬히 처리, 윗면 평평하게 유지.",
+      "files": [
+        "cliff_rock_module/cliff_rock_module_front.png",
+        "cliff_rock_module/cliff_rock_module_side.png"
+      ],
+      "height_m": 4.0
+    },
+    {
+      "id": "boulder_grey",
+      "name_ko": "큰 회색 바위",
+      "zone": "구역 3. 동쪽 회색 바위 언덕",
+      "type": "3d_prop",
+      "palette": [
+        "#8E8C78",
+        "#7D7F80"
+      ],
+      "modeling_note": "회전·스케일 재사용이 가능하도록 사방 패싯(Facet) 밀도를 균일하게 유지.",
+      "files": [
+        "boulder_grey/boulder_grey_front.png"
+      ],
+      "height_m": 2.2
+    },
+    {
+      "id": "ore_flint",
+      "name_ko": "부싯돌 광맥 바위",
+      "zone": "구역 3. 동쪽 회색 바위 언덕",
+      "type": "3d_prop",
+      "palette": [
+        "#8E8C78",
+        "#7D7F80",
+        "#4A4C52"
+      ],
+      "modeling_note": "어둡고 날카로운 부싯돌 조각을 크게 돌출시키고, 채광 단계 표현용 서브 메쉬 분리.",
+      "files": [
+        "ore_flint/ore_flint_front.png"
+      ],
+      "height_m": 1.2
+    },
+    {
+      "id": "stone_cairn",
+      "name_ko": "바위 언덕 돌무더기",
+      "zone": "구역 3. 동쪽 회색 바위 언덕",
+      "type": "3d_prop",
+      "palette": [
+        "#8E8C78",
+        "#7D7F80"
+      ],
+      "modeling_note": "각 돌이 살짝 겹쳐(Intersect) 하나의 닫힌 덩어리로 묶이도록 모델링.",
+      "files": [
+        "stone_cairn/stone_cairn_front.png"
+      ],
+      "height_m": 1.8
+    },
+    {
+      "id": "tree_dead_charred",
+      "name_ko": "잿빛 고사목",
+      "zone": "구역 4. 북쪽 잿빛 황무지·화산",
+      "type": "3d_prop",
+      "palette": [
+        "#6E6A73",
+        "#3B2F4A",
+        "#4E4857"
+      ],
+      "modeling_note": "잔가지 없이 굵고 둥근 가지 덩어리 위주로 모델링해 쿼터뷰 실루엣 확보.",
+      "files": [
+        "tree_dead_charred/tree_dead_charred_front.png"
+      ],
+      "height_m": 4.5
+    },
+    {
+      "id": "rock_basalt",
+      "name_ko": "현무암 바위 기둥",
+      "zone": "구역 4. 북쪽 잿빛 황무지·화산",
+      "type": "3d_prop",
+      "palette": [
+        "#4E4857",
+        "#3B2F4A",
+        "#7D7F80"
+      ],
+      "modeling_note": "육각 기둥 단차를 명확히 유지해 동쪽 언덕 둥근 바위와 지형 성격 구분.",
+      "files": [
+        "rock_basalt/rock_basalt_front.png"
+      ],
+      "height_m": 2.5
+    },
+    {
+      "id": "ore_obsidian",
+      "name_ko": "흑요석 광맥",
+      "zone": "구역 4. 북쪽 잿빛 황무지·화산",
+      "type": "3d_prop",
+      "palette": [
+        "#3B2F4A",
+        "#6E6A73",
+        "#58486B"
+      ],
+      "modeling_note": "흑요석 결정을 별도 서브 메쉬와 낮은 Roughness 재질로 분리해 희귀 광물 강조.",
+      "files": [
+        "ore_obsidian/ore_obsidian_front.png"
+      ],
+      "height_m": 1.3
+    },
+    {
+      "id": "vent_lava_crack",
+      "name_ko": "용암 균열·분출구",
+      "zone": "구역 4. 북쪽 잿빛 황무지·화산",
+      "type": "3d_prop",
+      "palette": [
+        "#FF7A1A",
+        "#3B2F4A",
+        "#4E4857"
+      ],
+      "modeling_note": "윗면 용암 균열(#FF7A1A)에 Emissive 마스크를 적용해 위험 지대 시인성 강화.",
+      "files": [
+        "vent_lava_crack/vent_lava_crack_front.png",
+        "vent_lava_crack/vent_lava_crack_top.png"
+      ],
+      "height_m": 0.8
+    },
+    {
+      "id": "bone_pile_giant",
+      "name_ko": "거대 공룡 뼈 무더기",
+      "zone": "구역 4. 북쪽 잿빛 황무지·화산",
+      "type": "3d_prop",
+      "palette": [
+        "#EDE3CC",
+        "#B39367"
+      ],
+      "modeling_note": "갈비뼈 아치와 대퇴골을 굵은 저폴리로 단순화해 어두운 황무지 바닥 위에서 대비 확보.",
+      "files": [
+        "bone_pile_giant/bone_pile_giant_front.png",
+        "bone_pile_giant/bone_pile_giant_side.png"
+      ],
+      "height_m": 1.8
+    }
+  ]
+}

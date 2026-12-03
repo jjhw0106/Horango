@@ -44,7 +44,7 @@
 ```
 
 ## 저장 (사용자가 하는 일)
-- 원화 보관함: `C:\workspace\02. programming\00. my-project\ConceptArt\` — 폴더·파일 이름 규칙은 그 안의 `README.md`
-- 귀찮으면 받은 그림을 전부 `ConceptArt\_inbox\`에 던져 두고 Claude에게 "inbox 정리해 줘"
-- 제미나이에 화풍 기준으로 `ConceptArt\references\` 안의 게임 화면·기준 그림을 같이 올리면 톤이 맞는다
+- 원화 보관함: `C:\workspace\02. programming\00. my-project\Horango\conceptArt\` — 폴더·파일 이름 규칙은 그 안의 `README.md`
+- 귀찮으면 받은 그림을 전부 `conceptArt\_inbox\`에 던져 두고 Claude에게 "inbox 정리해 줘"
+- 제미나이에 화풍 기준으로 `conceptArt\references\` 안의 게임 화면·기준 그림을 같이 올리면 톤이 맞는다
 - 저장한 뒤 에셋 보드의 '원화' 칸에 적거나 Claude에게 말하면 보드에 이어 준다.

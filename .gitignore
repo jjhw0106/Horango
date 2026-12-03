@@ -6,3 +6,8 @@ art/_raw/
 .claude/worktrees/
 # 개발 보드 내용은 브랜치마다 갈라지면 안 돼서 git 밖에 둔다(원본 폴더 한 곳, 백업은 asset_board/backups/)
 asset_board/board.json
+# 원화 보관함은 확정 그림만 git에 — 자주 바뀌는 inbox·시안·3D 변환 원본은 빼서 저장소가 불지 않게
+conceptArt/_inbox/*
+!conceptArt/_inbox/.gitkeep
+conceptArt/**/drafts/
+conceptArt/**/3d/

@@ -17,7 +17,7 @@
   board.py release {list|add|show|rm} ...  패치노트 하위 명령
   board.py rm <u1|w1|r1|빠진 id>           직접 추가한 줄·할 일·패치노트·빠진 메모 지우기
   board.py sync                            모델 목록을 다시 읽어 새로/빠짐 보고(메모는 그대로),
-                                           원화 칸이 비었는데 ConceptArt/<분류>/<이름>/ 폴더가 있으면 그 경로를 채움
+                                           원화 칸이 비었는데 conceptArt/<분류>/<이름>/ 폴더가 있으면 그 경로를 채움
   공통: --board PATH  --catalog PATH  --concepts PATH(시험용)
 id 는 정확히 안 써도 됨: 'trex' → creatures.trex 처럼 끝부분·이름으로 찾아 준다.
 """
@@ -149,7 +149,7 @@ def concept_key(mid):
 
 
 def concept_art_path(c, mid, info):
-    """원화 칸에 넣을 경로: my-project 기준 'ConceptArt/<분류>/<이름>/<이름>_front.png' (앞모습이 없으면 폴더)"""
+    """원화 칸에 넣을 경로: Horango 기준 'conceptArt/<분류>/<이름>/<이름>_front.png' (앞모습이 없으면 폴더)"""
     base = os.path.basename(os.path.normpath(c.concept_root))
     return base + "/" + (info["front"] or concept_key(mid) + "/")
 
