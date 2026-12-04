@@ -68,20 +68,21 @@
 | 가방 아이콘 | ✅ 37/37 — 사용자가 제미나이 웹으로 그림(2026-12-03, 원본 `conceptArt/ui/icons`), `tools/make_icons.py`로 ✦ 표시·마젠타 배경을 빼 256 투명 → `Resources/Icons`. 창 테두리·칸·버튼 UI 그림은 지금처럼 코드로 | `tools/unity.sh playtest` 04·09 사진 |
 | v0.2 편의 (가방·상자·도구) | ✅ 생산도구 칸 4개(도끼·곡괭이·삽·낚싯대 — 삽·낚싯대는 칸만), 캘 때 맞는 도구 자동으로 들고 피해 = 도구 공격력 ×4(없으면 맨손), 만든 도구는 빈 칸에 바로 끼움 / 상자 모두 넣기(Q·버튼, 같은 종류 합침, 장착 안 한 장비 포함) / 가방 탭 전체·장비·재료·식량 + 정렬 / 작업대·화로·모루·모닥불 근처에서 "C 제작" 안내 (보드 w1·w2·w3·w7) | EditMode 테스트 25개 + 자동 시연 05·07·09b 사진 |
 | v0.2.1 터치 조작 | ✅ 터치 모드: 왼쪽 아래 떠다니는 조이스틱, 오른쪽 아래 공격(큰 버튼)·캐기/열기·가방·제작·건축, 창이 열리면 오른쪽 위 닫기, 건축 모드에선 짓기·돌리기·◀▶·끝·철거로 바뀜. 휴대폰·터치 화면이면 자동으로 켜지고 PC는 F2로 켜고 끔(다음 실행에도 기억). 안전 영역 안에 배치, 터치 모드에선 UI 1.18배·키 안내 글자 뺌 (보드 w8) | 자동 시연 13·14·15 사진(휴대폰 비율 20:9) + 터치 점검 5개 |
+| v0.3 전투 손맛 | ✅ 피해 ±20% 흔들림·치명타 10%(×1.5, 금색 큰 숫자), 무기 사거리(창 2.6~2.9m·단검 1.5m·손 1.9m), 맞으면 하얗게 번쩍·히트스톱(0.05~0.12초)·화면 흔들림. 기력 100은 구르기에만: 구르기(Shift, 25·쿨 0.6초·0.4초 무적 "회피!", 몸을 말아 한 바퀴 — 코드 회전, 모델에 구르기 동작 없음), 1초 쉬면 초당 25 회복. 달리기는 기력 안 씀: 방향키 한 번 = 걷기, 같은 방향키 두 번 = 달리기(1.6배·바람 선, 방향키를 다 떼면 풀림). 패드 RT 구르기·L3 달리기, 터치 [구르기]·조이스틱 두 번 톡 달리기 (보드 w4·w6) | EditMode 28개 + 자동 시연 구르기·달리기·가상 키보드(한 번=걷기·두 번=달리기·떼고 한 번=걷기)·터치 구르기 + 16·16b 사진 |
 | 모델 손보기 준비 | ✅ 모델 목록·폴더 정리, `check-models`, 에셋 보드(`asset_board/`), 원화 보관함(`conceptArt/`), 무료 3D 조사(`docs/research/`) | `asset_board/open_board.bat` · `python3 asset_board/board.py summary` |
 
-**조작**: WASD 이동 · E 캐기/상자 열기(누르고 있으면 계속, 생산도구는 자동으로 손에) · Space/왼쪽 클릭 공격 · Tab 가방(누르면 장착·끼우기·먹기, 탭·정렬) · C 제작(어디서나, 작업대 근처면 안내) · Q 상자에 모두 넣기(상자 창이 열려 있을 때) · F2 터치 모드(화면 조이스틱·버튼) · B 건축(Q/E 바꾸기·R 돌리기·Space 짓기·X 철거) · F5 저장 · F9 두 번 새 게임 · Esc 닫기
+**조작**: WASD 이동(같은 방향키 두 번 = 달리기) · Shift 구르기 · E 캐기/상자 열기(누르고 있으면 계속, 생산도구는 자동으로 손에) · Space/왼쪽 클릭 공격 · Tab 가방(누르면 장착·끼우기·먹기, 탭·정렬) · C 제작(어디서나, 작업대 근처면 안내) · Q 상자에 모두 넣기(상자 창이 열려 있을 때) · F2 터치 모드(화면 조이스틱·버튼) · B 건축(Q/E 바꾸기·R 돌리기·Space 짓기·X 철거) · F5 저장 · F9 두 번 새 게임 · Esc 닫기
 
 ## 7. 기술 구조
 - `unity/Assets/Game/Scripts/Core` — **Horango.Core** (유니티 없는 순수 C#, EditMode 테스트 대상): 섬 생성(`IslandField`·`IslandGenerator`), 칸 지도(`WorldMap`), 이동(`Movement`), 데이터(`GameData`·`Inventory`·`SaveData`·`ModelCatalog`), 유니티 Mathf와 같은 계산(`UMath`).
   - `GameState` — **데이터와 알림(이벤트)만**: 가방·장비·생산도구 칸(`Tools`)·자원·건물·공룡 상태, 체력·위치·시간, `NodeChanged`·`PlayerHurt` 등. `Inventory`는 넣기·빼기 외에 모두 넣기(`MoveAllTo`)·정렬(`Sort`)·탭 거르기(`SlotsIn`).
-  - `Core/Systems/` — **규칙은 시스템별로** (`state.Gear.Equip(…)`처럼 부름): 장비·도구·능력치 `GearSystem`(Gear) · 채집 `GatheringSystem`(Gathering) · 제작 `CraftingSystem`(Crafting) · 건축 `ConstructionSystem`(Construction) · 전투·부활 `CombatSystem`(Combat) · 시간(회복·다시 나타남) `ClockSystem`(Clock) · 공룡 행동 판단(배회·도망·추격·공격 타이밍) `CreatureBrain`.
+  - `Core/Systems/` — **규칙은 시스템별로** (`state.Gear.Equip(…)`처럼 부름): 장비·도구·능력치 `GearSystem`(Gear) · 채집 `GatheringSystem`(Gathering) · 제작 `CraftingSystem`(Crafting) · 건축 `ConstructionSystem`(Construction) · 전투·부활 `CombatSystem`(Combat) · 시간(회복·다시 나타남) `ClockSystem`(Clock) · 기력(구르기·달리기·무적) `StaminaSystem`(Stamina) · 공룡 행동 판단(배회·도망·추격·공격 타이밍) `CreatureBrain`.
 - `unity/Assets/Game/Scripts` — **Horango.Runtime** (화면·입력·UI):
   - `World/` 화면 — 지형·장식·건물·캐릭터·공룡(`CreatureView`는 모델·애니메이션만, 판단은 `CreatureBrain`)·카메라·조명.
   - `Player/` 내 캐릭터 — `PlayerController`(조립·순서·쓰러짐) + 부품: 이동 `PlayerMotor`(나중 구르기·달리기) · 캐기·상자·작업대 안내 `PlayerInteraction`(캘 때 생산도구 자동 바꿔 들기 = `CharacterView.HoldFor`) · 공격 `PlayerCombat`(나중 원거리·Tab 타겟) · 건축 모드 `PlayerBuildMode`.
   - `Input/` — 입력은 **행동 단위**(`GameAction`: Interact·Attack·Inventory·Craft·Build·…). 장치마다 `IInputSource`(`KeyboardMouseInput`·`GamepadInput`·화면 터치 `TouchInput`·자동 시연 `ScriptedInput`)를 두고 `InputReader.Held/Pressed(행동)`로 모아 읽는다 — 게임 코드는 키를 모른다. 새 행동은 `GameAction`에 더하고 장치마다 묶는다.
   - `UI/` — `Hud`(조립·창구, 체력·안내·쓰러짐) + 창별: 가방 `InventoryPanel` · 제작 `CraftPanel` · 상자 `ChestPanel` · 건축 막대 `BuildBar` · 알림 `Toasts` · 떠오르는 숫자 `FloatingTexts` · 공룡 체력 막대 `WorldBars` · 터치 조이스틱·버튼 `TouchControls`(+`TouchStick`·`TouchButton`, 버튼이 `TouchInput`에 행동을 넣음 — 새 행동 버튼은 여기 한 줄). `Hud.Build()`의 만드는 순서 = 겹치는 순서(터치 버튼은 창보다 아래).
-  - `Fx/` — 연출: 화면 흔들림 `CameraShake` · 파편 `Chips` · 톡 튀어나오기 `PopIn` · 흔들기 `Shaker`.
+  - `Fx/` — 연출: 화면 흔들림 `CameraShake` · 파편 `Chips` · 톡 튀어나오기 `PopIn` · 흔들기 `Shaker` · 맞으면 번쩍 `HitFlash` · 히트스톱 `HitStop` · 달릴 때 바람 선 `WindLines`.
   - `GameApp`(시작점·저장) · `DemoDirector`(자동 시연).
 - `unity/Assets/Game/Editor` — 설정·캡처·빌드·모델 점검 (`tools/unity.sh setup|test|playtest|shots|check-models|build-win`).
 - 칸(1m)은 판정에만 쓰고 화면은 0.5m 높이·4px/m 색으로 그려 칸이 드러나지 않게 한다.

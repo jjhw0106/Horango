@@ -109,10 +109,11 @@ namespace Horango.World
             if (clip != null) clip.SampleAnimation(anim.gameObject, clip.length * t);
         }
 
-        /// <summary>맞았을 때 (CombatSystem에서 체력은 이미 깎임).</summary>
-        public void OnHit()
+        /// <summary>맞았을 때 (CombatSystem에서 체력은 이미 깎임): 흔들림 + 하얗게 번쩍 (치명타면 더 세게).</summary>
+        public void OnHit(bool crit = false)
         {
-            Shaker.Shake(model.gameObject, 4f, 0.2f);
+            Shaker.Shake(model.gameObject, crit ? 7f : 4f, crit ? 0.28f : 0.2f);
+            HitFlash.Flash(model.gameObject, crit ? 0.12f : 0.08f, crit ? 0.85f : 0.65f);
             Brain.OnHit(Time.time, PlayerPos != null ? PlayerPos() : Pos);
             ApplyAnim();
         }

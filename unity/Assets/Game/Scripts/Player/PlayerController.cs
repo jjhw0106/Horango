@@ -9,8 +9,8 @@ using UnityEngine;
 namespace Horango.Player
 {
     /// <summary>
-    /// 내 캐릭터 조립과 순서. 매 프레임: 쓰러짐·부활 → 휘두르기 맞는 순간 → 이동 → 건축 모드 또는 (상호작용·공격).
-    /// 동작은 부품에 있다 — 이동 <see cref="PlayerMotor"/> · 캐기·상자 <see cref="PlayerInteraction"/>
+    /// 내 캐릭터 조립과 순서. 매 프레임: 쓰러짐·부활 → 휘두르기 맞는 순간 → 구르기 → 이동 → 건축 모드 또는 (상호작용·공격).
+    /// 동작은 부품에 있다 — 이동·달리기·구르기 <see cref="PlayerMotor"/> · 캐기·상자 <see cref="PlayerInteraction"/>
     /// · 공격 <see cref="PlayerCombat"/> · 건축 모드 <see cref="PlayerBuildMode"/>. 규칙 판정은 Core 시스템에 맡긴다.
     /// </summary>
     [RequireComponent(typeof(CharacterView))]
@@ -18,6 +18,8 @@ namespace Horango.Player
     {
         public float Yaw { get; internal set; } = 180f;
         public bool Moving => motor.Moving;
+        public bool Running => motor.Running;
+        public bool Rolling => motor.Rolling;
         public bool Building => build.Active;
         public Vec2 Pos { get => State.PlayerPos; set => State.PlayerPos = value; }
 
@@ -62,6 +64,7 @@ namespace Horango.Player
                 if (!State.Dead && !View.Busy) View.OneShot("Hit_A", 1.4f);
                 CameraShake.Kick(0.18f);
             };
+            State.PlayerDodged += () => Hud.Float(transform.position + Vector3.up * 2.1f, "회피!", new Color(0.55f, 0.85f, 1f), 26);
             State.PlayerDied += () =>
             {
                 deadTimer = 3.2f;
@@ -93,7 +96,9 @@ namespace Horango.Player
 
             if (hitAt > 0 && Time.time >= hitAt) { hitAt = -1; var h = pendingHit; pendingHit = null; h?.Invoke(); }
 
+            if (!build.Active && !Hud.AnyPanelOpen && Input.Pressed(GameAction.Roll)) motor.TryRoll();
             motor.Tick(dt);
+            if (motor.Rolling) return;
 
             if (build.Active) { build.Tick(); return; }
 
@@ -123,6 +128,13 @@ namespace Horango.Player
         }
 
         internal Vec2 Facing => new Vec2(Mathf.Sin(Yaw * Mathf.Deg2Rad), Mathf.Cos(Yaw * Mathf.Deg2Rad));
+
+        /// <summary>예약한 휘두르기 판정을 취소 (구르기로 끊을 때).</summary>
+        internal void CancelHit()
+        {
+            hitAt = -1;
+            pendingHit = null;
+        }
 
         /// <summary>휘두르기 맞는 순간(at, Time.time 기준)에 할 일을 예약.</summary>
         internal void ScheduleHit(float at, System.Action onHit)

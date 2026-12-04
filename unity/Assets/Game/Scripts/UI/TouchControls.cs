@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Horango.UI
 {
     /// <summary>
-    /// 터치 모드 화면 조작: 왼쪽 아래 떠다니는 조이스틱, 오른쪽 아래 공격(큰 버튼)·캐기/열기 + 가방·제작·건축,
+    /// 터치 모드 화면 조작: 왼쪽 아래 떠다니는 조이스틱(두 번 톡 = 달리기), 오른쪽 아래 공격(큰 버튼)·캐기/열기·구르기 + 가방·제작·건축,
     /// 창이 열려 있으면 오른쪽 위 닫기. 건축 모드에서는 같은 버튼이 짓기·돌리기·◀▶·끝·철거로 바뀐다.
     /// 휴대폰 노치·둥근 모서리를 피하려고 안전 영역(Screen.safeArea) 안에 놓는다.
     /// 크기는 손가락 기준(터치 모드 캔버스 1360×765에서 약 100 = 휴대폰 1cm) — 작은 버튼도 104.
@@ -15,7 +15,7 @@ namespace Horango.UI
         readonly GameObject root;
         readonly RectTransform safe;
         readonly TouchInput input;
-        readonly TouchButton attack, interact, slotA, slotB, slotC, demolish, close;
+        readonly TouchButton attack, interact, slotA, slotB, slotC, slotD, close;
         readonly List<TouchButton> buttons = new List<TouchButton>();
         Rect lastSafe;
         Vector2Int lastScreen;
@@ -48,11 +48,10 @@ namespace Horango.UI
             slotA = Add(br, new Vector2(-291, 291), 104, 18);
             slotB = Add(br, new Vector2(-185, 347), 104, 18);
             slotC = Add(br, new Vector2(-65, 331), 104, 18);
-            demolish = Add(br, new Vector2(-520, 110), 100, 18);
+            slotD = Add(br, new Vector2(-520, 110), 104, 18);
             // 오른쪽 위: 닫기 (창이 열렸을 때)
             close = Add(new Vector2(1, 1), new Vector2(-70, -70), 96, 18);
             close.Set(GameAction.Cancel, "닫기");
-            demolish.Set(GameAction.Demolish, "철거");
             root.SetActive(false);
         }
 
@@ -89,6 +88,7 @@ namespace Horango.UI
                 slotA.Set(GameAction.BuildPrev, "<size=30>◀</size>");
                 slotB.Set(GameAction.BuildNext, "<size=30>▶</size>");
                 slotC.Set(GameAction.Build, "끝");
+                slotD.Set(GameAction.Demolish, "철거");
             }
             else
             {
@@ -97,8 +97,8 @@ namespace Horango.UI
                 slotA.Set(GameAction.Inventory, "가방");
                 slotB.Set(GameAction.Craft, "제작");
                 slotC.Set(GameAction.Build, "건축");
+                slotD.Set(GameAction.Roll, "구르기");
             }
-            Show(demolish, building);
             Show(close, panelOpen && !building);
         }
 

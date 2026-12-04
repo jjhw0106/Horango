@@ -23,7 +23,7 @@ namespace Horango.UI
         CanvasScaler scaler;
         InputReader input;
 
-        Image hpFill;
+        Image hpFill, staminaFill;
         Text hpText, statText, prompt, deathText, saveText, help;
         GameObject deathOverlay;
 
@@ -36,7 +36,7 @@ namespace Horango.UI
         ChestPanel chest;
         TouchControls touch;
 
-        const string HelpKeys = "WASD 이동  ·  E 캐기/열기  ·  Space 공격  ·  Tab 가방  ·  C 제작  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장";
+        const string HelpKeys = "WASD 이동(두 번: 달리기)  ·  Shift 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Tab 가방  ·  C 제작  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장";
         const string TouchPref = "touch_mode";
         /// <summary>터치 모드 캔버스 기준 크기 — PC(1600×900)보다 UI가 약 1.18배 커진다.</summary>
         static readonly Vector2 TouchReference = new Vector2(1360, 765), PcReference = new Vector2(1600, 900);
@@ -87,7 +87,7 @@ namespace Horango.UI
         void Build()
         {
             // 체력·능력치 (왼쪽 위)
-            var top = UiKit.Panel("Status", Root, new Color(0, 0, 0, 0.45f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(340, 74));
+            var top = UiKit.Panel("Status", Root, new Color(0, 0, 0, 0.45f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(340, 84));
             var hpBg = UiKit.Panel("HpBg", top, new Color(0.15f, 0.05f, 0.05f, 0.9f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(316, 24));
             hpFill = UiKit.Panel("HpFill", hpBg, new Color(0.85f, 0.28f, 0.22f), null);
             hpFill.rectTransform.Fill(2);
@@ -95,12 +95,18 @@ namespace Horango.UI
             hpFill.fillMethod = Image.FillMethod.Horizontal;
             hpText = UiKit.Label("HpText", hpBg, "", 15, TextAnchor.MiddleCenter, true);
             hpText.rectTransform.Fill();
+            // 기력 (구르기·달리기) — 체력 막대 아래 가는 막대, 구르기에 모자라면 주황
+            var stBg = UiKit.Panel("StaminaBg", top, new Color(0.08f, 0.1f, 0.04f, 0.9f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -40), new Vector2(316, 9));
+            staminaFill = UiKit.Panel("StaminaFill", stBg, new Color(0.72f, 0.86f, 0.3f), null);
+            staminaFill.rectTransform.Fill(1);
+            staminaFill.type = Image.Type.Filled;
+            staminaFill.fillMethod = Image.FillMethod.Horizontal;
             statText = UiKit.Label("Stats", top, "", 15);
-            statText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -42), new Vector2(316, 24));
+            statText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -52), new Vector2(316, 24));
 
             // 조작 안내 (오른쪽 위)
             help = UiKit.Label("Help", Root, HelpKeys, 14, TextAnchor.UpperRight);
-            help.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -14), new Vector2(1100, 24));
+            help.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -14), new Vector2(1180, 24));
             help.color = new Color(1, 1, 1, 0.8f);
             saveText = UiKit.Label("Save", Root, "", 13, TextAnchor.UpperRight);
             saveText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -36), new Vector2(400, 20));
@@ -227,8 +233,11 @@ namespace Horango.UI
         {
             hpFill.fillAmount = State.Hp / State.MaxHp;
             hpText.text = $"체력 {Mathf.CeilToInt(State.Hp)} / {State.MaxHp}";
+            var st = State.Stamina;
+            staminaFill.fillAmount = st.Max > 0 ? st.Value / st.Max : 0;
+            staminaFill.color = st.Value >= State.Data.Player.RollCost ? new Color(0.72f, 0.86f, 0.3f) : new Color(0.95f, 0.55f, 0.2f);
             var w = State.Gear.EquippedDef(EquipSlot.Weapon);
-            statText.text = $"공격 {State.Gear.AttackDamage}  ·  방어 {State.Gear.Armor}  ·  {(w != null ? w.Name : "맨손")}";
+            statText.text = $"공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.0}m · 방어 {State.Gear.Armor} · {(w != null ? w.Name : "맨손")}";
 
             toasts.Tick();
             touch.Tick(AnyPanelOpen);

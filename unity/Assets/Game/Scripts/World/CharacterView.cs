@@ -245,6 +245,67 @@ namespace Horango.World
             }
         }
 
+        // ───────────────────────── 구르기 (코드로 몸을 한 바퀴)
+
+        Transform body;
+        Vector3 bodyPos, bodyScale;
+        Quaternion bodyRot;
+        float bodyHeight;
+        float rollStart = -1, rollDur;
+
+        /// <summary>구르기 진행 0~1 (안 구르면 -1) — 자동 시연 사진용.</summary>
+        public float RollProgress => rollStart < 0 ? -1 : Mathf.Clamp01((Time.time - rollStart) / rollDur);
+
+        /// <summary>
+        /// 구르기: 웅크린 자세(Jump_Idle)로 몸을 조금 작게 말고, 몸 한가운데를 축 삼아 앞으로 한 바퀴.
+        /// 축을 (말린) 몸 높이의 절반에 두어 거꾸로 선 순간에도 머리가 땅에 박히지 않는다.
+        /// KayKit 모델엔 Dodge(대쉬) 동작만 있고 구르기 동작이 없어서 코드로 돌린다.
+        /// </summary>
+        public void PlayRoll(float duration)
+        {
+            if (body == null && transform.childCount > 0)
+            {
+                body = transform.GetChild(0);
+                bodyPos = body.localPosition;
+                bodyRot = body.localRotation;
+                bodyScale = body.localScale;
+                // 몸 높이(홀더 기준): 피부 메시만 잼 — 손에 든 무기는 빼고
+                float top = 0;
+                foreach (var r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                    top = Mathf.Max(top, r.bounds.max.y - transform.position.y);
+                bodyHeight = top > 0.1f ? top / Mathf.Max(1e-4f, transform.lossyScale.y) : 1.9f;
+            }
+            rollStart = Time.time;
+            rollDur = Mathf.Max(0.1f, duration);
+            if (anim != null)
+            {
+                var clip = Models.FindClip(anim, "Jump_Idle");
+                if (clip != null) { anim[clip.name].speed = 1f; anim.CrossFade(clip.name, 0.05f); }
+            }
+            oneShotUntil = Time.time + rollDur;
+        }
+
+        void TickRoll()
+        {
+            if (rollStart < 0 || body == null) return;
+            float t = (Time.time - rollStart) / rollDur;
+            if (t >= 1f)
+            {
+                rollStart = -1;
+                body.localPosition = bodyPos;
+                body.localRotation = bodyRot;
+                body.localScale = bodyScale;
+                return;
+            }
+            float e = t * t * (3 - 2 * t);                               // 처음·끝은 천천히
+            float tuck = 1f - 0.25f * Mathf.Sin(Mathf.PI * t);           // 구르는 동안 몸을 말아 조금 작게
+            var spin = Quaternion.AngleAxis(360f * e, Vector3.right);   // 앞으로 한 바퀴 (머리가 앞으로)
+            var pivot = new Vector3(0, bodyHeight * 0.5f * tuck, 0);     // 말린 몸의 한가운데
+            body.localScale = bodyScale * tuck;
+            body.localPosition = pivot + spin * (bodyPos * tuck - pivot);
+            body.localRotation = spin * bodyRot;
+        }
+
         /// <summary>한 번 동작. 끝까지 걸리는 시간(초)을 돌려준다.</summary>
         public float OneShot(string name, float speed = 1f)
         {
@@ -265,6 +326,7 @@ namespace Horango.World
         void Update()
         {
             if (heldOverride != null && Time.time >= heldUntil) { heldOverride = null; ShowInHand(equippedWeapon); }
+            TickRoll();
             if (anim == null || loop == null) return;
             if (Time.time >= oneShotUntil && !anim.IsPlaying(loop)) anim.CrossFade(loop, 0.12f);
         }

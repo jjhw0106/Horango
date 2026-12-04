@@ -32,6 +32,10 @@ namespace Horango.Input
         Demolish,
         /// <summary>상자: 가방 물건 모두 넣기 (상자 창이 열려 있을 때) — Q · 패드 왼쪽 어깨</summary>
         DepositAll,
+        /// <summary>구르기(누른 방향으로, 잠깐 무적, 기력 씀) — Shift · 패드 오른쪽 트리거 · 터치 [구르기]</summary>
+        Roll,
+        /// <summary>달리기(누르고 있는 동안, 기력 씀) — 같은 방향키 두 번 · 패드 왼쪽 스틱 누르기 · 터치 조이스틱 두 번 톡</summary>
+        Run,
         /// <summary>터치 모드(화면 조이스틱·버튼) 켜기·끄기 — F2 (터치 화면이 있으면 처음부터 켜짐)</summary>
         TouchMode,
     }

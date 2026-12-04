@@ -1,5 +1,8 @@
 {
-  "Player": { "MaxHp": 100, "HandDamage": 3, "Regen": 0.4, "StationRange": 3.2, "ReachRange": 1.9, "InventorySlots": 24, "ToolBonus": 4 },
+  "Player": { "MaxHp": 100, "HandDamage": 3, "Regen": 0.4, "StationRange": 3.2, "ReachRange": 1.9, "InventorySlots": 24, "ToolBonus": 4,
+              "DamageSpread": 0.2, "CritChance": 0.1, "CritMultiplier": 1.5,
+              "MaxStamina": 100, "RollCost": 25, "RollCooldown": 0.6, "RollInvulnerable": 0.4, "RollDistance": 3.2,
+              "RunSpeed": 1.6, "StaminaRegen": 25, "StaminaDelay": 1.0 },
 
   "Items": [
     { "Id": "wood", "Name": "나무", "Kind": "Resource", "Tier": 1, "Desc": "나무를 베면 나온다" },
@@ -21,13 +24,13 @@
 
     { "Id": "stone_axe", "Name": "돌도끼", "Kind": "Tool", "Tier": 1, "Stack": 1, "Tool": "Axe", "Power": 2, "Damage": 6, "Desc": "나무를 빨리 벤다. 생산도구 칸에 끼우면 나무에 공격력 ×4" },
     { "Id": "stone_pickaxe", "Name": "돌곡괭이", "Kind": "Tool", "Tier": 1, "Stack": 1, "Tool": "Pick", "Power": 2, "Damage": 5, "Desc": "바위를 빨리 캔다. 검은 바위도 캘 수 있다. 생산도구 칸에 끼우면 바위에 공격력 ×4" },
-    { "Id": "stone_spear", "Name": "돌창", "Kind": "Weapon", "Tier": 1, "Stack": 1, "Damage": 12, "Slot": "Weapon", "Desc": "첫 사냥 무기" },
-    { "Id": "bone_club", "Name": "뼈 몽둥이", "Kind": "Weapon", "Tier": 1, "Stack": 1, "Damage": 16, "Speed": 0.85, "Slot": "Weapon", "Desc": "느리지만 묵직하다" },
-    { "Id": "bone_spear", "Name": "뼈창", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 22, "Slot": "Weapon", "Desc": "랩터 이빨을 단 창" },
-    { "Id": "fang_dagger", "Name": "이빨 단검", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 15, "Speed": 1.5, "Slot": "Weapon", "Desc": "빠르게 여러 번 찌른다" },
+    { "Id": "stone_spear", "Name": "돌창", "Kind": "Weapon", "Tier": 1, "Stack": 1, "Damage": 12, "Range": 2.6, "Slot": "Weapon", "Desc": "첫 사냥 무기" },
+    { "Id": "bone_club", "Name": "뼈 몽둥이", "Kind": "Weapon", "Tier": 1, "Stack": 1, "Damage": 16, "Speed": 0.85, "Range": 2.0, "Slot": "Weapon", "Desc": "느리지만 묵직하다" },
+    { "Id": "bone_spear", "Name": "뼈창", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 22, "Range": 2.7, "Slot": "Weapon", "Desc": "랩터 이빨을 단 창" },
+    { "Id": "fang_dagger", "Name": "이빨 단검", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 15, "Speed": 1.5, "Range": 1.5, "Slot": "Weapon", "Desc": "빠르게 여러 번 찌른다" },
     { "Id": "obsidian_axe", "Name": "흑요석 도끼", "Kind": "Tool", "Tier": 2, "Stack": 1, "Tool": "Axe", "Power": 4, "Damage": 26, "Desc": "어떤 나무든 한 번에 벤다" },
-    { "Id": "obsidian_spear", "Name": "흑요석 창", "Kind": "Weapon", "Tier": 3, "Stack": 1, "Damage": 34, "Slot": "Weapon", "Desc": "날카로운 흑요석 창" },
-    { "Id": "lava_hammer", "Name": "용암 망치", "Kind": "Weapon", "Tier": 3, "Stack": 1, "Damage": 48, "Speed": 0.8, "Slot": "Weapon", "Desc": "용암 핵이 박힌 최종 무기" },
+    { "Id": "obsidian_spear", "Name": "흑요석 창", "Kind": "Weapon", "Tier": 3, "Stack": 1, "Damage": 34, "Range": 2.9, "Slot": "Weapon", "Desc": "날카로운 흑요석 창" },
+    { "Id": "lava_hammer", "Name": "용암 망치", "Kind": "Weapon", "Tier": 3, "Stack": 1, "Damage": 48, "Speed": 0.8, "Range": 2.2, "Slot": "Weapon", "Desc": "용암 핵이 박힌 최종 무기" },
 
     { "Id": "hide_helmet", "Name": "가죽 두건", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 4, "Slot": "Head" },
     { "Id": "hide_armor", "Name": "가죽옷", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 8, "Slot": "Body" },

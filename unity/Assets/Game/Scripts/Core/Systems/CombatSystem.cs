@@ -2,7 +2,7 @@ using System;
 
 namespace Horango.Core
 {
-    /// <summary>전투: 공룡 때리기·물리기, 방어력 공식, 쓰러진 뒤 부활.</summary>
+    /// <summary>전투: 공룡 때리기(피해 흔들림·치명타)·물리기(구르기 무적), 방어력 공식, 쓰러진 뒤 부활.</summary>
     public sealed class CombatSystem
     {
         readonly GameState s;
@@ -24,10 +24,10 @@ namespace Horango.Core
         public ActionResult HitCreature(CreatureState c)
         {
             if (s.Dead || c == null || c.Dead) return ActionResult.Fail("");
-            int dmg = s.Gear.AttackDamage;
+            int dmg = RollDamage(s.Gear.AttackDamage, out bool crit);
             c.Hp -= dmg;
             c.Angry = true;
-            var r = new ActionResult { Ok = true, Damage = dmg };
+            var r = new ActionResult { Ok = true, Damage = dmg, Crit = crit };
             if (c.Hp <= 0)
             {
                 c.Hp = 0;
@@ -40,10 +40,21 @@ namespace Horango.Core
             return r;
         }
 
-        /// <summary>짐승이 나를 문다. 방어력이 피해를 줄인다: 피해 × 25/(25+방어력).</summary>
+        /// <summary>한 번 때릴 때 피해: 공격력 × (1 ± 흔들림), 가끔 치명타 × 배율. 최소 1.</summary>
+        public int RollDamage(int baseDamage, out bool crit)
+        {
+            var p = s.Data.Player;
+            double k = 1 + (s.CombatRng.NextDouble() * 2 - 1) * p.DamageSpread;
+            crit = s.CombatRng.NextDouble() < p.CritChance;
+            double d = baseDamage * k * (crit ? p.CritMultiplier : 1);
+            return Math.Max(1, (int)Math.Round(d));
+        }
+
+        /// <summary>짐승이 나를 문다. 방어력이 피해를 줄인다: 피해 × 25/(25+방어력). 구르는 중(무적)이면 피함.</summary>
         public int CreatureHitsPlayer(CreatureState c)
         {
             if (s.Dead || c.Dead) return 0;
+            if (s.Stamina.Invulnerable) { s.RaisePlayerDodged(); return 0; }
             int dmg = ReduceByArmor(c.Def.Damage, s.Gear.Armor);
             if (dmg <= 0) return 0;
             s.Hp -= dmg;
@@ -68,6 +79,7 @@ namespace Horango.Core
             s.PlayerPos = new Vec2(fx + 0.5f, fz + 0.5f);
             s.Hp = s.MaxHp;
             s.Dead = false;
+            s.Stamina.Refill();
             foreach (var c in s.Creatures) c.Angry = false;
         }
     }

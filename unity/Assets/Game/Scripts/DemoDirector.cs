@@ -8,6 +8,8 @@ using Horango.UI;
 using Horango.World;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 
 namespace Horango
 {
@@ -52,6 +54,7 @@ namespace Horango
             renderToTexture = Application.isBatchMode;
             if (renderToTexture) app.Hud.UseCamera(app.Rig.Camera);
             Time.timeScale = 1.6f;
+            Horango.Player.PlayerCombat.Hits = Horango.Player.PlayerCombat.Crits = 0;
             yield return Wait(1.0f);
             yield return Shot("01_camp");
 
@@ -168,6 +171,100 @@ namespace Horango
             yield return Wait(0.6f);
             yield return Shot("11_upgraded", 9f, 38f);
 
+            // 9b) 구르기(Shift)·달리기(방향키 두 번) — 기력
+            Report.Add($"  (타격 {Horango.Player.PlayerCombat.Hits}번 중 치명타 {Horango.Player.PlayerCombat.Crits}번)");
+            S.Stamina.Refill();
+            var open = OpenDir();
+            var r0 = S.PlayerPos;
+            float st0 = S.Stamina.Value;
+            app.Input.Scripted.MoveOverride = open * 0.2f;   // 그 쪽을 보고
+            yield return Wait(0.15f);
+            app.Input.Scripted.Hold(GameAction.Roll, true);
+            yield return null;
+            app.Input.Scripted.Hold(GameAction.Roll, false);
+            app.Input.Scripted.MoveOverride = null;
+            yield return Wait(0.8f);
+            float rolled = Vec2.Distance(r0, S.PlayerPos);
+            Check(rolled > 1.5f && S.Stamina.Value < st0 - S.Data.Player.RollCost * 0.5f,
+                  $"구르기(Shift): {rolled:0.0}m, 기력 {st0:0} → {S.Stamina.Value + 0.5f:0}");
+            // 길게 트인 쪽으로 걷기 0.8초 → 이어서 같은 쪽으로 달리기 0.8초, 거리 비교
+            S.Stamina.Refill();
+            open = OpenDir(16);
+            var w0 = S.PlayerPos;
+            app.Input.Scripted.MoveOverride = open;
+            yield return Wait(0.8f);
+            float walked = Vec2.Distance(w0, S.PlayerPos);
+            var run0 = S.PlayerPos;
+            float stRun = S.Stamina.Value;
+            app.Input.Scripted.Hold(GameAction.Run, true);
+            yield return Wait(0.8f);
+            float ran = Vec2.Distance(run0, S.PlayerPos);
+            bool wasRunning = app.Player.Running;
+            yield return Shot("16_run", 11f, 45f);   // 바람 선 (재고 난 뒤에 찍음 — 사진 찍는 프레임은 오래 걸려 거리가 흔들림)
+            app.Input.Scripted.Hold(GameAction.Run, false);
+            app.Input.Scripted.MoveOverride = null;
+            Check(wasRunning && ran > walked * 1.25f && S.Stamina.Value >= stRun - 0.01f,
+                  $"달리기: 걷기 {walked:0.0}m · 달리기 {ran:0.0}m (같은 0.8초), 기력은 그대로 {S.Stamina.Value:0}");
+            yield return Wait(0.3f);
+
+            // 구르는 모습 (몸을 말아 앞으로 한 바퀴) — 옆에서 보이게 동·서쪽으로, 시간을 늦춰 25·50·75% 순간을 찍음
+            yield return new WaitForSecondsRealtime(0.8f);
+            S.Stamina.Refill();
+            var side = SideDir();
+            app.Input.Scripted.MoveOverride = side * 0.2f;
+            yield return Wait(0.15f);
+            app.Input.Scripted.Hold(GameAction.Roll, true);
+            yield return null;
+            app.Input.Scripted.Hold(GameAction.Roll, false);
+            app.Input.Scripted.MoveOverride = null;
+            var cv = app.Player.GetComponent<CharacterView>();
+            float scale = Time.timeScale;
+            Time.timeScale = 0.04f;
+            foreach (var (at, shotName) in new[] { (0.25f, "16b_roll_25"), (0.5f, "16b_roll_50"), (0.75f, "16b_roll_75") })
+            {
+                float until = Time.realtimeSinceStartup + 10f;
+                while (cv.RollProgress >= 0 && cv.RollProgress < at && Time.realtimeSinceStartup < until) yield return null;
+                yield return Shot(shotName, 8f, 25f);
+            }
+            Time.timeScale = scale;
+            yield return Wait(0.6f);
+
+            // 실제 키보드(가상 장치)로: 한 번 누르면 걷기, 같은 키 두 번이면 달리기, 떼고 다시 한 번이면 걷기
+            // (12-04 버그: 달리기를 한 번 하고 나면 그냥 눌러도 달렸음)
+            // 배치 모드엔 게임 화면 포커스가 없어 키보드 입력이 버려진다 → 점검하는 동안만 포커스를 무시하고 끝나면 되돌림
+            var settings = InputSystem.settings;
+            var oldBg = settings.backgroundBehavior;
+            var oldEditor = settings.editorInputBehaviorInPlayMode;
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var kb = InputSystem.AddDevice<Keyboard>("DemoKeyboard");
+            kb.MakeCurrent();
+            float window = KeyboardMouseInput.DoubleTapWindow;
+            KeyboardMouseInput.DoubleTapWindow = 0.8f;   // 배치 모드는 프레임이 느려 간격만 넉넉히 (판단 방식은 같음)
+            var od = OpenDir(10);
+            var key = Mathf.Abs(od.x) > Mathf.Abs(od.y) ? (od.x > 0 ? Key.D : Key.A) : (od.y > 0 ? Key.W : Key.S);
+            yield return KeyState(kb, key);
+            yield return Wait(0.4f);
+            bool walk1 = app.Player.Moving && !app.Player.Running;
+            yield return KeyState(kb, Key.None);
+            yield return new WaitForSecondsRealtime(1.0f);
+            yield return KeyState(kb, key);
+            yield return KeyState(kb, Key.None);
+            yield return KeyState(kb, key);
+            yield return Wait(0.3f);
+            bool run = app.Player.Running;
+            yield return KeyState(kb, Key.None);
+            yield return new WaitForSecondsRealtime(1.0f);
+            yield return KeyState(kb, key);
+            yield return Wait(0.3f);
+            bool walk2 = app.Player.Moving && !app.Player.Running;
+            yield return KeyState(kb, Key.None);
+            KeyboardMouseInput.DoubleTapWindow = window;
+            InputSystem.RemoveDevice(kb);
+            settings.backgroundBehavior = oldBg;
+            settings.editorInputBehaviorInPlayMode = oldEditor;
+            Check(walk1 && run && walk2, $"키보드 {key}: 한 번=걷기({walk1}) · 두 번=달리기({run}) · 떼고 다시 한 번=걷기({walk2})");
+
             // 10) 저장 → 불러오기 점검
             var save = SaveData.From(S);
             var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Island.Field.Seed));
@@ -196,6 +293,11 @@ namespace Horango
             yield return Shot("15_touch_build", 14f, 50f, 1600, 720);
             yield return TouchTap(GameAction.Build);
             Check(!app.Player.Building, "터치 [끝] → 건축 모드 끝");
+            S.Stamina.Refill();
+            yield return Wait(0.7f);
+            float stTouch = S.Stamina.Value;
+            yield return TouchTap(GameAction.Roll);
+            Check(S.Stamina.Value < stTouch, "터치 [구르기] → 구름 (기력 씀)");
             app.Hud.SetTouchMode(false, false);
             yield return Wait(0.2f);
 
@@ -213,6 +315,41 @@ namespace Horango
         {
             return S.Nodes.Values.Where(n => !n.Depleted && kind(n.Def.Kind))
                 .OrderBy(n => Vec2.Distance(S.PlayerPos, new Vec2(n.Spawn.X, n.Spawn.Z))).First();
+        }
+
+        /// <summary>구르기를 옆에서 보이게: 동쪽이나 서쪽 중 트인 쪽 (둘 다 막히면 가장 트인 쪽).</summary>
+        Vector2 SideDir()
+        {
+            foreach (var d in new[] { new Vector2(1, 0), new Vector2(-1, 0) })
+            {
+                bool free = true;
+                for (int k = 1; k <= 5 && free; k++)
+                    if (S.Map.IsSolid(Mathf.FloorToInt(S.PlayerPos.X + d.x * k * 0.8f), Mathf.FloorToInt(S.PlayerPos.Z))) free = false;
+                if (free) return d;
+            }
+            return OpenDir();
+        }
+
+        /// <summary>지금 자리에서 가장 멀리 막힘 없는 방향 (8방향 중, steps×0.8m 까지 보면 바로 그 방향).</summary>
+        Vector2 OpenDir(int steps = 6)
+        {
+            Vector2 best = new Vector2(0, 1);
+            int bestFree = -1;
+            for (int a = 0; a < 8; a++)
+            {
+                float ang = a * Mathf.PI / 4;
+                var d = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang));
+                int free = 0;
+                while (free < steps)
+                {
+                    int x = Mathf.FloorToInt(S.PlayerPos.X + d.x * (free + 1) * 0.8f), z = Mathf.FloorToInt(S.PlayerPos.Z + d.y * (free + 1) * 0.8f);
+                    if (S.Map.IsSolid(x, z)) break;
+                    free++;
+                }
+                if (free >= steps) return d;
+                if (free > bestFree) { bestFree = free; best = d; }
+            }
+            return best;
         }
 
         void TopUp(params (string id, int n)[] items)
@@ -371,6 +508,14 @@ namespace Horango
         }
 
         // ───────────────────────── 사진
+
+        /// <summary>가상 키보드의 눌린 키를 바꾼다 (Key.None = 모두 뗌). 다음 프레임에 들어감.</summary>
+        IEnumerator KeyState(Keyboard kb, Key key)
+        {
+            InputSystem.QueueStateEvent(kb, key == Key.None ? new KeyboardState() : new KeyboardState(key));
+            yield return null;
+            yield return null;
+        }
 
         /// <summary>터치 버튼을 실제 화면 이벤트(누르기→떼기)로 한 번 누른다.</summary>
         IEnumerator TouchTap(GameAction action)

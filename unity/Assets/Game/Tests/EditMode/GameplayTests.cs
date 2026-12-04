@@ -251,10 +251,10 @@ namespace Horango.Tests
         {
             var g = NewGame();
             var raptor = g.Creatures.First(c => c.Def.Species == "Velociraptor");
-            Assert.AreEqual(Data.Player.HandDamage, g.Combat.HitCreature(raptor).Damage);
+            AssertRolled(Data.Player.HandDamage, g.Combat.HitCreature(raptor));
             Give(g, ("stone_spear", 1));
             g.Gear.Equip("stone_spear");
-            Assert.AreEqual(12, g.Combat.HitCreature(raptor).Damage);
+            AssertRolled(12, g.Combat.HitCreature(raptor));
 
             float before = g.Hp;
             g.Combat.CreatureHitsPlayer(raptor);
@@ -270,6 +270,90 @@ namespace Horango.Tests
             Assert.GreaterOrEqual(g.Inventory.Count("raptor_fang"), 1, "랩터는 이빨을 준다");
             g.Clock.Tick(raptor.Def.Respawn + 1);
             Assert.IsFalse(raptor.Dead, "다시 나타남");
+        }
+
+        /// <summary>피해가 무기 공격력 ± 흔들림 범위 안인지 (치명타면 배율까지).</summary>
+        static void AssertRolled(int baseDamage, ActionResult r)
+        {
+            var p = Data.Player;
+            double mul = r.Crit ? p.CritMultiplier : 1;
+            int lo = System.Math.Max(1, (int)System.Math.Floor(baseDamage * (1 - p.DamageSpread) * mul));
+            int hi = (int)System.Math.Ceiling(baseDamage * (1 + p.DamageSpread) * mul);
+            Assert.That(r.Damage, Is.InRange(lo, hi), $"피해 {r.Damage} (기본 {baseDamage}, 치명타 {r.Crit})");
+        }
+
+        /// <summary>w4: 피해는 ±20% 안에서 흔들리고, 10% 안팎으로 치명타(×1.5)가 터진다.</summary>
+        [Test]
+        public void AttackDamageVariesAndSometimesCrits()
+        {
+            var g = NewGame();
+            Give(g, ("stone_spear", 1));
+            g.Gear.Equip("stone_spear");
+            var trex = g.Creatures.First(c => c.Def.Species == "Trex");
+            const int n = 2000;
+            int crits = 0;
+            var normal = new HashSet<int>();
+            for (int i = 0; i < n; i++)
+            {
+                trex.Hp = 1_000_000;
+                var r = g.Combat.HitCreature(trex);
+                AssertRolled(12, r);
+                if (r.Crit) crits++; else normal.Add(r.Damage);
+            }
+            Assert.That(crits / (double)n, Is.InRange(0.07, 0.13), "치명타 비율이 약 10%");
+            Assert.GreaterOrEqual(normal.Count, 4, "피해가 한 값으로 고정되지 않음 (10~14)");
+        }
+
+        /// <summary>w4: 무기마다 사거리 — 창은 길고 단검은 짧다. 맨손은 손 거리.</summary>
+        [Test]
+        public void WeaponsHaveDifferentReach()
+        {
+            var g = NewGame();
+            Assert.AreEqual(Data.Player.ReachRange, g.Gear.AttackRange, 1e-4f);
+            Give(g, ("stone_spear", 1), ("fang_dagger", 1));
+            g.Gear.Equip("stone_spear");
+            float spear = g.Gear.AttackRange;
+            g.Gear.Equip("fang_dagger");
+            float dagger = g.Gear.AttackRange;
+            Assert.Greater(spear, Data.Player.ReachRange, "창은 손보다 멀리");
+            Assert.Less(dagger, Data.Player.ReachRange, "단검은 손보다 가까이");
+        }
+
+        /// <summary>w6: 구르기 — 기력 25, 0.6초 쿨타임, 잠깐 무적(공룡에게 안 맞음), 기력이 모자라면 못 구름, 안 쓰면 1초 뒤부터 참. (달리기는 기력 안 씀)</summary>
+        [Test]
+        public void RollCostsStaminaAndDodges()
+        {
+            var g = NewGame();
+            var p = Data.Player;
+            var trex = g.Creatures.First(c => c.Def.Species == "Trex");
+            Assert.AreEqual(p.MaxStamina, g.Stamina.Value);
+            Assert.IsTrue(g.Stamina.TryRoll());
+            Assert.AreEqual(p.MaxStamina - p.RollCost, g.Stamina.Value, 1e-3f);
+            Assert.IsFalse(g.Stamina.TryRoll(), "쿨타임 중");
+            float hp = g.Hp;
+            int dodged = 0;
+            g.PlayerDodged += () => dodged++;
+            Assert.AreEqual(0, g.Combat.CreatureHitsPlayer(trex), "구르는 중엔 안 맞음");
+            Assert.AreEqual(hp, g.Hp);
+            Assert.AreEqual(1, dodged);
+            g.Clock.Tick(p.RollInvulnerable + 0.05f);
+            Assert.IsFalse(g.Stamina.Invulnerable);
+            Assert.Greater(g.Combat.CreatureHitsPlayer(trex), 0, "무적이 끝나면 맞음");
+
+            // 쿨타임이 지나면 다시 구르기, 기력이 모자라면 못 구름
+            g.Hp = g.MaxHp;
+            g.Clock.Tick(p.RollCooldown);
+            g.Stamina.Value = p.RollCost - 1;
+            Assert.IsFalse(g.Stamina.TryRoll(), "기력 부족");
+
+            // 다시 차기: 마지막으로 쓴(구른) 뒤 StaminaDelay 가 지나야
+            g.Stamina.Value = p.RollCost + 5;
+            Assert.IsTrue(g.Stamina.TryRoll());       // 방금 씀
+            float before = g.Stamina.Value;
+            g.Clock.Tick(p.StaminaDelay * 0.5f);
+            Assert.AreEqual(before, g.Stamina.Value, 1e-3f, "쓰고 바로는 안 참");
+            g.Clock.Tick(p.StaminaDelay);
+            Assert.Greater(g.Stamina.Value, before, "잠깐 쉬면 참");
         }
 
         [Test]
