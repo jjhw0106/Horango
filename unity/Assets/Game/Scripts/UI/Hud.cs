@@ -82,8 +82,8 @@ namespace Horango.UI
             statText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -42), new Vector2(316, 24));
 
             // 조작 안내 (오른쪽 위)
-            var help = UiKit.Label("Help", Root, "WASD 이동  ·  E 캐기/열기  ·  Space 공격  ·  Tab 가방  ·  C 제작  ·  B 건축  ·  F5 저장", 14, TextAnchor.UpperRight);
-            help.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -14), new Vector2(900, 24));
+            var help = UiKit.Label("Help", Root, "WASD 이동  ·  E 캐기/열기  ·  Space 공격  ·  Tab 가방  ·  C 제작  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장", 14, TextAnchor.UpperRight);
+            help.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -14), new Vector2(1100, 24));
             help.color = new Color(1, 1, 1, 0.8f);
             saveText = UiKit.Label("Save", Root, "", 13, TextAnchor.UpperRight);
             saveText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -36), new Vector2(400, 20));
@@ -116,6 +116,7 @@ namespace Horango.UI
         public void ToggleInventory() { bool on = !inventory.IsOpen; CloseChest(); inventory.SetOpen(on); RefreshAll(); }
         public void ToggleCraft() { bool on = !craft.IsOpen; CloseChest(); craft.Show(on); RefreshAll(); }
         public void ShowInventory(bool on) { inventory.SetOpen(on); RefreshAll(); }
+        public void SetInventoryTab(ItemTab tab) => inventory.SetTab(tab);
         public void ShowCraft(bool on) { craft.Show(on); RefreshAll(); }
 
         public void OpenChestPanel(Building b)
@@ -127,6 +128,9 @@ namespace Horango.UI
         }
 
         public void CloseChest() => chest.Close();
+
+        /// <summary>열린 상자에 가방 물건을 모두 넣는다 (Q · 상자 창 버튼). 상자 창이 닫혀 있으면 아무것도 안 함.</summary>
+        public void DepositAllToChest() { if (chest.IsOpen) chest.DepositAll(); }
 
         public void CloseAll()
         {

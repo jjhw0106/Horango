@@ -42,6 +42,7 @@ namespace Horango.Core
         public string Message;
         public int Damage;
         public bool Finished;               // 다 캤음 / 쓰러뜨림
+        public bool Bonus;                  // 생산도구로 맞는 자원을 쳤음 (×4)
         public List<ItemStack> Gained;
 
         public static ActionResult Fail(string msg) => new ActionResult { Ok = false, Message = msg };
@@ -62,6 +63,8 @@ namespace Horango.Core
         public WorldMap Map => Island.Map;
         public readonly Inventory Inventory;
         public readonly Dictionary<EquipSlot, string> Equipped = new Dictionary<EquipSlot, string>();
+        /// <summary>생산도구 칸 (도끼·곡괭이·삽·낚싯대). 채집할 때 맞는 도구가 자동으로 손에 들린다.</summary>
+        public readonly Dictionary<ToolType, string> Tools = new Dictionary<ToolType, string>();
         public readonly Dictionary<int, NodeState> Nodes = new Dictionary<int, NodeState>();
         public readonly Dictionary<int, Building> Buildings = new Dictionary<int, Building>();
         public readonly List<CreatureState> Creatures = new List<CreatureState>();

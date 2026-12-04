@@ -101,6 +101,7 @@ namespace Horango
             if (Input.Pressed(GameAction.Inventory)) Hud.ToggleInventory();
             if (Input.Pressed(GameAction.Craft)) Hud.ToggleCraft();
             if (Input.Pressed(GameAction.Build)) Player.ToggleBuild();
+            if (Input.Pressed(GameAction.DepositAll) && !Player.Building) Hud.DepositAllToChest();
             if (Input.Pressed(GameAction.Cancel)) { Hud.CloseAll(); Player.ExitBuild(); }
             if (Input.Pressed(GameAction.Save)) { Save(); Hud.Toast("저장했어요", UiKit.Good); }
             if (Input.Pressed(GameAction.NewGame))

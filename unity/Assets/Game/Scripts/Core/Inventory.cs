@@ -111,6 +111,75 @@ namespace Horango.Core
             Changed?.Invoke();
         }
 
+        /// <summary>
+        /// 모두 넣기: 가방의 모든 칸을 다른 가방(상자)으로 옮긴다. 같은 종류는 상자에 있던 칸에 먼저 합쳐진다.
+        /// 넘치는 것은 남긴다. 옮긴 개수를 돌려준다.
+        /// </summary>
+        public int MoveAllTo(Inventory other)
+        {
+            int moved = 0;
+            for (int i = 0; i < Slots.Length; i++)
+            {
+                var s = Slots[i];
+                if (s == null) continue;
+                int left = other.Add(s.Id, s.Count);
+                moved += s.Count - left;
+                if (left == 0) Slots[i] = null; else s.Count = left;
+            }
+            Changed?.Invoke();
+            return moved;
+        }
+
+        /// <summary>
+        /// 정리: 같은 종류를 합치고 탭 순서(장비 → 재료 → 식량) → 종류 → 단계 → 표 순서로 앞에서부터 채운다.
+        /// </summary>
+        public void Sort()
+        {
+            var totals = new Dictionary<string, int>();
+            foreach (var s in Slots)
+                if (s != null) totals[s.Id] = (totals.TryGetValue(s.Id, out var n) ? n : 0) + s.Count;
+            var ids = new List<string>(totals.Keys);
+            ids.Sort((a, b) => SortKey(a).CompareTo(SortKey(b)));
+            for (int i = 0; i < Slots.Length; i++) Slots[i] = null;
+            int at = 0;
+            foreach (var id in ids)
+            {
+                int left = totals[id], max = StackOf(id);
+                while (left > 0 && at < Slots.Length)
+                {
+                    int put = Math.Min(max, left);
+                    Slots[at++] = new ItemStack(id, put);
+                    left -= put;
+                }
+            }
+            Changed?.Invoke();
+        }
+
+        (int tab, int kind, int tier, int order) SortKey(string id)
+        {
+            var d = data.Item(id);
+            if (d == null) return (9, 9, 0, int.MaxValue);
+            int kind = d.Kind switch
+            {
+                ItemKind.Weapon => 0, ItemKind.Tool => 1, ItemKind.Armor => 2,
+                ItemKind.Resource => 3, ItemKind.Building => 4, ItemKind.Food => 5, _ => 6,
+            };
+            return ((int)d.Tab, kind, d.Tier, data.OrderOf(id));
+        }
+
+        /// <summary>이 탭에 보일 칸 번호들 (전체 탭이면 모든 칸, 빈 칸 포함).</summary>
+        public List<int> SlotsIn(ItemTab tab)
+        {
+            var list = new List<int>();
+            for (int i = 0; i < Slots.Length; i++)
+            {
+                if (tab == ItemTab.All) { list.Add(i); continue; }
+                var s = Slots[i];
+                if (s != null && data.Item(s.Id)?.Tab == tab) list.Add(i);
+            }
+            return list;
+        }
+
         public IEnumerable<ItemStack> All()
         {
             foreach (var s in Slots) if (s != null) yield return s;

@@ -75,22 +75,35 @@ namespace Horango.Tests
             Assert.AreEqual(1, inv.Add("stone_axe", 2) > 0 ? 1 : 0, "도구는 한 칸에 하나");
         }
 
+        static int HitsToFell(GameState g, NodeState node)
+        {
+            int hits = 0;
+            while (!g.Nodes[node.Id].Depleted && hits < 1000) { Assert.IsTrue(g.Gathering.Gather(node.Id).Ok); hits++; }
+            return hits;
+        }
+
         [Test]
         public void GatheringTakesFewerHitsWithBetterTool()
         {
             var g = NewGame();
             var tree = g.Nodes.Values.First(n => n.Def.Kind == "tree_common");
-            int hits = 0;
-            while (!g.Nodes[tree.Id].Depleted) { Assert.IsTrue(g.Gathering.Gather(tree.Id).Ok); hits++; }
-            Assert.AreEqual(tree.Def.Hp, hits, "맨손은 힘 1");
+            int hand = Data.Player.HandDamage;
+            Assert.AreEqual((tree.Def.Hp + hand - 1) / hand, HitsToFell(g, tree), "맨손은 맨손 피해");
             Assert.GreaterOrEqual(g.Inventory.Count("wood"), 3);
             Assert.AreEqual(0, g.Map.OccupantAt(tree.Spawn.CellX, tree.Spawn.CellZ), "다 벤 자리는 지나갈 수 있음");
 
+            // 도끼가 가방에만 있으면 아직 맨손
             Give(g, ("stone_axe", 1));
             var tree2 = g.Nodes.Values.First(n => n.Def.Kind == "tree_common" && !n.Depleted);
-            hits = 0;
-            while (!g.Nodes[tree2.Id].Depleted) { g.Gathering.Gather(tree2.Id); hits++; }
-            Assert.AreEqual((tree2.Def.Hp + 1) / 2, hits, "돌도끼는 힘 2");
+            Assert.AreEqual(hand, g.Gathering.Gather(tree2.Id).Damage, "가방에만 있는 도구는 안 씀");
+            // 생산도구 칸에 끼우면 공격력 × 4
+            Assert.IsTrue(g.Gear.Use("stone_axe").Ok);
+            int axe = (int)System.Math.Round(Data.Item("stone_axe").Damage * Data.Player.ToolBonus);
+            var tree3 = g.Nodes.Values.First(n => n.Def.Kind == "tree_twisted" && !n.Depleted);
+            var hit = g.Gathering.Gather(tree3.Id);
+            Assert.AreEqual(axe, hit.Damage, "도끼 공격력 × 4");
+            Assert.IsTrue(hit.Bonus);
+            Assert.AreEqual((tree3.Def.Hp + axe - 1) / axe, 1 + HitsToFell(g, tree3));
 
             // 다시 자람
             g.PlayerPos = new Vec2(0.5f, 0.5f);
@@ -107,7 +120,85 @@ namespace Horango.Tests
             Assert.IsNotNull(dark, "황무지에 검은 바위가 없음");
             Assert.IsFalse(g.Gathering.Gather(dark.Id).Ok);
             Give(g, ("stone_pickaxe", 1));
+            Assert.IsFalse(g.Gathering.Gather(dark.Id).Ok, "가방에만 있으면 못 캠");
+            g.Gear.EquipTool("stone_pickaxe");
             Assert.IsTrue(g.Gathering.Gather(dark.Id).Ok);
+        }
+
+        /// <summary>w7: 생산도구 칸 — 종류별 한 칸, 바꿔 끼우면 옛 것은 가방으로, 무기는 채집에 안 씀, 빼면 맨손.</summary>
+        [Test]
+        public void ToolSlotsSwapAndOnlyMatchingToolGetsBonus()
+        {
+            var g = NewGame();
+            CollectionAssert.AreEqual(new[] { ToolType.Axe, ToolType.Pick, ToolType.Shovel, ToolType.Rod }, Data.ToolSlots.Select(t => t.Tool).ToArray(), "칸 순서: 도끼·곡괭이·삽·낚싯대");
+            Give(g, ("stone_axe", 1), ("obsidian_axe", 1), ("stone_spear", 1), ("stone_pickaxe", 1));
+            Assert.IsTrue(g.Gear.Equip("stone_spear").Ok);
+            var rock = g.Nodes.Values.First(n => n.Def.Kind == "rock");
+            Assert.AreEqual(Data.Player.HandDamage, g.Gathering.Gather(rock.Id).Damage, "무기(돌창)는 채집에 안 씀 — 곡괭이 없으면 맨손");
+
+            Assert.IsTrue(g.Gear.Use("stone_axe").Ok);
+            Assert.IsTrue(g.Gear.Use("obsidian_axe").Ok);
+            Assert.AreEqual("obsidian_axe", g.Tools[ToolType.Axe]);
+            Assert.AreEqual(1, g.Inventory.Count("stone_axe"), "바꿔 끼운 돌도끼는 가방으로");
+            Assert.AreEqual("stone_spear", g.Equipped[EquipSlot.Weapon], "무기 칸은 그대로");
+            Assert.AreEqual(Data.Item("stone_spear").Damage, g.Gear.AttackDamage, "공룡 공격은 무기 그대로");
+
+            var tree = g.Nodes.Values.First(n => n.Def.Kind == "tree_pine");
+            Assert.AreEqual(1, HitsToFell(g, tree), "흑요석 도끼는 소나무도 한 번에");
+
+            Assert.IsTrue(g.Gear.UnequipTool(ToolType.Axe).Ok);
+            Assert.IsFalse(g.Tools.ContainsKey(ToolType.Axe));
+            Assert.AreEqual(1, g.Inventory.Count("obsidian_axe"));
+            Assert.IsFalse(g.Gear.UnequipTool(ToolType.Shovel).Ok, "빈 칸");
+        }
+
+        /// <summary>w1: 모두 넣기 — 장착 안 한 장비까지 전부, 같은 종류는 상자 칸에 합쳐짐, 넘치면 남음, 끼운 것은 그대로.</summary>
+        [Test]
+        public void DepositAllMovesEverythingAndMerges()
+        {
+            var g = NewGame();
+            var chest = new Inventory(Data, 12);
+            chest.Add("stone", 5);
+            Give(g, ("stone", 30), ("wood", 12), ("stone_spear", 1), ("hide_armor", 1), ("bone_club", 1), ("stone_axe", 1));
+            g.Gear.Equip("bone_club");
+            g.Gear.EquipTool("stone_axe");
+            int moved = g.Inventory.MoveAllTo(chest);
+            Assert.AreEqual(30 + 12 + 1 + 1, moved);
+            Assert.IsFalse(g.Inventory.All().Any(), "가방이 비었음");
+            Assert.AreEqual(35, chest.Count("stone"));
+            Assert.AreEqual(1, chest.Slots.Count(s => s != null && s.Id == "stone"), "돌은 상자에 있던 칸에 합쳐짐");
+            Assert.AreEqual(1, chest.Count("stone_spear"));
+            Assert.AreEqual(1, chest.Count("hide_armor"), "장착 안 한 방어구도 옮김");
+            Assert.AreEqual("bone_club", g.Equipped[EquipSlot.Weapon], "끼고 있는 무기는 그대로");
+            Assert.AreEqual("stone_axe", g.Tools[ToolType.Axe], "생산도구 칸도 그대로");
+
+            // 넘치면 남는다
+            var small = new Inventory(Data, 1);
+            Give(g, ("wood", 60));
+            Assert.AreEqual(50, g.Inventory.MoveAllTo(small));
+            Assert.AreEqual(10, g.Inventory.Count("wood"));
+        }
+
+        /// <summary>w3: 정렬 — 같은 종류 합치고 장비 → 재료 → 식량 순, 탭은 그 종류만.</summary>
+        [Test]
+        public void SortGroupsByTabAndTabsFilter()
+        {
+            var inv = new Inventory(Data, 8);
+            inv.Slots[0] = new ItemStack("berry", 3);
+            inv.Slots[2] = new ItemStack("wood", 7);
+            inv.Slots[3] = new ItemStack("stone_spear", 1);
+            inv.Slots[5] = new ItemStack("wood", 9);
+            inv.Slots[6] = new ItemStack("hide_armor", 1);
+            inv.Slots[7] = new ItemStack("campfire", 1);
+            Assert.AreEqual(2, inv.SlotsIn(ItemTab.Gear).Count);
+            Assert.AreEqual(new List<int> { 0 }, inv.SlotsIn(ItemTab.Food));
+            Assert.AreEqual(8, inv.SlotsIn(ItemTab.All).Count, "전체 탭은 빈 칸까지");
+            inv.Sort();
+            var order = inv.Slots.Select(s => s?.Id).ToArray();
+            CollectionAssert.AreEqual(new[] { "stone_spear", "hide_armor", "wood", "campfire", "berry", null, null, null }, order);
+            Assert.AreEqual(16, inv.Slots[2].Count, "나무 두 칸이 합쳐짐");
+            Assert.AreEqual(ItemTab.Material, Data.Item("campfire").Tab, "건물은 재료 탭");
+            Assert.AreEqual(ItemTab.Gear, Data.Item("stone_axe").Tab, "도구는 장비 탭");
         }
 
         [Test]
@@ -117,8 +208,10 @@ namespace Horango.Tests
             Assert.IsFalse(g.Crafting.Craft(Recipe("stone_axe")).Ok, "재료 없음");
             Give(g, ("wood", 20), ("stone", 10), ("fiber", 5), ("flint", 4));
             Assert.IsTrue(g.Crafting.Craft(Recipe("stone_axe")).Ok);
-            Assert.AreEqual(1, g.Inventory.Count("stone_axe"));
+            Assert.AreEqual("stone_axe", g.Tools[ToolType.Axe], "만든 도구는 빈 생산도구 칸에 바로 끼움");
             Assert.AreEqual(17, g.Inventory.Count("wood"));
+            Assert.IsTrue(g.Crafting.Craft(Recipe("stone_axe")).Ok);
+            Assert.AreEqual(1, g.Inventory.Count("stone_axe"), "칸이 차 있으면 가방으로");
 
             // 돌창은 작업대 옆에서만
             g.PlayerPos = g.Island.Field.Camp + new Vec2(20, 0);
@@ -197,8 +290,9 @@ namespace Horango.Tests
         public void SaveAndLoadRestoresEverything()
         {
             var g = NewGame();
-            Give(g, ("wood", 33), ("storage_chest", 1), ("stone_spear", 1), ("hide", 2));
+            Give(g, ("wood", 33), ("storage_chest", 1), ("stone_spear", 1), ("hide", 2), ("stone_pickaxe", 1));
             g.Gear.Equip("stone_spear");
+            g.Gear.EquipTool("stone_pickaxe");
             var tree = g.Nodes.Values.First(n => n.Def.Kind == "tree_common");
             while (!g.Nodes[tree.Id].Depleted) g.Gathering.Gather(tree.Id);
             var (cx, cz) = g.Map.NearestFree((int)g.PlayerPos.X + 2, (int)g.PlayerPos.Z);
@@ -214,6 +308,7 @@ namespace Horango.Tests
 
             Assert.AreEqual(g.Inventory.Count("wood"), back.Inventory.Count("wood"));
             Assert.AreEqual("stone_spear", back.Equipped[EquipSlot.Weapon]);
+            Assert.AreEqual("stone_pickaxe", back.Tools[ToolType.Pick]);
             Assert.IsTrue(back.Nodes[tree.Id].Depleted);
             Assert.AreEqual(0, back.Map.OccupantAt(tree.Spawn.CellX, tree.Spawn.CellZ));
             var chest = back.Construction.BuildingAt(cx, cz);
@@ -223,6 +318,22 @@ namespace Horango.Tests
             Assert.IsTrue(back.Creatures[raptor.Index].Dead);
             Assert.AreEqual(2, back.Buildings.Count, "처음 모닥불 + 상자");
             Assert.AreEqual(g.PlayerPos.X, back.PlayerPos.X, 1e-4f);
+        }
+
+        /// <summary>예전 저장(Version 1)에서 무기 칸에 끼워 둔 도끼는 생산도구 칸으로 옮겨진다.</summary>
+        [Test]
+        public void OldSaveMovesToolFromWeaponSlot()
+        {
+            var g = NewGame();
+            var save = SaveData.From(g);
+            save.Version = 1;
+            save.Tools.Clear();
+            save.Equipped["Weapon"] = "stone_axe";
+            save.Inventory.Add(new SaveData.SlotSave { Slot = 0, Id = "stone_pickaxe", Count = 1 });
+            var back = SaveData.FromJson(save.ToJson()).Restore(Data, IslandGenerator.Generate());
+            Assert.IsFalse(back.Equipped.ContainsKey(EquipSlot.Weapon));
+            Assert.AreEqual("stone_axe", back.Tools[ToolType.Axe]);
+            Assert.AreEqual(1, back.Inventory.Count("stone_pickaxe"), "가방에 있던 곡괭이는 가방 그대로");
         }
     }
 }

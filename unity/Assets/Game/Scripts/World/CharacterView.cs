@@ -49,7 +49,10 @@ namespace Horango.World
         float axisSign = 1f, handleLen = 1f;
         Vector3 gripCenter;
         GameObject weaponGo;
-        string shownWeapon;
+        string shownWeapon;           // 지금 손에 보이는 것
+        string equippedWeapon;        // 무기 칸
+        string heldOverride;          // 채집 동안 잠깐 든 생산도구 ("" = 빈손, null = 무기 그대로)
+        float heldUntil;
 
         void BuildMount()
         {
@@ -92,19 +95,31 @@ namespace Horango.World
         /// <summary>장착한 무기·머리·몸 장비를 캐릭터에 보이게 한다.</summary>
         public void ApplyEquipment(GameState state)
         {
-            state.Equipped.TryGetValue(EquipSlot.Weapon, out var weapon);
-            if (weapon != shownWeapon)
-            {
-                shownWeapon = weapon;
-                if (weaponGo != null) { if (Application.isPlaying) Destroy(weaponGo); else DestroyImmediate(weaponGo); }
-                weaponGo = weapon != null ? BuildWeapon(weapon) : null;
-            }
+            state.Equipped.TryGetValue(EquipSlot.Weapon, out equippedWeapon);
+            ShowInHand(heldOverride ?? equippedWeapon);
             state.Equipped.TryGetValue(EquipSlot.Head, out var head);
             state.Equipped.TryGetValue(EquipSlot.Body, out var body);
             Show("Barbarian_Hat", head != null);
             Show("Barbarian_Cape", body != null);
             TintPart("Barbarian_Hat", ArmorColor(head));
             TintPart("Barbarian_Cape", ArmorColor(body));
+        }
+
+        /// <summary>채집할 때 생산도구(null = 빈손)를 잠깐 손에 든다. seconds 뒤 무기로 돌아간다 (자동 바꿔 들기).</summary>
+        public void HoldFor(string itemId, float seconds)
+        {
+            heldOverride = itemId ?? "";
+            heldUntil = Time.time + seconds;
+            ShowInHand(heldOverride);
+        }
+
+        void ShowInHand(string id)
+        {
+            if (id == "") id = null;
+            if (id == shownWeapon) return;
+            shownWeapon = id;
+            if (weaponGo != null) { if (Application.isPlaying) Destroy(weaponGo); else DestroyImmediate(weaponGo); }
+            weaponGo = id != null ? BuildWeapon(id) : null;
         }
 
         static Color ArmorColor(string id) => id == null ? Color.white
@@ -249,6 +264,7 @@ namespace Horango.World
 
         void Update()
         {
+            if (heldOverride != null && Time.time >= heldUntil) { heldOverride = null; ShowInHand(equippedWeapon); }
             if (anim == null || loop == null) return;
             if (Time.time >= oneShotUntil && !anim.IsPlaying(loop)) anim.CrossFade(loop, 0.12f);
         }

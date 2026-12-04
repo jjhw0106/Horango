@@ -1,6 +1,9 @@
 namespace Horango.Core
 {
-    /// <summary>채집: 나무·바위·덤불 캐기 (도구 힘·필요 힘·드랍).</summary>
+    /// <summary>
+    /// 채집: 나무·바위·덤불 캐기. 생산도구 칸에 맞는 도구(나무=도끼, 바위=곡괭이)가 있으면 그 도구로 치고
+    /// 피해 = 도구 공격력 × 배율(기본 4), 없으면 맨손 피해. 검은 바위처럼 MinPower가 있으면 그만큼 센 도구가 있어야 한다.
+    /// </summary>
     public sealed class GatheringSystem
     {
         readonly GameState s;
@@ -19,15 +22,35 @@ namespace Horango.Core
             return best;
         }
 
+        /// <summary>이 캘 것을 칠 때 손에 들 도구 (생산도구 칸에서 종류가 맞는 것). null = 맨손.</summary>
+        public ItemDef ToolFor(NodeDef node) => node.Tool == ToolType.None ? null : s.Gear.ToolIn(node.Tool);
+
+        /// <summary>한 번 칠 때 피해.</summary>
+        public int HitDamage(NodeDef node, out ItemDef tool)
+        {
+            tool = ToolFor(node);
+            return tool != null ? s.Gear.ToolDamage(tool) : s.Data.Player.HandDamage;
+        }
+
+        /// <summary>캘 수 있나 (더 센 도구가 필요하면 이유를 돌려줌).</summary>
+        public bool CanGather(NodeDef node, out string why)
+        {
+            why = null;
+            if (node.MinPower <= 1) return true;
+            var tool = ToolFor(node);
+            if (tool != null && tool.Power >= node.MinPower) return true;
+            why = $"생산도구 칸에 {s.Data.ToolName(node.Tool)}가 있어야 캘 수 있어요";
+            return false;
+        }
+
         public ActionResult Gather(int nodeId)
         {
             if (s.Dead) return ActionResult.Fail("");
             if (!s.Nodes.TryGetValue(nodeId, out var n) || n.Depleted) return ActionResult.Fail("이미 다 캤어요");
-            int power = s.Gear.ToolPower(n.Def.Tool, out _);
-            if (power < n.Def.MinPower)
-                return ActionResult.Fail(n.Def.Tool == ToolType.Pick ? "더 좋은 곡괭이가 필요해요" : "더 좋은 도끼가 필요해요");
-            n.Hp -= power;
-            var r = new ActionResult { Ok = true, Damage = power };
+            if (!CanGather(n.Def, out var why)) return ActionResult.Fail(why);
+            int dmg = HitDamage(n.Def, out var tool);
+            n.Hp -= dmg;
+            var r = new ActionResult { Ok = true, Damage = dmg, Bonus = tool != null };
             if (n.Hp <= 0)
             {
                 n.Depleted = true;

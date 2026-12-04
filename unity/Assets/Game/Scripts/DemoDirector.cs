@@ -79,13 +79,16 @@ namespace Horango
             yield return Shot("04_craft_panel");
             foreach (var id in new[] { "stone_axe", "stone_pickaxe", "workbench" }) Check(Craft(id), id + " 제작");
             app.Hud.ShowCraft(false);
+            Check(S.Gear.ToolIn(ToolType.Axe)?.Id == "stone_axe" && S.Gear.ToolIn(ToolType.Pick)?.Id == "stone_pickaxe",
+                  "만든 돌도끼·돌곡괭이가 생산도구 칸에 바로 끼워짐");
 
-            // 4) 돌도끼로 나무 — 맨손보다 적게 휘두름
-            var tree2 = NearestNode(k => k.StartsWith("tree_common"));
+            // 4) 돌도끼로 굵은 나무(굽은 나무·소나무) — 생산도구 칸의 도끼를 자동으로 들고 공격력 ×4
+            var tree2 = NearestNode(k => k == "tree_twisted" || k == "tree_pine");
             yield return WalkTo(new Vec2(tree2.Spawn.X, tree2.Spawn.Z), 1.3f, teleportIfFar: 15f);
-            int swings = 0;
+            int swings = 0, axeHit = S.Gathering.HitDamage(tree2.Def, out _);
+            int handHits = Mathf.CeilToInt(tree2.Def.Hp / (float)S.Data.Player.HandDamage), axeHits = Mathf.CeilToInt(tree2.Def.Hp / (float)axeHit);
             yield return GatherUntilDone(tree2, "05_chop_axe", n => swings = n);
-            Check(swings > 0 && swings <= (tree2.Def.Hp + 1) / 2 + 1, $"돌도끼로 나무 베기: {swings}번 (맨손 {tree2.Def.Hp}번)");
+            Check(swings > 0 && swings <= axeHits + 1, $"돌도끼로 {tree2.Def.Name} 베기: {swings}번 (한 번에 {axeHit} — 맨손이면 {handHits}번)");
 
             // 5) 건축 모드로 작업대 → 보관 상자·울타리
             yield return GoToCamp(new Vec2(4f, -1.5f));
@@ -100,7 +103,18 @@ namespace Horango
             S.Inventory.Remove("stone", 5);
             app.Hud.OpenChestPanel(chest);
             yield return Wait(0.3f);
+            // 모두 넣기 (Q) — 장착 안 한 돌창까지 전부, 같은 종류(돌)는 상자에 있던 칸에 합쳐짐
+            int kinds = S.Inventory.All().Select(st => st.Id).Distinct().Count();
+            int stoneBefore = S.Inventory.Count("stone") + chest.Storage.Count("stone");
+            app.Input.Scripted.Hold(GameAction.DepositAll, true);
+            yield return null;
+            app.Input.Scripted.Hold(GameAction.DepositAll, false);
+            yield return Wait(0.3f);
+            int stoneSlots = chest.Storage.Slots.Count(st => st != null && st.Id == "stone");
+            Check(!S.Inventory.All().Any() && chest.Storage.Count("stone_spear") == 1 && chest.Storage.Count("stone") == stoneBefore && stoneSlots == 1,
+                  $"상자에 모두 넣기(Q): 가방 {kinds}종 → 상자, 돌은 한 칸에 합쳐 {chest.Storage.Count("stone")}개");
             yield return Shot("07_chest");
+            chest.Storage.MoveAllTo(S.Inventory);   // 시연을 이어 가려고 다시 꺼냄
             app.Hud.CloseChest();
             yield return Face(180f);
             yield return PlaceWithBuildMode("wood_wall");
@@ -124,7 +138,18 @@ namespace Horango
             app.Hud.ShowInventory(true);
             yield return Wait(0.4f);
             yield return Shot("09_inventory");
+            // 가방 정렬 + 장비 탭 (두건을 잠깐 벗어 가방에 장비가 있게)
+            S.Gear.Unequip(EquipSlot.Head);
+            S.Inventory.Sort();
+            app.Hud.SetInventoryTab(ItemTab.Gear);
+            yield return Wait(0.3f);
+            var tabs = S.Inventory.Slots.TakeWhile(st => st != null).Select(st => (int)S.Data.Item(st.Id).Tab).ToList();
+            Check(tabs.Count == S.Inventory.All().Count() && tabs.SequenceEqual(tabs.OrderBy(x => x)) && S.Inventory.Slots[0].Id == "hide_helmet",
+                  $"가방 정렬: 빈칸 없이 장비 → 재료 → 식량 ({tabs.Count}칸, 맨 앞 {S.Data.NameOf(S.Inventory.Slots[0].Id)})");
+            yield return Shot("09b_inventory_gear");
+            app.Hud.SetInventoryTab(ItemTab.All);
             app.Hud.ShowInventory(false);
+            S.Gear.Equip("hide_helmet");
 
             // 8) 숲의 랩터 (먼저 덤빔) — 이빨 얻기
             var raptor = S.Creatures.First(c => c.Def.Species == "Velociraptor" && !c.Dead);
@@ -146,7 +171,8 @@ namespace Horango
             var save = SaveData.From(S);
             var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Island.Field.Seed));
             Check(back.Buildings.Count == S.Buildings.Count && back.Inventory.Count("wood") == S.Inventory.Count("wood")
-                  && back.Equipped[EquipSlot.Weapon] == "bone_spear", $"저장·불러오기 (건물 {back.Buildings.Count}, 나무 {back.Inventory.Count("wood")})");
+                  && back.Equipped[EquipSlot.Weapon] == "bone_spear" && back.Tools.TryGetValue(ToolType.Axe, out var axe) && axe == "stone_axe",
+                  $"저장·불러오기 (건물 {back.Buildings.Count}, 나무 {back.Inventory.Count("wood")}, 생산도구 {back.Tools.Count}칸)");
 
             yield return Shot("12_base_overview", 26f, 55f);
             File.WriteAllLines(Path.Combine(OutDir, "demo_report.txt"), Report);
@@ -247,12 +273,13 @@ namespace Horango
         {
             int count = 0, lastHp = node.Hp;
             bool shot = false;
-            float end = Time.time + 25f;
+            float start = Time.time, end = start + 25f;
             app.Input.Scripted.Hold(GameAction.Interact, true);
             while (!node.Depleted && Time.time < end)
             {
                 if (node.Hp != lastHp) { count++; lastHp = node.Hp; }
-                if (!shot && shotName != null && app.Player.GetComponent<CharacterView>().Busy && Time.time > end - 24f)
+                // 휘두르는 중에 한 장 (생산도구는 한두 번에 끝나서 첫 휘두르기에서 찍음)
+                if (!shot && shotName != null && app.Player.GetComponent<CharacterView>().Busy && Time.time > start + 0.25f)
                 {
                     shot = true;
                     app.Input.Scripted.Hold(GameAction.Interact, false);
