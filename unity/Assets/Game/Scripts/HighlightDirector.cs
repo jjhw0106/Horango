@@ -10,7 +10,7 @@ namespace Horango
 {
     /// <summary>
     /// 하이라이트 영상 찍기: <c>Horango.exe -batchmode -highlight &lt;폴더&gt;</c>.
-    /// 3단계 장비(용암 망치·비늘 투구·비늘 갑옷)를 갖추고 황무지 티라노 앞에서,
+    /// 3단계 장비(흑요석 창·비늘 투구·비늘 갑옷)를 갖추고 황무지 근처 트인 땅에서 티라노와,
     /// 물려는 순간 옆으로 구르고(회피) → 달려 들어가 치고 → 다시 구르기를 되풀이하다 마지막 한 방으로 쓰러뜨린다.
     /// 조작은 자동 시연과 같은 "대신 누르는 입력"이라 게임 규칙은 그대로다(영상용으로 바꾸는 건 치명타 확률 하나 — 아래 CritForVideo).
     /// 게임 시간을 프레임마다 1/30초로 고정(Time.captureDeltaTime)해 매 프레임 JPG로 저장 → ffmpeg 로 mp4.
@@ -47,19 +47,20 @@ namespace Horango
             foreach (var f in Directory.GetFiles(OutDir, "f_*.jpg")) File.Delete(f);
 
             // 장비
-            foreach (var id in new[] { "lava_hammer", "scale_helmet", "scale_armor" })
+            foreach (var id in new[] { "obsidian_spear", "scale_helmet", "scale_armor" })
             {
                 S.Inventory.Add(id, 1);
                 S.Gear.Equip(id);
             }
             S.Data.Player.CritChance = CritForVideo;
 
-            // 티라노 앞 8m (빈 칸)
+            // 티라노 둥지 근처에서 가장 트인 땅(반지름 7m 안에 나무·바위 없음)을 찾아 티라노를 북쪽, 나를 남쪽에
             var trex = S.Creatures.First(c => c.Def.Species == "Trex" && !c.Dead);
             var view = app.World.Creatures.First(c => c.State == trex);
-            var spot = trex.Pos + new Vec2(0, -8f);
-            var (fx, fz) = S.Map.NearestFree((int)spot.X, (int)spot.Z);
-            S.PlayerPos = new Vec2(fx + 0.5f, fz + 0.5f);
+            var arena = OpenSpot(trex.Pos, 7, 30);
+            trex.Pos = arena + new Vec2(0, 3.5f);
+            S.PlayerPos = arena + new Vec2(0, -4.5f);
+            center = arena;
             var look = trex.Pos - S.PlayerPos;
             app.Player.Yaw = Mathf.Atan2(look.X, look.Z) * Mathf.Rad2Deg;
             app.Player.Apply();
@@ -68,10 +69,12 @@ namespace Horango
 
             // 화면: 가까이·낮게, 안내 글 숨김, UI도 영상에 찍히게
             var rig = app.Rig;
-            rig.Distance = 15f;
-            rig.Pitch = 40f;
-            rig.Yaw = -12f;
-            rig.Snap();
+            rig.Distance = 16f;
+            rig.Pitch = 36f;
+            yaw0 = ClearYaw(arena);         // 옆에서 — 카메라와 싸움터 사이에 나무·바위가 가장 적은 쪽
+            rig.Yaw = yaw0;
+            focus = Mid(trex);
+            rig.LookAt(focus);
             app.Hud.SetCinematic(true);
             var cam = rig.Camera;
             rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
@@ -98,6 +101,57 @@ namespace Horango
         }
 
         int dodges;
+        Vec2 center;
+        Vector3 focus;
+        float yaw0;
+
+        /// <summary>옆에서 보는 방향들 중, 싸움터에서 카메라 쪽으로 2~12m 띠(폭 5m)에 막힌 칸이 가장 적은 방향.</summary>
+        float ClearYaw(Vec2 at)
+        {
+            float best = 80f;
+            int bestSolid = int.MaxValue;
+            foreach (float yaw in new[] { 80f, 260f, 100f, 280f, 60f, 240f, 120f, 300f })
+            {
+                // 카메라는 rot*back 쪽에 있음 → 바닥에서 카메라 쪽 방향
+                var back = Quaternion.Euler(0, yaw, 0) * Vector3.back;
+                var side = new Vector3(-back.z, 0, back.x);
+                int solid = 0;
+                for (float d = 2f; d <= 12f; d += 0.5f)
+                    for (float w = -2.5f; w <= 2.5f; w += 0.5f)
+                    {
+                        var p = new Vector3(at.X, 0, at.Z) + back * d + side * w;
+                        if (S.Map.IsSolid(Mathf.FloorToInt(p.x), Mathf.FloorToInt(p.z))) solid++;
+                    }
+                if (solid < bestSolid) { bestSolid = solid; best = yaw; }
+            }
+            return best;
+        }
+
+        Vector3 Mid(CreatureState trex)
+        {
+            var p = app.Player.transform.position;
+            var t = new Vector3(trex.Pos.X, p.y, trex.Pos.Z);
+            return Vector3.Lerp(p, t, 0.42f);
+        }
+
+        /// <summary>from 둘레 range m 안에서 반지름 r 칸에 막힌 칸이 가장 적은 곳 (같으면 가까운 곳).</summary>
+        Vec2 OpenSpot(Vec2 from, int r, int range)
+        {
+            Vec2 best = from;
+            float bestScore = float.MaxValue;
+            for (int dz = -range; dz <= range; dz += 2)
+                for (int dx = -range; dx <= range; dx += 2)
+                {
+                    int cx = (int)from.X + dx, cz = (int)from.Z + dz;
+                    int solid = 0;
+                    for (int z = -r; z <= r; z++)
+                        for (int x = -r; x <= r; x++)
+                            if (x * x + z * z <= r * r && S.Map.IsSolid(cx + x, cz + z)) solid++;
+                    float score = solid * 100 + Mathf.Sqrt(dx * dx + dz * dz);
+                    if (score < bestScore) { bestScore = score; best = new Vec2(cx + 0.5f, cz + 0.5f); }
+                }
+            return best;
+        }
 
         /// <summary>
         /// 치고 빠지기: 티라노가 물기 직전(0.28초 안)이면 옆뒤로 구름(좌우 번갈아), 구른 직후 잠깐 숨 고르기,
@@ -116,6 +170,8 @@ namespace Horango
                 float now = Time.time;
                 if (trex.Dead)
                 {
+                    focus = Vector3.Lerp(focus, Mid(trex), 1f - Mathf.Exp(-4f * Time.deltaTime));
+                    app.Rig.LookAt(focus);
                     if (killAt < 0) { killAt = now; endAt = Mathf.Min(endAt + 0.5f, now + 1.6f); }
                     input.Hold(GameAction.Attack, false);
                     input.Hold(GameAction.Run, false);
@@ -145,7 +201,7 @@ namespace Horango
                     input.Hold(GameAction.Roll, true);
                     yield return null;
                     input.Hold(GameAction.Roll, false);
-                    retreatUntil = Time.time + 0.75f;
+                    retreatUntil = Time.time + 0.6f;   // 구르기 0.5초 + 잠깐
                     continue;
                 }
                 if (app.Player.Rolling || now < retreatUntil)
@@ -165,8 +221,10 @@ namespace Horango
                     input.Hold(GameAction.Run, false);
                     input.Hold(GameAction.Attack, true);
                 }
-                // 카메라를 천천히 돌려 장면에 움직임을
-                app.Rig.Yaw = Mathf.Lerp(-12f, 14f, Mathf.Clamp01((now - t0) / Seconds));
+                // 카메라: 둘 사이를 부드럽게 따라가며 천천히 돈다
+                focus = Vector3.Lerp(focus, Mid(trex), 1f - Mathf.Exp(-4f * Time.deltaTime));
+                app.Rig.Yaw = yaw0 + Mathf.Lerp(-8f, 12f, Mathf.Clamp01((now - t0) / Seconds));
+                app.Rig.LookAt(focus);
                 yield return null;
             }
             input.Hold(GameAction.Attack, false);
