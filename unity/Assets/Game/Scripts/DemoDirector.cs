@@ -52,6 +52,7 @@ namespace Horango
             renderToTexture = Application.isBatchMode;
             if (renderToTexture) app.Hud.UseCamera(app.Rig.Camera);
             Time.timeScale = 1.6f;
+            Horango.Player.PlayerCombat.Hits = Horango.Player.PlayerCombat.Crits = 0;
             yield return Wait(1.0f);
             yield return Shot("01_camp");
 
@@ -168,6 +169,42 @@ namespace Horango
             yield return Wait(0.6f);
             yield return Shot("11_upgraded", 9f, 38f);
 
+            // 9b) 구르기(Shift)·달리기(방향키 두 번) — 기력
+            Report.Add($"  (타격 {Horango.Player.PlayerCombat.Hits}번 중 치명타 {Horango.Player.PlayerCombat.Crits}번)");
+            S.Stamina.Refill();
+            var open = OpenDir();
+            var r0 = S.PlayerPos;
+            float st0 = S.Stamina.Value;
+            app.Input.Scripted.MoveOverride = open * 0.2f;   // 그 쪽을 보고
+            yield return Wait(0.15f);
+            app.Input.Scripted.Hold(GameAction.Roll, true);
+            yield return null;
+            app.Input.Scripted.Hold(GameAction.Roll, false);
+            app.Input.Scripted.MoveOverride = null;
+            yield return Wait(0.8f);
+            float rolled = Vec2.Distance(r0, S.PlayerPos);
+            Check(rolled > 1.5f && S.Stamina.Value < st0 - S.Data.Player.RollCost * 0.5f,
+                  $"구르기(Shift): {rolled:0.0}m, 기력 {st0:0} → {S.Stamina.Value + 0.5f:0}");
+            // 길게 트인 쪽으로 걷기 0.8초 → 이어서 같은 쪽으로 달리기 0.8초, 거리 비교
+            S.Stamina.Refill();
+            open = OpenDir(16);
+            var w0 = S.PlayerPos;
+            app.Input.Scripted.MoveOverride = open;
+            yield return Wait(0.8f);
+            float walked = Vec2.Distance(w0, S.PlayerPos);
+            var run0 = S.PlayerPos;
+            float stRun = S.Stamina.Value;
+            app.Input.Scripted.Hold(GameAction.Run, true);
+            yield return Wait(0.8f);
+            float ran = Vec2.Distance(run0, S.PlayerPos);
+            bool wasRunning = app.Player.Running;
+            yield return Shot("16_run", 11f, 45f);   // 바람 선 (재고 난 뒤에 찍음 — 사진 찍는 프레임은 오래 걸려 거리가 흔들림)
+            app.Input.Scripted.Hold(GameAction.Run, false);
+            app.Input.Scripted.MoveOverride = null;
+            Check(wasRunning && ran > walked * 1.25f && S.Stamina.Value < stRun,
+                  $"달리기: 걷기 {walked:0.0}m · 달리기 {ran:0.0}m (같은 0.8초), 기력 {stRun:0} → {S.Stamina.Value:0}");
+            yield return Wait(0.3f);
+
             // 10) 저장 → 불러오기 점검
             var save = SaveData.From(S);
             var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Island.Field.Seed));
@@ -196,6 +233,11 @@ namespace Horango
             yield return Shot("15_touch_build", 14f, 50f, 1600, 720);
             yield return TouchTap(GameAction.Build);
             Check(!app.Player.Building, "터치 [끝] → 건축 모드 끝");
+            S.Stamina.Refill();
+            yield return Wait(0.7f);
+            float stTouch = S.Stamina.Value;
+            yield return TouchTap(GameAction.Roll);
+            Check(S.Stamina.Value < stTouch, "터치 [구르기] → 구름 (기력 씀)");
             app.Hud.SetTouchMode(false, false);
             yield return Wait(0.2f);
 
@@ -213,6 +255,28 @@ namespace Horango
         {
             return S.Nodes.Values.Where(n => !n.Depleted && kind(n.Def.Kind))
                 .OrderBy(n => Vec2.Distance(S.PlayerPos, new Vec2(n.Spawn.X, n.Spawn.Z))).First();
+        }
+
+        /// <summary>지금 자리에서 가장 멀리 막힘 없는 방향 (8방향 중, steps×0.8m 까지 보면 바로 그 방향).</summary>
+        Vector2 OpenDir(int steps = 6)
+        {
+            Vector2 best = new Vector2(0, 1);
+            int bestFree = -1;
+            for (int a = 0; a < 8; a++)
+            {
+                float ang = a * Mathf.PI / 4;
+                var d = new Vector2(Mathf.Sin(ang), Mathf.Cos(ang));
+                int free = 0;
+                while (free < steps)
+                {
+                    int x = Mathf.FloorToInt(S.PlayerPos.X + d.x * (free + 1) * 0.8f), z = Mathf.FloorToInt(S.PlayerPos.Z + d.y * (free + 1) * 0.8f);
+                    if (S.Map.IsSolid(x, z)) break;
+                    free++;
+                }
+                if (free >= steps) return d;
+                if (free > bestFree) { bestFree = free; best = d; }
+            }
+            return best;
         }
 
         void TopUp(params (string id, int n)[] items)

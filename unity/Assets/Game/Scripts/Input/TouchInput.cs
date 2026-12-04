@@ -18,6 +18,9 @@ namespace Horango.Input
         /// <summary>가상 조이스틱 (x: 오른쪽 +, y: 위·앞 +, 길이 0~1).</summary>
         public Vector2 Stick;
 
+        /// <summary>조이스틱을 두 번 톡 하고 끄는 중 = 달리기 (TouchStick 이 정함).</summary>
+        public bool Running;
+
         public Vector2 Move => Stick;
 
         /// <summary>버튼을 누름 (뗄 때까지 Held, 다음으로 물어보는 프레임 한 번 Pressed).</summary>
@@ -36,6 +39,7 @@ namespace Horango.Input
             pending.Clear();
             pressed.Clear();
             Stick = Vector2.zero;
+            Running = false;
         }
 
         void Latch()
@@ -48,7 +52,7 @@ namespace Horango.Input
         }
 
         // 아주 짧게 톡 친 것(같은 프레임에 누르고 뗌)도 그 프레임에는 누르고 있는 것으로 본다
-        public bool Held(GameAction a) { Latch(); return held.Contains(a) || pressed.Contains(a); }
+        public bool Held(GameAction a) { Latch(); return (a == GameAction.Run && Running) || held.Contains(a) || pressed.Contains(a); }
 
         public bool Pressed(GameAction a) { Latch(); return pressed.Contains(a); }
     }

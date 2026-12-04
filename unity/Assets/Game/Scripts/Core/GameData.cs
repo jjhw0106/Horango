@@ -102,6 +102,7 @@ namespace Horango.Core
         public int Power;        // 캐는 힘 (손 = 1)
         public int Damage;       // 휘두를 때 피해
         public float Speed = 1f; // 휘두르기 속도 배율
+        public float Range;      // 공격 사거리(m) — 0 이면 손 거리(Player.ReachRange). 창은 길게, 단검은 짧게
         public int Armor;
         public EquipSlot Slot;
         public int Heal;         // 먹으면 회복
@@ -175,6 +176,29 @@ namespace Horango.Core
         public int HandDamage = 3;
         /// <summary>생산도구로 맞는 자원을 칠 때 피해 배율 (도구 공격력 × 이 값). 맞는 도구가 없으면 맨손 피해.</summary>
         public float ToolBonus = 4f;
+
+        // 전투 손맛 (v0.3)
+        /// <summary>공격 피해 흔들림: 무기 공격력 × (1 ± 이 값).</summary>
+        public float DamageSpread = 0.2f;
+        public float CritChance = 0.1f;
+        public float CritMultiplier = 1.5f;
+
+        // 기력 (구르기·달리기)
+        public float MaxStamina = 100f;
+        public float RollCost = 25f;
+        public float RollCooldown = 0.6f;
+        /// <summary>구르기 시작부터 이 시간(초) 동안 공룡에게 안 맞음.</summary>
+        public float RollInvulnerable = 0.4f;
+        public float RollDistance = 3.2f;
+        /// <summary>달리기 속도 배율.</summary>
+        public float RunSpeed = 1.6f;
+        /// <summary>달리는 동안 초당 기력.</summary>
+        public float RunCost = 12f;
+        /// <summary>이만큼은 있어야 달리기 시작.</summary>
+        public float RunMinStamina = 10f;
+        /// <summary>안 쓰고 StaminaDelay 초가 지나면 초당 이만큼 참.</summary>
+        public float StaminaRegen = 25f;
+        public float StaminaDelay = 1f;
         public float Regen = 0.4f;
         public float StationRange = 3.2f;
         public float ReachRange = 1.9f;

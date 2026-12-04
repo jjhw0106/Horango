@@ -3,10 +3,27 @@ using UnityEngine.InputSystem;
 
 namespace Horango.Input
 {
-    /// <summary>게임패드 → 게임 행동 (패드가 없으면 아무것도 안 들어옴).</summary>
+    /// <summary>게임패드 → 게임 행동 (패드가 없으면 아무것도 안 들어옴). 달리기 = 왼쪽 스틱 누르기(스틱을 놓을 때까지).</summary>
     public sealed class GamepadInput : IInputSource
     {
         static Gamepad Pad => Gamepad.current;
+        bool running;
+        int polled = -1;
+
+        bool RunHeld()
+        {
+            if (polled != Time.frameCount)
+            {
+                polled = Time.frameCount;
+                if (Pad == null) running = false;
+                else
+                {
+                    if (Pad.leftStickButton.wasPressedThisFrame) running = true;
+                    if (Pad.leftStick.ReadValue().magnitude < 0.2f) running = false;
+                }
+            }
+            return running;
+        }
 
         public Vector2 Move => Pad != null ? Pad.leftStick.ReadValue() : Vector2.zero;
 
@@ -14,6 +31,7 @@ namespace Horango.Input
         {
             GameAction.Interact => Pad.buttonWest.isPressed,
             GameAction.Attack => Pad.buttonSouth.isPressed,
+            GameAction.Run => RunHeld(),
             _ => false,
         };
 
@@ -26,6 +44,7 @@ namespace Horango.Input
             GameAction.Build => Pad.rightShoulder.wasPressedThisFrame,
             GameAction.Cancel => Pad.buttonEast.wasPressedThisFrame,
             GameAction.DepositAll => Pad.leftShoulder.wasPressedThisFrame,
+            GameAction.Roll => Pad.rightTrigger.wasPressedThisFrame,
             _ => false,
         };
     }

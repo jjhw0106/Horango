@@ -8,6 +8,7 @@ namespace Horango.UI
     /// <summary>
     /// 떠다니는 가상 조이스틱: 왼쪽 아래 구역 아무 데나 엄지를 대면 그 자리에 받침이 생기고, 끄는 방향·거리가 이동이 된다.
     /// 손을 떼면 받침은 기본 자리로 돌아간다. 값은 <see cref="TouchInput.Stick"/>에 넣는다.
+    /// 떼고 0.35초 안에 다시 대면(두 번 톡) 그 손을 뗄 때까지 달리기(<see cref="TouchInput.Running"/>).
     /// </summary>
     public sealed class TouchStick : MonoBehaviour, IPointerDownHandler, IDragHandler, IPointerUpHandler
     {
@@ -18,6 +19,7 @@ namespace Horango.UI
         Canvas canvas;
         Vector2 home, center;
         int pointer = int.MinValue;
+        float lastUp = -10f;
 
         /// <summary>받침의 기본 자리 (구역 안 좌표).</summary>
         public Vector2 Home => home;
@@ -72,6 +74,7 @@ namespace Horango.UI
         {
             if (Active) return;
             pointer = e.pointerId;
+            input.Running = Time.unscaledTime - lastUp < 0.35f;
             var p = Local(e);
             // 받침이 화면 밖으로 나가지 않게
             center = new Vector2(Mathf.Max(p.x, Radius * 0.8f), Mathf.Max(p.y, Radius * 0.8f));
@@ -99,10 +102,11 @@ namespace Horango.UI
 
         public void Release()
         {
+            if (pointer != int.MinValue) lastUp = Time.unscaledTime;
             pointer = int.MinValue;
             center = home;
             Place(home, Vector2.zero);
-            if (input != null) input.Stick = Vector2.zero;
+            if (input != null) { input.Stick = Vector2.zero; input.Running = false; }
         }
 
         void OnDisable() => Release();

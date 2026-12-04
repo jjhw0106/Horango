@@ -43,6 +43,7 @@ namespace Horango.Core
         public int Damage;
         public bool Finished;               // 다 캤음 / 쓰러뜨림
         public bool Bonus;                  // 생산도구로 맞는 자원을 쳤음 (×4)
+        public bool Crit;                   // 치명타
         public List<ItemStack> Gained;
 
         public static ActionResult Fail(string msg) => new ActionResult { Ok = false, Message = msg };
@@ -75,6 +76,8 @@ namespace Horango.Core
         public double Time;
         internal int NextBuildingId = BuildingIdBase;
         internal readonly Random Rng;
+        /// <summary>전투 피해 굴리기용 (드랍 굴림과 따로 — 서로의 결과가 섞이지 않게).</summary>
+        internal readonly Random CombatRng;
 
         public int MaxHp => Data.Player.MaxHp;
 
@@ -86,6 +89,7 @@ namespace Horango.Core
         public readonly ConstructionSystem Construction;
         public readonly CombatSystem Combat;
         public readonly ClockSystem Clock;
+        public readonly StaminaSystem Stamina;
 
         // ───────────────────────── 알림
 
@@ -97,6 +101,8 @@ namespace Horango.Core
         public event Action<int> PlayerHurt;
         public event Action PlayerDied;
         public event Action<string> Message;
+        /// <summary>구르는 중이라 공룡 공격을 피함.</summary>
+        public event Action PlayerDodged;
 
         internal void RaiseNodeChanged(NodeState n) => NodeChanged?.Invoke(n);
         internal void RaiseBuildingAdded(Building b) => BuildingAdded?.Invoke(b);
@@ -106,18 +112,21 @@ namespace Horango.Core
         internal void RaisePlayerHurt(int dmg) => PlayerHurt?.Invoke(dmg);
         internal void RaisePlayerDied() => PlayerDied?.Invoke();
         internal void Say(string msg) => Message?.Invoke(msg);
+        internal void RaisePlayerDodged() => PlayerDodged?.Invoke();
 
         public GameState(GameData data, Island island, int rngSeed = 1)
         {
             Data = data;
             Island = island;
             Rng = new Random(rngSeed);
+            CombatRng = new Random(rngSeed * 7919 + 17);
             Gear = new GearSystem(this);
             Gathering = new GatheringSystem(this);
             Crafting = new CraftingSystem(this);
             Construction = new ConstructionSystem(this);
             Combat = new CombatSystem(this);
             Clock = new ClockSystem(this);
+            Stamina = new StaminaSystem(this);
             Inventory = new Inventory(data, data.Player.InventorySlots);
             foreach (var n in island.Nodes)
             {

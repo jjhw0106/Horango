@@ -137,6 +137,7 @@ namespace Horango.UI
                 parts.Add($"{what}에 {State.Gear.ToolDamage(d)} (×{State.Data.Player.ToolBonus:0.#})");
             }
             else if (d.Damage > 0) parts.Add($"공격 {d.Damage}");
+            if (d.Range > 0) parts.Add($"사거리 {d.Range:0.0}m");
             if (d.Armor > 0) parts.Add($"방어 {d.Armor}");
             if (d.Heal > 0) parts.Add($"회복 {d.Heal}");
             if (d.Speed != 1f) parts.Add($"속도 ×{d.Speed:0.##}");

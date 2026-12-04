@@ -15,6 +15,16 @@ namespace Horango.Core
         public int AttackDamage => EquippedDef(EquipSlot.Weapon)?.Damage ?? Data.Player.HandDamage;
         public float AttackSpeed => EquippedDef(EquipSlot.Weapon)?.Speed ?? 1f;
 
+        /// <summary>공격 사거리(m): 무기에 Range 가 있으면 그것, 없으면 손 거리.</summary>
+        public float AttackRange
+        {
+            get
+            {
+                var w = EquippedDef(EquipSlot.Weapon);
+                return w != null && w.Range > 0 ? w.Range : Data.Player.ReachRange;
+            }
+        }
+
         public int Armor
         {
             get

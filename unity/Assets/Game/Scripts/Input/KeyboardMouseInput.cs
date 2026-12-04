@@ -4,9 +4,34 @@ using UnityEngine.InputSystem;
 
 namespace Horango.Input
 {
-    /// <summary>키보드·마우스 → 게임 행동.</summary>
+    /// <summary>키보드·마우스 → 게임 행동. 달리기 = 같은 방향키를 빨리 두 번(누르고 있는 동안, 방향키를 다 떼면 풀림).</summary>
     public sealed class KeyboardMouseInput : IInputSource
     {
+        static readonly Key[] MoveKeys = { Key.W, Key.A, Key.S, Key.D, Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow };
+        const float DoubleTap = 0.3f;
+        Key lastKey = Key.None;
+        float lastTap = -1;
+        bool running;
+        int polled = -1;
+
+        /// <summary>프레임마다 한 번: 방향키 두 번 누름 보기.</summary>
+        void Poll()
+        {
+            if (polled == Time.frameCount) return;
+            polled = Time.frameCount;
+            if (Kb == null) { running = false; return; }
+            bool any = false;
+            foreach (var k in MoveKeys)
+            {
+                if (Kb[k].isPressed) any = true;
+                if (!Kb[k].wasPressedThisFrame) continue;
+                if (k == lastKey && Time.unscaledTime - lastTap < DoubleTap) running = true;
+                lastKey = k;
+                lastTap = Time.unscaledTime;
+            }
+            if (!any) running = false;
+        }
+
         static Keyboard Kb => Keyboard.current;
         static Mouse Ms => Mouse.current;
 
@@ -33,8 +58,11 @@ namespace Horango.Input
         {
             GameAction.Interact => On(Key.E),
             GameAction.Attack => On(Key.Space) || Click,
+            GameAction.Run => RunHeld(),
             _ => false,
         };
+
+        bool RunHeld() { Poll(); return running; }
 
         public bool Pressed(GameAction a) => a switch
         {
@@ -52,6 +80,7 @@ namespace Horango.Input
             GameAction.Demolish => Down(Key.X),
             GameAction.DepositAll => Down(Key.Q),
             GameAction.TouchMode => Down(Key.F2),
+            GameAction.Roll => Down(Key.LeftShift) || Down(Key.RightShift),
             _ => false,
         };
     }
