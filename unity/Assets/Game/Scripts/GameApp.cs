@@ -42,7 +42,7 @@ namespace Horango
         void Start()
         {
             Application.targetFrameRate = 60;
-            if (System.Environment.GetCommandLineArgs() is var args && System.Array.IndexOf(args, "-demo") >= 0) UseSave = false;
+            if (System.Environment.GetCommandLineArgs() is var args && (System.Array.IndexOf(args, "-demo") >= 0 || System.Array.IndexOf(args, "-highlight") >= 0)) UseSave = false;
             var data = LoadData();
             var island = IslandGenerator.Generate(Seed);
             State = UseSave ? TryLoad(data, island) : null;
@@ -50,6 +50,8 @@ namespace Horango
             BuildScene();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-demo") >= 0)
                 gameObject.AddComponent<DemoDirector>().OutDir = DemoDirector.ArgDir();
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-highlight") >= 0)
+                gameObject.AddComponent<HighlightDirector>().OutDir = HighlightDirector.ArgDir();
         }
 
         GameState TryLoad(GameData data, Island island)

@@ -164,6 +164,14 @@ namespace Horango.UI
             CloseChest();
         }
 
+        /// <summary>영상 찍기용: 조작 안내 글(오른쪽 위)·아래 안내 문구를 숨김.</summary>
+        public void SetCinematic(bool on)
+        {
+            help.enabled = !on;
+            prompt.enabled = !on;
+            saveText.enabled = !on;
+        }
+
         public void ShowBuild(string text) => buildBar.Show(TouchMode ? ForTouch(text) : text);
         public void ShowDeath(bool on) => deathOverlay.SetActive(on);
         public void SetPrompt(string text) => prompt.text = (TouchMode ? ForTouch(text) : text) ?? "";
