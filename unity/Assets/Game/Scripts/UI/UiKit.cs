@@ -47,6 +47,31 @@ namespace Horango.UI
             }
         }
 
+        static Sprite circle;
+
+        /// <summary>가장자리가 부드러운 흰 원 (터치 버튼·조이스틱용, 코드로 만듦).</summary>
+        public static Sprite Circle
+        {
+            get
+            {
+                if (circle != null) return circle;
+                const int n = 128;
+                var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                var px = new Color[n * n];
+                float r = n / 2f - 1f;
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float d = Mathf.Sqrt((x + 0.5f - n / 2f) * (x + 0.5f - n / 2f) + (y + 0.5f - n / 2f) * (y + 0.5f - n / 2f));
+                        px[y * n + x] = new Color(1, 1, 1, Mathf.Clamp01(r - d));
+                    }
+                t.SetPixels(px);
+                t.Apply();
+                circle = Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100);
+                return circle;
+            }
+        }
+
         /// <summary>Resources/UI/&lt;name&gt; 그림을 9조각 늘이기용으로 (없으면 null).</summary>
         public static Sprite UiSprite(string name, float border = 128)
         {

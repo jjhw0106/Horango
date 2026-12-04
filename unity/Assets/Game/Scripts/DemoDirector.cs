@@ -7,6 +7,7 @@ using Horango.Input;
 using Horango.UI;
 using Horango.World;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 namespace Horango
 {
@@ -173,6 +174,30 @@ namespace Horango
             Check(back.Buildings.Count == S.Buildings.Count && back.Inventory.Count("wood") == S.Inventory.Count("wood")
                   && back.Equipped[EquipSlot.Weapon] == "bone_spear" && back.Tools.TryGetValue(ToolType.Axe, out var axe) && axe == "stone_axe",
                   $"저장·불러오기 (건물 {back.Buildings.Count}, 나무 {back.Inventory.Count("wood")}, 생산도구 {back.Tools.Count}칸)");
+
+            // 11) 터치 모드 — 휴대폰 비율(20:9) 화면에서 조이스틱·버튼을 실제 화면 이벤트로 눌러 봄
+            app.Hud.SetTouchMode(true, false);
+            yield return Wait(0.3f);
+            var p0 = S.PlayerPos;
+            yield return TouchStickHold(new Vector2(-1f, 0.2f), 0.9f);
+            float moved = Vec2.Distance(p0, S.PlayerPos);
+            Check(moved > 1f, $"터치 조이스틱으로 걷기 {moved:0.0}m");
+            yield return Shot("13_touch_hud", 21f, 50f, 1600, 720);
+            yield return TouchTap(GameAction.Inventory);
+            Check(app.Hud.AnyPanelOpen, "터치 [가방] → 가방 창");
+            yield return Shot("14_touch_inventory", 21f, 50f, 1600, 720);
+            yield return TouchTap(GameAction.Cancel);
+            Check(!app.Hud.AnyPanelOpen, "터치 [닫기] → 창 닫힘");
+            TopUp(("wood_wall", 2));
+            yield return TouchTap(GameAction.Build);
+            var placeBtn = app.Hud.Touch.ButtonFor(GameAction.Attack);
+            Check(app.Player.Building && placeBtn != null && placeBtn.Label == "짓기" && app.Hud.Touch.ButtonFor(GameAction.Demolish) != null,
+                  "터치 [건축] → 건축 모드, 버튼이 짓기·돌리기·◀▶·끝·철거로 바뀜");
+            yield return Shot("15_touch_build", 14f, 50f, 1600, 720);
+            yield return TouchTap(GameAction.Build);
+            Check(!app.Player.Building, "터치 [끝] → 건축 모드 끝");
+            app.Hud.SetTouchMode(false, false);
+            yield return Wait(0.2f);
 
             yield return Shot("12_base_overview", 26f, 55f);
             File.WriteAllLines(Path.Combine(OutDir, "demo_report.txt"), Report);
@@ -347,7 +372,37 @@ namespace Horango
 
         // ───────────────────────── 사진
 
-        IEnumerator Shot(string name, float distance = 21f, float pitch = 50f)
+        /// <summary>터치 버튼을 실제 화면 이벤트(누르기→떼기)로 한 번 누른다.</summary>
+        IEnumerator TouchTap(GameAction action)
+        {
+            var b = app.Hud.Touch.ButtonFor(action);
+            if (b == null) { Check(false, $"터치 버튼 없음: {action}"); yield break; }
+            var ev = new PointerEventData(EventSystem.current);
+            ExecuteEvents.Execute(b.gameObject, ev, ExecuteEvents.pointerDownHandler);
+            yield return null;
+            yield return null;
+            ExecuteEvents.Execute(b.gameObject, ev, ExecuteEvents.pointerUpHandler);
+            yield return Wait(0.3f);
+        }
+
+        /// <summary>조이스틱 구역의 기본 자리를 누르고 dir 쪽 끝까지 끈 채 seconds 동안 있다가 뗀다.</summary>
+        IEnumerator TouchStickHold(Vector2 dir, float seconds)
+        {
+            var st = app.Hud.Touch.Stick;
+            var zone = st.Zone;
+            var cam = st.EventCamera;
+            Vector2 ToScreen(Vector2 local) => RectTransformUtility.WorldToScreenPoint(cam, zone.TransformPoint(local + zone.rect.min));
+            var ev = new PointerEventData(EventSystem.current) { pointerId = 7, position = ToScreen(st.Home) };
+            ExecuteEvents.Execute(st.gameObject, ev, ExecuteEvents.pointerDownHandler);
+            yield return null;
+            ev.position = ToScreen(st.Home + dir.normalized * TouchStick.Radius);
+            ExecuteEvents.Execute(st.gameObject, ev, ExecuteEvents.dragHandler);
+            yield return Wait(seconds);
+            ExecuteEvents.Execute(st.gameObject, ev, ExecuteEvents.pointerUpHandler);
+            yield return Wait(0.2f);
+        }
+
+        IEnumerator Shot(string name, float distance = 21f, float pitch = 50f, int w = 1600, int h = 900)
         {
             app.World.View.UpdateCutaway(app.Player.transform.position);
             var rig = app.Rig;
@@ -360,9 +415,15 @@ namespace Horango
             if (renderToTexture)
             {
                 var cam = rig.Camera;
-                const int w = 1600, h = 900;
                 var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
                 cam.targetTexture = rt;
+                if (w != 1600 || h != 900)
+                {
+                    // 다른 비율(휴대폰 20:9)이면 UI가 새 크기로 다시 놓일 때까지 한두 프레임 기다림
+                    yield return null;
+                    yield return null;
+                    Canvas.ForceUpdateCanvases();
+                }
                 cam.Render();
                 RenderTexture.active = rt;
                 var tex = new Texture2D(w, h, TextureFormat.RGB24, false);

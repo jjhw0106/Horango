@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace Horango.Input
 {
-    /// <summary>입력 장치 하나(키보드·마우스 / 게임패드 / 자동 시연 / 나중에 터치).</summary>
+    /// <summary>입력 장치 하나(키보드·마우스 / 게임패드 / 화면 터치 / 자동 시연).</summary>
     public interface IInputSource
     {
         /// <summary>이동 (x: 오른쪽 +, y: 앞 +). 없으면 0.</summary>

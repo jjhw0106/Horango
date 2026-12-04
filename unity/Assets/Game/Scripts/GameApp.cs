@@ -73,8 +73,8 @@ namespace Horango
         void BuildScene()
         {
             World = WorldContext.Build(State, transform);
-            Hud = Hud.Create(State);
             Input = new InputReader();
+            Hud = Hud.Create(State, Input);
             var pos = State.PlayerPos;
             var view = CharacterView.Create(transform, new Vector3(pos.X, 0, pos.Z), 180f);
             view.name = "Player";
@@ -88,6 +88,7 @@ namespace Horango
             Hud.BarSource = key => key is CreatureView c && c != null
                 ? (c.transform.position + Vector3.up * (c.Radius * 1.6f + 1.2f), (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
                 : ((Vector3, float, bool)?)null;
+            Hud.Touch.Building = () => Player.Building;
             Rig = CameraRig.Create(Player.transform);
             Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "원시 섬에 도착했어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
         }
@@ -104,6 +105,11 @@ namespace Horango
             if (Input.Pressed(GameAction.DepositAll) && !Player.Building) Hud.DepositAllToChest();
             if (Input.Pressed(GameAction.Cancel)) { Hud.CloseAll(); Player.ExitBuild(); }
             if (Input.Pressed(GameAction.Save)) { Save(); Hud.Toast("저장했어요", UiKit.Good); }
+            if (Input.Pressed(GameAction.TouchMode))
+            {
+                Hud.SetTouchMode(!Hud.TouchMode, true);
+                Hud.Toast(Hud.TouchMode ? "터치 모드 켬 — 화면 조이스틱·버튼 (F2로 끄기)" : "터치 모드 끔", UiKit.Gold);
+            }
             if (Input.Pressed(GameAction.NewGame))
             {
                 if (Time.time < newGameArmed) { NewGame(); return; }

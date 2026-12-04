@@ -51,6 +51,7 @@ namespace Horango.Input
             GameAction.BuildRotate => Down(Key.R),
             GameAction.Demolish => Down(Key.X),
             GameAction.DepositAll => Down(Key.Q),
+            GameAction.TouchMode => Down(Key.F2),
             _ => false,
         };
     }

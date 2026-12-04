@@ -3,7 +3,7 @@ using UnityEngine;
 namespace Horango.Input
 {
     /// <summary>
-    /// 입력 창구. 장치(키보드·마우스 / 게임패드 / 자동 시연 / 나중에 터치)를 모아 게임 행동(<see cref="GameAction"/>)으로 읽는다.
+    /// 입력 창구. 장치(키보드·마우스 / 게임패드 / 화면 터치 / 자동 시연)를 모아 게임 행동(<see cref="GameAction"/>)으로 읽는다.
     /// 게임 코드는 여기서 행동만 묻는다: <c>Held(GameAction.Attack)</c>, <c>Pressed(GameAction.Craft)</c>.
     /// </summary>
     public sealed class InputReader
@@ -11,7 +11,12 @@ namespace Horango.Input
         /// <summary>자동 시연이 대신 누르는 입력.</summary>
         public readonly ScriptedInput Scripted = new ScriptedInput();
 
-        readonly IInputSource[] devices = { new KeyboardMouseInput(), new GamepadInput() };
+        /// <summary>화면 조이스틱·버튼 (UI/TouchControls 가 채움).</summary>
+        public readonly TouchInput Touch = new TouchInput();
+
+        readonly IInputSource[] devices;
+
+        public InputReader() => devices = new IInputSource[] { new KeyboardMouseInput(), new GamepadInput(), Touch };
 
         /// <summary>이동 (x: 오른쪽 +, y: 앞 +). 대신 누르는 이동이 있으면 그것만.</summary>
         public Vector2 ReadMove()

@@ -87,7 +87,7 @@ namespace Horango.UI
                 sv.OnHover = ShowTooltip;
                 equipSlots[slot] = sv;
             }
-            var toolLabel = UiKit.Label("ToolTitle", p.transform, "생산도구 (캘 때 자동으로 손에)", 15, TextAnchor.MiddleLeft, true);
+            var toolLabel = UiKit.Label("ToolTitle", p.transform, "생산도구 (캘 때 자동)", 15, TextAnchor.MiddleLeft, true);
             toolLabel.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX, -158), new Vector2(200, 22));
             var tools = state.Data.ToolSlots;
             for (int i = 0; i < tools.Count; i++)
