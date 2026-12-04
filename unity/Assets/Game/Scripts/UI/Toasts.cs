@@ -15,6 +15,9 @@ namespace Horango.UI
             box = UiKit.Rect("Toasts", root).Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(24, -40), new Vector2(420, 300));
         }
 
+        /// <summary>터치 모드: 왼쪽 아래 조이스틱을 피해 위로 올림.</summary>
+        public void SetLift(float y) => box.anchoredPosition = new Vector2(24, -40 + y);
+
         public void Add(string text, Color color)
         {
             if (string.IsNullOrEmpty(text)) return;

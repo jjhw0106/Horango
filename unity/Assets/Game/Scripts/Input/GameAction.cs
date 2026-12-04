@@ -1,7 +1,7 @@
 namespace Horango.Input
 {
     /// <summary>
-    /// 게임 행동 이름. 키보드·마우스·게임패드(나중에 터치 화면 버튼도)가 모두 이 이름으로 들어온다 —
+    /// 게임 행동 이름. 키보드·마우스·게임패드·터치 화면 버튼이 모두 이 이름으로 들어온다 —
     /// 게임 코드는 어떤 키인지 모르고 행동만 묻는다. 새 행동(구르기·타겟 등)은 여기에 더하고 장치마다 묶는다.
     /// </summary>
     public enum GameAction
@@ -32,5 +32,7 @@ namespace Horango.Input
         Demolish,
         /// <summary>상자: 가방 물건 모두 넣기 (상자 창이 열려 있을 때) — Q · 패드 왼쪽 어깨</summary>
         DepositAll,
+        /// <summary>터치 모드(화면 조이스틱·버튼) 켜기·끄기 — F2 (터치 화면이 있으면 처음부터 켜짐)</summary>
+        TouchMode,
     }
 }
