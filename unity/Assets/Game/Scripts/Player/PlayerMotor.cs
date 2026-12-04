@@ -7,13 +7,15 @@ using UnityEngine;
 namespace Horango.Player
 {
     /// <summary>
-    /// 이동: 입력 → 칸 지도 위 걷기·달리기, 몸 돌리기, 구르기. 기력 판단(구를 수 있나·달리기 기력)은 Core <see cref="StaminaSystem"/>.
-    /// 구르기 = 누른 방향(없으면 앞)으로 RollDistance 만큼 빠르게 미끄러지며 Dodge 동작, 그동안 다른 행동 없음.
+    /// 이동: 입력 → 칸 지도 위 걷기·달리기, 몸 돌리기, 구르기. 구를 수 있나(기력·쿨타임)는 Core <see cref="StaminaSystem"/>.
+    /// 걷기 = 방향 입력만, 달리기 = 달리기 입력(같은 방향키 두 번 등)까지 — 기력은 안 씀.
+    /// 구르기 = 누른 방향(없으면 앞)으로 RollDistance 를 RollTime 동안, 몸을 말아 앞으로 한 바퀴(코드로 돌림 — 모델에 구르기 동작이 없음).
     /// </summary>
     public sealed class PlayerMotor
     {
         readonly PlayerController p;
         readonly WindLines wind;
+        const float RollTime = 0.5f;
         float rollLeft, rollSpeed;
         Vec2 rollDir;
 
@@ -48,9 +50,9 @@ namespace Horango.Player
             rollDir = len > 0.01f ? new Vec2(d.X / len, d.Z / len) : p.Facing;
             p.Yaw = Mathf.Atan2(rollDir.X, rollDir.Z) * Mathf.Rad2Deg;
             p.CancelHit();
-            float dur = p.View.OneShot("Dodge_Forward", 1.5f);
-            rollLeft = Mathf.Clamp(dur * 0.8f, 0.3f, 0.6f);
-            rollSpeed = s.Data.Player.RollDistance / rollLeft;
+            p.View.PlayRoll(RollTime);
+            rollLeft = RollTime;
+            rollSpeed = s.Data.Player.RollDistance / RollTime;
             Running = false;
             wind.On = false;
             return true;
@@ -69,10 +71,11 @@ namespace Horango.Player
                 return;
             }
 
-            // 휘두르는 중에는 멈춤
+            // 휘두르는 중에는 멈춤. 달리기 입력은 움직이지 않을 때도 매 프레임 읽는다
             var d = InputDir();
+            bool runHeld = p.Input.Held(GameAction.Run);
             Moving = (d.X != 0 || d.Z != 0) && !p.View.Busy;
-            Running = s.Stamina.UpdateRun(Moving && p.Input.Held(GameAction.Run), dt);
+            Running = Moving && runHeld;
             if (Moving)
             {
                 float speed = Movement.PlayerSpeed * (Running ? s.Data.Player.RunSpeed : 1f);

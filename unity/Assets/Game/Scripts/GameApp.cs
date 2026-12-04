@@ -97,6 +97,7 @@ namespace Horango
         {
             if (State == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            Input.Tick();
             State.Clock.Tick(dt);
 
             if (Input.Pressed(GameAction.Inventory)) Hud.ToggleInventory();

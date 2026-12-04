@@ -4,11 +4,16 @@ using UnityEngine.InputSystem;
 
 namespace Horango.Input
 {
-    /// <summary>키보드·마우스 → 게임 행동. 달리기 = 같은 방향키를 빨리 두 번(누르고 있는 동안, 방향키를 다 떼면 풀림).</summary>
+    /// <summary>
+    /// 키보드·마우스 → 게임 행동. 방향키를 한 번 누르면 걷기, 같은 방향키를 빨리 두 번 누르면 달리기(방향키를 다 떼면 풀림).
+    /// 두 번 누름·뗌은 <b>매 프레임</b> 본다 — 이동을 읽을 때(<see cref="Move"/>, 매 프레임 불림)마다 확인해서,
+    /// 걷지 않는 프레임에 뗀 것도 놓치지 않게 (12-04 버그: 움직일 때만 봐서 뗀 걸 놓치고 달리기가 계속 켜져 있었음).
+    /// </summary>
     public sealed class KeyboardMouseInput : IInputSource
     {
         static readonly Key[] MoveKeys = { Key.W, Key.A, Key.S, Key.D, Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow };
-        const float DoubleTap = 0.3f;
+        /// <summary>두 번 누름으로 보는 간격(초).</summary>
+        public static float DoubleTapWindow = 0.3f;
         Key lastKey = Key.None;
         float lastTap = -1;
         bool running;
@@ -25,7 +30,7 @@ namespace Horango.Input
             {
                 if (Kb[k].isPressed) any = true;
                 if (!Kb[k].wasPressedThisFrame) continue;
-                if (k == lastKey && Time.unscaledTime - lastTap < DoubleTap) running = true;
+                if (k == lastKey && Time.unscaledTime - lastTap < DoubleTapWindow) running = true;
                 lastKey = k;
                 lastTap = Time.unscaledTime;
             }
@@ -45,6 +50,7 @@ namespace Horango.Input
         {
             get
             {
+                Poll();
                 float x = 0, y = 0;
                 if (On(Key.A) || On(Key.LeftArrow)) x -= 1;
                 if (On(Key.D) || On(Key.RightArrow)) x += 1;
@@ -63,6 +69,8 @@ namespace Horango.Input
         };
 
         bool RunHeld() { Poll(); return running; }
+
+        public void Tick() => Poll();
 
         public bool Pressed(GameAction a) => a switch
         {

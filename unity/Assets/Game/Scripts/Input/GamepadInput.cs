@@ -25,7 +25,10 @@ namespace Horango.Input
             return running;
         }
 
-        public Vector2 Move => Pad != null ? Pad.leftStick.ReadValue() : Vector2.zero;
+        public void Tick() => RunHeld();
+
+        // 이동을 읽을 때도 달리기 상태 갱신 — 스틱을 놓은 프레임을 놓치지 않게
+        public Vector2 Move { get { RunHeld(); return Pad != null ? Pad.leftStick.ReadValue() : Vector2.zero; } }
 
         public bool Held(GameAction a) => Pad != null && a switch
         {

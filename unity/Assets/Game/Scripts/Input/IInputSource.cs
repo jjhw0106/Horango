@@ -13,5 +13,8 @@ namespace Horango.Input
 
         /// <summary>이번 프레임에 눌렀으면 true.</summary>
         bool Pressed(GameAction action);
+
+        /// <summary>매 프레임 한 번 (GameApp → InputReader.Tick): 두 번 누름·뗌 같은 상태를 갱신. 게임이 묻지 않는 프레임에도 놓치지 않게.</summary>
+        void Tick() { }
     }
 }

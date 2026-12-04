@@ -319,7 +319,7 @@ namespace Horango.Tests
             Assert.Less(dagger, Data.Player.ReachRange, "단검은 손보다 가까이");
         }
 
-        /// <summary>w6: 구르기 — 기력 25, 0.6초 쿨타임, 잠깐 무적(공룡에게 안 맞음), 기력이 모자라면 못 구름, 안 쓰면 1초 뒤부터 참.</summary>
+        /// <summary>w6: 구르기 — 기력 25, 0.6초 쿨타임, 잠깐 무적(공룡에게 안 맞음), 기력이 모자라면 못 구름, 안 쓰면 1초 뒤부터 참. (달리기는 기력 안 씀)</summary>
         [Test]
         public void RollCostsStaminaAndDodges()
         {
@@ -346,36 +346,14 @@ namespace Horango.Tests
             g.Stamina.Value = p.RollCost - 1;
             Assert.IsFalse(g.Stamina.TryRoll(), "기력 부족");
 
-            // 다시 차기: 마지막으로 쓴 뒤 StaminaDelay 가 지나야
-            g.Stamina.Value = 10;
-            g.Stamina.UpdateRun(true, 0.01f);        // 방금 씀
-            g.Stamina.UpdateRun(false, 0f);
+            // 다시 차기: 마지막으로 쓴(구른) 뒤 StaminaDelay 가 지나야
+            g.Stamina.Value = p.RollCost + 5;
+            Assert.IsTrue(g.Stamina.TryRoll());       // 방금 씀
             float before = g.Stamina.Value;
             g.Clock.Tick(p.StaminaDelay * 0.5f);
             Assert.AreEqual(before, g.Stamina.Value, 1e-3f, "쓰고 바로는 안 참");
             g.Clock.Tick(p.StaminaDelay);
             Assert.Greater(g.Stamina.Value, before, "잠깐 쉬면 참");
-        }
-
-        /// <summary>w6: 달리기 — 초당 12씩 쓰고, 바닥나면 풀리고, 달리기 입력을 뗐다가 다시 해야 또 달린다.</summary>
-        [Test]
-        public void RunningDrainsStaminaUntilExhausted()
-        {
-            var g = NewGame();
-            var p = Data.Player;
-            Assert.IsTrue(g.Stamina.UpdateRun(true, 1f));
-            Assert.AreEqual(p.MaxStamina - p.RunCost, g.Stamina.Value, 1e-3f);
-            int seconds = 1;
-            while (g.Stamina.UpdateRun(true, 1f)) seconds++;
-            Assert.AreEqual(0, g.Stamina.Value, 1e-3f);
-            Assert.AreEqual((int)System.Math.Floor(p.MaxStamina / p.RunCost), seconds, "약 8초 달리고 9초째에 바닥");
-            g.Stamina.Value = p.MaxStamina;
-            Assert.IsFalse(g.Stamina.UpdateRun(true, 0.1f), "바닥난 뒤엔 입력을 떼기 전까지 안 달림");
-            g.Stamina.UpdateRun(false, 0.1f);
-            Assert.IsTrue(g.Stamina.UpdateRun(true, 0.1f), "다시 하면 달림");
-            g.Stamina.UpdateRun(false, 0.1f);
-            g.Stamina.Value = p.RunMinStamina - 1;
-            Assert.IsFalse(g.Stamina.UpdateRun(true, 0.1f), "너무 적으면 시작 못 함");
         }
 
         [Test]
