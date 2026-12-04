@@ -7,12 +7,14 @@ namespace Horango.Core
     /// <summary>저장 파일 내용. 섬 자체는 시드로 다시 만들고, 바뀐 것(가방·건물·캔 자리·쓰러진 짐승)만 담는다.</summary>
     public sealed class SaveData
     {
-        public int Version = 1;
+        /// <summary>2 = 생산도구 칸(Tools) 생김. 1이면 무기 칸에 있던 도구를 생산도구 칸으로 옮긴다.</summary>
+        public int Version = 2;
         public int Seed;
         public double Time;
         public float X, Z, Hp;
         public List<SlotSave> Inventory = new List<SlotSave>();
         public Dictionary<string, string> Equipped = new Dictionary<string, string>();
+        public Dictionary<string, string> Tools = new Dictionary<string, string>();
         public List<BuildingSave> Buildings = new List<BuildingSave>();
         public List<TimerSave> DepletedNodes = new List<TimerSave>();
         public List<TimerSave> DeadCreatures = new List<TimerSave>();
@@ -53,6 +55,7 @@ namespace Horango.Core
                 Inventory = Slots(g.Inventory),
             };
             foreach (var kv in g.Equipped) s.Equipped[kv.Key.ToString()] = kv.Value;
+            foreach (var kv in g.Tools) s.Tools[kv.Key.ToString()] = kv.Value;
             foreach (var b in g.Buildings.Values)
                 s.Buildings.Add(new BuildingSave { Id = b.Id, Type = b.Type, X = b.X, Z = b.Z, Rot = b.Rot, Storage = b.Storage != null ? Slots(b.Storage) : null });
             foreach (var n in g.Nodes.Values)
@@ -69,8 +72,20 @@ namespace Horango.Core
             g.PlayerPos = new Vec2(X, Z);
             g.Hp = Math.Max(1, Math.Min(g.MaxHp, Hp));
             Fill(g.Inventory, Inventory);
+            foreach (var kv in Tools ?? new Dictionary<string, string>())
+            {
+                var d = data.Item(kv.Value);
+                if (Enum.TryParse<ToolType>(kv.Key, out var tool) && d != null && d.Kind == ItemKind.Tool && d.Tool == tool) g.Tools[tool] = kv.Value;
+            }
             foreach (var kv in Equipped)
-                if (Enum.TryParse<EquipSlot>(kv.Key, out var slot) && data.Item(kv.Value) != null) g.Equipped[slot] = kv.Value;
+            {
+                var d = data.Item(kv.Value);
+                if (!Enum.TryParse<EquipSlot>(kv.Key, out var slot) || d == null) continue;
+                if (d.Slot == slot) { g.Equipped[slot] = kv.Value; continue; }
+                // 예전 저장(Version 1): 무기 칸에 끼워 둔 도끼·곡괭이 → 생산도구 칸(비었으면) 또는 가방
+                if (d.Kind == ItemKind.Tool && !g.Tools.ContainsKey(d.Tool)) g.Tools[d.Tool] = kv.Value;
+                else g.Inventory.Add(kv.Value, 1);
+            }
             foreach (var t in DepletedNodes)
             {
                 if (!g.Nodes.TryGetValue(t.Id, out var n)) continue;

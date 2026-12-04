@@ -5,7 +5,9 @@ using UnityEngine;
 
 namespace Horango.Player
 {
-    /// <summary>상호작용: 앞에 있는 캘 것·상자 찾기와 안내 문구, 캐기 동작. (나중에 작업대 E도 여기)</summary>
+    /// <summary>
+    /// 상호작용: 앞에 있는 캘 것·상자 찾기와 안내 문구, 캐기 동작(생산도구 자동 바꿔 들기), 작업대 근처 제작 안내.
+    /// </summary>
     public sealed class PlayerInteraction
     {
         readonly PlayerController p;
@@ -35,11 +37,31 @@ namespace Horango.Player
                 if (score < best) { best = score; node = n; }
             }
             if (node == null) return null;
-            int power = s.Gear.ToolPower(node.Def.Tool, out var tool);
+            if (!s.Gathering.CanGather(node.Def, out var why)) return $"{node.Def.Name} — {why}";
+            int dmg = s.Gathering.HitDamage(node.Def, out var tool);
             string verb = node.Def.Tool == ToolType.Axe ? "베기" : node.Def.Tool == ToolType.Pick ? "캐기" : "따기";
-            string with = tool != null ? $" ({tool.Name})" : node.Def.Tool != ToolType.None ? " (맨손)" : "";
-            if (power < node.Def.MinPower) return $"{node.Def.Name} — {(node.Def.Tool == ToolType.Pick ? "곡괭이" : "도끼")}가 필요해요";
+            string with = tool != null ? $" ({tool.Name} ×{s.Data.Player.ToolBonus:0.#})" : node.Def.Tool != ToolType.None ? " (맨손)" : "";
             return $"E  {node.Def.Name} {verb}{with}";
+        }
+
+        /// <summary>작업대·화로·모루·모닥불 가까이면 "C 제작" 안내 (제작은 원래대로 C로 어디서나 연다).</summary>
+        public string StationHint()
+        {
+            var s = p.State;
+            Building best = null;
+            float bestD = s.Data.Player.StationRange;
+            foreach (var b in s.Buildings.Values)
+            {
+                var st = s.Data.Building(b.Type)?.Station;
+                if (st == null) continue;
+                float d = Vec2.Distance(p.Pos, b.Center);
+                if (d <= bestD) { bestD = d; best = b; }
+            }
+            if (best == null) return null;
+            string station = s.Data.Building(best.Type).Station;
+            int n = 0;
+            foreach (var r in s.Data.Recipes) if (r.Station == station) n++;
+            return $"C  제작 — {s.Data.NameOf(best.Type)} ({n}가지)";
         }
 
         public void StartGather(NodeState node)
@@ -47,10 +69,14 @@ namespace Horango.Player
             var to = new Vec2(node.Spawn.X, node.Spawn.Z) - p.Pos;
             p.Yaw = Mathf.Atan2(to.X, to.Z) * Mathf.Rad2Deg;
             p.Apply();
-            string clip = node.Def.Tool == ToolType.None ? "PickUp" : "1H_Melee_Attack_Chop";
+            var tool = p.State.Gathering.ToolFor(node.Def);
+            bool pick = node.Def.Tool == ToolType.None;
+            string clip = pick ? "PickUp" : tool != null ? "1H_Melee_Attack_Chop" : "Unarmed_Melee_Attack_Punch_A";
             float dur = p.View.OneShot(clip, 1.5f);
+            // 생산도구 자동 바꿔 들기: 맞는 도구가 있으면 그 도구, 없으면 빈손 (끝나면 무기로 돌아감)
+            p.View.HoldFor(tool?.Id, dur + 0.3f);
             int id = node.Id;
-            p.ScheduleHit(Time.time + dur * (node.Def.Tool == ToolType.None ? 0.5f : 0.45f), () =>
+            p.ScheduleHit(Time.time + dur * (pick ? 0.5f : 0.45f), () =>
             {
                 var r = p.State.Gathering.Gather(id);
                 var go = p.World.NodeObjects.TryGetValue(id, out var o) ? o : null;
@@ -58,7 +84,7 @@ namespace Horango.Player
                 if (!r.Ok) { if (!string.IsNullOrEmpty(r.Message)) p.Hud.Toast(r.Message, UiKit.Bad); return; }
                 Chips.Burst(at - Vector3.up * 0.6f, node.Def.Kind.StartsWith("tree") ? new Color(0.55f, 0.4f, 0.25f) : node.Def.Kind == "bush" ? new Color(0.4f, 0.65f, 0.3f) : new Color(0.6f, 0.6f, 0.6f));
                 if (r.Finished) p.ReportGain(r.Gained, at);
-                else p.Hud.Float(at, new string('•', Mathf.Max(1, node.Hp)), new Color(1f, 1f, 1f, 0.8f), 18);
+                else if (!pick) p.Hud.Float(at, r.Bonus ? $"{r.Damage} ({p.State.Data.ToolName(node.Def.Tool)} ×{p.State.Data.Player.ToolBonus:0.#})" : r.Damage.ToString(), r.Bonus ? UiKit.Gold : new Color(1f, 1f, 1f, 0.85f), r.Bonus ? 22 : 18);
             });
         }
     }

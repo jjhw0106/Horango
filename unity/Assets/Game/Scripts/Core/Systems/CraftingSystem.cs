@@ -56,7 +56,12 @@ namespace Horango.Core
                 foreach (var kv in r.In) s.Inventory.Add(kv.Key, kv.Value);
                 return ActionResult.Fail("가방이 가득 찼어요");
             }
-            return new ActionResult { Ok = true, Message = $"{Data.NameOf(r.Out)} 만듦", Gained = new List<ItemStack> { new ItemStack(r.Out, r.Count) } };
+            string msg = $"{Data.NameOf(r.Out)} 만듦";
+            // 도구를 만들었는데 그 생산도구 칸이 비어 있으면 바로 끼운다
+            var d = Data.Item(r.Out);
+            if (d != null && d.Kind == ItemKind.Tool && s.Gear.ToolIn(d.Tool) == null && s.Gear.EquipTool(r.Out).Ok)
+                msg += $" — 생산도구 칸({Data.ToolName(d.Tool)})에 끼움";
+            return new ActionResult { Ok = true, Message = msg, Gained = new List<ItemStack> { new ItemStack(r.Out, r.Count) } };
         }
     }
 }

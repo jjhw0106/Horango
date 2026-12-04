@@ -1,9 +1,8 @@
 using System;
-using System.Collections.Generic;
 
 namespace Horango.Core
 {
-    /// <summary>장비·도구·능력치: 장착·벗기·먹기, 공격력·공격 속도·방어력, 캐는 힘.</summary>
+    /// <summary>장비·도구·능력치: 장착·벗기·먹기, 공격력·공격 속도·방어력, 생산도구 칸.</summary>
     public sealed class GearSystem
     {
         readonly GameState s;
@@ -26,26 +25,42 @@ namespace Horango.Core
             }
         }
 
-        /// <summary>가방에 있는 도구·장착 무기 중 이 종류에서 가장 센 캐는 힘 (없으면 손 = 1).</summary>
-        public int ToolPower(ToolType tool, out ItemDef best)
+        // ───────────────────────── 생산도구 칸
+
+        /// <summary>생산도구 칸에 낀 이 종류의 도구 (없으면 null = 맨손).</summary>
+        public ItemDef ToolIn(ToolType tool) => tool != ToolType.None && s.Tools.TryGetValue(tool, out var id) ? Data.Item(id) : null;
+
+        /// <summary>도구로 맞는 자원을 칠 때 피해: 도구 공격력 × 배율(기본 4).</summary>
+        public int ToolDamage(ItemDef tool) => Math.Max(1, (int)Math.Round(tool.Damage * Data.Player.ToolBonus));
+
+        /// <summary>가방의 도구를 생산도구 칸에 낀다 (같은 종류가 있으면 가방으로 돌려보냄).</summary>
+        public ActionResult EquipTool(string itemId)
         {
-            best = null;
-            int power = 1;
-            if (tool == ToolType.None) return power;
-            var ids = new List<string>();
-            foreach (var st in s.Inventory.All()) ids.Add(st.Id);
-            ids.AddRange(s.Equipped.Values);
-            foreach (var id in ids)
-            {
-                var d = Data.Item(id);
-                if (d != null && d.Tool == tool && d.Power > power) { power = d.Power; best = d; }
-            }
-            return power;
+            var d = Data.Item(itemId);
+            if (d == null || d.Kind != ItemKind.Tool || d.Tool == ToolType.None) return ActionResult.Fail("생산도구가 아니에요");
+            if (!s.Inventory.Remove(itemId, 1)) return ActionResult.Fail("가방에 없어요");
+            if (s.Tools.TryGetValue(d.Tool, out var old) && old != null) s.Inventory.Add(old, 1);
+            s.Tools[d.Tool] = itemId;
+            s.RaiseEquipmentChanged();
+            return new ActionResult { Ok = true, Message = $"{d.Name} → 생산도구 칸({Data.ToolName(d.Tool)})" };
         }
+
+        public ActionResult UnequipTool(ToolType tool)
+        {
+            if (!s.Tools.TryGetValue(tool, out var id) || id == null) return ActionResult.Fail("빈 칸이에요");
+            if (!s.Inventory.CanAdd(id, 1)) return ActionResult.Fail("가방이 가득 찼어요");
+            s.Inventory.Add(id, 1);
+            s.Tools.Remove(tool);
+            s.RaiseEquipmentChanged();
+            return new ActionResult { Ok = true, Message = Data.NameOf(id) + " 뺌" };
+        }
+
+        // ───────────────────────── 무기·방어구
 
         public ActionResult Equip(string itemId)
         {
             var d = Data.Item(itemId);
+            if (d != null && d.Kind == ItemKind.Tool) return EquipTool(itemId);
             if (d == null || d.Slot == EquipSlot.None) return ActionResult.Fail("장착할 수 없는 물건이에요");
             if (!s.Inventory.Remove(itemId, 1)) return ActionResult.Fail("가방에 없어요");
             if (s.Equipped.TryGetValue(d.Slot, out var old) && old != null) s.Inventory.Add(old, 1);
@@ -73,12 +88,13 @@ namespace Horango.Core
             return new ActionResult { Ok = true, Message = $"{d.Name} 먹음 (+{d.Heal})" };
         }
 
-        /// <summary>장비·음식·건물 아이템을 "쓴다" (가방에서 누름).</summary>
+        /// <summary>장비·도구·음식·건물 아이템을 "쓴다" (가방에서 누름).</summary>
         public ActionResult Use(string itemId)
         {
             var d = Data.Item(itemId);
             if (d == null) return ActionResult.Fail("?");
             if (d.Heal > 0) return Eat(itemId);
+            if (d.Kind == ItemKind.Tool) return EquipTool(itemId);
             if (d.Slot != EquipSlot.None) return Equip(itemId);
             return ActionResult.Fail(d.Kind == ItemKind.Building ? "B 키로 건축 모드에서 놓아요" : "재료예요");
         }

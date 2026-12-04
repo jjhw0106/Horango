@@ -102,7 +102,7 @@ namespace Horango.Player
 
             var prompt = interaction.Find(out var node, out var chest);
             var foe = combat.FindFoe();
-            Hud.SetPrompt(prompt ?? (foe != null ? $"Space  공격 — {foe.State.Def.Name}" : null));
+            Hud.SetPrompt(prompt ?? (foe != null ? $"Space  공격 — {foe.State.Def.Name}" : interaction.StationHint()));
 
             bool uiBlocks = Hud.AnyPanelOpen;
             if (!View.Busy && hitAt < 0)

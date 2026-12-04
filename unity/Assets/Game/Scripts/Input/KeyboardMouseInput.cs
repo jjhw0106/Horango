@@ -50,6 +50,7 @@ namespace Horango.Input
             GameAction.BuildPrev => Down(Key.Q) || (Ms != null && Scroll > 0),
             GameAction.BuildRotate => Down(Key.R),
             GameAction.Demolish => Down(Key.X),
+            GameAction.DepositAll => Down(Key.Q),
             _ => false,
         };
     }

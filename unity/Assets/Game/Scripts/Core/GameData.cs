@@ -14,6 +14,8 @@ namespace Horango.Core
         public List<CreatureDef> Creatures = new List<CreatureDef>();
         public List<BuildingDef> Buildings = new List<BuildingDef>();
         public List<RecipeDef> Recipes = new List<RecipeDef>();
+        /// <summary>가방의 생산도구 칸 (순서대로 그림). 새 도구 종류는 <see cref="ToolType"/>에 이름을 더하고 여기에 한 줄.</summary>
+        public List<ToolSlotDef> ToolSlots = new List<ToolSlotDef>();
         public PlayerDef Player = new PlayerDef();
 
         [JsonIgnore] readonly Dictionary<string, ItemDef> items = new Dictionary<string, ItemDef>();
@@ -41,6 +43,15 @@ namespace Horango.Core
         public CreatureDef Creature(string species) => species != null && creatures.TryGetValue(species, out var d) ? d : null;
         public BuildingDef Building(string id) => id != null && buildings.TryGetValue(id, out var d) ? d : null;
         public string NameOf(string itemId) => Item(itemId)?.Name ?? itemId;
+        public ToolSlotDef ToolSlot(ToolType tool) => ToolSlots.Find(t => t.Tool == tool);
+        public string ToolName(ToolType tool) => ToolSlot(tool)?.Name ?? tool.ToString();
+
+        /// <summary>표에 적힌 순서 (가방 정렬에 씀). 없는 아이템은 맨 뒤.</summary>
+        public int OrderOf(string itemId)
+        {
+            int i = Items.FindIndex(d => d.Id == itemId);
+            return i < 0 ? int.MaxValue : i;
+        }
 
         /// <summary>표 안의 참조(드랍 아이템·레시피 재료 등)가 모두 실제 아이템을 가리키는지. 문제 목록을 돌려준다.</summary>
         public List<string> Validate()
@@ -57,13 +68,28 @@ namespace Horango.Core
             }
             foreach (var b in Buildings) Check(b.Id, "건물");
             foreach (var i in Items) if (i.Kind == ItemKind.Building && Building(i.Id) == null) errors.Add($"건물 아이템 {i.Id}에 건물 정의가 없음");
+            foreach (var i in Items)
+            {
+                if (i.Kind == ItemKind.Tool && (i.Tool == ToolType.None || ToolSlot(i.Tool) == null)) errors.Add($"도구 {i.Id}: 생산도구 칸이 없는 종류 '{i.Tool}'");
+                if (i.Kind == ItemKind.Tool && i.Slot != EquipSlot.None) errors.Add($"도구 {i.Id}: 도구는 무기 칸이 아니라 생산도구 칸에 낌 (Slot 빼기)");
+            }
             return errors;
         }
     }
 
     public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building }
-    public enum ToolType { None, Axe, Pick }
+    /// <summary>생산도구 종류 (생산도구 칸 하나씩). 삽·낚싯대는 칸만 먼저 — 쓰는 곳(흙·물고기)은 나중.</summary>
+    public enum ToolType { None, Axe, Pick, Shovel, Rod }
     public enum EquipSlot { None, Weapon, Head, Body }
+
+    /// <summary>가방 탭. 장비 = 무기·방어구·도구, 재료 = 재료·건물, 식량 = 먹을 것.</summary>
+    public enum ItemTab { All, Gear, Material, Food }
+
+    public sealed class ToolSlotDef
+    {
+        public ToolType Tool;
+        public string Name;      // 칸에 보이는 이름 (도끼·곡괭이·삽·낚싯대)
+    }
 
     public sealed class ItemDef
     {
@@ -80,6 +106,14 @@ namespace Horango.Core
         public EquipSlot Slot;
         public int Heal;         // 먹으면 회복
         public string Desc;
+
+        [JsonIgnore]
+        public ItemTab Tab => Kind switch
+        {
+            ItemKind.Weapon or ItemKind.Armor or ItemKind.Tool => ItemTab.Gear,
+            ItemKind.Food => ItemTab.Food,
+            _ => ItemTab.Material,
+        };
     }
 
     public sealed class DropDef
@@ -139,6 +173,8 @@ namespace Horango.Core
     {
         public int MaxHp = 100;
         public int HandDamage = 3;
+        /// <summary>생산도구로 맞는 자원을 칠 때 피해 배율 (도구 공격력 × 이 값). 맞는 도구가 없으면 맨손 피해.</summary>
+        public float ToolBonus = 4f;
         public float Regen = 0.4f;
         public float StationRange = 3.2f;
         public float ReachRange = 1.9f;

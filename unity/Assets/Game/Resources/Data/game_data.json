@@ -1,5 +1,5 @@
 {
-  "Player": { "MaxHp": 100, "HandDamage": 3, "Regen": 0.4, "StationRange": 3.2, "ReachRange": 1.9, "InventorySlots": 24 },
+  "Player": { "MaxHp": 100, "HandDamage": 3, "Regen": 0.4, "StationRange": 3.2, "ReachRange": 1.9, "InventorySlots": 24, "ToolBonus": 4 },
 
   "Items": [
     { "Id": "wood", "Name": "나무", "Kind": "Resource", "Tier": 1, "Desc": "나무를 베면 나온다" },
@@ -19,15 +19,15 @@
     { "Id": "lava_core", "Name": "용암 핵", "Kind": "Resource", "Tier": 3, "Desc": "황무지의 티라노사우루스가 품은 전설 재료" },
     { "Id": "trex_tooth", "Name": "티렉스 이빨", "Kind": "Resource", "Tier": 3, "Desc": "티라노사우루스에게서만 얻는 전설 재료" },
 
-    { "Id": "stone_axe", "Name": "돌도끼", "Kind": "Tool", "Tier": 1, "Stack": 1, "Tool": "Axe", "Power": 2, "Damage": 6, "Slot": "Weapon", "Desc": "나무를 빨리 벤다" },
-    { "Id": "stone_pickaxe", "Name": "돌곡괭이", "Kind": "Tool", "Tier": 1, "Stack": 1, "Tool": "Pick", "Power": 2, "Damage": 5, "Slot": "Weapon", "Desc": "바위를 빨리 캔다. 검은 바위도 캘 수 있다" },
+    { "Id": "stone_axe", "Name": "돌도끼", "Kind": "Tool", "Tier": 1, "Stack": 1, "Tool": "Axe", "Power": 2, "Damage": 6, "Desc": "나무를 빨리 벤다. 생산도구 칸에 끼우면 나무에 공격력 ×4" },
+    { "Id": "stone_pickaxe", "Name": "돌곡괭이", "Kind": "Tool", "Tier": 1, "Stack": 1, "Tool": "Pick", "Power": 2, "Damage": 5, "Desc": "바위를 빨리 캔다. 검은 바위도 캘 수 있다. 생산도구 칸에 끼우면 바위에 공격력 ×4" },
     { "Id": "stone_spear", "Name": "돌창", "Kind": "Weapon", "Tier": 1, "Stack": 1, "Damage": 12, "Slot": "Weapon", "Desc": "첫 사냥 무기" },
     { "Id": "bone_club", "Name": "뼈 몽둥이", "Kind": "Weapon", "Tier": 1, "Stack": 1, "Damage": 16, "Speed": 0.85, "Slot": "Weapon", "Desc": "느리지만 묵직하다" },
     { "Id": "bone_spear", "Name": "뼈창", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 22, "Slot": "Weapon", "Desc": "랩터 이빨을 단 창" },
     { "Id": "fang_dagger", "Name": "이빨 단검", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 15, "Speed": 1.5, "Slot": "Weapon", "Desc": "빠르게 여러 번 찌른다" },
-    { "Id": "obsidian_axe", "Name": "흑요석 도끼", "Kind": "Tool", "Tier": 2, "Stack": 1, "Tool": "Axe", "Power": 4, "Damage": 26, "Slot": "Weapon", "Desc": "나무를 한두 번에 베고 싸움에도 쓸 만하다" },
+    { "Id": "obsidian_axe", "Name": "흑요석 도끼", "Kind": "Tool", "Tier": 2, "Stack": 1, "Tool": "Axe", "Power": 4, "Damage": 26, "Desc": "어떤 나무든 한 번에 벤다" },
     { "Id": "obsidian_spear", "Name": "흑요석 창", "Kind": "Weapon", "Tier": 3, "Stack": 1, "Damage": 34, "Slot": "Weapon", "Desc": "날카로운 흑요석 창" },
-    { "Id": "lava_hammer", "Name": "용암 망치", "Kind": "Tool", "Tier": 3, "Stack": 1, "Tool": "Pick", "Power": 5, "Damage": 48, "Speed": 0.8, "Slot": "Weapon", "Desc": "용암 핵이 박힌 최종 무기" },
+    { "Id": "lava_hammer", "Name": "용암 망치", "Kind": "Weapon", "Tier": 3, "Stack": 1, "Damage": 48, "Speed": 0.8, "Slot": "Weapon", "Desc": "용암 핵이 박힌 최종 무기" },
 
     { "Id": "hide_helmet", "Name": "가죽 두건", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 4, "Slot": "Head" },
     { "Id": "hide_armor", "Name": "가죽옷", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 8, "Slot": "Body" },
@@ -45,12 +45,12 @@
   ],
 
   "Nodes": [
-    { "Kind": "tree_common", "Name": "나무", "Hp": 4, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 4 }, { "Item": "fiber", "Min": 0, "Max": 1 } ] },
-    { "Kind": "tree_twisted", "Name": "굽은 나무", "Hp": 5, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 5 }, { "Item": "fiber", "Min": 1, "Max": 2 } ] },
-    { "Kind": "tree_pine", "Name": "소나무", "Hp": 5, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 4, "Max": 5 }, { "Item": "amber", "Min": 1, "Max": 1, "Chance": 0.2 } ] },
-    { "Kind": "tree_dead", "Name": "죽은 나무", "Hp": 3, "Tool": "Axe", "Respawn": 180, "Drops": [ { "Item": "wood", "Min": 2, "Max": 3 } ] },
-    { "Kind": "rock", "Name": "바위", "Hp": 5, "Tool": "Pick", "Respawn": 180, "Drops": [ { "Item": "stone", "Min": 3, "Max": 4 }, { "Item": "flint", "Min": 1, "Max": 1, "Chance": 0.45 } ] },
-    { "Kind": "rock_dark", "Name": "검은 바위", "Hp": 7, "Tool": "Pick", "MinPower": 2, "Respawn": 240, "Drops": [ { "Item": "obsidian", "Min": 1, "Max": 2 }, { "Item": "stone", "Min": 1, "Max": 2 } ] },
+    { "Kind": "tree_common", "Name": "나무", "Hp": 20, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 4 }, { "Item": "fiber", "Min": 0, "Max": 1 } ] },
+    { "Kind": "tree_twisted", "Name": "굽은 나무", "Hp": 36, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 5 }, { "Item": "fiber", "Min": 1, "Max": 2 } ] },
+    { "Kind": "tree_pine", "Name": "소나무", "Hp": 36, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 4, "Max": 5 }, { "Item": "amber", "Min": 1, "Max": 1, "Chance": 0.2 } ] },
+    { "Kind": "tree_dead", "Name": "죽은 나무", "Hp": 12, "Tool": "Axe", "Respawn": 180, "Drops": [ { "Item": "wood", "Min": 2, "Max": 3 } ] },
+    { "Kind": "rock", "Name": "바위", "Hp": 20, "Tool": "Pick", "Respawn": 180, "Drops": [ { "Item": "stone", "Min": 3, "Max": 4 }, { "Item": "flint", "Min": 1, "Max": 1, "Chance": 0.45 } ] },
+    { "Kind": "rock_dark", "Name": "검은 바위", "Hp": 50, "Tool": "Pick", "MinPower": 2, "Respawn": 240, "Drops": [ { "Item": "obsidian", "Min": 1, "Max": 2 }, { "Item": "stone", "Min": 1, "Max": 2 } ] },
     { "Kind": "bush", "Name": "덤불", "Hp": 1, "Tool": "None", "Respawn": 90, "Drops": [ { "Item": "berry", "Min": 2, "Max": 3 }, { "Item": "fiber", "Min": 1, "Max": 2 } ] }
   ],
 
@@ -104,5 +104,12 @@
     { "Out": "scale_armor", "In": { "stego_plate": 4, "trike_horn": 1, "hide": 4 }, "Station": "anvil" },
     { "Out": "obsidian_spear", "In": { "obsidian": 4, "bone": 2, "stego_plate": 1 }, "Station": "anvil" },
     { "Out": "lava_hammer", "In": { "lava_core": 1, "trex_tooth": 1, "obsidian": 2, "stone": 10 }, "Station": "anvil" }
+  ],
+
+  "ToolSlots": [
+    { "Tool": "Axe", "Name": "도끼" },
+    { "Tool": "Pick", "Name": "곡괭이" },
+    { "Tool": "Shovel", "Name": "삽" },
+    { "Tool": "Rod", "Name": "낚싯대" }
   ]
 }

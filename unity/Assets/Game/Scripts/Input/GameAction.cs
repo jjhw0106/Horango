@@ -30,5 +30,7 @@ namespace Horango.Input
         BuildRotate,
         /// <summary>건축: 철거 — X</summary>
         Demolish,
+        /// <summary>상자: 가방 물건 모두 넣기 (상자 창이 열려 있을 때) — Q · 패드 왼쪽 어깨</summary>
+        DepositAll,
     }
 }
