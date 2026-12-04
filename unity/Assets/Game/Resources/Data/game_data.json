@@ -2,7 +2,7 @@
   "Player": { "MaxHp": 100, "HandDamage": 3, "Regen": 0.4, "StationRange": 3.2, "ReachRange": 1.9, "InventorySlots": 24, "ToolBonus": 4,
               "DamageSpread": 0.2, "CritChance": 0.1, "CritMultiplier": 1.5,
               "MaxStamina": 100, "RollCost": 25, "RollCooldown": 0.6, "RollInvulnerable": 0.4, "RollDistance": 3.2,
-              "RunSpeed": 1.6, "RunCost": 12, "RunMinStamina": 10, "StaminaRegen": 25, "StaminaDelay": 1.0 },
+              "RunSpeed": 1.6, "StaminaRegen": 25, "StaminaDelay": 1.0 },
 
   "Items": [
     { "Id": "wood", "Name": "나무", "Kind": "Resource", "Tier": 1, "Desc": "나무를 베면 나온다" },

@@ -183,19 +183,15 @@ namespace Horango.Core
         public float CritChance = 0.1f;
         public float CritMultiplier = 1.5f;
 
-        // 기력 (구르기·달리기)
+        // 기력 (구르기에만 씀 — 달리기는 기력 없이, 12-04 사용자 결정)
         public float MaxStamina = 100f;
         public float RollCost = 25f;
         public float RollCooldown = 0.6f;
         /// <summary>구르기 시작부터 이 시간(초) 동안 공룡에게 안 맞음.</summary>
         public float RollInvulnerable = 0.4f;
         public float RollDistance = 3.2f;
-        /// <summary>달리기 속도 배율.</summary>
+        /// <summary>달리기 속도 배율 (같은 방향키 두 번, 기력 안 씀).</summary>
         public float RunSpeed = 1.6f;
-        /// <summary>달리는 동안 초당 기력.</summary>
-        public float RunCost = 12f;
-        /// <summary>이만큼은 있어야 달리기 시작.</summary>
-        public float RunMinStamina = 10f;
         /// <summary>안 쓰고 StaminaDelay 초가 지나면 초당 이만큼 참.</summary>
         public float StaminaRegen = 25f;
         public float StaminaDelay = 1f;

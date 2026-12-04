@@ -18,6 +18,12 @@ namespace Horango.Input
 
         public InputReader() => devices = new IInputSource[] { new KeyboardMouseInput(), new GamepadInput(), Touch };
 
+        /// <summary>매 프레임 맨 먼저 (GameApp): 장치마다 상태 갱신 (키를 뗀 프레임 등을 놓치지 않게).</summary>
+        public void Tick()
+        {
+            foreach (var d in devices) d.Tick();
+        }
+
         /// <summary>이동 (x: 오른쪽 +, y: 앞 +). 대신 누르는 이동이 있으면 그것만.</summary>
         public Vector2 ReadMove()
         {
