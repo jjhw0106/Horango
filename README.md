@@ -11,6 +11,7 @@ tools/unity.sh shots      # 화면 캡처 → unity/Build/shots/
 tools/unity.sh check-models             # 3D 모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
 tools/unity.sh check-models --baseline  # 지금 썸네일을 기준 사진으로 (모델 바꾸기 전에)
 tools/unity.sh build-win  # PC 빌드 → unity/Build/Windows/Horango.exe
+tools/highlight.sh        # 하이라이트 영상(티라노 치고 빠지기) → unity/Build/highlight/ mp4·GIF (build-win 먼저)
 python3 tools/import_assets.py        # CC0 에셋 원본에서 필요한 것만 복사 (분류 폴더로)
 python3 tools/make_asset_manifest.py  # 안티그래비티 2D 에셋 주문서(art/asset_manifest.json)
 "/mnt/c/workspace/00. tools/crawler_venv/bin/python" tools/make_icons.py     # 가방 아이콘 원본(conceptArt/ui/icons) → art/final/icons (✦ 표시·배경 빼고 256)

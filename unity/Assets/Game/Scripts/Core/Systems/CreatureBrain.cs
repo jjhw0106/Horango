@@ -20,6 +20,8 @@ namespace Horango.Core
         public float Radius;
         /// <summary>쓰러진 뒤 지난 시간(초) — 화면이 가라앉히기·숨기기에 쓴다.</summary>
         public float DeadFor { get; private set; }
+        /// <summary>물기 판정이 날 시각(화면이 넘겨 준 Time.time 기준), 없으면 -1 — 하이라이트·시연이 피하기 타이밍에 씀.</summary>
+        public float AttackHitAt => attackHitAt;
         public Vec2 Pos { get => State.Pos; private set => State.Pos = value; }
 
         readonly GameState game;
