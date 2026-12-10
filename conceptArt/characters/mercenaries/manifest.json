@@ -1,0 +1,151 @@
+{
+  "project": "Horango",
+  "category": "characters/mercenaries",
+  "background_hex": "#D9D9D9",
+  "total_classes": 7,
+  "total_image_files": 30,
+  "mercenaries": [
+    {
+      "id": "merc_warrior",
+      "name_ko": "전사",
+      "type": "infantry",
+      "height_m": 1.65,
+      "palette": [
+        "#9C6B43",
+        "#8A5A36",
+        "#EDE3CC",
+        "#7D7F80"
+      ],
+      "right_view_note": "mirrored_from_left (asymmetrical shoulder skull)",
+      "modeling_note": "어깨의 공룡 두개골 보호대와 돌도끼를 별도 파츠로 분리해 타 용병·장비 시스템에 재활용.",
+      "files": [
+        "merc_warrior/merc_warrior_back.png",
+        "merc_warrior/merc_warrior_front.png",
+        "merc_warrior/merc_warrior_left.png",
+        "merc_warrior/merc_warrior_right.png"
+      ]
+    },
+    {
+      "id": "merc_archer",
+      "name_ko": "궁수",
+      "type": "infantry",
+      "height_m": 1.6,
+      "palette": [
+        "#5D7F3B",
+        "#86A94E",
+        "#9C6B43",
+        "#EDE3CC"
+      ],
+      "right_view_note": "mirrored_from_left (asymmetrical braid/quiver)",
+      "modeling_note": "나뭇잎 망토는 몸통과 겹치지 않게 띄워 모델링하고, 화살통 화살은 저폴리 덩어리로 처리.",
+      "files": [
+        "merc_archer/merc_archer_back.png",
+        "merc_archer/merc_archer_front.png",
+        "merc_archer/merc_archer_left.png",
+        "merc_archer/merc_archer_right.png"
+      ]
+    },
+    {
+      "id": "merc_healer",
+      "name_ko": "힐러",
+      "type": "infantry",
+      "height_m": 1.6,
+      "palette": [
+        "#E6D3A0",
+        "#5D7F3B",
+        "#E8A33D",
+        "#8A5A36"
+      ],
+      "right_view_note": "mirrored_from_left (symmetrical)",
+      "modeling_note": "지팡이 끝 호박 결정(#E8A33D)만 별도 머티리얼로 분리해 힐 스킬 발동 시 Emissive 적용.",
+      "files": [
+        "merc_healer/merc_healer_back.png",
+        "merc_healer/merc_healer_front.png",
+        "merc_healer/merc_healer_left.png",
+        "merc_healer/merc_healer_right.png"
+      ]
+    },
+    {
+      "id": "merc_mage",
+      "name_ko": "마법사",
+      "type": "infantry",
+      "height_m": 1.6,
+      "palette": [
+        "#3B2F4A",
+        "#FF7A1A",
+        "#9C6B43",
+        "#EDE3CC"
+      ],
+      "right_view_note": "mirrored_from_left (asymmetrical side ponytail)",
+      "modeling_note": "머리 위 뿔 해골 모자는 헬멧 소켓 별도 메쉬로 분리, 지팡이 용암 핵(#FF7A1A)에 발광 마스크 적용.",
+      "files": [
+        "merc_mage/merc_mage_back.png",
+        "merc_mage/merc_mage_front.png",
+        "merc_mage/merc_mage_left.png",
+        "merc_mage/merc_mage_right.png"
+      ]
+    },
+    {
+      "id": "merc_tank",
+      "name_ko": "탱커",
+      "type": "infantry",
+      "height_m": 1.7,
+      "palette": [
+        "#EDE3CC",
+        "#3FA7A0",
+        "#9C6B43",
+        "#7D7F80"
+      ],
+      "right_view_note": "native_generated",
+      "modeling_note": "어깨 비늘 견갑과 방패 비늘은 텍스처+단순 볼륨으로 처리해 폴리곤 절약.",
+      "files": [
+        "merc_tank/merc_tank_back.png",
+        "merc_tank/merc_tank_front.png",
+        "merc_tank/merc_tank_left.png",
+        "merc_tank/merc_tank_right.png"
+      ]
+    },
+    {
+      "id": "merc_wolf_rider",
+      "name_ko": "늑대전사",
+      "type": "mounted",
+      "height_m": 2.0,
+      "palette": [
+        "#7D7F80",
+        "#EDE3CC",
+        "#9C6B43",
+        "#8A5A36"
+      ],
+      "right_view_note": "mirrored_from_left (symmetrical)",
+      "modeling_note": "기수와 늑대를 각각 분리 리깅하고 늑대 안장 소켓에 기수를 배치하는 구조 권장.",
+      "files": [
+        "merc_wolf_rider/merc_wolf_rider_back.png",
+        "merc_wolf_rider/merc_wolf_rider_concept_3q.png",
+        "merc_wolf_rider/merc_wolf_rider_front.png",
+        "merc_wolf_rider/merc_wolf_rider_left.png",
+        "merc_wolf_rider/merc_wolf_rider_right.png"
+      ]
+    },
+    {
+      "id": "merc_bear_rider",
+      "name_ko": "곰전사",
+      "type": "mounted",
+      "height_m": 2.3,
+      "palette": [
+        "#8A5A36",
+        "#9C6B43",
+        "#EDE3CC",
+        "#7D7F80"
+      ],
+      "right_view_note": "mirrored_from_left (symmetrical)",
+      "modeling_note": "기수와 동굴곰을 분리 리깅하되 곰의 넓은 안장 폭에 맞춘 탑승 하체 애니메이션 적용.",
+      "files": [
+        "merc_bear_rider/merc_bear_rider_back.png",
+        "merc_bear_rider/merc_bear_rider_concept_3q.png",
+        "merc_bear_rider/merc_bear_rider_front.png",
+        "merc_bear_rider/merc_bear_rider_left.png",
+        "merc_bear_rider/merc_bear_rider_right.png"
+      ]
+    }
+  ]
+}
