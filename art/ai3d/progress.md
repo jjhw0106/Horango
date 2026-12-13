@@ -5,3 +5,5 @@
 - `2026-12-10 16:45` | 용병 원화 7종 포함 3D 대상 총 31종 파일 존재 확인 완료(`main` `20f2a37`), Meta DINOv3 다운로드 시도 시 `403 GatedRepoError` (`GATED: manual`, 계정 승인 미완료 상태) 발생 | 다음: HF `facebook/dinov3-vitl16-pretrain-lvd1689m` 승인 완료 확인 후 즉시 스모크 테스트(`survivor_male_v1`) → 31종 전체 생성 진행
 - `2026-12-10 17:43` | Meta DINOv3 승인·다운로드·Defender 검사(`위협 없음`) 완료, 1단계 예제(`T.png`) GLB 검증 통과, 2단계 `survivor_male_v1` 3가지 설정 비교(`1024_cascade` seed=42 선정) + pre-UV CuMesh 단순화·Blender 정점 용접 개선 후 스모크 테스트 시각 검수 통과(4,076 tris, H=1.65m, Z=0.0, 28.1s, peakVRAM 21,631 MiB) | 다음: 나머지 30종 GPU+CPU 4워커 병렬 일괄 생성·후처리·시각 검수 및 최종 보고서 작성
 - `2026-12-10 18:27` | 3단계 완료: 전 31종(생존자 6 + 용병 7 + 환경 18) 병렬 생성·Blender 후처리·4뷰 렌더 및 전수 시각 검수 완료(초기 결함 12종 `_concept_3q` + `512` + `remesh=False` 재실행·재검수 통과), `art/ai3d/report.md` 및 `conceptArt/_3d_batch_report.md` 최종 보고서 작성 완료 | 다음: 사용자 검수 후 4단계(뼈대 리깅 시험) 진행 여부 결정 대기
+
+- `2026-12-11 09:56` | 4단계 1단계 완료: `survivor_male_v1` 리깅·검증(뼈 41/41 순서·부모 일치, 동작 76/76, `1H_Axe` under `handslot.r`, 4,076 tris, 텍스처 1장)·EEVEE 8포즈 렌더 시각 검수(어깨 가중치 보정 재검수 통과) 및 `art/ai3d/rigged/report.md` 작성 | 다음: 사용자 확인 후 2단계(주인공 교체·유니티 점검) 진행
