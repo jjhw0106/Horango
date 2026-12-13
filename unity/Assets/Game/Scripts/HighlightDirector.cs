@@ -120,6 +120,8 @@ namespace Horango
             var me = app.Player;
             foreach (var slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body }) S.Gear.Unequip(slot);
             foreach (var id in new[] { "stone_spear", "bone_club", "fang_dagger", "lava_hammer" }) S.Inventory.Add(id, 1);
+            S.PlayerPos = OpenSpot(S.PlayerPos, 8, 40);   // 걷기·구르기가 덤불에 가리지 않게 트인 땅에서
+            me.Apply();
             S.Hp = S.MaxHp; S.Stamina.Refill();
             rig.Target = me.transform;
             rig.Distance = 7f; rig.Pitch = 16f;

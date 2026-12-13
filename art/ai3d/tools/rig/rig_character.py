@@ -199,6 +199,20 @@ def seg_dist(p: Vector, h: Vector, t: Vector) -> float:
     return (p - (h + seg * u)).length
 
 
+def in_a_pose_arm(p: Vector) -> bool:
+    """A자세에서 팔(어깨~손끝)에 속하는 점인가.
+    (2026-12-14) 예전엔 |x|>0.26, z 0.72~1.44 상자 전체를 팔로 봐서 반바지 옆쪽까지 팔에 묶였고,
+    T자세로 팔을 들 때 반바지 밑단이 같이 들려 치마처럼 벌어졌다. 어깨(0.24, 1.32)→손끝(0.76, 0.87) 선에서
+    몸 쪽으로 0.14 m 안쪽까지만 팔로 본다."""
+    x, z = abs(p.x), p.z
+    if x <= 0.26 or not (0.72 <= z <= 1.44):
+        return False
+    if z >= 1.25:
+        return True
+    x_line = 0.24 + (1.32 - z) / (1.32 - 0.87) * (0.76 - 0.24)
+    return x > x_line - 0.14
+
+
 def candidate_bones_for_point(p: Vector, pose_mode: str) -> list:
     """Restrict candidate deform bones anatomically so limbs/torso/L-R never cross-bleed."""
     arm_l = ["upperarm.l", "lowerarm.l", "wrist.l", "hand.l"]
@@ -211,9 +225,9 @@ def candidate_bones_for_point(p: Vector, pose_mode: str) -> list:
         return ["head"]
 
     if pose_mode == "A":
-        if p.x > 0.26 and 0.72 <= p.z <= 1.44:
+        if in_a_pose_arm(p) and p.x > 0:
             return arm_l + (["chest"] if p.x < 0.36 else [])
-        if p.x < -0.26 and 0.72 <= p.z <= 1.44:
+        if in_a_pose_arm(p) and p.x < 0:
             return arm_r + (["chest"] if p.x > -0.36 else [])
     else:
         if p.x > 0.22 and p.z > 1.05:
@@ -308,6 +322,14 @@ def clean_a_pose_weights(mesh_obj):
     set_active_object(mesh_obj)
     bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
     bpy.ops.object.vertex_group_smooth(group_select_mode="ALL", factor=0.35, repeat=2, expand=0.0)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    # 다듬기가 팔 무게를 몸·반바지로 번지게 하므로, 팔이 아닌 점에서 팔 무게를 다시 뺀다 (2026-12-14)
+    for v in mesh_obj.data.vertices:
+        p = mesh_obj.matrix_world @ v.co
+        if p.z < 1.25 and not in_a_pose_arm(p):
+            for gi in arm_l | arm_r:
+                mesh_obj.vertex_groups[gi].remove([v.index])
+    bpy.ops.object.mode_set(mode="WEIGHT_PAINT")
     bpy.ops.object.vertex_group_limit_total(group_select_mode="ALL", limit=4)
     bpy.ops.object.vertex_group_normalize_all(group_select_mode="ALL", lock_active=False)
     bpy.ops.object.mode_set(mode="OBJECT")
@@ -641,6 +663,98 @@ def reorder_glb_skin_joints(glb_path: str, target_joint_names: list):
         f.write(b_bytes)
 
 
+def curl_fingers_to_fist(mesh_obj, arm_obj):
+    """(2026-12-14) 원화가 손을 편 모양이라 무기 손잡이가 손바닥 옆에 떠 보였다. KayKit 뼈대엔 손가락 뼈가 없어
+    동작으로 쥘 수 없으므로, T자세 메시에서 손가락(손 뼈 끝보다 바깥)을 손바닥 아래쪽으로 말아 주먹을 만든다.
+    손 뼈 끝(손가락 시작)을 중심으로 반지름 Rb의 원통을 따라 굽힘 — 원통 중심이 무기 자리(handslot) 근처에 오게."""
+    pts = mesh_obj.data.vertices
+    for side, sx in ((".l", 1.0), (".r", -1.0)):
+        hb = arm_obj.data.bones["hand" + side]
+        hs = arm_obj.data.bones["handslot" + side]
+        kx = abs((arm_obj.matrix_world @ hb.tail_local).x)            # 손가락 시작 (|x|)
+        hs_z = (arm_obj.matrix_world @ hs.head_local).z
+        fing = [v for v in pts if sx * v.co.x > kx and abs(v.co.z - hs_z) < 0.12]
+        if not fing:
+            continue
+        tip = max(sx * v.co.x for v in fing)
+        z_ref = sum(v.co.z for v in fing) / len(fing)
+        length = tip - kx
+        rb = max(0.015, length / 3.3)                                  # 손끝이 약 190° 돌아 손바닥 아래로
+        cz = z_ref - rb
+        for v in fing:
+            d = sx * v.co.x - kx
+            r = rb + (v.co.z - z_ref)
+            th = d / rb
+            v.co.x = sx * (kx + r * math.sin(th))
+            v.co.z = cz + r * math.cos(th)
+        print(f"[fist] {side}: 손가락 점 {len(fing)}개, 길이 {length:.3f}, 굽힘 반지름 {rb:.3f}, 중심 z {cz:.3f} (무기 자리 z {hs_z:.3f})")
+    mesh_obj.data.update()
+
+
+RUN_ARM_SETTINGS = {
+    # 동작 이름: (팔 앞뒤 흔들기 최대 각도, 팔꿈치 굽힘 각도)
+    "Running_A": (32.0, 60.0),   # 게임에서 걷기
+    "Running_B": (48.0, 85.0),   # 게임에서 달리기
+}
+
+
+def rework_run_arms(arm_obj):
+    """(2026-12-14) KayKit 달리기는 배가 둥근 꼬마 몸에 맞춰 팔을 옆·앞으로 벌린 채 거의 안 흔든다 →
+    날씬한 몸에선 좀비처럼 보임. Running_A/B의 팔 4개 뼈(양쪽)만 다시 키 — 팔을 몸 옆으로 내리고,
+    같은 쪽 다리와 반대 박자로 앞뒤로 흔들고, 팔꿈치를 굽힌다. 몸통 기울기는 가슴 뼈 회전을 따라간다."""
+    ad = arm_obj.animation_data
+    saved_action = ad.action
+    mutes = [(t, t.mute) for t in ad.nla_tracks]
+    for t in ad.nla_tracks:
+        t.mute = True
+    scene = bpy.context.scene
+    set_active_object(arm_obj)
+    bpy.ops.object.mode_set(mode="POSE")
+    mw = arm_obj.matrix_world
+    abd = math.radians(8.0)
+    for act_name, (swing_deg, elbow_deg) in RUN_ARM_SETTINGS.items():
+        act = bpy.data.actions.get(act_name)
+        if act is None:
+            continue
+        ad.action = act
+        if hasattr(ad, "action_slot") and getattr(act, "slots", None):
+            ad.action_slot = act.slots[0]
+        f0, f1 = int(round(act.frame_range[0])), int(round(act.frame_range[1]))
+        frames = list(range(f0, f1 + 1))
+        # 1) 다리 앞뒤 각도 모으기 (앞 = -y)
+        leg = {".l": [], ".r": []}
+        for f in frames:
+            scene.frame_set(f)
+            for side in leg:
+                pb = arm_obj.pose.bones["upperleg" + side]
+                d = ((mw @ pb.tail) - (mw @ pb.head)).normalized()
+                leg[side].append(math.atan2(-d.y, -d.z))
+        # 2) 프레임마다 팔 방향 정해 키 넣기
+        for i, f in enumerate(frames):
+            scene.frame_set(f)
+            chest = arm_obj.pose.bones["chest"]
+            r_delta = (mw @ chest.matrix).to_3x3() @ (mw @ chest.bone.matrix_local).to_3x3().inverted()
+            for side, sx in ((".l", 1.0), (".r", -1.0)):
+                vals = leg[side]
+                lo, hi = min(vals), max(vals)
+                half = max(1e-3, (hi - lo) * 0.5)
+                a = -math.radians(swing_deg) * ((vals[i] - (lo + hi) * 0.5) / half)   # 같은 쪽 다리와 반대
+                e = math.radians(elbow_deg)
+                up = Vector((sx * math.sin(abd), -math.sin(a) * math.cos(abd), -math.cos(a) * math.cos(abd)))
+                fore = Vector((sx * math.sin(abd) * 0.5, -math.sin(a + e), -math.cos(a + e))).normalized()
+                pose_bone_to_world_dir(arm_obj, "upperarm" + side, r_delta @ up)
+                pose_bone_to_world_dir(arm_obj, "lowerarm" + side, r_delta @ fore)
+                pose_bone_to_world_dir(arm_obj, "wrist" + side, r_delta @ fore)
+                pose_bone_to_world_dir(arm_obj, "hand" + side, r_delta @ fore)
+                for b in ("upperarm", "lowerarm", "wrist", "hand"):
+                    arm_obj.pose.bones[b + side].keyframe_insert("rotation_quaternion", frame=f)
+        print(f"[run-arms] {act_name}: 프레임 {f0}~{f1}, 흔들기 ±{swing_deg}°, 팔꿈치 {elbow_deg}°")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    ad.action = saved_action
+    for t, m in mutes:
+        t.mute = m
+
+
 def main():
     args = parse_args()
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -785,6 +899,9 @@ def main():
     # 4. Fit original Rig joint positions (strictly preserving bone directions & rolls)
     fit_barbarian_rig_to_tpose(arm, char_obj, orig_bones)
 
+    # 4-1. 손가락을 말아 주먹 (무기 손잡이를 감싸게)
+    curl_fingers_to_fist(char_obj, arm)
+
     # 5. Skin T-posed mesh to original Rig + cleanup weights
     for b in arm.data.bones:
         b.use_deform = b.name in DEFORM_BONES
@@ -800,6 +917,9 @@ def main():
 
     for b in arm.data.bones:
         b.use_deform = True
+
+    # 5-1. 걷기·달리기 팔 흔들기 다시 키
+    rework_run_arms(arm)
 
     if arm.animation_data:
         for tr in arm.animation_data.nla_tracks:
