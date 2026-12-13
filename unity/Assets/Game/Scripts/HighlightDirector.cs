@@ -54,6 +54,20 @@ namespace Horango
             }
             S.Data.Player.CritChance = CritForVideo;
 
+            // 화면을 파일로 찍을 준비 (UI도 영상에 찍히게)
+            var cam = app.Rig.Camera;
+            rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            cam.targetTexture = rt;
+            app.Hud.UseCamera(cam);
+            tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
+
+            // -showcase: 싸움 앞에 모델 점검용 장면(무기 바꿔 휘두르기·걷기·달리기·구르기)을 가까이서 먼저 찍는다
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-showcase") >= 0)
+            {
+                yield return new WaitForSeconds(3.5f);   // 시작 알림이 사라질 때까지
+                yield return Showcase();
+            }
+
             // 티라노 둥지 근처에서 가장 트인 땅(반지름 7m 안에 나무·바위 없음)을 찾아 티라노를 북쪽, 나를 남쪽에
             var trex = S.Creatures.First(c => c.Def.Species == "Trex" && !c.Dead);
             var view = app.World.Creatures.First(c => c.State == trex);
@@ -76,11 +90,6 @@ namespace Horango
             focus = Mid(trex);
             rig.LookAt(focus);
             app.Hud.SetCinematic(true);
-            var cam = rig.Camera;
-            rt = new RenderTexture(Width, Height, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
-            cam.targetTexture = rt;
-            app.Hud.UseCamera(cam);
-            tex = new Texture2D(Width, Height, TextureFormat.RGB24, false);
 
             // 시작 알림이 사라지고 티라노가 알아챌 때까지
             yield return new WaitForSeconds(3.5f);
@@ -98,6 +107,65 @@ namespace Horango
                 $"hits {Horango.Player.PlayerCombat.Hits}, crits {Horango.Player.PlayerCombat.Crits}, dodges {dodges}\n");
             Debug.Log($"[highlight] 끝: 프레임 {frame}, 티라노 {(trex.Dead ? "쓰러짐" : "살아 있음")}, 회피 {dodges}");
             if (!Application.isEditor) Application.Quit(0);
+        }
+
+        /// <summary>
+        /// 모델 점검 장면(약 15초): 가까이 앞에서 맨몸 → 방어구 → 무기 5종을 차례로 끼고 휘두르기 → 걷기·달리기 → 구르기 두 번.
+        /// 새 캐릭터 모델로 바꿨을 때 관절·무기 붙는 자리를 한눈에 보려고.
+        /// </summary>
+        IEnumerator Showcase()
+        {
+            var input = app.Input.Scripted;
+            var rig = app.Rig;
+            var me = app.Player;
+            foreach (var slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body }) S.Gear.Unequip(slot);
+            foreach (var id in new[] { "stone_spear", "bone_club", "fang_dagger", "lava_hammer" }) S.Inventory.Add(id, 1);
+            S.Hp = S.MaxHp; S.Stamina.Refill();
+            rig.Target = me.transform;
+            rig.Distance = 7f; rig.Pitch = 16f;
+            float camYaw = rig.Yaw;
+            me.Yaw = camYaw + 180f; me.Apply();      // 카메라를 마주 봄
+            rig.Snap();
+            app.Hud.SetCinematic(true);
+            Time.captureDeltaTime = 1f / Fps;
+            recording = true;
+
+            IEnumerator Wait(float sec) { float end = Time.time + sec; while (Time.time < end) { if (S.Hp < 50) S.Hp = S.MaxHp; yield return null; } }
+
+            yield return Wait(1.2f);                                   // 맨몸
+            S.Gear.Equip("scale_helmet"); S.Gear.Equip("scale_armor"); // 방어구 (지금 모델은 겉모습 없음)
+            yield return Wait(0.8f);
+            rig.Yaw = camYaw + 40f;                                    // 비스듬히 — 휘두르는 팔이 잘 보이게
+            foreach (var id in new[] { "stone_spear", "bone_club", "fang_dagger", "lava_hammer", "obsidian_spear" })
+            {
+                S.Gear.Equip(id);
+                input.Hold(GameAction.Attack, true);
+                yield return Wait(1.15f);
+                input.Hold(GameAction.Attack, false);
+                yield return Wait(0.15f);
+            }
+            // 옆으로 걷기 → 달리기 → 구르기 두 번 (카메라는 따라감)
+            var right = Quaternion.Euler(0, rig.Yaw, 0) * Vector3.right;
+            var side = new Vector2(right.x, right.z);
+            input.MoveOverride = side;
+            yield return Wait(1.6f);
+            input.Hold(GameAction.Run, true);
+            yield return Wait(1.6f);
+            input.Hold(GameAction.Run, false);
+            for (int k = 0; k < 2; k++)
+            {
+                input.MoveOverride = k == 0 ? -side : side;
+                input.Hold(GameAction.Roll, true);
+                yield return null;
+                input.Hold(GameAction.Roll, false);
+                yield return Wait(0.8f);
+            }
+            input.MoveOverride = null;
+            yield return Wait(0.6f);
+            recording = false;
+            Time.captureDeltaTime = 0;
+            // 싸움 장면용 장비로 되돌림
+            S.Gear.Equip("scale_helmet"); S.Gear.Equip("scale_armor");
         }
 
         int dodges;

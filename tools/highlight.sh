@@ -1,12 +1,15 @@
 #!/usr/bin/env bash
 # 하이라이트 영상: 빌드된 exe 로 티라노 전투(치고 빠지기)를 자동으로 찍어 mp4(1080p·720p)와 GIF(16MB·10MB 이하)로 만든다.
 #   tools/unity.sh build-win      # 먼저 exe
-#   tools/highlight.sh [출력폴더]   # 기본 unity/Build/highlight
+#   tools/highlight.sh [--showcase] [출력폴더]   # 기본 unity/Build/highlight
+#   --showcase: 싸움 앞에 모델 점검 장면(무기 5종 바꿔 휘두르기·걷기·달리기·구르기, 약 15초)을 붙임 — 캐릭터 모델을 바꿨을 때
 # 연출은 unity/Assets/Game/Scripts/HighlightDirector.cs (영상용으로만 치명타 0.3).
 # ffmpeg 위치가 다르면 FFMPEG 환경변수로 지정 (윈도우 exe).
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 EXE="$ROOT/unity/Build/Windows/Horango.exe"
+EXTRA=()
+if [[ "${1:-}" == "--showcase" ]]; then EXTRA=(-showcase); shift; fi
 OUT="${1:-$ROOT/unity/Build/highlight}"
 FFMPEG="${FFMPEG:-}"
 if [[ -z "$FFMPEG" ]]; then
@@ -21,7 +24,7 @@ fi
 FR="$OUT/frames"
 mkdir -p "$FR"
 echo "[highlight] 녹화 중… (1~3분)"
-"$EXE" -batchmode -highlight "$(wslpath -w "$FR")" -logFile "$(wslpath -w "$FR/exe.log")" >/dev/null 2>&1 || true
+"$EXE" -batchmode -highlight "$(wslpath -w "$FR")" "${EXTRA[@]}" -logFile "$(wslpath -w "$FR/exe.log")" >/dev/null 2>&1 || true
 [[ -f "$FR/highlight_report.txt" ]] || { echo "녹화 실패 — $FR/exe.log 확인" >&2; exit 1; }
 cat "$FR/highlight_report.txt"
 
