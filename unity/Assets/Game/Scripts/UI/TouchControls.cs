@@ -15,7 +15,7 @@ namespace Horango.UI
         readonly GameObject root;
         readonly RectTransform safe;
         readonly TouchInput input;
-        readonly TouchButton attack, interact, slotA, slotB, slotC, slotD, close;
+        readonly TouchButton attack, interact, slotA, slotB, slotC, slotD, target, close;
         readonly List<TouchButton> buttons = new List<TouchButton>();
         Rect lastSafe;
         Vector2Int lastScreen;
@@ -49,6 +49,8 @@ namespace Horango.UI
             slotB = Add(br, new Vector2(-185, 347), 104, 18);
             slotC = Add(br, new Vector2(-65, 331), 104, 18);
             slotD = Add(br, new Vector2(-520, 110), 104, 18);
+            // 공격 위: 타겟 (누를 때마다 다음 적, 마지막 다음은 끔)
+            target = Add(br, new Vector2(-70, 458), 96, 17);
             // 오른쪽 위: 닫기 (창이 열렸을 때)
             close = Add(new Vector2(1, 1), new Vector2(-70, -70), 96, 18);
             close.Set(GameAction.Cancel, "닫기");
@@ -89,6 +91,7 @@ namespace Horango.UI
                 slotB.Set(GameAction.BuildNext, "<size=30>▶</size>");
                 slotC.Set(GameAction.Build, "끝");
                 slotD.Set(GameAction.Demolish, "철거");
+                Show(target, false);
             }
             else
             {
@@ -98,6 +101,8 @@ namespace Horango.UI
                 slotB.Set(GameAction.Craft, "제작");
                 slotC.Set(GameAction.Build, "건축");
                 slotD.Set(GameAction.Roll, "구르기");
+                target.Set(GameAction.Target, "타겟");
+                Show(target, true);
             }
             Show(close, panelOpen && !building);
         }

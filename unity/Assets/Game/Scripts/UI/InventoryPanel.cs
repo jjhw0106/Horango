@@ -23,6 +23,9 @@ namespace Horango.UI
         readonly Text stats, tooltip, empty;
         ItemTab tab = ItemTab.All;
 
+        /// <summary>마우스를 올려 둔 아이템 (숫자 키로 퀵슬롯 등록).</summary>
+        public string HoverId { get; private set; }
+
         GameState State => hud.State;
         public bool IsOpen => panel.activeSelf;
         public ItemTab Tab => tab;
@@ -67,6 +70,11 @@ namespace Horango.UI
                     if (st != null) hud.Report(State.Gear.Use(st.Id));
                 };
                 sv.OnHover = ShowTooltip;
+                // 끌어다 퀵슬롯 칸에 놓기 (먹을 것·무기만)
+                var drag = sv.gameObject.AddComponent<ItemDrag>();
+                drag.Root = hud.Root;
+                drag.Id = () => sv.ItemId;
+                drag.CanDrag = id => QuickbarSystem.CanHold(State.Data.Item(id));
                 slots[i] = sv;
             }
             empty = UiKit.Label("Empty", p.transform, "", 15, TextAnchor.MiddleCenter);
@@ -85,6 +93,14 @@ namespace Horango.UI
                 ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX + i * (s + gap), -84), new Vector2(s, s));
                 sv.OnClick = () => hud.Report(State.Gear.Unequip(slot));
                 sv.OnHover = ShowTooltip;
+                if (slot == EquipSlot.Weapon)
+                {
+                    // 들고 있는 무기도 퀵슬롯 칸으로 끌어 등록할 수 있게
+                    var drag = sv.gameObject.AddComponent<ItemDrag>();
+                    drag.Root = hud.Root;
+                    drag.Id = () => sv.ItemId;
+                    drag.CanDrag = id => QuickbarSystem.CanHold(State.Data.Item(id));
+                }
                 equipSlots[slot] = sv;
             }
             var toolLabel = UiKit.Label("ToolTitle", p.transform, "생산도구 (캘 때 자동)", 15, TextAnchor.MiddleLeft, true);
@@ -117,7 +133,19 @@ namespace Horango.UI
             panel.SetActive(false);
         }
 
-        public void SetOpen(bool on) => panel.SetActive(on);
+        /// <summary>이 아이템이 보이는 칸 (가방 칸 먼저, 없으면 장비 칸) — 자동 시연이 끌기·마우스 올리기를 흉내 낼 때.</summary>
+        public SlotView SlotOf(string id)
+        {
+            foreach (var sv in slots) if (sv.ItemId == id) return sv;
+            foreach (var sv in equipSlots.Values) if (sv.ItemId == id) return sv;
+            return null;
+        }
+
+        public void SetOpen(bool on)
+        {
+            panel.SetActive(on);
+            if (!on) HoverId = null;
+        }
 
         public void SetTab(ItemTab t)
         {
@@ -127,6 +155,7 @@ namespace Horango.UI
 
         void ShowTooltip(string id)
         {
+            HoverId = id;
             var d = State.Data.Item(id);
             if (d == null) { tooltip.text = ""; return; }
             var parts = new List<string>();
@@ -141,10 +170,14 @@ namespace Horango.UI
             if (d.Armor > 0) parts.Add($"방어 {d.Armor}");
             if (d.Heal > 0) parts.Add($"회복 {d.Heal}");
             if (d.Speed != 1f) parts.Add($"속도 ×{d.Speed:0.##}");
+            if (!string.IsNullOrEmpty(d.Ammo)) parts.Add($"{State.Data.NameOf(d.Ammo)} 1개/발");
+            if (d.Mana > 0) parts.Add($"마나 {d.Mana}/발");
+            if (d.Cooldown > 0) parts.Add($"쿨타임 {d.Cooldown:0.0#}초");
             string action = d.Heal > 0 ? "누르면 먹기"
                 : d.Kind == ItemKind.Tool ? "누르면 생산도구 칸에 끼우기"
                 : d.Slot != EquipSlot.None ? "누르면 장착"
                 : d.Kind == ItemKind.Building ? "B 키로 짓기" : "";
+            if (QuickbarSystem.CanHold(d)) action += (action.Length > 0 ? " · " : "") + "퀵슬롯: 끌어다 놓기 / 숫자 키";
             tooltip.text = $"<b>{d.Name}</b>  <color=#C8BBA0>{d.Tier}단계</color>\n{string.Join(" · ", parts)}\n<color=#C8BBA0>{d.Desc}</color>  <color=#FFD27A>{action}</color>";
         }
 

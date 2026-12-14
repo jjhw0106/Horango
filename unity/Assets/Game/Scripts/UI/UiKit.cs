@@ -196,6 +196,7 @@ namespace Horango.UI
             ItemKind.Weapon => new Color(0.62f, 0.34f, 0.3f),
             ItemKind.Armor => new Color(0.38f, 0.48f, 0.62f),
             ItemKind.Building => new Color(0.5f, 0.42f, 0.28f),
+            ItemKind.Ammo => new Color(0.6f, 0.5f, 0.3f),
             _ => new Color(0.46f, 0.52f, 0.34f),
         };
     }
@@ -254,6 +255,15 @@ namespace Horango.UI
             else initials.text = "";
             count.text = n > 1 ? n.ToString() : "";
             if (caption != null) caption.enabled = id == null;
+        }
+
+        /// <summary>흐리게 (퀵슬롯에 등록했지만 가방에 0개).</summary>
+        public void SetDim(bool on)
+        {
+            float a = on ? 0.35f : 1f;
+            icon.color = new Color(1, 1, 1, a);
+            var f = fallback.color;
+            fallback.color = new Color(f.r, f.g, f.b, on ? 0.35f : 1f);
         }
 
         public void SetSelected(bool on)

@@ -265,6 +265,121 @@ namespace Horango
             settings.editorInputBehaviorInPlayMode = oldEditor;
             Check(walk1 && run && walk2, $"키보드 {key}: 한 번=걷기({walk1}) · 두 번=달리기({run}) · 떼고 다시 한 번=걷기({walk2})");
 
+            // 9c) v0.4 원거리·퀵슬롯 (보드 w5·w13): 활·화살 만들기 → 퀵슬롯 등록(끌어 놓기·숫자 키) → Tab 타겟 → 쏘기 → Esc → 지팡이 → 바꿔 들기·먹기
+            yield return GoToCamp(new Vec2(3f, -1f));
+            TopUp(("wood", 9), ("fiber", 4), ("flint", 3), ("berry", 2));
+            Check(Craft("wood_bow"), "나무 활 제작 (작업대)");
+            Check(Craft("arrow") && Craft("arrow") && Craft("arrow"), $"화살 제작 (한 번에 4개) → {S.Inventory.Count("arrow")}개");
+            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            kb = InputSystem.AddDevice<Keyboard>("DemoKeyboard2");
+            kb.MakeCurrent();
+            app.Hud.ShowInventory(true);
+            yield return Wait(0.3f);
+            yield return DragToQuick(app.Hud.InventorySlotOf("bone_spear"), 0);   // 들고 있는 뼈창(장비 칸) → 1번
+            yield return DragToQuick(app.Hud.InventorySlotOf("wood_bow"), 1);     // 가방의 나무 활 → 2번
+            var berrySlot = app.Hud.InventorySlotOf("berry");
+            if (berrySlot != null) ExecuteEvents.Execute(berrySlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            yield return KeyState(kb, Key.Digit3);                                // 열매에 마우스를 올리고 3 → 3번
+            yield return KeyState(kb, Key.None);
+            if (berrySlot != null) ExecuteEvents.Execute(berrySlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+            Check(S.Quick.IdAt(0) == "bone_spear" && S.Quick.IdAt(1) == "wood_bow" && S.Quick.IdAt(2) == "berry",
+                  $"퀵슬롯 등록: 끌어 놓기 1번 {S.Quick.IdAt(0)} · 2번 {S.Quick.IdAt(1)}, 숫자 키 3번 {S.Quick.IdAt(2)}");
+            yield return Shot("17_quickbar", 14f, 40f);
+            app.Hud.ShowInventory(false);
+            yield return KeyState(kb, Key.Digit2);
+            yield return KeyState(kb, Key.None);
+            Check(S.Equipped[EquipSlot.Weapon] == "wood_bow" && S.Inventory.Count("bone_spear") == 1 && S.Ranged.Equipped,
+                  "퀵슬롯 2 → 나무 활로 바꿔 들기 (뼈창은 가방으로)");
+
+            // 가까운 공룡 앞으로 (10m 남짓) → Tab
+            var prey = S.Creatures.Where(c => !c.Dead).OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).First();
+            yield return WalkTo(prey.Pos, 9f, teleportIfFar: 12f);
+            yield return Wait(0.3f);
+            yield return KeyState(kb, Key.Tab);
+            yield return KeyState(kb, Key.None);
+            yield return Wait(0.2f);
+            var first = app.Player.Target;
+            Check(first != null && app.Hud.TargetMarkShown, $"Tab → 타겟 {first?.State.Def.Name ?? "없음"}, 머리 위 ▼ {app.Hud.TargetMarkShown} (화면에 보이는 적 {app.Player.VisibleFoes().Count}마리)");
+            if (app.Player.VisibleFoes().Count >= 2)
+            {
+                yield return KeyState(kb, Key.Tab);
+                yield return KeyState(kb, Key.None);
+                Check(app.Player.Target != null && app.Player.Target != first, $"Tab 한 번 더 → 다음 적 {app.Player.Target?.State.Def.Name}");
+            }
+            var aim = app.Player.Target;
+            int arrows = S.Inventory.Count("arrow"), aimHp = aim != null ? aim.State.Hp : 0;
+            int shots0 = Horango.Player.PlayerCombat.Shots;
+            bool flight = false;
+            float shootEnd = Time.time + 10f;
+            while (aim != null && !aim.State.Dead && Horango.Player.PlayerCombat.Shots - shots0 < 3 && Time.time < shootEnd)
+            {
+                if (S.Dead) break;
+                var d = Vec2.Distance(aim.Pos, S.PlayerPos);
+                if (d > S.Gear.AttackRange) { app.Input.Scripted.Hold(GameAction.Attack, false); app.Input.Scripted.MoveOverride = new Vector2((aim.Pos - S.PlayerPos).X / d, (aim.Pos - S.PlayerPos).Z / d); }
+                else { app.Input.Scripted.MoveOverride = null; app.Input.Scripted.Hold(GameAction.Attack, true); }
+                if (!flight && FindAnyObjectByType<Horango.Fx.Projectile>() != null)
+                {
+                    flight = true;
+                    app.Input.Scripted.Hold(GameAction.Attack, false);
+                    yield return Shot("18_bow_shot", 12f, 40f);
+                }
+                yield return null;
+            }
+            app.Input.Scripted.Hold(GameAction.Attack, false);
+            app.Input.Scripted.MoveOverride = null;
+            yield return Wait(0.8f);
+            int fired = Horango.Player.PlayerCombat.Shots - shots0;
+            Check(fired > 0 && S.Inventory.Count("arrow") == arrows - fired && aim != null && (aim.State.Dead || aim.State.Hp < aimHp),
+                  $"활 쏘기 {fired}발 → 화살 {arrows} → {S.Inventory.Count("arrow")}, {aim?.State.Def.Name} 체력 {aimHp} → {aim?.State.Hp}");
+            if (app.Player.Target == null && aim != null && !aim.State.Dead) app.Player.CycleTarget();
+            yield return KeyState(kb, Key.Escape);
+            yield return KeyState(kb, Key.None);
+            yield return Wait(0.1f);
+            Check(app.Player.Target == null && !app.Hud.TargetMarkShown, "Esc → 타겟 취소 (▼ 사라짐)");
+
+            // 마법 지팡이 (돌 화로 레시피 — 시연은 바로 넣음): 마나를 씀
+            TopUp(("amber_staff", 1));
+            Check(S.Gear.Equip("amber_staff").Ok, "호박 지팡이 들기");
+            S.Ranged.Refill();
+            float mana0 = S.Ranged.Mana;
+            var foe2 = S.Creatures.Where(c => !c.Dead).OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).First();
+            yield return WalkTo(foe2.Pos, 8f, teleportIfFar: 12f);
+            app.Player.CycleTarget();
+            shots0 = Horango.Player.PlayerCombat.Shots;
+            float castEnd = Time.time + 6f;
+            bool fireShot = false;
+            while (Horango.Player.PlayerCombat.Shots == shots0 && Time.time < castEnd && !S.Dead)
+            {
+                app.Input.Scripted.Hold(GameAction.Attack, true);
+                yield return null;
+            }
+            app.Input.Scripted.Hold(GameAction.Attack, false);
+            float castWait = Time.time + 1.5f;
+            while (Time.time < castWait)
+            {
+                if (!fireShot && FindAnyObjectByType<Horango.Fx.Projectile>() != null) { fireShot = true; yield return Shot("18b_staff_shot", 12f, 40f); }
+                yield return null;
+            }
+            Check(Horango.Player.PlayerCombat.Shots > shots0 && S.Ranged.Mana < mana0,
+                  $"지팡이 불덩이 → 마나 {mana0:0} → {S.Ranged.Mana:0} (한 발 {S.Data.Item("amber_staff").Mana})");
+
+            // 1 → 뼈창으로 다시, 3 → 열매 먹기
+            yield return KeyState(kb, Key.Digit1);
+            yield return KeyState(kb, Key.None);
+            Check(S.Equipped[EquipSlot.Weapon] == "bone_spear", "퀵슬롯 1 → 뼈창으로 바꿔 들기");
+            S.Hp = S.MaxHp - 30;
+            int berries = S.Inventory.Count("berry");
+            yield return Wait(0.8f);
+            yield return KeyState(kb, Key.Digit3);
+            yield return KeyState(kb, Key.None);
+            Check(S.Inventory.Count("berry") == berries - 1, $"퀵슬롯 3 → 열매 먹기 (열매 {berries} → {S.Inventory.Count("berry")})");
+            InputSystem.RemoveDevice(kb);
+            settings.backgroundBehavior = oldBg;
+            settings.editorInputBehaviorInPlayMode = oldEditor;
+            app.Player.ClearTarget();
+            S.Hp = S.MaxHp;
+
             // 10) 저장 → 불러오기 점검
             var save = SaveData.From(S);
             var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Island.Field.Seed));
@@ -298,6 +413,7 @@ namespace Horango
             float stTouch = S.Stamina.Value;
             yield return TouchTap(GameAction.Roll);
             Check(S.Stamina.Value < stTouch, "터치 [구르기] → 구름 (기력 씀)");
+            Check(app.Hud.Touch.ButtonFor(GameAction.Target) != null, "터치 [타겟] 버튼 있음 (누를 때마다 다음 적, 마지막 다음은 끔)");
             app.Hud.SetTouchMode(false, false);
             yield return Wait(0.2f);
 
@@ -514,6 +630,20 @@ namespace Horango
         {
             InputSystem.QueueStateEvent(kb, key == Key.None ? new KeyboardState() : new KeyboardState(key));
             yield return null;
+            yield return null;
+        }
+
+        /// <summary>칸(가방·장비)을 실제 UI 끌기 이벤트로 퀵슬롯 k 번 칸에 끌어다 놓는다.</summary>
+        IEnumerator DragToQuick(SlotView src, int k)
+        {
+            if (src == null) { Check(false, $"끌 칸 없음 → 퀵슬롯 {k + 1}"); yield break; }
+            var dst = app.Hud.Quick.Slot(k).gameObject;
+            var ev = new PointerEventData(EventSystem.current) { pointerDrag = src.gameObject, position = new Vector2(Screen.width / 2f, Screen.height / 2f) };
+            ExecuteEvents.Execute(src.gameObject, ev, ExecuteEvents.beginDragHandler);
+            yield return null;
+            ExecuteEvents.Execute(src.gameObject, ev, ExecuteEvents.dragHandler);
+            ExecuteEvents.Execute(dst, ev, ExecuteEvents.dropHandler);
+            ExecuteEvents.Execute(src.gameObject, ev, ExecuteEvents.endDragHandler);
             yield return null;
         }
 
