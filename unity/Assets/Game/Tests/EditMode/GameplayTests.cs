@@ -404,6 +404,148 @@ namespace Horango.Tests
             Assert.AreEqual(g.PlayerPos.X, back.PlayerPos.X, 1e-4f);
         }
 
+        /// <summary>w5: 활은 한 발에 화살 하나, 화살이 없으면 못 쏨, 쏜 뒤 쿨타임 — 쏜 순간의 공격력으로 맞는다.</summary>
+        [Test]
+        public void BowUsesArrowsAndCooldown()
+        {
+            var g = NewGame();
+            Give(g, ("wood_bow", 1), ("arrow", 2), ("stone_spear", 1));
+            Assert.IsFalse(g.Ranged.Equipped, "맨손은 원거리가 아님");
+            g.Gear.Equip("wood_bow");
+            var bow = Data.Item("wood_bow");
+            Assert.IsTrue(g.Ranged.Equipped);
+            Assert.AreEqual(bow.Range, g.Gear.AttackRange, 1e-4f, "사거리 = 활 사거리");
+            Assert.AreEqual(2, g.Ranged.AmmoLeft);
+
+            Assert.IsTrue(g.Ranged.TryFire(out var shot));
+            Assert.AreEqual(1, g.Inventory.Count("arrow"), "화살 하나 씀");
+            Assert.AreEqual(bow.Damage, shot.Damage);
+            Assert.IsFalse(shot.Magic);
+            Assert.IsFalse(g.Ranged.TryFire(out _), "쿨타임 동안 못 쏨");
+            Assert.AreEqual("", g.Ranged.WhyNot(), "쿨타임은 알림 없이 기다림");
+            g.Clock.Tick(bow.Cooldown + 0.01f);
+            Assert.IsTrue(g.Ranged.TryFire(out _));
+            g.Clock.Tick(bow.Cooldown + 0.01f);
+            Assert.AreEqual(0, g.Inventory.Count("arrow"));
+            Assert.IsFalse(g.Ranged.TryFire(out _), "화살이 없으면 못 쏨");
+            StringAssert.Contains("화살", g.Ranged.WhyNot());
+
+            // 날아가는 동안 창으로 바꿔 들어도 쏜 순간의 공격력(8)으로 맞음
+            g.Gear.Equip("stone_spear");
+            var raptor = g.Creatures.First(c => c.Def.Species == "Velociraptor");
+            AssertRolled(bow.Damage, g.Combat.HitCreature(raptor, shot.Damage));
+            Assert.IsFalse(g.Ranged.Equipped);
+        }
+
+        /// <summary>w5: 마법 지팡이는 마나를 쓰고, 마나가 모자라면 못 쏘고, 마나는 천천히 찬다. 쓰러졌다 일어나면 가득.</summary>
+        [Test]
+        public void StaffUsesManaThatRegenerates()
+        {
+            var g = NewGame();
+            Give(g, ("amber_staff", 1));
+            g.Gear.Equip("amber_staff");
+            var staff = Data.Item("amber_staff");
+            Assert.AreEqual(Data.Player.MaxMana, g.Ranged.Mana);
+            int shots = 0;
+            while (shots < 100)
+            {
+                if (!g.Ranged.TryFire(out var shot)) break;
+                Assert.IsTrue(shot.Magic);
+                shots++;
+                float m = g.Ranged.Mana;
+                g.Clock.Tick(staff.Cooldown + 0.01f);   // 쿨타임만 넘기고
+                g.Ranged.Mana = m;                       // 그동안 찬 마나는 빼고 셈
+            }
+            Assert.AreEqual((int)(Data.Player.MaxMana / staff.Mana), shots, "마나 100 / 20 = 5발");
+            StringAssert.Contains("마나", g.Ranged.WhyNot());
+            float m0 = g.Ranged.Mana;
+            g.Clock.Tick(1f);
+            Assert.AreEqual(m0 + Data.Player.ManaRegen, g.Ranged.Mana, 1e-3f, "초당 ManaRegen 만큼 참");
+            g.Clock.Tick(1000f);
+            Assert.AreEqual(Data.Player.MaxMana, g.Ranged.Mana, "가득 차면 멈춤");
+            g.Ranged.Mana = 0;
+            g.Hp = 1;
+            g.Combat.CreatureHitsPlayer(g.Creatures.First(c => c.Def.Species == "Trex"));
+            Assert.IsTrue(g.Dead);
+            g.Combat.Revive();
+            Assert.AreEqual(Data.Player.MaxMana, g.Ranged.Mana, "부활하면 마나 가득");
+        }
+
+        /// <summary>
+        /// w13: 퀵슬롯 — 칸엔 id 만(바로가기). 먹을 것 = 하나 먹기(0개면 칸은 남고 실패), 무기 = 바꿔 들기(전 무기는 가방으로).
+        /// 같은 칸에 먹을 것·무기를 번갈아 넣어도 꼬이지 않고, 아이템 수가 늘거나 줄지 않는다.
+        /// </summary>
+        [Test]
+        public void QuickbarEatsAndSwapsWithoutDuplicating()
+        {
+            var g = NewGame();
+            Give(g, ("berry", 2), ("stone_spear", 1), ("wood_bow", 1), ("wood", 5));
+            Assert.IsFalse(g.Quick.Assign(0, "wood").Ok, "재료는 못 넣음");
+            Assert.IsTrue(g.Quick.Assign(0, "berry").Ok);
+            Assert.IsTrue(g.Quick.Assign(1, "stone_spear").Ok);
+            Assert.IsTrue(g.Quick.Assign(2, "wood_bow").Ok);
+            Assert.IsTrue(g.Quick.Assign(3, "berry").Ok, "같은 것을 다른 칸에 넣으면");
+            Assert.IsNull(g.Quick.IdAt(0), "예전 칸은 비워짐 (한 종류는 한 칸)");
+
+            // 무기 바꿔 들기
+            Assert.IsTrue(g.Quick.Use(1).Ok);
+            Assert.AreEqual("stone_spear", g.Equipped[EquipSlot.Weapon]);
+            Assert.IsTrue(g.Quick.IsHeld(1));
+            Assert.AreEqual(1, g.Quick.CountAt(1), "손에 든 것도 1개로 보임");
+            Assert.IsFalse(g.Quick.Use(1).Ok, "이미 든 무기는 그대로");
+            Assert.IsTrue(g.Quick.Use(2).Ok);
+            Assert.AreEqual("wood_bow", g.Equipped[EquipSlot.Weapon]);
+            Assert.AreEqual(1, g.Inventory.Count("stone_spear"), "전 무기는 가방으로");
+            Assert.AreEqual(0, g.Inventory.Count("wood_bow"));
+
+            // 먹기 — 다 먹으면 칸은 남고 실패만
+            g.Hp = 50;
+            Assert.IsTrue(g.Quick.Use(3).Ok);
+            Assert.AreEqual(50 + Data.Item("berry").Heal, g.Hp, 1e-3f);
+            Assert.IsTrue(g.Quick.Use(3).Ok);
+            Assert.AreEqual(0, g.Inventory.Count("berry"));
+            Assert.IsFalse(g.Quick.Use(3).Ok, "0개면 못 먹음");
+            Assert.AreEqual("berry", g.Quick.IdAt(3), "칸은 남음 (다시 따면 바로 씀)");
+            Assert.AreEqual(0, g.Quick.CountAt(3));
+
+            // 같은 칸에 무기 ↔ 먹을 것을 번갈아: 그때그때 종류로 판단
+            Give(g, ("meat_cooked", 1));
+            Assert.IsTrue(g.Quick.Assign(3, "stone_spear").Ok);
+            Assert.IsNull(g.Quick.IdAt(1), "창은 3번 칸으로 옮겨감");
+            Assert.IsTrue(g.Quick.Use(3).Ok);
+            Assert.AreEqual("stone_spear", g.Equipped[EquipSlot.Weapon]);
+            Assert.IsTrue(g.Quick.Assign(3, "meat_cooked").Ok);
+            Assert.IsTrue(g.Quick.Use(3).Ok);
+            Assert.AreEqual(0, g.Inventory.Count("meat_cooked"));
+            Assert.AreEqual("stone_spear", g.Equipped[EquipSlot.Weapon], "먹어도 든 무기는 그대로");
+            int weapons = g.Inventory.Count("stone_spear") + g.Inventory.Count("wood_bow") + 1;
+            Assert.AreEqual(2, weapons, "무기 수는 처음 그대로 (복제·사라짐 없음)");
+
+            // 맞바꾸기·비우기
+            g.Quick.Swap(2, 5);
+            Assert.AreEqual("wood_bow", g.Quick.IdAt(5));
+            g.Quick.Clear(5);
+            Assert.IsNull(g.Quick.IdAt(5));
+        }
+
+        [Test]
+        public void QuickbarIsSaved()
+        {
+            var g = NewGame();
+            Give(g, ("berry", 1), ("stone_spear", 1));
+            g.Quick.Assign(0, "berry");
+            g.Quick.Assign(7, "stone_spear");
+            var back = SaveData.FromJson(SaveData.From(g).ToJson()).Restore(Data, IslandGenerator.Generate());
+            Assert.AreEqual("berry", back.Quickbar[0]);
+            Assert.AreEqual("stone_spear", back.Quickbar[7]);
+            Assert.IsNull(back.Quickbar[3]);
+
+            var old = SaveData.From(NewGame());
+            old.Quickbar = null;                      // 예전 저장 (퀵슬롯 없음)
+            var restored = SaveData.FromJson(old.ToJson()).Restore(Data, IslandGenerator.Generate());
+            Assert.IsTrue(restored.Quickbar.All(x => x == null));
+        }
+
         /// <summary>예전 저장(Version 1)에서 무기 칸에 끼워 둔 도끼는 생산도구 칸으로 옮겨진다.</summary>
         [Test]
         public void OldSaveMovesToolFromWeaponSlot()

@@ -106,6 +106,7 @@ namespace Horango.Core
             if (d.Heal > 0) return Eat(itemId);
             if (d.Kind == ItemKind.Tool) return EquipTool(itemId);
             if (d.Slot != EquipSlot.None) return Equip(itemId);
+            if (d.Kind == ItemKind.Ammo) return ActionResult.Fail("활을 들면 쏠 때 하나씩 써요");
             return ActionResult.Fail(d.Kind == ItemKind.Building ? "B 키로 건축 모드에서 놓아요" : "재료예요");
         }
     }
