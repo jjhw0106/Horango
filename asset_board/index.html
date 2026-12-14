@@ -305,6 +305,54 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
 #toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(20px); background: var(--text); color: var(--bg); padding: 9px 16px; border-radius: 999px; font-size: 13px; opacity: 0; transition: .25s; pointer-events: none; z-index: 50; max-width: calc(100% - 32px); }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* ---------- 데이터 탭 ---------- */
+.dsec { padding: 14px 0 24px; }
+.dhead { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.dhead-txt { flex: 1; min-width: 280px; }
+.dhead h2 { margin: 0 0 4px; font-size: 17px; }
+.dhead p { margin: 0; color: var(--muted); font-size: 13px; max-width: 920px; }
+.dhead code { font-size: 12px; background: var(--surface2); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+.dhead-side { display: flex; gap: 8px; align-items: center; }
+.dcount { font-size: 13px; color: var(--muted); }
+.dcount b { color: var(--plan); }
+.dtools { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 12px 0 8px; }
+.dtools input[type=search] { flex: 1; max-width: 260px; }
+.seg { display: inline-flex; border: 1px solid var(--line2); border-radius: 9px; overflow: hidden; background: var(--surface); }
+.seg button { border: 0; background: transparent; padding: 6px 13px; font-size: 13px; color: var(--muted); border-right: 1px solid var(--line); white-space: nowrap; }
+.seg button:last-child { border-right: 0; }
+.seg button.on { background: var(--accent-bg); color: var(--accent); font-weight: 600; }
+.seg button .n { font-size: 11px; margin-left: 4px; color: var(--plan); font-weight: 700; }
+.dtablewrap { overflow: auto; max-height: calc(100vh - 240px); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.dtable { border-collapse: separate; border-spacing: 0; font-size: 13px; width: 100%; }
+.dtable th, .dtable td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; white-space: nowrap; }
+.dtable thead th { position: sticky; top: 0; z-index: 2; background: var(--surface2); font-size: 12px; font-weight: 600; color: var(--muted); }
+.dtable th.nm, .dtable td.nm { position: sticky; left: 0; z-index: 1; background: var(--surface); min-width: 150px; }
+.dtable thead th.nm { z-index: 3; background: var(--surface2); }
+.dtable tr.chg td.nm { box-shadow: inset 3px 0 0 var(--plan); }
+.dtable td.nm b { font-weight: 600; }
+.dtable td.nm small { color: var(--faint); font-size: 11px; margin-left: 5px; }
+.dtable .kchip { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--line); color: var(--muted); margin-left: 4px; vertical-align: 1px; }
+.dtable input, .dtable select { border: 1px solid transparent; background: transparent; border-radius: 6px; padding: 3px 6px; width: 72px; font-variant-numeric: tabular-nums; }
+.dtable input.wide { width: 300px; }
+.dtable select { width: auto; }
+.dtable input:hover, .dtable select:hover { border-color: var(--line2); }
+.dtable input::placeholder { color: var(--line2); }
+.dtable .cell.chg input, .dtable .cell.chg select { background: var(--plan-bg); border-color: color-mix(in srgb, var(--plan) 45%, transparent); font-weight: 600; }
+.dtable .cell.bad input { background: var(--err-bg); border-color: var(--err); }
+.dtable .cell .was { display: block; font-size: 10.5px; color: var(--plan); line-height: 1.1; padding-left: 7px; }
+.dtable td.act { width: 1%; }
+.dtable tr:hover td { background: color-mix(in srgb, var(--accent-bg) 35%, var(--surface)); }
+.dtable tr:hover td.nm { background: color-mix(in srgb, var(--accent-bg) 35%, var(--surface)); }
+.dtable td.desc { color: var(--faint); font-size: 12px; white-space: normal; min-width: 220px; }
+.dhint { color: var(--faint); font-size: 12px; margin: 6px 2px 0; }
+.dlog { margin-top: 14px; font-size: 13px; }
+.dlog summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+.dlog ol { margin: 8px 0 0; padding-left: 0; list-style: none; max-height: 320px; overflow: auto; }
+.dlog li { padding: 3px 0; border-bottom: 1px dashed var(--line); }
+.dlog li time { color: var(--faint); font-size: 12px; margin-right: 8px; font-variant-numeric: tabular-nums; }
+.dlog li .by { font-size: 11px; padding: 0 6px; border-radius: 999px; background: var(--line); color: var(--muted); margin-right: 6px; }
+.dlog li .by.claude { background: var(--claude-bg); color: var(--claude); }
+
 /* ---------- 좁은 화면: 줄 → 카드 ---------- */
 @media (max-width: 1099px) {
   .colhead { display: none; }
@@ -378,6 +426,7 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
     <button type="button" class="tabbtn active" role="tab" data-tab="assets" aria-selected="true">Asset <span class="tabcnt" id="tabCntAssets"></span></button>
     <button type="button" class="tabbtn" role="tab" data-tab="todo" aria-selected="false">Todo <span class="tabcnt" id="tabCntTodo"></span></button>
     <button type="button" class="tabbtn" role="tab" data-tab="releases" aria-selected="false">패치노트 <span class="tabcnt" id="tabCntReleases"></span></button>
+    <button type="button" class="tabbtn" role="tab" data-tab="data" aria-selected="false">데이터 <span class="tabcnt" id="tabCntData"></span></button>
   </nav>
 
   <div id="tab-assets" class="tabpanel" role="tabpanel">
@@ -468,6 +517,32 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
         </div>
       </form>
       <div class="releaselist" id="releaseList"></div>
+    </section>
+  </div>
+  <div id="tab-data" class="tabpanel" role="tabpanel" hidden>
+    <section class="dsec">
+      <div class="dhead">
+        <div class="dhead-txt">
+          <h2>게임 수치</h2>
+          <p>공격력·체력·드랍·레시피를 여기서 고치면 <b>게임을 다시 켜거나 F9 새 게임</b>을 할 때 바로 적용돼요. 다시 빌드할 필요 없어요.
+            고친 칸만 게임 저장 폴더의 <code>data_overrides.json</code>에 따로 적히고, 원본 <code>game_data.json</code>은 그대로예요.
+            마음에 들면 Claude에게 <b>"데이터 확정해 줘"</b>라고 하세요. 원본에 합쳐 PR로 올려요.</p>
+        </div>
+        <div class="dhead-side">
+          <span class="dcount" id="dCount"></span>
+          <button type="button" class="btn small" id="dResetAll" hidden>모두 원래대로</button>
+        </div>
+      </div>
+      <div class="notices" id="dNotices"></div>
+      <div class="dtools">
+        <div class="seg" id="dTables" role="tablist" aria-label="표"></div>
+        <input type="search" id="dQ" class="field" placeholder="이름 찾기" autocomplete="off">
+        <select id="dKind" class="field" hidden></select>
+        <label class="chk"><input type="checkbox" id="dOnlyChanged"> 고친 줄만</label>
+      </div>
+      <div class="dtablewrap"><table class="dtable" id="dTable"></table></div>
+      <p class="dhint" id="dHint"></p>
+      <details class="dlog" id="dLogWrap"><summary>바꾼 기록 <span class="count" id="dLogCount"></span></summary><ol id="dLog"></ol></details>
     </section>
   </div>
   <div class="foot" id="foot"></div>
@@ -624,6 +699,7 @@ async function poll() {
     if (st.thumbs_sig !== S.thumbsSig || st.concept_sig !== S.conceptSig) {
       await Promise.all([loadThumbs(), loadConcepts()]); S.thumbsSig = st.thumbs_sig; S.conceptSig = st.concept_sig; refreshThumbs();
     }
+    if (st.data_sig && D.loaded && st.data_sig !== D.sig && !D.saving) loadData(true);
     if (S.ops.length && !S.saving) save();
   } catch (e) { S.offline = true; }
   setSaveState(); renderNotices();
@@ -1029,7 +1105,7 @@ function renderTabBadges() {
 }
 function switchTab(tab, pushHash = true) {
   if (tab === "wishes") tab = "todo";
-  if (!["assets", "todo", "releases"].includes(tab)) tab = "assets";
+  if (!["assets", "todo", "releases", "data"].includes(tab)) tab = "assets";
   S.tab = tab;
   store("pi-ab-tab", tab);
   for (const btn of document.querySelectorAll("#mainTabs .tabbtn")) {
@@ -1040,6 +1116,8 @@ function switchTab(tab, pushHash = true) {
   $("#tab-assets").hidden = tab !== "assets";
   $("#tab-todo").hidden = tab !== "todo";
   $("#tab-releases").hidden = tab !== "releases";
+  $("#tab-data").hidden = tab !== "data";
+  if (tab === "data" && !D.loaded) loadData();
   if (pushHash) {
     try { history.replaceState(null, "", "#" + tab); } catch (e) { }
   }
@@ -1560,11 +1638,284 @@ $("#collapseAll").addEventListener("click", () => {
   S.ui.closed = [...document.querySelectorAll("section.cat")].map(s => s.dataset.cat); S.ui.opened = []; S.ui.open = []; saveUi(); applyFilter();
 });
 
+
+// ================= 데이터 탭 (게임 수치 덮어쓰기, w12) =================
+// 서버: GET /api/gamedata → {base, overrides, errors, sig}, PUT {sig, overrides} → 검사 통과하면 저장 (asset_board/gamedata.py)
+const DT = {
+  Items: { key: "Id", label: "아이템", kinds: { Resource: "재료", Food: "식량", Tool: "도구", Weapon: "무기", Armor: "방어구", Building: "건물", Ammo: "화살" },
+    cols: [["Tier", "단계", "int", 1], ["Damage", "공격", "int", 0], ["Speed", "휘두르기 속도", "float", 1], ["Range", "사거리 m", "float", 0],
+      ["Cooldown", "쿨타임 초", "float", 0, true], ["Mana", "마나/발", "int", 0, true], ["Armor", "방어", "int", 0], ["Heal", "회복", "int", 0],
+      ["Power", "캐는 힘", "int", 0], ["Stack", "쌓기", "int", 50]] },
+  Creatures: { key: "Species", label: "공룡",
+    cols: [["Tier", "단계", "int", 1], ["Behavior", "행동", "behavior", "Flee"], ["Hp", "체력", "int", 30], ["Damage", "공격", "int", 0],
+      ["Speed", "속도", "float", 4], ["AggroRange", "알아채는 거리", "float", 7], ["AttackRange", "공격 거리", "float", 1.8],
+      ["Cooldown", "공격 간격 초", "float", 1.4], ["Respawn", "다시 생김 초", "float", 120], ["Drops", "드랍 (이름 최소-최대 확률%)", "drops", []]] },
+  Nodes: { key: "Kind", label: "캘 것",
+    cols: [["Hp", "체력", "int", 5], ["MinPower", "필요 힘", "int", 1], ["Respawn", "다시 생김 초", "float", 120], ["Drops", "드랍 (이름 최소-최대 확률%)", "drops", []]] },
+  Recipes: { key: "Out", label: "레시피",
+    cols: [["Count", "만드는 개수", "int", 1], ["Station", "만드는 곳", "station", null], ["In", "재료 (이름 개수)", "ins", {}]] },
+  Player: { label: "플레이어" },
+};
+const BEHAV = { Flee: "도망", Defensive: "맞으면 반격", Aggressive: "먼저 공격" };
+const PLAYER_KO = {
+  MaxHp: ["최대 체력", "int"], HandDamage: ["맨손 공격", "int"], Regen: ["초당 체력 회복"], StationRange: ["작업대 쓰는 거리 m"],
+  ReachRange: ["손 닿는 거리 m (무기 사거리 0일 때)"], InventorySlots: ["가방 칸", "int"], ToolBonus: ["맞는 도구로 캘 때 배수"],
+  DamageSpread: ["피해 흔들림 (0.2 = ±20%)"], CritChance: ["치명타 확률 (0.1 = 10%)"], CritMultiplier: ["치명타 배수"],
+  MaxStamina: ["최대 기력"], RollCost: ["구르기 기력"], RollCooldown: ["구르기 쿨타임 초"], RollInvulnerable: ["구르기 무적 시간 초"],
+  RollDistance: ["구르기 거리 m"], RunSpeed: ["달리기 배수"], StaminaRegen: ["초당 기력 회복"], StaminaDelay: ["기력 회복 대기 초"],
+  MaxMana: ["최대 마나", "int"], ManaRegen: ["초당 마나 회복"], TargetRange: ["Tab 타겟 거리 m"],
+};
+const D = { supported: false, loaded: false, saving: false, base: null, ov: null, sig: "", errors: [], missing: [], path: "", ovPath: "",
+  table: store("pi-ab-dtab") || "Items", q: "", kind: "", onlyChanged: false, bad: new Set(), hint: "" };
+
+async function loadData(fromPoll = false) {
+  if (!D.supported) {
+    $("#dNotices").innerHTML = `<div class="notice warn"><span class="msg">지금 떠 있는 보드 서버가 예전 판이에요. 보드 창을 모두 닫고 15분 뒤(또는 작업 관리자에서 pythonw 종료) <b>open_board.bat</b>을 다시 눌러 주세요.</span></div>`;
+    return;
+  }
+  try {
+    const j = await getJSON("/api/gamedata");
+    if (!j.ok) { $("#dNotices").innerHTML = `<div class="notice err"><span class="msg">${esc(j.error)}</span></div>`; return; }
+    const changedByOther = fromPoll && D.loaded;
+    Object.assign(D, { base: j.base, ov: j.overrides, sig: j.sig, errors: j.errors || [], missing: j.missing || [], path: j.path, ovPath: j.overrides_path, loaded: true });
+    D.bad.clear();
+    renderData();
+    if (changedByOther) toast("수치 덮어쓰기가 바뀌어서 다시 불러왔어요");
+  } catch (e) { }
+}
+
+const itemName = id => (D.base.Items.find(i => i.Id === id) || {}).Name || id;
+function itemIdOf(word) {
+  word = word.trim();
+  const it = D.base.Items.find(i => i.Name === word) || D.base.Items.find(i => i.Id === word);
+  return it ? it.Id : null;
+}
+function stations() {
+  const out = [[null, "손 (어디서나)"]];
+  for (const b of D.base.Buildings || []) if (b.Station) out.push([b.Station, itemName(b.Id)]);
+  return out;
+}
+const rowKey = (t, r) => r[DT[t].key];
+const rowLabel = (t, r) => t === "Recipes" ? itemName(r.Out) : (r.Name || rowKey(t, r));
+function ovCell(t, rid, f) {
+  if (t === "Player") return D.ov.Player && f in D.ov.Player ? { has: true, v: D.ov.Player[f] } : { has: false };
+  const row = (D.ov[t] || {})[rid];
+  return row && f in row ? { has: true, v: row[f] } : { has: false };
+}
+function baseVal(t, r, col) { return col[0] in r ? r[col[0]] : col[3]; }
+
+function fmtDrops(list) {
+  return (list || []).map(d => `${itemName(d.Item)} ${d.Min ?? 1}${(d.Max ?? 1) !== (d.Min ?? 1) ? "-" + (d.Max ?? 1) : ""}${(d.Chance ?? 1) < 1 ? " " + Math.round(d.Chance * 100) + "%" : ""}`).join(", ");
+}
+function fmtIns(m) { return Object.entries(m || {}).map(([k, v]) => `${itemName(k)} ${v}`).join(", "); }
+function parseDrops(txt) {
+  const out = [];
+  for (const part of txt.split(/[,，]/).map(x => x.trim()).filter(Boolean)) {
+    const m = part.match(/^(.+?)\s+(\d+)(?:\s*-\s*(\d+))?(?:\s+(\d+(?:\.\d+)?)\s*%)?$/);
+    if (!m) throw new Error(`"${part}" — '이름 최소-최대 확률%' 모양으로 (예: 생고기 2-3, 뼈 1 50%)`);
+    const id = itemIdOf(m[1]); if (!id) throw new Error(`"${m[1]}" 이라는 아이템이 없어요`);
+    const d = { Item: id, Min: +m[2], Max: m[3] !== undefined ? +m[3] : +m[2] };
+    if (m[4] !== undefined && +m[4] < 100) d.Chance = Math.round(+m[4] * 10) / 1000;
+    out.push(d);
+  }
+  return out;
+}
+function parseIns(txt) {
+  const out = {};
+  for (const part of txt.split(/[,，]/).map(x => x.trim()).filter(Boolean)) {
+    const m = part.match(/^(.+?)\s+(\d+)$/);
+    if (!m) throw new Error(`"${part}" — '이름 개수' 모양으로 (예: 나무 4, 부싯돌 2)`);
+    const id = itemIdOf(m[1]); if (!id) throw new Error(`"${m[1]}" 이라는 아이템이 없어요`);
+    out[id] = (out[id] || 0) + +m[2];
+  }
+  if (!Object.keys(out).length) throw new Error("재료가 하나는 있어야 해요");
+  return out;
+}
+function parseNum(txt, type) {
+  txt = String(txt).trim().replace(/,/g, "");
+  if (txt === "") return undefined;   // 비우면 원래 값
+  const n = Number(txt);
+  if (!isFinite(n)) throw new Error(`"${txt}" 는 숫자가 아니에요`);
+  if (type === "int" && n !== Math.round(n)) throw new Error("이 칸은 정수만 돼요");
+  return n;
+}
+function same(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+
+function cellHtml(t, rid, col, bv) {
+  const [f, , type] = col;
+  const o = ovCell(t, rid, f);
+  const v = o.has ? o.v : bv;
+  const id = `${t}|${rid ?? ""}|${f}`;
+  const cls = "cell" + (o.has ? " chg" : "") + (D.bad.has(id) ? " bad" : "");
+  const was = o.has ? `<span class="was">원래 ${esc(type === "drops" ? "" : type === "ins" ? "" : type === "station" ? (stations().find(s => s[0] === bv) || [, bv])[1] : type === "behavior" ? BEHAV[bv] : bv)}</span>` : "";
+  const data = `data-cell="${esc(id)}" data-type="${type}"`;
+  let ctl;
+  if (type === "behavior") ctl = `<select ${data}>${Object.entries(BEHAV).map(([k, l]) => `<option value="${k}"${k === v ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+  else if (type === "station") ctl = `<select ${data}>${stations().map(([k, l]) => `<option value="${esc(k ?? "")}"${(k ?? "") === (v ?? "") ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  else if (type === "drops" || type === "ins") {
+    const txt = type === "drops" ? fmtDrops(v) : fmtIns(v);
+    const tip = o.has ? `원래: ${type === "drops" ? fmtDrops(bv) : fmtIns(bv)}` : "";
+    ctl = `<input class="wide" ${data} value="${esc(txt)}" title="${esc(tip)}">`;
+    return `<td class="${cls}">${ctl}${o.has ? `<span class="was">원래 ${esc(shortTxt(type === "drops" ? fmtDrops(bv) : fmtIns(bv), 48))}</span>` : ""}</td>`;
+  } else {
+    const shown = f in (t === "Player" ? D.base.Player : (D.base[t].find(r => rowKey(t, r) === rid) || {})) || o.has;
+    ctl = `<input inputmode="decimal" ${data} value="${shown ? esc(v) : ""}" placeholder="${esc(bv)}">`;
+  }
+  return `<td class="${cls}">${ctl}${was}</td>`;
+}
+
+function renderData() {
+  if (!D.loaded) return;
+  const n = countOv(D.ov);
+  $("#tabCntData").textContent = n ? n : "";
+  $("#dCount").innerHTML = n ? `고친 칸 <b>${n}</b>개 · 다음 실행부터 적용` : "고친 칸 없음 (원본 그대로)";
+  $("#dResetAll").hidden = !n;
+  const notes = [];
+  if (D.errors.length) notes.push(`<div class="notice err"><span class="msg"><b>검사에 걸린 값이 있어요</b> — 이대로면 게임은 원래 값으로 시작해요.<small>${D.errors.map(esc).join("<br>")}</small></span></div>`);
+  if (D.missing.length) notes.push(`<div class="notice warn"><span class="msg">원본에서 사라진 줄의 고친 값은 무시돼요: ${D.missing.map(esc).join(", ")}</span></div>`);
+  $("#dNotices").innerHTML = notes.join("");
+  // 표 고르기
+  const order = ["Items", "Creatures", "Nodes", "Recipes", "Player"];
+  if (!order.includes(D.table)) D.table = "Items";
+  $("#dTables").innerHTML = order.map(t => {
+    const k = t === "Player" ? Object.keys(D.ov.Player || {}).length : Object.values(D.ov[t] || {}).reduce((a, x) => a + Object.keys(x || {}).length, 0);
+    return `<button type="button" role="tab" data-dtable="${t}" class="${t === D.table ? "on" : ""}">${DT[t].label}${k ? `<span class="n">${k}</span>` : ""}</button>`;
+  }).join("");
+  const kindSel = $("#dKind");
+  kindSel.hidden = D.table !== "Items";
+  if (D.table === "Items") {
+    const kinds = [...new Set(D.base.Items.map(i => i.Kind))];
+    if (D.kind && !kinds.includes(D.kind)) D.kind = "";
+    kindSel.innerHTML = `<option value="">모든 종류</option>` + kinds.map(k => `<option value="${k}"${k === D.kind ? " selected" : ""}>${DT.Items.kinds[k] || k}</option>`).join("");
+  }
+  const t = D.table, q = D.q.trim().toLowerCase();
+  let head, body = [];
+  if (t === "Player") {
+    head = `<tr><th class="nm">항목</th><th>값</th><th>설명</th><th></th></tr>`;
+    for (const [f, bv] of Object.entries(D.base.Player)) {
+      const [ko, type] = PLAYER_KO[f] || [f];
+      if (q && !(f.toLowerCase().includes(q) || ko.toLowerCase().includes(q))) continue;
+      const o = ovCell("Player", null, f);
+      if (D.onlyChanged && !o.has) continue;
+      body.push(`<tr class="${o.has ? "chg" : ""}"><td class="nm"><b>${esc(ko.replace(/ \(.*/, ""))}</b><small>${esc(f)}</small></td>${cellHtml("Player", null, [f, ko, type || "float", bv], bv)}<td class="desc">${esc((ko.match(/\((.*)\)/) || [, ""])[1])}</td><td class="act">${o.has ? `<button type="button" class="btn ghost small" data-dreset="Player||${esc(f)}">되돌리기</button>` : ""}</td></tr>`);
+    }
+  } else {
+    const def = DT[t];
+    const cols = def.cols.filter(c => !c[4] || D.base[t].some(r => c[0] in r) || Object.values(D.ov[t] || {}).some(x => c[0] in (x || {})));
+    head = `<tr><th class="nm">${t === "Recipes" ? "만드는 것" : "이름"}</th>${cols.map(c => `<th>${esc(c[1])}</th>`).join("")}<th></th></tr>`;
+    for (const r of D.base[t]) {
+      const rid = rowKey(t, r), label = rowLabel(t, r);
+      if (t === "Items" && D.kind && r.Kind !== D.kind) continue;
+      if (q && !(String(label).toLowerCase().includes(q) || String(rid).toLowerCase().includes(q))) continue;
+      const has = !!(D.ov[t] || {})[rid];
+      if (D.onlyChanged && !has) continue;
+      const sub = t === "Items" ? `<span class="kchip">${esc(def.kinds[r.Kind] || r.Kind)}</span>` : "";
+      body.push(`<tr class="${has ? "chg" : ""}"><td class="nm"><b>${esc(label)}</b>${sub}<small>${esc(rid)}</small></td>${cols.map(c => cellHtml(t, rid, c, baseVal(t, r, c))).join("")}<td class="act">${has ? `<button type="button" class="btn ghost small" data-dreset="${t}|${esc(rid)}|">되돌리기</button>` : ""}</td></tr>`);
+    }
+  }
+  $("#dTable").innerHTML = `<thead>${head}</thead><tbody>${body.join("") || `<tr><td colspan="20" class="desc">맞는 줄이 없어요</td></tr>`}</tbody>`;
+  $("#dHint").textContent = D.hint || `칸을 고치고 Enter(또는 다른 칸 누르기)하면 저장돼요. 칸을 비우면 원래 값. 덮어쓰기 파일: ${D.ovPath}`;
+  const log = (D.ov.log || []).slice().reverse();
+  $("#dLogCount").textContent = log.length ? `${log.length}건` : "";
+  $("#dLog").innerHTML = log.map(x => `<li><time>${esc(x.at)}</time><span class="by${x.by === "Claude" ? " claude" : ""}">${esc(x.by || "")}</span>${esc(x.what)}</li>`).join("") || `<li class="count">아직 없어요</li>`;
+}
+function countOv(ov) {
+  let n = Object.keys(ov.Player || {}).length;
+  for (const t of ["Items", "Nodes", "Creatures", "Recipes"]) for (const x of Object.values(ov[t] || {})) n += Object.keys(x || {}).length;
+  return n;
+}
+
+async function putData(next, what) {
+  D.saving = true; $("#saveState").className = "save saving"; $("#saveState").textContent = "수치 저장 중…";
+  try {
+    const r = await fetch("/api/gamedata", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sig: D.sig, overrides: next }) });
+    const j = await r.json();
+    if (j.ok) {
+      Object.assign(D, { base: j.base, ov: j.overrides, sig: j.sig, errors: j.errors || [], missing: j.missing || [] });
+      D.hint = "";
+      toast((j.changes && j.changes.length) ? j.changes[j.changes.length - 1] : (what || "저장했어요"));
+    } else if (j.error === "conflict") {
+      Object.assign(D, { base: j.base, ov: j.overrides, sig: j.sig, errors: j.errors || [], missing: j.missing || [] });
+      toast("그새 다른 곳에서 고쳐서 다시 불러왔어요 — 한 번 더 고쳐 주세요");
+    } else if (j.error === "check") {
+      toast("저장 안 함: " + (j.errors || [])[0]);
+      D.hint = "저장 안 함 — " + (j.errors || []).join(" / ");
+    } else toast("저장 실패: " + j.error);
+  } catch (e) { toast("저장 실패: 서버 꺼짐"); }
+  D.saving = false; setSaveState(); renderData();
+}
+
+function editCell(el) {
+  const [t, rid0, f] = el.dataset.cell.split("|");
+  const rid = rid0 || null, type = el.dataset.type;
+  const id = el.dataset.cell;
+  const baseRow = t === "Player" ? D.base.Player : D.base[t].find(r => rowKey(t, r) === rid);
+  const col = t === "Player" ? [f, "", (PLAYER_KO[f] || [])[1] || "float", baseRow[f]] : DT[t].cols.find(c => c[0] === f);
+  const bv = t === "Player" ? baseRow[f] : baseVal(t, baseRow, col);
+  let v;
+  try {
+    if (type === "drops") v = el.value.trim() === "" ? undefined : parseDrops(el.value);
+    else if (type === "ins") v = el.value.trim() === "" ? undefined : parseIns(el.value);
+    else if (type === "behavior") v = el.value;
+    else if (type === "station") v = el.value || null;
+    else v = parseNum(el.value, type);
+  } catch (e) {
+    D.bad.add(id); el.closest(".cell").classList.add("bad"); toast(e.message); D.hint = e.message; $("#dHint").textContent = e.message; return;
+  }
+  D.bad.delete(id);
+  const next = clone(D.ov);
+  const cur = ovCell(t, rid, f);
+  if (v === undefined || same(v, bv)) {           // 원래 값으로
+    if (!cur.has) { renderData(); return; }
+    if (t === "Player") delete next.Player[f];
+    else { delete next[t][rid][f]; if (!Object.keys(next[t][rid]).length) delete next[t][rid]; }
+  } else {
+    if (cur.has && same(cur.v, v)) return;
+    if (t === "Player") next.Player[f] = v;
+    else (next[t][rid] = next[t][rid] || {})[f] = v;
+  }
+  putData(next);
+}
+
+document.addEventListener("change", e => {
+  const el = e.target.closest("[data-cell]");
+  if (el) { editCell(el); return; }
+  if (e.target.id === "dKind") { D.kind = e.target.value; renderData(); }
+  if (e.target.id === "dOnlyChanged") { D.onlyChanged = e.target.checked; renderData(); }
+});
+document.addEventListener("keydown", e => {
+  const el = e.target.closest && e.target.closest("[data-cell]");
+  if (el && e.key === "Enter" && el.tagName === "INPUT") { e.preventDefault(); el.blur(); }
+  if (el && e.key === "Escape") { renderData(); }
+});
+$("#dQ").addEventListener("input", e => { D.q = e.target.value; renderData(); });
+document.addEventListener("click", e => {
+  const tb = e.target.closest("[data-dtable]");
+  if (tb) { D.table = tb.dataset.dtable; store("pi-ab-dtab", D.table); D.hint = ""; renderData(); return; }
+  const rs = e.target.closest("[data-dreset]");
+  if (rs) {
+    const [t, rid, f] = rs.dataset.dreset.split("|");
+    const next = clone(D.ov);
+    if (t === "Player") delete next.Player[f]; else delete next[t][rid];
+    putData(next, "원래 값으로 되돌렸어요"); return;
+  }
+  if (e.target.id === "dResetAll") {
+    if (!confirm(`고친 칸 ${countOv(D.ov)}개를 모두 원래 값으로 되돌릴까요? (기록은 남아요)`)) return;
+    const next = clone(D.ov); for (const t of ["Player", "Items", "Nodes", "Creatures", "Recipes"]) next[t] = {};
+    putData(next, "모두 원래 값으로 되돌렸어요");
+  }
+});
+
 // ================= 시작 =================
 function handleHash(h) {
   h = decodeURIComponent((h || "").replace(/^#/, ""));
   if (!h) return false;
-  if (h === "assets" || h === "todo" || h === "wishes" || h === "releases") { switchTab(h, false); return true; }
+  if (h === "assets" || h === "todo" || h === "wishes" || h === "releases" || h === "data") { switchTab(h, false); return true; }
+  if (h.startsWith("data/")) {   // #data/Creatures, #data/Items/Weapon
+    const [, t, k] = h.split("/");
+    if (DT[t]) { D.table = t; D.kind = k || ""; }
+    switchTab("data", false); renderData(); return true;
+  }
   setTimeout(() => reveal(h, false), 50);
   return true;
 }
@@ -1573,7 +1924,7 @@ async function start() {
   S.seen = store("pi-ab-seen") || {};
   const ui = store("pi-ab-ui"); if (ui && Array.isArray(ui.closed) && Array.isArray(ui.open)) S.ui = { opened: [], ...ui };
   const savedTab = store("pi-ab-tab");
-  if (["assets", "todo", "releases"].includes(savedTab)) S.tab = savedTab;
+  if (["assets", "todo", "releases", "data"].includes(savedTab)) S.tab = savedTab;
   if (location.protocol === "file:") {
     $("#notices").innerHTML = `<div class="notice err"><span class="msg"><b>이 파일은 바로 열면 안 돼요.</b> asset_board 폴더의 <b>open_board.bat</b>을 더블클릭해서 열어 주세요.</span></div>`;
     $("#saveState").textContent = "서버 없음"; return;
@@ -1586,6 +1937,8 @@ async function start() {
     S.serverSupportsReleases = !!(pingRes && pingRes.supports_releases);
     S.base = ensureBoardShape(b.board); S.view = applyAll(S.base, S.ops);
     const st = await getJSON("/api/state"); S.thumbsSig = st.thumbs_sig; S.conceptSig = st.concept_sig;
+    D.supported = !!(pingRes && pingRes.supports_data);
+    if (D.supported) loadData();
   } catch (e) {
     $("#notices").innerHTML = `<div class="notice err"><span class="msg"><b>보드를 불러오지 못했어요.</b> open_board.bat을 다시 눌러 주세요. (${esc(e.message)})</span></div>`;
     return;

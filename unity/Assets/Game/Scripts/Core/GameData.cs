@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 namespace Horango.Core
 {
@@ -28,6 +30,41 @@ namespace Horango.Core
             var d = JsonConvert.DeserializeObject<GameData>(json);
             d.Index();
             return d;
+        }
+
+        static readonly (string table, string key)[] OverrideTables =
+            { ("Items", "Id"), ("Nodes", "Kind"), ("Creatures", "Species"), ("Recipes", "Out") };
+
+        /// <summary>
+        /// 보드 '데이터' 탭에서 고친 값(저장 폴더의 data_overrides.json — 바꾼 칸만)을 원본 json 위에 얹은 json.
+        /// 규칙은 asset_board/gamedata.py 의 merge 와 같다: Player 칸은 그대로 바꾸고, 표는 키(Id·Kind·Species·Out)로 줄을 찾아 그 칸만 바꾼다.
+        /// 원본에 없는 줄은 건너뛰고 <paramref name="notes"/>에 적는다. <paramref name="cells"/> = 바꾼 칸 수.
+        /// </summary>
+        public static string ApplyOverrides(string json, string overridesJson, out int cells, List<string> notes = null)
+        {
+            var root = JObject.Parse(json);
+            var ov = JObject.Parse(overridesJson);
+            cells = 0;
+            if (ov["Player"] is JObject p && root["Player"] is JObject rp)
+                foreach (var kv in p) { rp[kv.Key] = kv.Value.DeepClone(); cells++; }
+            foreach (var (table, key) in OverrideTables)
+            {
+                if (!(ov[table] is JObject rows) || !(root[table] is JArray arr)) continue;
+                foreach (var row in rows)
+                {
+                    var target = arr.OfType<JObject>().FirstOrDefault(o => (string)o[key] == row.Key);
+                    if (target == null || !(row.Value is JObject fields)) { notes?.Add($"{table} '{row.Key}' 이(가) 원본에 없어 건너뜀"); continue; }
+                    foreach (var f in fields) { target[f.Key] = f.Value.DeepClone(); cells++; }
+                }
+            }
+            return root.ToString(Formatting.None);
+        }
+
+        /// <summary>읽다 형식 오류(숫자 칸에 글자 등)가 나면 null.</summary>
+        public static GameData ParseSafe(string json)
+        {
+            try { return Parse(json); }
+            catch (JsonException) { return null; }
         }
 
         void Index()

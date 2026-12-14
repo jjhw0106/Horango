@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boardlib as bl  # noqa: E402
+import gamedata as gd  # noqa: E402
 
 IDLE_SEC = int(os.environ.get("ASSET_BOARD_IDLE_SEC") or 15 * 60)  # 시험할 때만 줄여 씀
 
@@ -34,6 +35,34 @@ class Ctx:
     project_root = os.path.dirname(bl.HERE)
     last_hit = time.time()
     log_path = os.path.join(bl.HERE, "server.log")
+    gamedata = None    # 원본 수치 game_data.json (기본: 이 폴더 옆 unity/…)
+    overrides = None   # 보드에서 고친 수치 data_overrides.json (기본: 게임 저장 폴더)
+    data_lock = threading.Lock()
+
+
+def gamedata_file():
+    return Ctx.gamedata or gd.game_data_path(Ctx.project_root)
+
+
+def overrides_file():
+    if not Ctx.overrides:
+        Ctx.overrides = gd.overrides_path()
+    return Ctx.overrides
+
+
+def data_payload():
+    base = gd.load_json(gamedata_file())
+    if base is None:
+        return {"ok": False, "error": "게임 수치 파일을 못 읽었어요: " + gamedata_file()}
+    ov = gd.load_overrides(overrides_file())
+    merged, missing = gd.merge(base, ov)
+    return {"ok": True, "base": base, "overrides": ov, "errors": gd.validate(merged), "missing": missing,
+            "cells": gd.count_overrides(ov), "path": gamedata_file(), "overrides_path": overrides_file(),
+            "sig": data_sig()}
+
+
+def data_sig():
+    return "%d:%d" % (mtime(gamedata_file()), mtime(overrides_file() or ""))
 
 
 def log(msg):
@@ -132,7 +161,7 @@ class Handler(BaseHTTPRequestHandler):
             if p in ("/", "/index.html"):
                 return self.send_file(os.path.join(bl.HERE, "index.html"), "text/html; charset=utf-8")
             if p == "/api/ping":
-                return self.send_json({"app": bl.APP_ID, "ok": True, "pid": os.getpid(), "supports_releases": True})
+                return self.send_json({"app": bl.APP_ID, "ok": True, "pid": os.getpid(), "supports_releases": True, "supports_data": True})
             if p == "/api/state":
                 b = bl.load_board(Ctx.board)
                 cat = bl.catalog_path(b, Ctx.board, Ctx.catalog_override)
@@ -141,7 +170,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": True, "rev": b["rev"], "updated_by": b["updated_by"],
                                        "catalog_mtime": mtime(cat),
                                        "thumbs_sig": "%d:%d" % (len(th), max(th.values()) if th else 0),
-                                       "concept_sig": "%d:%d" % (len(ci), max([x["v"] for x in ci.values()] or [0]))})
+                                       "concept_sig": "%d:%d" % (len(ci), max([x["v"] for x in ci.values()] or [0])),
+                                       "data_sig": data_sig()})
             if p == "/api/board":
                 return self.send_json({"ok": True, "board": bl.load_board(Ctx.board)})
             if p == "/api/catalog":
@@ -149,6 +179,8 @@ class Handler(BaseHTTPRequestHandler):
                 c, err = bl.load_catalog(cat)
                 return self.send_json({"ok": c is not None, "error": err, "path": cat,
                                        "mtime": mtime(cat), "catalog": c})
+            if p == "/api/gamedata":
+                return self.send_json(data_payload())
             if p == "/api/thumbs":
                 return self.send_json({"ok": True, "thumbs": thumbs_index()})
             if p == "/api/concepts":
@@ -182,7 +214,10 @@ class Handler(BaseHTTPRequestHandler):
         Ctx.last_hit = time.time()
         if not self._local_only():
             return
-        if urllib.parse.urlparse(self.path).path != "/api/board":
+        path = urllib.parse.urlparse(self.path).path
+        if path == "/api/gamedata":
+            return self.put_gamedata()
+        if path != "/api/board":
             return self.send_json({"ok": False, "error": "없는 주소"}, 404)
         try:
             n = int(self.headers.get("Content-Length") or 0)
@@ -197,6 +232,33 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({"ok": False, "error": "conflict", "rev": c.current["rev"], "board": c.current}, 409)
         except Exception as e:  # noqa
             log("PUT 오류: %s" % traceback.format_exc())
+            return self.send_json({"ok": False, "error": str(e)}, 500)
+
+    # ---- PUT /api/gamedata  {sig, overrides} → 검사 통과하면 data_overrides.json 에 저장 ----
+    def put_gamedata(self):
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > 4 * 1024 * 1024:
+                return self.send_json({"ok": False, "error": "크기"}, 400)
+            req = json.loads(self.rfile.read(n).decode("utf-8"))
+            if not isinstance(req, dict) or not isinstance(req.get("overrides"), dict):
+                return self.send_json({"ok": False, "error": "overrides 가 필요해요"}, 400)
+            with Ctx.data_lock:
+                if req.get("sig") and req["sig"] != data_sig():  # 그새 Claude(board.py)나 다른 창이 고침
+                    out = data_payload()
+                    out.update(ok=False, error="conflict")
+                    return self.send_json(out, 409)
+                base = gd.load_json(gamedata_file())
+                old = gd.load_overrides(overrides_file())
+                new, errs, changes = gd.update(base, old, req["overrides"], "보드")
+                if errs:
+                    return self.send_json({"ok": False, "error": "check", "errors": errs}, 400)
+                gd.save_overrides(new, overrides_file())
+            out = data_payload()
+            out["changes"] = changes
+            return self.send_json(out)
+        except Exception as e:  # noqa
+            log("PUT gamedata 오류: %s" % traceback.format_exc())
             return self.send_json({"ok": False, "error": str(e)}, 500)
 
     def do_POST(self):
@@ -247,6 +309,8 @@ def main():
     ap.add_argument("--catalog", default=None, help="모델 목록 파일(기본: board.json 의 catalog)")
     ap.add_argument("--thumbs", default=None)
     ap.add_argument("--concepts", default=None, help="원화 폴더(기본: board.json 의 concept_dir)")
+    ap.add_argument("--gamedata", default=None, help="원본 수치 game_data.json (기본: 이 폴더 옆 unity/…)")
+    ap.add_argument("--overrides", default=None, help="보드 수치 덮어쓰기 파일 (기본: 게임 저장 폴더 data_overrides.json)")
     ap.add_argument("--open", action="store_true", help="브라우저로 열기")
     a = ap.parse_args()
 
@@ -256,6 +320,10 @@ def main():
         Ctx.thumbs = bl.resolve(os.getcwd(), a.thumbs)
     if a.concepts:
         Ctx.concept_override = bl.resolve(os.getcwd(), a.concepts)
+    if a.gamedata:
+        Ctx.gamedata = bl.resolve(os.getcwd(), a.gamedata)
+    if a.overrides:
+        Ctx.overrides = bl.resolve(os.getcwd(), a.overrides)
     Ctx.log_path = os.path.join(os.path.dirname(Ctx.board), "server.log")
     url = "http://127.0.0.1:%d/" % a.port
 

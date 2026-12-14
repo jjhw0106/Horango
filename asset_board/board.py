@@ -18,6 +18,10 @@
   board.py rm <u1|w1|r1|빠진 id>           직접 추가한 줄·할 일·패치노트·빠진 메모 지우기
   board.py sync                            모델 목록을 다시 읽어 새로/빠짐 보고(메모는 그대로),
                                            원화 칸이 비었는데 conceptArt/<분류>/<이름>/ 폴더가 있으면 그 경로를 채움
+  board.py data                            보드 '데이터' 탭에서 고친 게임 수치(바꾼 칸)·최근 기록·검사
+  board.py data set Items.stone_spear.Damage 14 | Player.CritChance 0.15   (Claude 가 대신 고치기)
+  board.py data reset [Items.stone_spear.Damage]                            고친 칸 되돌리기(빈 칸이면 전부)
+  board.py data apply [--keep]             확정: 고친 값을 이 폴더 game_data.json 에 합침(작업 폴더에서 → PR), 덮어쓰기는 비움
   공통: --board PATH  --catalog PATH  --concepts PATH(시험용)
 id 는 정확히 안 써도 됨: 'trex' → creatures.trex 처럼 끝부분·이름으로 찾아 준다.
 """
@@ -29,6 +33,7 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boardlib as bl  # noqa: E402
+import gamedata as gd  # noqa: E402
 
 SHORT = {"keep": "그대로", "plan": "바꿀", "doing": "진행", "done": "끝"}
 ALIAS_STATUS = {"keep": "keep", "그대로": "keep", "그대로둠": "keep", "plan": "plan", "바꿀": "plan", "바꿀예정": "plan",
@@ -668,6 +673,126 @@ def _add_release_args(p):
     p.add_argument("--close-wishes", action="store_true", help="연결한 할 일을 '반영함'으로 표시")
 
 
+# ---------- 게임 수치 (보드 '데이터' 탭) ----------
+TABLE_ALIAS = {"player": "Player", "플레이어": "Player", "items": "Items", "item": "Items", "아이템": "Items",
+               "nodes": "Nodes", "node": "Nodes", "캘것": "Nodes", "creatures": "Creatures", "creature": "Creatures",
+               "공룡": "Creatures", "recipes": "Recipes", "recipe": "Recipes", "레시피": "Recipes"}
+
+
+def _data_key(path):
+    parts = path.split(".")
+    table = TABLE_ALIAS.get(parts[0].lower())
+    if not table:
+        die("표 이름: Player·Items·Nodes·Creatures·Recipes (%s)" % parts[0])
+    if table == "Player":
+        if len(parts) != 2:
+            die("Player.<칸> 으로 써 주세요")
+        return table, None, parts[1]
+    if len(parts) < 2 or len(parts) > 3:
+        die("<표>.<줄 id>[.<칸>] 으로 써 주세요 (예: Items.stone_spear.Damage)")
+    return table, parts[1], parts[2] if len(parts) == 3 else None
+
+
+def _data_ctx(a):
+    path = getattr(a, "overrides", None) or gd.overrides_path()
+    if not path:
+        die("게임 저장 폴더를 못 찾았어요 (--overrides 로 주세요)")
+    base_path = getattr(a, "gamedata", None) or gd.game_data_path()
+    base = gd.load_json(base_path)
+    if base is None:
+        die("게임 수치 파일을 못 읽었어요: " + base_path)
+    return path, base_path, base, gd.load_overrides(path)
+
+
+def cmd_data(c, a):
+    path, base_path, base, ov = _data_ctx(a)
+    act = a.action or "show"
+    if act == "show":
+        merged, missing = gd.merge(base, ov)
+        print("덮어쓰기 %s — 고친 칸 %d개" % (path, gd.count_overrides(ov)))
+        for line in gd.describe_changes(base, gd.empty_overrides(), ov):
+            print("  " + line)
+        for m in missing:
+            print("  !원본에 없는 줄: " + m)
+        for e in gd.validate(merged):
+            print("  !검사: " + e)
+        for x in (ov.get("log") or [])[-10:]:
+            print("기록 %s %s %s" % (x.get("at"), x.get("by", ""), x.get("what")))
+        return
+    if act == "set":
+        if len(a.args) != 2:
+            die("data set <표>.<id>.<칸> <값>")
+        table, rid, field = _data_key(a.args[0])
+        if table != "Player" and not field:
+            die("칸 이름까지 써 주세요")
+        try:
+            val = __import__("json").loads(a.args[1])
+        except ValueError:
+            val = a.args[1]
+        new = __import__("copy").deepcopy(ov)
+        if table == "Player":
+            new["Player"][field] = val
+        else:
+            new[table].setdefault(rid, {})[field] = val
+        _data_save(path, base, ov, new, "Claude")
+        return
+    if act == "reset":
+        new = __import__("copy").deepcopy(ov)
+        if not a.args:
+            for t in ("Player",) + tuple(gd.TABLES):
+                new[t] = {}
+        else:
+            table, rid, field = _data_key(a.args[0])
+            if table == "Player":
+                new["Player"].pop(field, None)
+            elif field:
+                (new[table].get(rid) or {}).pop(field, None)
+            else:
+                new[table].pop(rid, None)
+        _data_save(path, base, ov, new, "Claude")
+        return
+    if act == "apply":
+        if gd.count_overrides(ov) == 0:
+            print("고친 칸이 없어요")
+            return
+        merged, missing = gd.merge(base, ov)
+        errs = gd.validate(merged)
+        if errs:
+            die("검사에 걸려 확정 안 함:\n  " + "\n  ".join(errs))
+        with open(base_path, "r", encoding="utf-8") as f:
+            text = f.read()
+        out, n, miss = gd.apply_to_text(text, ov)
+        if __import__("json").loads(out) != merged:
+            die("합친 글자가 합친 표와 달라요 — 손으로 확인 필요")
+        with open(base_path, "w", encoding="utf-8", newline="") as f:
+            f.write(out)
+        lines = gd.describe_changes(base, gd.empty_overrides(), ov)
+        print("확정: %s 에 %d칸 합침" % (base_path, n))
+        for line in lines:
+            print("  " + line)
+        for m in miss + missing:
+            print("  !못 찾음: " + m)
+        if not a.keep:
+            new = gd.empty_overrides()
+            stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+            new["log"] = (list(ov.get("log") or []) +
+                          [{"at": stamp, "by": "Claude", "what": "확정(game_data.json 에 합침): " + x} for x in lines])[-gd.LOG_KEEP:]
+            gd.save_overrides(new, path)
+            print("덮어쓰기 비움 (기록은 남김)")
+        return
+    die("data show|set|reset|apply")
+
+
+def _data_save(path, base, old, new, who):
+    saved, errs, changes = gd.update(base, old, new, who)
+    if errs:
+        die("검사에 걸려 저장 안 함:\n  " + "\n  ".join(errs))
+    gd.save_overrides(saved, path)
+    print("저장 %s — 고친 칸 %d개" % (path, gd.count_overrides(saved)))
+    for x in changes:
+        print("  " + x)
+
+
 def main(argv=None):
     common = argparse.ArgumentParser(add_help=False)
     common.add_argument("--board", default=argparse.SUPPRESS)
@@ -719,6 +844,12 @@ def main(argv=None):
     p = sp.add_parser("rm", parents=[common])
     p.add_argument("id")
     sp.add_parser("sync", parents=[common])
+    p = sp.add_parser("data", parents=[common])
+    p.add_argument("action", nargs="?", choices=["show", "set", "reset", "apply"])
+    p.add_argument("args", nargs="*")
+    p.add_argument("--keep", action="store_true", help="apply 뒤에도 덮어쓰기를 남김")
+    p.add_argument("--overrides", help="덮어쓰기 파일(기본: 게임 저장 폴더)")
+    p.add_argument("--gamedata", help="원본 수치 파일(기본: 이 폴더 옆 unity/…)")
     a = ap.parse_args(argv)
     a.board = getattr(a, "board", None)
     a.catalog = getattr(a, "catalog", None)
@@ -731,7 +862,7 @@ def main(argv=None):
      "inbox": cmd_inbox, "show": cmd_show, "reply": cmd_reply, "set": cmd_set,
      "add-wish": cmd_add_wish, "add-todo": cmd_add_wish, "add-asset": cmd_add_asset,
      "releases": cmd_releases, "add-release": cmd_add_release,
-     "rm": cmd_rm, "sync": cmd_sync}[a.cmd](c, a)
+     "rm": cmd_rm, "sync": cmd_sync, "data": cmd_data}[a.cmd](c, a)
 
 
 if __name__ == "__main__":
