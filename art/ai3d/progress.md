@@ -10,3 +10,4 @@
 
 - `2026-12-14 08:05` | 4단계 2단계 완료(Claude): 주인공 Barbarian → `Survivor_Male_V1.glb` 교체, check-models 문제 0·경고 0, test 28/28, playtest 통과(시연 사진 직접 확인 — 걷기·베기·사냥·구르기·달리기 정상, 무기 손에 붙음). 방어구 겉모습은 없음(결정 기록) | 다음: 사용자 PR 머지 / 3단계(나머지 생존자 5종 리깅)는 사용자 OK 후
 - `2026-12-14 08:30` | Claude: 리깅 고침 3가지(반바지 벌어짐·주먹 쥐기·걷기/달리기 팔 흔들기) → 게임 모델 교체, check-models 0·test 28/28·playtest 통과, 점검 영상 다시 녹화(트인 땅) | 다음: 사용자 PR #10 확인·머지
+- `2026-12-14 17:58` | 5단계 1단계 완료(agy): VRoid Studio 개별규약(`policies.pixiv.net` 일문/영문 정본)·VRM Add-on for Blender(`MIT OR GPL-3.0-or-later`, Blender 2.93~5.3)·Unity Asset Store EULA(`unity.com/legal/as-terms`) 및 대안 SD 베이스 바디 4종(Blendkit CC0, Unity Asset Store 무료/유료, Itch.io) 공식 페이지 직접 열람·원문 인용 정리(`art/ai3d/sd_base/license_check.md`). VRoid 가이드라인·샘플 모델 페이지는 Cloudflare 403으로 미열람("확인 못 함") 기록 | 다음: 사용자 확인 및 2단계 입력(`survivor_male_sd.vrm` 또는 샘플 모델 약관 직접 확인) 대기
