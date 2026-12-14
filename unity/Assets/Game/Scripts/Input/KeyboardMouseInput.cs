@@ -88,6 +88,8 @@ namespace Horango.Input
             GameAction.Demolish => Down(Key.X),
             GameAction.DepositAll => Down(Key.Q),
             GameAction.TouchMode => Down(Key.F2),
+            GameAction.ToonLook => Down(Key.F3),
+            GameAction.CameraView => Down(Key.F4),
             GameAction.Roll => Down(Key.LeftShift) || Down(Key.RightShift),
             _ => false,
         };

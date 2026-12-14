@@ -8,6 +8,7 @@ tools/unity.sh setup      # 프로젝트 설정·재질·씬
 tools/unity.sh test       # EditMode 테스트 (규칙 22개 + 모델 목록 5개 + Mathf 일치 1개)
 tools/unity.sh playtest   # 자동 시연: 실제 게임으로 한 바퀴 + 사진 → unity/Build/demo/
 tools/unity.sh shots      # 화면 캡처 → unity/Build/shots/
+tools/unity.sh look       # 화면 실험 비교: 카메라 A·B·C × 툰 끔·캐릭터·전부, PC·휴대폰 → unity/Build/look/sheet_*.png
 tools/unity.sh check-models             # 3D 모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
 tools/unity.sh check-models --baseline  # 지금 썸네일을 기준 사진으로 (모델 바꾸기 전에)
 tools/unity.sh build-win  # PC 빌드 → unity/Build/Windows/Horango.exe

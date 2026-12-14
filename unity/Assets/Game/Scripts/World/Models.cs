@@ -86,6 +86,7 @@ namespace Horango.World
             model.transform.localPosition = Vector3.zero;
 
             FixMaterials(model, e.Category);
+            Toon.Apply(model, Toon.IsActorCategory(e.Category));
             if (pose != null) Pose(model, pose);
 
             // 뼈대 없는 모델은 크기를 한 번만 재서 기억 (수천 개를 흩뿌릴 때 빠르게)
@@ -158,7 +159,8 @@ namespace Horango.World
                 {
                     var src = mats[i];
                     if (src == null) continue;
-                    if (!fixedMaterials.TryGetValue(src, out var m))
+                    // 캐시한 복사본이 지워졌으면(에디터에서 씬을 새로 열 때 등) 다시 만든다
+                    if (!fixedMaterials.TryGetValue(src, out var m) || m == null)
                     {
                         m = new Material(src) { name = src.name };
                         foreach (var p in new[] { "metallicFactor", "_Metallic" }) if (m.HasProperty(p)) m.SetFloat(p, 0f);
