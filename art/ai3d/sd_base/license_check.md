@@ -1,6 +1,6 @@
 # 5단계 1단계 — SD 베이스 바디 라이선스·대안 원문 확인 (보충 포함)
 
-> 최초 확인: 2026-12-14 17:58 / 보충 조사: 2026-12-14 18:15 (agy)  
+> 최초 확인: 2026-12-14 17:58 / 보충 조사: 2026-12-14 18:15 / CC0 후보 실물 검토: 2026-12-15 08:10 (agy)  
 > 기준: 공식 페이지를 직접 열어(HTTP 200) 확인한 원문만 따옴표로 인용하고 URL을 기재했습니다. 봇 차단(Cloudflare 챌린지 HTTP 403) 등으로 직접 열람하지 못한 항목은 **"확인 못 함"**으로 표기했습니다.  
 > **중요 판단 기준(보충 반영)**: Horango는 **GitHub 공개 저장소**이며, VRoid Studio는 약관 제7조·제13조 제3항(메시·텍스처 변형/조합 앱 금지) 리스크로 **2단계 보류**됨에 따라 **원본 파일을 공개 저장소에 넣을 수 있는 라이선스(CC0 우선, CC-BY 포함)** 기준으로 대안을 재정리·추가했습니다.
 
@@ -222,7 +222,41 @@
 
 ## 5. 썸네일 미저장 종합 사유 및 레퍼런스 저작권 기록
 
-- **후보 썸네일 (`art/ai3d/sd_base/candidates/`)**: 조사한 모든 플랫폼(Blendkit 이용약관 Art. 7, OpenGameArt FAQ `"assume the previews are 'All rights reserved'"`, Sketchfab Terms Art. 3.3·5, Unity EULA, Itch.io)의 원문을 확인한 결과, **웹페이지 프리뷰 이미지 자체의 저장소 재배포가 명시적으로 허락된 항목이 없어** `candidates/`에 이미지를 저장하지 않고 모두 URL만 기재했습니다. *(추후 2단계에서 CC0 `.blend` 원본을 내려받으면 Blender로 직접 렌더해 저장 가능)*
+- **후보 썸네일 (`art/ai3d/sd_base/candidates/`)**: 조사한 모든 플랫폼(Blendkit 이용약관 Art. 7, OpenGameArt FAQ `"assume the previews are 'All rights reserved'"`, Sketchfab Terms Art. 3.3·5, Unity EULA, Itch.io)의 원문을 확인한 결과, **웹페이지 프리뷰 이미지 자체의 저장소 재배포가 명시적으로 허락된 항목이 없어** 웹 썸네일은 저장하지 않고 URL만 기재했습니다. *(단, 아래 6절에서 CC0 `.blend` 원본을 내려받아 Blender로 직접 렌더한 비교 이미지 2장은 `art/ai3d/sd_base/candidates/`에 저장함)*
 - **아스가르드 레퍼런스(지시서 1-1)**: 아스가르드 이미지·에셋은 Horango 저장소에 일절 포함하지 않았으며, 사전 스타일 조사 참고용 임시 이미지는 git 외부 경로(`/home/user/.gemini/antigravity-cli/brain/e0649b97-075a-44c3-a8b6-38615f16d14d/scratch/asgard_ref/`)에만 있습니다.
 
-— 보충 조사 완료 (agy, 2026-12-14)
+---
+
+## 6. CC0 후보 2종 실물 검토 (2026-12-15)
+
+### 6-0. 보류 및 건너뛰기
+- **유료·비CC0 후보 보류**: `itch.io` 유료판, `Cookii Studio`, `Rosyaev`의 추가 약관 조사는 CC0 후보가 탈락할 때까지 보류.
+- **Blendkit `Chibi Base` 건너뜀**: 에셋 페이지(https://www.blendkit.com/asset-gallery-detail/651f1b79-855d-4c59-a054-a8079fbe8af1/) 다운로드 버튼이 `/get-blendkit/...` 경로로 이동하며, 이용약관(https://www.blendkit.com/terms-and-conditions-2026/, Article 5)에 `"Through the interface, you can download the product to your user account."`로 사용자 계정 기반 다운로드가 명시되어 있어 회원가입 금지 지침에 따라 건너뜀.
+
+### 6-1. 다운로드 전 CC0 라이선스 원문 재확인 및 Windows Defender 검사 기록
+두 후보 모두 다운로드 직전 OpenGameArt 페이지에서 `License(s): CC0`를 직접 확인한 뒤 `art/ai3d/sd_base/_src/`에 저장했고, **압축 해제 전** Windows Defender(`MpCmdRun.exe -Scan -ScanType 3 -File`)로 검사했습니다.
+
+| 후보 | 공식 페이지 URL & 라이선스 원문 인용 | 저장 경로 (원본) | Defender 검사 (압축 해제 전) |
+| :--- | :--- | :--- | :--- |
+| **Tiby** | https://opengameart.org/content/tiby-3d-rigged-model<br>`"License(s): CC0"`<br>`"Copyright/Attribution Notice: Public domain, use as you wish, credits appreciated but really not mendatory"` | `art/ai3d/sd_base/_src/tiby/Tiby_Character_MnF_0.zip`<br>*(3,101,018 bytes — 검사 통과 후 같은 폴더에 압축 해제: `TIBY.blend`, `TIBY.fbx`, `Tiby_Character_Female/TIBYF.blend`, `TIBYF_LongHair.blend`, 텍스처/UV/PSD)* | **통과** (`found no threats.`, exit `0`) |
+| **Little Knight** | https://opengameart.org/node/27028 *(리다이렉트: https://opengameart.org/content/little-knight-rigged-uv-mapped)*<br>`"License(s): CC0"`<br>`"Copyright/Attribution Notice: CC0, public domain, no need to attribute or re-share."` | `art/ai3d/sd_base/_src/little_knight/littleknight.blend`<br>*(735,856 bytes)* | **통과** (`found no threats.`, exit `0`) |
+
+### 6-2. Blender 4.5.17 LTS 원본 무수정 비교 렌더
+원본 `.blend` 파일의 메시·재질·뼈대를 수정·저장하지 않고 Blender 4.5.17 LTS(EEVEE)로 **정면 · 옆 · 35° 내려다본 각도** 3뷰를 렌더해, `conceptArt/characters/` 생존자 원화 및 현재 게임 `Survivor_Male_V1.glb` 렌더와 한 화면에 배치했습니다 *(본 커스텀 셰이프용 보조 오브젝트 `Circle`/`Sphere`/`Icosphere`만 렌더 시 숨김)*.
+- **Tiby 비교 시트**: `art/ai3d/sd_base/candidates/tiby_compare.png` *(상단: `TIBY.blend` 남 vs `survivor_male_v1.png` + `Survivor_Male_V1.glb` / 하단: `TIBYF.blend` 여 vs `survivor_female_v1.png` + `Survivor_Male_V1.glb`)*
+- **Little Knight 비교 시트**: `art/ai3d/sd_base/candidates/little_knight_compare.png` *(`littleknight.blend` vs `survivor_male_v1.png` + `Survivor_Male_V1.glb`)*
+
+### 6-3. 실물 비교표 (직접 열어 본 `.blend` 파일 실측 기준)
+
+| 항목 | Tiby (`TIBY.blend` / `TIBYF.blend` / `TIBYF_LongHair.blend`) | Little Knight (`littleknight.blend`) | *(참고) 현재 `Survivor_Male_V1.glb`* |
+| :--- | :--- | :--- | :--- |
+| **등신 (실측)** | **2.97등신 (약 3.0등신)**<br>*(전체 높이 `6.9432`, `Head`~정수리 `2.3389`)* | **투구 깃털 제외 약 4.1등신** *(몸+투구 `4.0153`, `Head`~투구 정수리 `0.9707` = `4.14`)*<br>*(초장신 깃털 `z: 4.09~6.44` 포함 시 `1.92`)* | **2.99등신**<br>*(높이 `2.1866`, 머리 `0.7319`)* |
+| **삼각형 수 (실측)** | 몸 `Cube` **`1,784 tris`** (`876 quads + 32 tris`, `1 island`) + 헤어 `Cube.001` **`616 tris`** (`303 quads + 10 tris`, `1 island`) = **합계 `2,400 tris`** *(남/여 단발/여 장발 동일, Subsurf 없음)* | 뷰포트 기준(`Mirror` 적용, `Subsurf levels=0`): 몸+투구+깃털 `Cube.001` **`1,952 tris`** (`966 quads + 20 tris`, 미러 전 `976 tris`, `2 islands`) + 방패 `Plane` **`122 tris`** = **합계 `2,074 tris`**<br>*(주의: `Cube.001`에 `Subsurf render_levels=2`가 걸려 있어 원본 렌더 시 ~31k tris로 16배 세분화됨)* | **`4,076 tris`** *(전부 삼각형, `479 loose islands`)* |
+| **뼈 개수 (실측)** | **총 25개** (`deform 16` + 제어/IK `9`, 액션 `0`) | **총 32개** (`deform 27` + 제어/IK `5`, 액션 `0`) | **총 41개** (Barbarian 리그, 액션 `76`) |
+| **이름 방식 (IK 있음/없음)** | 영문 대소문자 + `.L`/`.R` (`Bone`, `Stomack`, `Chest`, `Neck`, `Head`, `Upper/Lower Arm.L/R`, `Hand.L/R`, `Upper/Lower Leg.L/R`, `Foot.L/R`, `Leg/Arm IK.L/R`, `Elbow/Knee.L/R`) · **IK 있음 (4개: 양손·양다리)** | 영문 + `.l`/`.r` 소문자 (`Base`, `Stomach`, `Chest`, `Neck`, `Head`, 깃털 `Head.002~006`, `Shoulder/UpperArm/LowerArm/Hand/Thumb.l/r`, `Pelvis`, `UpperLeg/LowerLeg/Foot.l/r`, `Root`, `ik-foot.l/r`, `knee.l/r`) · **IK 있음 (6개: 양다리 `ik-foot.l/r` + 타깃 없는 깃털 IK 4개)** | Barbarian 표준 41본 (`.l`/`.r`, `IK-foot`/`control-foot-roll` 등) |
+| **얼굴 방식 (텍스처/메시)** | **2D 텍스처용 민얼굴 (UV 완료)** — 매끈한 둥근 두상에 얼굴 UV 면적이 넓어 아스가르드풍 2D 눈·표정 그리기에 유리 (셰이프키 없음) | **투구 아래 민얼굴 (UV 있음, 텍스처 없음)** — 투구에 가려진 단순 둥근 두상 (셰이프키 없음) | AI 생성 메시+텍스처 일체형 |
+| **파츠 분리** | **남/여 별도 파일 + 헤어 분리** — 남 단발(`TIBY`), 여 단발(`TIBYF`), 여 장발(`TIBYF_LongHair`); 헤어(`Cube.001`)는 별도 오브젝트로 삭제·교체 즉시 가능. 몸체(`Cube`)는 의상·부츠 포함 단일 메시 | **부분 분리 (설명과 상이)** — 방패(`Plane`, UV 없음)만 별도 오브젝트. 몸체와 투구·긴 깃털은 같은 오브젝트 `Cube.001` 안에 합쳐져 있음(`loose_islands = 2`, 분리 편집 필요) | 단일 메시 (미분리) |
+| **텍스처 유무와 크기** | `.blend` 내부는 Blender 2.78 레거시 비노드 재질(`Avatar`, `Hair`, `use_nodes=False`, 패킹 0장)이라 원본 무수정 렌더 시 흰색 출력.<br>같은 zip에 외부 텍스처 동봉: **`Tiby_Texture.png` (`1024×1024` RGBA)**, **`Tiby_Texture_Hair.png` (`1024×1024` RGBA)**, `Tiby_uv.png`/`Tiby_Hair_uv.png` (`1024×1024`), `Tiby_Texture.psd` | **재질 0개, 유효 텍스처 0장** — 내부 이미지 슬롯의 외부 참조(`//REF.jpg`, `//AO2.png`, `//uvmaped.png`) 전부 누락(`0×0`), `Untitled` 빈 `1024×1024`만 미패킹 상태로 존재 | `1024×1024` 1장 (내장) |
+| **Barbarian 41뼈 이식 용이성 (한 줄 의견)** | **쉬움 (추천)** — 2.97등신 SD 비율·~25°로 넓게 벌어진 A포즈·깔끔한 쿼드 단일 몸체(`1,784 tris`, 1 island)+분리 헤어 구조라 `1.65m` 스케일 정규화 후 Barbarian 41뼈 가중치 이식과 2D 얼굴 텍스처 제작이 매우 수월함. | **불편 (비추천)** — 팔이 몸 옆으로 거의 수직 하강하고 방패와 가까워 겨드랑이/팔 가중치 분리가 까다롭고, 투구·긴 깃털(`Head.002~006`) 분리 제거·4.1등신 비율 수정·재질/텍스처 전면 신규 제작까지 필요해 공수가 큼. | *(현재 기준 모델)* |
+
+— CC0 후보 실물 검토 완료 (agy, 2026-12-15)
