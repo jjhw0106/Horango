@@ -15,15 +15,30 @@
       "category": "characters",
       "sub": "",
       "group": "",
-      "name_ko": "바바리안(주인공)",
+      "name_ko": "생존자 남1(주인공)",
+      "path": "characters/Survivor_Male_V1",
+      "size_m": {"height": 1.9},
+      "rigged": true,
+      "anims": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Stab", "1H_Ranged_Aiming", "1H_Ranged_Reload", "1H_Ranged_Shoot", "1H_Ranged_Shooting", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "2H_Melee_Attack_Stab", "2H_Melee_Idle", "2H_Ranged_Aiming", "2H_Ranged_Reload", "2H_Ranged_Shoot", "2H_Ranged_Shooting", "Block", "Block_Attack", "Block_Hit", "Blocking", "Cheer", "Death_A", "Death_A_Pose", "Death_B", "Death_B_Pose", "Dodge_Backward", "Dodge_Forward", "Dodge_Left", "Dodge_Right", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Hit_A", "Hit_B", "Idle", "Interact", "Jump_Full_Long", "Jump_Full_Short", "Jump_Idle", "Jump_Land", "Jump_Start", "Lie_Down", "Lie_Idle", "Lie_Pose", "Lie_StandUp", "PickUp", "Running_A", "Running_B", "Running_Strafe_Left", "Running_Strafe_Right", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_Pose", "Sit_Chair_StandUp", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_Pose", "Sit_Floor_StandUp", "Spellcast_Long", "Spellcast_Raise", "Spellcast_Shoot", "Spellcasting", "T-Pose", "Throw", "Unarmed_Idle", "Unarmed_Melee_Attack_Kick", "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Punch_B", "Unarmed_Pose", "Use_Item", "Walking_A", "Walking_B", "Walking_Backwards", "Walking_C"],
+      "attach": ["1H_Axe", "handslot.r", "handslot.l"],
+      "source": "원화 → TRELLIS.2(MIT) + KayKit Adventurers 뼈대·동작(CC0)",
+      "used_by": ["Player"],
+      "notes": "2026-12-14 Barbarian → 원화 생존자 남1로 교체(뼈대·동작은 Barbarian 그대로). 무기는 1H_Axe 자리에 붙임. 방어구 겉모습(Barbarian_Hat·Barbarian_Cape)은 없어서 지금은 안 보임 — 방어구 모델을 따로 만들어 붙일 예정"
+    },
+    {
+      "id": "characters.barbarian_kaykit",
+      "category": "characters",
+      "sub": "",
+      "group": "",
+      "name_ko": "바바리안(옛 주인공)",
       "path": "characters/Barbarian",
       "size_m": {"height": 1.9},
       "rigged": true,
       "anims": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Stab", "1H_Ranged_Aiming", "1H_Ranged_Reload", "1H_Ranged_Shoot", "1H_Ranged_Shooting", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "2H_Melee_Attack_Stab", "2H_Melee_Idle", "2H_Ranged_Aiming", "2H_Ranged_Reload", "2H_Ranged_Shoot", "2H_Ranged_Shooting", "Block", "Block_Attack", "Block_Hit", "Blocking", "Cheer", "Death_A", "Death_A_Pose", "Death_B", "Death_B_Pose", "Dodge_Backward", "Dodge_Forward", "Dodge_Left", "Dodge_Right", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Hit_A", "Hit_B", "Idle", "Interact", "Jump_Full_Long", "Jump_Full_Short", "Jump_Idle", "Jump_Land", "Jump_Start", "Lie_Down", "Lie_Idle", "Lie_Pose", "Lie_StandUp", "PickUp", "Running_A", "Running_B", "Running_Strafe_Left", "Running_Strafe_Right", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_Pose", "Sit_Chair_StandUp", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_Pose", "Sit_Floor_StandUp", "Spellcast_Long", "Spellcast_Raise", "Spellcast_Shoot", "Spellcasting", "T-Pose", "Throw", "Unarmed_Idle", "Unarmed_Melee_Attack_Kick", "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Punch_B", "Unarmed_Pose", "Use_Item", "Walking_A", "Walking_B", "Walking_Backwards", "Walking_C"],
       "attach": ["1H_Axe", "Barbarian_Hat", "Barbarian_Cape", "handslot.r", "handslot.l"],
       "source": "KayKit Character Pack: Adventurers 1.0 — Kay Lousberg (CC0 1.0)",
-      "used_by": ["Player"],
-      "notes": "무기는 1H_Axe 자리에 붙이고, 머리·몸 방어구를 끼면 Barbarian_Hat·Barbarian_Cape를 보여 줌(CharacterView) — 다른 모델로 바꾸면 이 이름들이 있어야 함"
+      "used_by": [],
+      "notes": "안 씀 — 2026-12-14 주인공을 생존자 남1로 바꾸기 전 모델(되돌리기용, 새 주인공의 뼈대·동작 원본)"
     },
     {
       "id": "characters.knight",

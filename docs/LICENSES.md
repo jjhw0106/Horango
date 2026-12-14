@@ -12,5 +12,6 @@
 | `unity/Assets/Game/Resources/Models/creatures/*.glb` (공룡 6종, 동작 포함) | Quaternius **Animated Dinosaurs** — poly.pizza (개별 주소는 원본 폴더 `SOURCES.txt`) | CC0 1.0 | 2026-11-12 · Defender 이상 없음 (Plaza에서 받음) |
 | `unity/Assets/Game/Resources/Models/buildings/*` (작업대·모루·상자·울타리·모닥불 구덩이 + `Textures/colormap.png`) | Kenney **Survival Kit** — kenney.nl | CC0 1.0 | 2026-11-12 (Plaza에서 받음) · 2026-12-02 Models 폴더 전체 Defender 재검사 이상 없음 |
 | `unity/Assets/Game/Resources/Fonts/NanumGothic-*.ttf` | Google Fonts `ofl/nanumgothic` (NAVER 나눔고딕) | SIL OFL 1.1 (`NanumGothic-OFL.txt` 동봉) | 2026-11-12 · Plaza에서 복사 |
+| `unity/Assets/Game/Resources/Models/characters/Survivor_Male_V1.glb` (주인공) | 몸: 사용자 원화(`conceptArt/characters/survivor_male_v1`, 제미나이) → **TRELLIS.2** 로컬 생성(코드 MIT, `art/ai3d/report.md`) / 뼈대·동작 76개: KayKit **Adventurers** `Barbarian.glb` | MIT(생성 도구) · CC0 1.0(뼈대·동작) | 2026-12-14 · 저장소 안에서 만든 파일(외부 다운로드 없음) |
 
 직접 만든 것: 섬 지형·색 텍스처·모닥불(코드 생성). `art/`의 2D(콘셉트·아이콘·UI)는 안티그래비티 생성물.
