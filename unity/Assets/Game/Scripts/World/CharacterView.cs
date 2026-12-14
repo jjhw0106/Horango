@@ -72,7 +72,10 @@ namespace Horango.World
                 var size = b.size;
                 axis = size.x >= size.y && size.x >= size.z ? 0 : size.y >= size.z ? 1 : 2;
                 handleLen = size[axis];
-                gripCenter = b.center;
+                // 손잡이 방향 성분만 쓴다 — 도끼날이 옆으로 튀어나와 상자 가운데가 손잡이 선에서 0.23(약 20cm) 비켜 있어
+                // 예전엔 모든 무기가 손 옆에 떠 있었다. 손(=도끼 원점)은 손잡이 선 위에 있다 (2026-12-14)
+                gripCenter = Vector3.zero;
+                gripCenter[axis] = b.center[axis];
                 // 도끼날(무거운 쪽)이 어느 끝에 있는지: 꼭짓점 평균이 가운데에서 어느 쪽으로 쏠렸나
                 if (mesh.isReadable)
                 {
@@ -165,10 +168,12 @@ namespace Horango.World
                 {
                     var shaft = id == "bone_spear" ? Bone : Wood;
                     var tip = id == "stone_spear" ? Flint : id == "bone_spear" ? Fang : Obsidian;
-                    Part(root, PrimitiveType.Cylinder, c + up * L * 0.3f, up, new Vector3(0.06f, 0.95f, 0.06f) * L, shaft);
-                    var t = Part(root, PrimitiveType.Cube, c + up * L * 1.32f, up, new Vector3(0.13f, 0.13f, 0.04f) * L * 1.4f, tip, side);
+                    // 손(c - 0.28L)이 자루 뒤쪽 1/3쯤을 쥐게: 자루 길이 1.4L(약 1.5m), 손 뒤 0.5L · 앞 0.9L.
+                    // 예전엔 1.9L 자루의 맨 끝 가까이를 쥐어 서 있을 때 창날이 땅에 끌렸다 (2026-12-14)
+                    Part(root, PrimitiveType.Cylinder, c - up * L * 0.08f, up, new Vector3(0.06f, 0.7f, 0.06f) * L, shaft);
+                    var t = Part(root, PrimitiveType.Cube, c + up * L * 0.69f, up, new Vector3(0.13f, 0.13f, 0.04f) * L * 1.4f, tip, side);
                     t.transform.localRotation *= Quaternion.AngleAxis(45f, Vector3.forward);
-                    if (id == "obsidian_spear") Part(root, PrimitiveType.Cube, c + up * L * 1.12f, up, new Vector3(0.12f, 0.05f, 0.12f) * L, Teal);
+                    if (id == "obsidian_spear") Part(root, PrimitiveType.Cube, c + up * L * 0.52f, up, new Vector3(0.12f, 0.05f, 0.12f) * L, Teal);
                     break;
                 }
                 case "bone_club":
