@@ -18,7 +18,7 @@ namespace Horango.World
     /// <summary>
     /// 툰 셰이더(<c>Resources/Shaders/HorangoToon.shader</c>)로 재질을 바꿔 끼운다. 모델 파일은 그대로 두고 불러온 뒤 바꾼다.
     /// 원래 재질의 색·텍스처·투명 잘라내기·발광을 옮기고, 속성 이름은 glTF와 같게 해서 HitFlash 등이 그대로 동작한다.
-    /// 처음 단계: <c>-toon off|actors|all</c> 인자 → 저장된 선택(F3) → 끔.
+    /// 처음 단계: <c>-toon off|actors|all</c> 인자 → 저장된 선택(F3) → 캐릭터·공룡·무기만(기본).
     /// </summary>
     public static class Toon
     {
@@ -48,7 +48,8 @@ namespace Horango.World
             var args = Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < args.Length; i++)
                 if (args[i] == "-toon" && TryParse(args[i + 1], out var m)) return m;
-            int saved = PlayerPrefs.GetInt(PrefKey, 0);
+            // F3로 고른 적이 없으면 기본 = 캐릭터·공룡·무기만 툰 (12-15 사용자 결정)
+            int saved = PlayerPrefs.GetInt(PrefKey, (int)ToonMode.Actors);
             return saved == (int)ToonMode.Actors ? ToonMode.Actors : ToonMode.Off;
         }
 

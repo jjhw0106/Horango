@@ -24,7 +24,7 @@ namespace Horango.World
             public View(string name, float pitch, float distance) { Name = name; Pitch = pitch; Distance = distance; }
         }
 
-        /// <summary>A = 지금(50°·21m), B = 40°·17m, C = 35°·15m. 낮을수록 얼굴·옷이 잘 보이고 앞쪽 땅은 덜 보인다.</summary>
+        /// <summary>A = 예전 기본(50°·21m), B = 40°·17m(기본, 12-15 사용자 결정), C = 35°·15m. 낮을수록 얼굴·옷이 잘 보이고 앞쪽 땅은 덜 보인다.</summary>
         public static readonly View[] Views =
         {
             new View("A", 50f, 21f),
@@ -33,12 +33,14 @@ namespace Horango.World
         };
 
         const string ViewPref = "camera_view";
+        /// <summary>F4로 고른 적이 없을 때의 각도 = B(40°·17m).</summary>
+        public const int DefaultView = 1;
         int viewIndex;
 
-        /// <summary>처음 각도: -camview A|B|C 인자 → 저장된 선택(F4) → A.</summary>
+        /// <summary>처음 각도: -camview A|B|C 인자 → 저장된 선택(F4) → B(기본).</summary>
         void UseInitialView()
         {
-            int index = Mathf.Clamp(PlayerPrefs.GetInt(ViewPref, 0), 0, Views.Length - 1);
+            int index = Mathf.Clamp(PlayerPrefs.GetInt(ViewPref, DefaultView), 0, Views.Length - 1);
             var args = System.Environment.GetCommandLineArgs();
             for (int i = 0; i + 1 < args.Length; i++)
                 if (args[i] == "-camview")
