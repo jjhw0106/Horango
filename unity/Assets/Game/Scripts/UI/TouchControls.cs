@@ -105,6 +105,10 @@ namespace Horango.UI
                 Show(target, true);
             }
             Show(close, panelOpen && !building);
+            // 창이 열려 있으면 창 뒤에 비치는 오른쪽 버튼은 숨김 (조이스틱·닫기만)
+            bool actions = !panelOpen || building;
+            foreach (var b in new[] { attack, interact, slotA, slotB, slotC, slotD }) Show(b, actions);
+            if (!actions) Show(target, false);
         }
 
         static void Show(TouchButton b, bool on) { if (b.gameObject.activeSelf != on) b.gameObject.SetActive(on); }

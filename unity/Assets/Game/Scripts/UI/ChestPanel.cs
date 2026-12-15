@@ -33,6 +33,7 @@ namespace Horango.UI
                 var sv = SlotView.Create(p.transform, s);
                 ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(24 + (i % 6) * (s + gap), -54 - (i / 6) * (s + gap)), new Vector2(s, s));
                 sv.OnClick = () => { if (Target != null) { State.Inventory.MoveSlotTo(idx, Target.Storage); hud.RefreshAll(); } };
+                hud.AttachTip(sv);
                 invSlots[i] = sv;
             }
             chestSlots = new SlotView[12];
@@ -42,6 +43,7 @@ namespace Horango.UI
                 var sv = SlotView.Create(p.transform, s);
                 ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(448 + (i % 4) * (s + gap), -54 - (i / 4) * (s + gap)), new Vector2(s, s));
                 sv.OnClick = () => { if (Target != null && idx < Target.Storage.Slots.Length) { Target.Storage.MoveSlotTo(idx, State.Inventory); hud.RefreshAll(); } };
+                hud.AttachTip(sv);
                 chestSlots[i] = sv;
             }
             // 모두 넣기: 장착 안 한 장비까지 가방 물건 전부 → 상자 (같은 종류는 합쳐짐). 터치에서도 버튼으로
@@ -51,6 +53,23 @@ namespace Horango.UI
             note.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(448, -290), new Vector2(300, 20));
             note.color = UiKit.Dim;
             panel.SetActive(false);
+        }
+
+        /// <summary>PC = 가운데 그대로. 터치 = 퀵슬롯 아래 가운데에 크게(칸 약 1cm 목표).</summary>
+        public void Layout(bool touch)
+        {
+            var rt = (RectTransform)panel.transform;
+            var size = new Vector2(760, 330);
+            if (touch)
+            {
+                rt.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, Hud.TouchCenterY), size);
+                rt.localScale = Vector3.one * hud.TouchPanelScale(size, 52);
+            }
+            else
+            {
+                rt.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 20), size);
+                rt.localScale = Vector3.one;
+            }
         }
 
         public void Open(Building b)
@@ -76,6 +95,7 @@ namespace Horango.UI
         {
             Target = null;
             panel.SetActive(false);
+            hud.HideTip();
         }
 
         public void Refresh()

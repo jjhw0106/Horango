@@ -398,6 +398,36 @@ namespace Horango
             yield return TouchTap(GameAction.Inventory);
             Check(app.Hud.AnyPanelOpen, "터치 [가방] → 가방 창");
             yield return Shot("14_touch_inventory", 21f, 50f, 1600, 720);
+            // 손가락 크기: 터치 모드 가방 칸은 창째로 커짐 (PC 58)
+            TopUp(("berry", 3));
+            app.Hud.RefreshAll();
+            yield return Wait(0.1f);
+            var tipSlot = app.Hud.InventorySlotOf("berry");
+            float units = tipSlot != null ? app.Hud.SlotUnits(tipSlot) : 0;
+            Check(units >= 80, $"터치 가방 칸 크기 {units:0} (PC 58 · 20:9 휴대폰 400dpi면 약 {units * 1.578f / 157.5f:0.00}cm)");
+            // 길게 누르기 = 설명 (먹지 않음)
+            if (tipSlot != null)
+            {
+                int berryN = S.Inventory.Count("berry");
+                var ev = new PointerEventData(EventSystem.current) { button = PointerEventData.InputButton.Left };
+                ExecuteEvents.Execute(tipSlot.gameObject, ev, ExecuteEvents.pointerDownHandler);
+                yield return new WaitForSecondsRealtime(SlotView.LongPressSec + 0.25f);   // 길게 누르기는 실제 시간으로 잰다 (시연은 빨리 돌림)
+                Check(app.Hud.TipShown && app.Hud.TipText.Contains("열매"), "터치 가방 칸 길게 누르기 → 설명 뜸");
+                yield return Shot("14b_touch_tip", 21f, 50f, 1600, 720);
+                ExecuteEvents.Execute(tipSlot.gameObject, ev, ExecuteEvents.pointerUpHandler);
+                ExecuteEvents.Execute(tipSlot.gameObject, ev, ExecuteEvents.pointerClickHandler);
+                yield return Wait(0.1f);
+                Check(!app.Hud.TipShown && S.Inventory.Count("berry") == berryN, "손 떼면 설명 닫힘 · 길게 누른 건 먹지 않음");
+            }
+            // 터치에선 가방·제작이 하나씩 (둘 다 화면 가운데에 크게)
+            Check(app.Hud.Touch.ButtonFor(GameAction.Attack) == null && app.Hud.Touch.ButtonFor(GameAction.Cancel) != null,
+                  "창이 열리면 창 뒤 오른쪽 버튼은 숨김 ([닫기]만)");
+            yield return TouchTap(GameAction.Cancel);
+            yield return TouchTap(GameAction.Craft);
+            Check(app.Hud.CraftOpen, "터치 [제작] → 제작 창");
+            yield return Shot("14c_touch_craft", 21f, 50f, 1600, 720);
+            app.Hud.ToggleInventory();   // 키보드 I (터치 모드에선 둘 다 화면 가운데라 하나씩)
+            Check(app.Hud.InventoryOpen && !app.Hud.CraftOpen, "터치 모드에서 가방을 열면 제작 창은 닫힘");
             yield return TouchTap(GameAction.Cancel);
             Check(!app.Hud.AnyPanelOpen, "터치 [닫기] → 창 닫힘");
             TopUp(("wood_wall", 2));

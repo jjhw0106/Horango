@@ -202,13 +202,22 @@ namespace Horango.UI
     }
 
     /// <summary>아이템 칸 하나 (그림 + 개수 + 클릭).</summary>
-    public sealed class SlotView : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler, UnityEngine.EventSystems.IPointerClickHandler
+    public sealed class SlotView : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerExitHandler, UnityEngine.EventSystems.IPointerClickHandler,
+        UnityEngine.EventSystems.IPointerDownHandler, UnityEngine.EventSystems.IPointerUpHandler
     {
         Image bg, icon, fallback;
         Text initials, count, caption;
         public string ItemId { get; private set; }
         public System.Action OnClick;
         public System.Action<string> OnHover;
+        /// <summary>길게 누름(손가락·마우스 <see cref="LongPressSec"/>초, 끌지 않고) — 설명 띄우기. 그 누름은 클릭으로 치지 않는다.</summary>
+        public System.Action<SlotView> OnLongPress;
+        public System.Action OnLongRelease;
+        public const float LongPressSec = 0.45f;
+        UnityEngine.EventSystems.PointerEventData press;
+        float pressAt;
+        bool longFired;
+        public RectTransform Rect => (RectTransform)transform;
 
         public static SlotView Create(Transform parent, float size, string caption = null)
         {
@@ -275,6 +284,34 @@ namespace Horango.UI
 
         public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { if (UiKit.UiSprite("ui_slot") == null) bg.color = UiKit.SlotHover; OnHover?.Invoke(ItemId); }
         public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { if (UiKit.UiSprite("ui_slot") == null) bg.color = UiKit.SlotColor; OnHover?.Invoke(null); }
-        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e) => OnClick?.Invoke();
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (longFired) { longFired = false; return; }   // 길게 눌러 설명을 본 것 — 쓰지 않음
+            OnClick?.Invoke();
+        }
+
+        public void OnPointerDown(UnityEngine.EventSystems.PointerEventData e) { press = e; pressAt = Time.unscaledTime; longFired = false; }
+
+        public void OnPointerUp(UnityEngine.EventSystems.PointerEventData e)
+        {
+            if (longFired) OnLongRelease?.Invoke();
+            press = null;
+        }
+
+        void Update()
+        {
+            if (press == null || longFired || OnLongPress == null) return;
+            if (press.dragging) { press = null; return; }   // 끌기(퀵슬롯 등록·목록 스크롤)면 설명 안 띄움
+            if (Time.unscaledTime - pressAt < LongPressSec) return;
+            longFired = true;
+            OnLongPress(this);
+        }
+
+        void OnDisable()
+        {
+            if (longFired) OnLongRelease?.Invoke();
+            press = null;
+            longFired = false;
+        }
     }
 }

@@ -70,6 +70,7 @@ namespace Horango.UI
                     if (st != null) hud.Report(State.Gear.Use(st.Id));
                 };
                 sv.OnHover = ShowTooltip;
+                hud.AttachTip(sv);
                 // 끌어다 퀵슬롯 칸에 놓기 (먹을 것·무기만)
                 var drag = sv.gameObject.AddComponent<ItemDrag>();
                 drag.Root = hud.Root;
@@ -93,6 +94,7 @@ namespace Horango.UI
                 ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX + i * (s + gap), -84), new Vector2(s, s));
                 sv.OnClick = () => hud.Report(State.Gear.Unequip(slot));
                 sv.OnHover = ShowTooltip;
+                hud.AttachTip(sv);
                 if (slot == EquipSlot.Weapon)
                 {
                     // 들고 있는 무기도 퀵슬롯 칸으로 끌어 등록할 수 있게
@@ -115,6 +117,7 @@ namespace Horango.UI
                 var tool = def.Tool;
                 sv.OnClick = () => hud.Report(State.Gear.UnequipTool(tool));
                 sv.OnHover = ShowTooltip;
+                hud.AttachTip(sv);
                 toolSlots[tool] = sv;
             }
             // 아직 도구 아이템이 없는 칸(삽·낚싯대) 안내
@@ -144,8 +147,29 @@ namespace Horango.UI
         public void SetOpen(bool on)
         {
             panel.SetActive(on);
-            if (!on) HoverId = null;
+            if (!on) { HoverId = null; hud.HideTip(); }
         }
+
+        /// <summary>PC = 화면 오른쪽 반. 터치 = 퀵슬롯 아래 가운데에 크게(칸 약 1cm 목표) — 아래 설명 줄 대신 길게 눌러 보기.</summary>
+        public void Layout(bool touch)
+        {
+            var rt = (RectTransform)panel.transform;
+            if (touch)
+            {
+                var size = new Vector2(640, 372);
+                rt.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, Hud.TouchCenterY), size);
+                rt.localScale = Vector3.one * hud.TouchPanelScale(size, 58);
+            }
+            else
+            {
+                rt.Place(new Vector2(0.5f, 0.5f), new Vector2(1f, 0.5f), new Vector2(-10, 20), new Vector2(640, 486));
+                rt.localScale = Vector3.one;
+            }
+            tooltip.gameObject.SetActive(!touch);
+        }
+
+        /// <summary>터치 모드 창 배율 (자동 시연 점검용).</summary>
+        public float Scale => panel.transform.localScale.x;
 
         public void SetTab(ItemTab t)
         {
@@ -156,29 +180,7 @@ namespace Horango.UI
         void ShowTooltip(string id)
         {
             HoverId = id;
-            var d = State.Data.Item(id);
-            if (d == null) { tooltip.text = ""; return; }
-            var parts = new List<string>();
-            if (d.Kind == ItemKind.Tool)
-            {
-                parts.Add($"공격 {d.Damage}");
-                string what = d.Tool == ToolType.Axe ? "나무" : d.Tool == ToolType.Pick ? "바위" : State.Data.ToolName(d.Tool) + " 대상";
-                parts.Add($"{what}에 {State.Gear.ToolDamage(d)} (×{State.Data.Player.ToolBonus:0.#})");
-            }
-            else if (d.Damage > 0) parts.Add($"공격 {d.Damage}");
-            if (d.Range > 0) parts.Add($"사거리 {d.Range:0.0}m");
-            if (d.Armor > 0) parts.Add($"방어 {d.Armor}");
-            if (d.Heal > 0) parts.Add($"회복 {d.Heal}");
-            if (d.Speed != 1f) parts.Add($"속도 ×{d.Speed:0.##}");
-            if (!string.IsNullOrEmpty(d.Ammo)) parts.Add($"{State.Data.NameOf(d.Ammo)} 1개/발");
-            if (d.Mana > 0) parts.Add($"마나 {d.Mana}/발");
-            if (d.Cooldown > 0) parts.Add($"쿨타임 {d.Cooldown:0.0#}초");
-            string action = d.Heal > 0 ? "누르면 먹기"
-                : d.Kind == ItemKind.Tool ? "누르면 생산도구 칸에 끼우기"
-                : d.Slot != EquipSlot.None ? "누르면 장착"
-                : d.Kind == ItemKind.Building ? "B 키로 짓기" : "";
-            if (QuickbarSystem.CanHold(d)) action += (action.Length > 0 ? " · " : "") + "퀵슬롯: 끌어다 놓기 / 숫자 키";
-            tooltip.text = $"<b>{d.Name}</b>  <color=#C8BBA0>{d.Tier}단계</color>\n{string.Join(" · ", parts)}\n<color=#C8BBA0>{d.Desc}</color>  <color=#FFD27A>{action}</color>";
+            tooltip.text = hud.DescribeItem(id) ?? "";
         }
 
         public void Refresh()

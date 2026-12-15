@@ -11,7 +11,12 @@ namespace Horango.UI
     /// </summary>
     public sealed class QuickBar
     {
-        const float PcSlot = 54, TouchSlot = 70, Gap = 6;
+        const float SlotSize = 54, Gap = 6;
+        /// <summary>터치 모드 배율 — 칸 54 → 약 86 (20:9 휴대폰 400dpi 기준 약 0.86cm). 글자·개수도 같이 커진다.</summary>
+        public const float TouchScale = 1.6f;
+        public const float TouchTop = 12;
+        /// <summary>터치 모드에서 화면 위쪽을 차지하는 높이 (창을 그 아래에 놓을 때).</summary>
+        public static float TouchHeight => TouchTop + SlotSize * TouchScale;
 
         readonly Hud hud;
         readonly RectTransform box;
@@ -28,7 +33,7 @@ namespace Horango.UI
             for (int i = 0; i < slots.Length; i++)
             {
                 int k = i;
-                var sv = SlotView.Create(box, PcSlot);
+                var sv = SlotView.Create(box, SlotSize);
                 sv.OnClick = () => hud.QuickUse?.Invoke(k);
                 sv.OnHover = id => { };
                 var drag = sv.gameObject.AddComponent<ItemDrag>();
@@ -44,6 +49,7 @@ namespace Horango.UI
                 var num = UiKit.Label("Num", sv.transform, (i + 1).ToString(), 13, TextAnchor.UpperLeft, true);
                 num.rectTransform.Fill(4);
                 num.raycastTarget = false;
+                hud.AttachTip(sv);
                 slots[i] = sv;
                 numbers[i] = num;
             }
@@ -56,15 +62,16 @@ namespace Horango.UI
         public void Layout(bool touchMode)
         {
             touch = touchMode;
-            float s = touchMode ? TouchSlot : PcSlot;
+            float s = SlotSize;
             float w = slots.Length * s + (slots.Length - 1) * Gap;
-            if (touchMode) box.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(w, s));
+            if (touchMode) box.Place(new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -TouchTop), new Vector2(w, s));
             else box.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 14), new Vector2(w, s));
+            box.localScale = Vector3.one * (touchMode ? TouchScale : 1f);
             for (int i = 0; i < slots.Length; i++)
             {
                 var rt = (RectTransform)slots[i].transform;
                 rt.Place(new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(i * (s + Gap), 0), new Vector2(s, s));
-                numbers[i].fontSize = touchMode ? 15 : 13;
+                numbers[i].fontSize = 13;
             }
         }
 
