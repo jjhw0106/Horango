@@ -202,7 +202,7 @@ def to_glb_commercial(
     texture_size: int = 2048,
     remesh: bool = True,
     remesh_band: float = 1,
-    remesh_project: float = 0.0,
+    remesh_project: float = 0.9,
     mesh_cluster_threshold_cone_half_angle_rad: float = np.radians(90.0),
     mesh_cluster_refine_iterations: int = 0,
     mesh_cluster_global_iterations: int = 1,
@@ -263,13 +263,13 @@ def to_glb_commercial(
         mesh.simplify(decimation_target * 3, verbose=verbose)
         mesh.remove_duplicate_faces()
         mesh.repair_non_manifold_edges()
-        mesh.remove_small_connected_components(1e-5)
-        mesh.fill_holes(max_hole_perimeter=3e-2)
+        mesh.remove_small_connected_components(1e-4)
+        mesh.fill_holes(max_hole_perimeter=0.25)
         mesh.simplify(decimation_target, verbose=verbose)
         mesh.remove_duplicate_faces()
         mesh.repair_non_manifold_edges()
-        mesh.remove_small_connected_components(1e-5)
-        mesh.fill_holes(max_hole_perimeter=3e-2)
+        mesh.remove_small_connected_components(1e-4)
+        mesh.fill_holes(max_hole_perimeter=0.50)
         mesh.unify_face_orientations()
     else:
         center = aabb.mean(dim=0)
@@ -289,6 +289,11 @@ def to_glb_commercial(
             )
         )
         mesh.simplify(decimation_target, verbose=verbose)
+        mesh.remove_duplicate_faces()
+        mesh.repair_non_manifold_edges()
+        mesh.remove_small_connected_components(1e-4)
+        mesh.fill_holes(max_hole_perimeter=0.50)
+        mesh.unify_face_orientations()
 
     if verbose:
         print(f"After cleaning/simplifying: {mesh.num_vertices} vertices, {mesh.num_faces} faces")

@@ -182,7 +182,7 @@ def main():
         texture_size=args.texture_size,
         remesh=args.remesh,
         remesh_band=1,
-        remesh_project=0.0,
+        remesh_project=0.9,
         verbose=True,
     )
     os.makedirs(os.path.dirname(os.path.abspath(args.output_glb)), exist_ok=True)
