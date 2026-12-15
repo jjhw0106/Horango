@@ -1,0 +1,59 @@
+{
+  "name": "survivor_female_sd",
+  "gender": "female",
+  "output_glb": "C:\\workspace\\02. programming\\00. my-project\\Horango\\art\\ai3d\\sd_base\\stage2\\survivor_female_sd_rigged.glb",
+  "joints_moved_count": 0,
+  "joints_moved_detail": "없음 (Barbarian 41개 관절 0.0 cm 이동 — Rig 루트 균일 스케일만 적용)",
+  "rig_root_scale": 0.81634,
+  "local_height_m": 1.96,
+  "world_height_m": 1.6,
+  "world_z_min_m": -0.0,
+  "world_z_max_m": 1.6,
+  "head_ratio": 2.73,
+  "body_tris": 1784,
+  "hair_tris": 616,
+  "character_total_tris": 2400,
+  "axe_tris": 274,
+  "material_count": 3,
+  "material_names": [
+    "BodyMat",
+    "FaceMat",
+    "HairMat"
+  ],
+  "image_count": 2,
+  "images": [
+    {
+      "name": "survivor_female_sd_BodyTex",
+      "size": [
+        1024,
+        1024
+      ]
+    },
+    {
+      "name": "survivor_female_sd_FaceTex",
+      "size": [
+        512,
+        512
+      ]
+    }
+  ],
+  "bone_count": 41,
+  "action_count": 76,
+  "zero_weight_verts_before_clean": 0,
+  "deleted_meshes": [
+    "Barbarian_ArmLeft",
+    "Barbarian_ArmRight",
+    "Barbarian_Body",
+    "Barbarian_Head",
+    "Barbarian_LegLeft",
+    "Barbarian_LegRight",
+    "Barbarian_Hat",
+    "Barbarian_Cape",
+    "1H_Axe_Offhand",
+    "Barbarian_Round_Shield",
+    "2H_Axe",
+    "Mug"
+  ],
+  "kept_mount": "1H_Axe",
+  "glb_size_bytes": 2922696
+}
