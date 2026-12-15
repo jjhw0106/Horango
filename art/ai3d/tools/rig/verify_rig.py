@@ -94,6 +94,7 @@ def main():
     p.add_argument("--original", required=True)
     p.add_argument("--rigged", required=True)
     p.add_argument("--name", required=True)
+    p.add_argument("--removed-floaters-tris", type=int, default=0)
     args = p.parse_args()
 
     barb = load_glb_json(args.barbarian)
@@ -154,12 +155,21 @@ def main():
     if leftover:
         failures.append(f"Leftover KayKit nodes: {leftover}")
 
-    # 5. Body mesh triangle count matches original
+    # 5. Body mesh triangle count matches original (minus removed floating fragments)
     orig_tris = count_node_mesh_tris(orig, args.name)
+    if orig_tris < 0:
+        # Some static GLBs have mesh node named 'geometry_0'
+        orig_nodes = orig.get("nodes", [])
+        mesh_nodes = [n.get("name") for n in orig_nodes if "mesh" in n]
+        if mesh_nodes:
+            orig_tris = sum(count_node_mesh_tris(orig, mn) for mn in mesh_nodes)
     rig_tris = count_node_mesh_tris(rig, args.name)
-    tris_ok = orig_tris > 0 and orig_tris == rig_tris
+    expected_tris = orig_tris - args.removed_floaters_tris
+    tris_ok = expected_tris > 0 and expected_tris == rig_tris
     if not tris_ok:
-        failures.append(f"Triangle count mismatch: orig={orig_tris} rig={rig_tris}")
+        failures.append(
+            f"Triangle count mismatch: orig={orig_tris} (-{args.removed_floaters_tris} floaters -> {expected_tris}) rig={rig_tris}"
+        )
 
     # 6. Textures count == 1
     rig_imgs = len(rig.get("images", []))
