@@ -270,10 +270,10 @@ def measure_a_pose_landmarks(mesh_obj, hair_mode: str = "short", outfit: str = "
             return Vector(default)
         return sum(sub, Vector((0.0, 0.0, 0.0))) / len(sub)
 
-    # 1. Estimate neck height (narrowest X span in [1.34, 1.62] near center Y)
+    # 1. Estimate neck height (narrowest X span in [1.34, 1.52] near center Y, below upper-face taper)
     best_z_neck = 1.45
     best_w = 999.0
-    for zi in range(134, 163, 2):
+    for zi in range(134, 153, 2):
         z0 = zi * 0.01
         band = [p for p in pts if abs(p.z - z0) < 0.025 and abs(p.y) < 0.16 and abs(p.x) < 0.30]
         if len(band) >= 6:
@@ -281,7 +281,7 @@ def measure_a_pose_landmarks(mesh_obj, hair_mode: str = "short", outfit: str = "
             if w < best_w:
                 best_w = w
                 best_z_neck = z0
-    z_neck = clamp(best_z_neck, 1.38, 1.54)
+    z_neck = clamp(best_z_neck, 1.38, 1.50)
 
     # 2. Torso Y center & half-width at upper chest (just below neck)
     torso_pts = [p for p in pts if abs(p.x) < 0.16 and 0.72 < p.z < z_neck - 0.04]
@@ -292,21 +292,23 @@ def measure_a_pose_landmarks(mesh_obj, hair_mode: str = "short", outfit: str = "
     arm_band = [p for p in pts if p.x > 0.28 and 0.72 < p.z < z_neck - 0.06]
     if arm_band:
         x_tip = max(p.x for p in arm_band)
-        tip_pts = [p for p in arm_band if p.x >= x_tip - 0.05]
+        tip_pts = [p for p in arm_band if p.x >= x_tip - 0.03]
         ft_l = sum(tip_pts, Vector()) / len(tip_pts)
     else:
         ft_l = Vector((0.70, y_torso - 0.04, 0.90))
 
-    # Shoulder root: find where +X profile sits at z_sh ~ z_neck - 0.14
-    z_sh = z_neck - 0.13
-    torso_chest = [p for p in pts if p.x > 0.0 and abs(p.z - (z_sh - 0.12)) < 0.06 and p.x < ft_l.x * 0.48]
+    # Shoulder root: measure actual arm-root center in [1.18, min(z_neck - 0.02, 1.43)] so collar/hair never pull it up
+    z_sh_est = clamp(z_neck - 0.13, 1.26, 1.37)
+    torso_chest = [p for p in pts if p.x > 0.0 and abs(p.z - (z_sh_est - 0.10)) < 0.06 and p.x < ft_l.x * 0.48]
     x_sh = clamp((max(p.x for p in torso_chest) * 0.85) if torso_chest else 0.21, 0.17, 0.25)
     sh_l = avg_pt(
-        lambda p: abs(p.x - x_sh) < 0.04 and abs(p.z - z_sh) < 0.09 and abs(p.y - y_torso) < 0.15,
-        (x_sh, y_torso, z_sh),
+        lambda p: abs(p.x - x_sh) < 0.04 and 1.18 <= p.z <= min(z_neck - 0.02, 1.43) and abs(p.y - y_torso) < 0.15,
+        (x_sh, y_torso, z_sh_est),
     )
     sh_l.x = x_sh
     sh_l.y = clamp(sh_l.y, y_torso - 0.04, y_torso + 0.04)
+    # Keep z_neck anatomically consistent with measured shoulder center (10~16cm above shoulder)
+    z_neck = clamp(z_neck, sh_l.z + 0.10, sh_l.z + 0.16)
 
     # Interpolate arm chain from sh_l -> ft_l, refining centroids near each joint
     def sample_arm(frac: float) -> Vector:
