@@ -39,7 +39,7 @@ namespace Horango.Core
         public MercState Focus;
         public float FocusLeft;
         /// <summary>상태 이상 (M9): 남은 시간·초당 피해.</summary>
-        public float StunLeft, BleedLeft, BleedDps, BurnLeft, BurnDps;
+        public float StunLeft, BleedLeft, BleedDps, BurnLeft, BurnDps, SlowLeft;
         internal float DotAcc;
         public bool Stunned => StunLeft > 0 && !Dead;
     }
@@ -107,6 +107,8 @@ namespace Horango.Core
         public readonly List<MercState> Mercs = new List<MercState>();
         /// <summary>잡은 정예·우두머리 종 (다음 지역을 연다, M8).</summary>
         public readonly HashSet<string> Bosses = new HashSet<string>();
+        /// <summary>장비 id → 새긴 룬 id (M10b, 장비마다 1칸).</summary>
+        public readonly Dictionary<string, string> Runes = new Dictionary<string, string>();
         /// <summary>사냥터에 나와 있을 때 마을 등급 (마을 건물이 메모리에 없으니 떠날 때 값을 들고 옴).</summary>
         public int VillageLevel;
         public RegionDef Region => Island.Region;
@@ -128,7 +130,7 @@ namespace Horango.Core
         /// <summary>전투 피해 굴리기용 (드랍 굴림과 따로 — 서로의 결과가 섞이지 않게).</summary>
         internal readonly Random CombatRng;
 
-        public int MaxHp => Data.Player.MaxHp;
+        public int MaxHp => Data.Player.MaxHp + (int)Rune.Sum(RuneEffect.Vigor);
 
         // ───────────────────────── 시스템 (규칙)
 
@@ -145,6 +147,7 @@ namespace Horango.Core
         public readonly BaseSystem Base;
         public readonly MercSystem Merc;
         public readonly RegionSystem Regions;
+        public readonly RuneSystem Rune;
 
         // ───────────────────────── 알림
 
@@ -204,6 +207,7 @@ namespace Horango.Core
             Base = new BaseSystem(this);
             Merc = new MercSystem(this);
             Regions = new RegionSystem(this);
+            Rune = new RuneSystem(this);
             foreach (var md in data.Mercs) Mercs.Add(new MercState { Def = md });
             Inventory = new Inventory(data, data.Player.InventorySlots);
             foreach (var n in island.Nodes)
@@ -234,6 +238,13 @@ namespace Horango.Core
             return s;
         }
 
+        /// <summary>드랍 id 풀기: "rune_any" 는 룬 하나를 무작위로.</summary>
+        internal string Resolve(string item)
+        {
+            if (item != GameData.AnyRune) return item;
+            return Data.Runes.Count == 0 ? null : Data.Runes[Rng.Next(Data.Runes.Count)].Id;
+        }
+
         /// <summary>드랍을 굴려 가방에 넣는다 (채집·사냥 공용). 못 넣은 것은 알림.</summary>
         internal List<ItemStack> Grant(List<DropDef> drops)
         {
@@ -243,9 +254,11 @@ namespace Horango.Core
                 if (d.Chance < 1f && Rng.NextDouble() > d.Chance) continue;
                 int count = d.Min + Rng.Next(Math.Max(1, d.Max - d.Min + 1));
                 if (count <= 0) continue;
-                int left = Inventory.Add(d.Item, count);
-                if (count - left > 0) got.Add(new ItemStack(d.Item, count - left));
-                if (left > 0) Say($"가방이 가득 차서 {Data.NameOf(d.Item)} {left}개를 못 챙겼어요");
+                string item = Resolve(d.Item);
+                if (item == null) continue;
+                int left = Inventory.Add(item, count);
+                if (count - left > 0) got.Add(new ItemStack(item, count - left));
+                if (left > 0) Say($"가방이 가득 차서 {Data.NameOf(item)} {left}개를 못 챙겼어요");
             }
             return got;
         }

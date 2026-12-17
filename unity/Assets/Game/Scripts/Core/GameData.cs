@@ -35,6 +35,12 @@ namespace Horango.Core
         public List<RegionDef> Regions = new List<RegionDef>();
         /// <summary>전투 손맛 (M9): 계열별 이어 치기·마무리 일격, 방패 막기·받아치기, 상태 이상.</summary>
         public CombatDef Combat = new CombatDef();
+        /// <summary>룬 (M10b): 무기·방어구마다 1칸. 룬 제단에서 RuneCost 를 내고 새긴다.</summary>
+        public List<RuneDef> Runes = new List<RuneDef>();
+        public Dictionary<string, int> RuneCost = new Dictionary<string, int>();
+        /// <summary>드랍·상자에서 이 id 는 "룬 아무거나 하나".</summary>
+        public const string AnyRune = "rune_any";
+        public RuneDef Rune(string id) => id != null ? Runes.Find(r => r.Id == id) : null;
 
         public const string VillageId = "village";
         public RegionDef Region(string id) => Regions.Find(r => r.Id == id);
@@ -122,7 +128,9 @@ namespace Horango.Core
         public List<string> Validate()
         {
             var errors = new List<string>();
-            void Check(string id, string where) { if (Item(id) == null) errors.Add($"{where}: 없는 아이템 '{id}'"); }
+            void Check(string id, string where) { if (id != AnyRune && Item(id) == null) errors.Add($"{where}: 없는 아이템 '{id}'"); }
+            foreach (var r in Runes) if (Item(r.Id)?.Kind != ItemKind.Rune) errors.Add($"룬 {r.Id}: 룬 아이템이 없음");
+            foreach (var kv in RuneCost) Check(kv.Key, "룬 새기기 비용");
             foreach (var n in Nodes) foreach (var dr in n.Drops) Check(dr.Item, "캘 것 " + n.Kind);
             foreach (var c in Creatures) foreach (var dr in c.Drops) Check(dr.Item, "짐승 " + c.Species);
             foreach (var m in Mercs)
@@ -183,7 +191,7 @@ namespace Horango.Core
     }
 
     /// <summary>Ammo = 화살 같은 소모품(원거리 무기가 한 발에 하나씩 씀).</summary>
-    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo }
+    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo, Rune }
     /// <summary>생산도구 종류 (생산도구 칸 하나씩). 삽·낚싯대는 칸만 먼저 — 쓰는 곳(흙·물고기)은 나중.</summary>
     public enum ToolType { None, Axe, Pick, Shovel, Rod }
     public enum EquipSlot { None, Weapon, Head, Body, Offhand }
@@ -194,7 +202,7 @@ namespace Horango.Core
     /// <summary>가방 탭. 장비 = 무기·방어구·도구·화살, 재료 = 재료·건물, 식량 = 먹을 것.</summary>
     public enum ItemTab { All, Gear, Material, Food }
 
-    public enum StatusEffect { None, Bleed, Stun, Burn }
+    public enum StatusEffect { None, Bleed, Stun, Burn, Slow }
 
     /// <summary>
     /// 전투 규칙 (M9). 마무리 일격 = 계열의 마지막 이어 치기(검 3타째·창/망치/도끼 2타째) — 배율·밀쳐내기·상태 이상.
@@ -210,6 +218,8 @@ namespace Horango.Core
         public float BleedTime = 4f, BleedShare = 0.45f;
         public float BurnTime = 3f, BurnShare = 0.4f, BurnChance = 0.3f;
         public float StunTime = 1.2f, BossStunScale = 0.4f;
+        /// <summary>둔화 (서리 룬): Time 초 동안 이동 속도 × Mul.</summary>
+        public float SlowTime = 2.5f, SlowMul = 0.55f;
 
         static readonly FamilyCombatDef Plain = new FamilyCombatDef();
         public FamilyCombatDef For(WeaponFamily f) => Families.Find(x => x.Family == f) ?? Plain;
@@ -390,6 +400,21 @@ namespace Horango.Core
     }
 
     public enum CreatureRank { Normal, Elite, Boss }
+
+    public enum RuneSlot { Weapon, Armor }
+
+    /// <summary>룬 효과. 무기: 불꽃(화상 확률)·서리(둔화 확률)·천둥(기절 확률)·핏빛(출혈 확률)·흡혈(준 피해 비율 회복)·힘(공격 +비율). 방어구: 가시(받은 피해 비율 되돌림)·질주(이동 +비율)·수호(방어 +값)·활력(최대 체력 +값)·숨결(기력 회복 +비율)·재생(초당 체력).</summary>
+    public enum RuneEffect { Burn, Slow, Stun, Bleed, Leech, Might, Thorns, Haste, Ward, Vigor, Breath, Mend }
+
+    public sealed class RuneDef
+    {
+        public string Id;
+        public RuneSlot Slot;
+        public RuneEffect Effect;
+        public float Value;
+        /// <summary>새긴 장비를 끼면 더해지는 장비 점수.</summary>
+        public int Score = 30;
+    }
 
     public enum MercRole { Melee, Ranged, Healer }
 

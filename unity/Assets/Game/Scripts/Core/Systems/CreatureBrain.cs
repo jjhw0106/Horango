@@ -37,7 +37,7 @@ namespace Horango.Core
         public Vec2 CastDir { get; private set; }
         /// <summary>격노했나 (빨라지고 공격 간격이 짧아짐).</summary>
         public bool Enraged { get; private set; }
-        float SpeedMul => Enraged ? enrageSpeed : 1f;
+        float SpeedMul => (Enraged ? enrageSpeed : 1f) * (State.SlowLeft > 0 ? game.Data.Combat.SlowMul : 1f);
         float CdMul => Enraged ? 0.7f : 1f;
 
         readonly GameState game;

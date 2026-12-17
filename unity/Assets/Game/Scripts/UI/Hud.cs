@@ -472,6 +472,9 @@ namespace Horango.UI
             var parts = new System.Collections.Generic.List<string>();
             int lv = State.Upgrade.LevelOf(id);
             if (lv > 0) parts.Add($"<color=#FFD27A>강화 +{lv}</color>");
+            var carved = State.Rune.RuneOn(id);
+            if (carved != null) parts.Add($"<color=#9FD8C8>{State.Data.NameOf(carved.Id)}: {RuneSystem.Describe(carved)}</color>");
+            if (d.Kind == ItemKind.Rune) parts.Add($"<color=#9FD8C8>{RuneSystem.Describe(State.Data.Rune(id))}</color>");
             if (d.Kind == ItemKind.Tool)
             {
                 parts.Add($"공격 {State.Upgrade.DamageOf(d)}");
@@ -498,6 +501,7 @@ namespace Horango.UI
             if (d.Cooldown > 0) parts.Add($"쿨타임 {d.Cooldown:0.0#}초");
             string action = d.Heal > 0 ? "누르면 먹기"
                 : d.Kind == ItemKind.Tool ? "누르면 생산도구 칸에 끼우기"
+                : d.Kind == ItemKind.Rune ? "룬 제단 가까이에서 누르면 낀 장비에 새기기(룬석 1)"
                 : d.Slot != EquipSlot.None ? "누르면 장착"
                 : d.Kind == ItemKind.Building ? (TouchMode ? "[건축] 버튼으로 짓기" : "B 키로 짓기") : "";
             if (QuickbarSystem.CanHold(d)) action += (action.Length > 0 ? " · " : "") + (TouchMode ? "퀵슬롯: 위 칸으로 끌어다 놓기" : "퀵슬롯: 끌어다 놓기 / 숫자 키");
