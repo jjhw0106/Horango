@@ -21,6 +21,8 @@ namespace Horango.Player
         public bool Running => motor.Running;
         public bool Rolling => motor.Rolling;
         public bool Building => build.Active;
+        /// <summary>Tab 으로 고른 적 (없으면 null).</summary>
+        public CreatureView Target => combat?.Target;
         public Vec2 Pos { get => State.PlayerPos; set => State.PlayerPos = value; }
 
         internal GameState State;
@@ -95,6 +97,9 @@ namespace Horango.Player
             }
 
             if (hitAt > 0 && Time.time >= hitAt) { hitAt = -1; var h = pendingHit; pendingHit = null; h?.Invoke(); }
+            combat.TickTarget();
+            Hud.SetTarget(combat.Target, combat.Target != null ? combat.Target.State.Def.Name : null);
+            if (!build.Active) TickQuickbar();
 
             if (!build.Active && !Hud.AnyPanelOpen && Input.Pressed(GameAction.Roll)) motor.TryRoll();
             motor.Tick(dt);
@@ -105,11 +110,13 @@ namespace Horango.Player
             // 상자 창이 열려 있으면 멀어질 때 닫기
             if (Hud.OpenChest != null && Vec2.Distance(Pos, Hud.OpenChest.Center) > 2.6f) Hud.CloseChest();
 
+            bool uiBlocks = Hud.AnyPanelOpen;
+            if (Input.Pressed(GameAction.Target) && !uiBlocks) CycleTarget(Hud.TouchMode);
+
             var prompt = interaction.Find(out var node, out var chest);
             var foe = combat.FindFoe();
-            Hud.SetPrompt(prompt ?? (foe != null ? $"Space  공격 — {foe.State.Def.Name}" : interaction.StationHint()));
+            Hud.SetPrompt(prompt ?? AttackPrompt(foe) ?? interaction.StationHint());
 
-            bool uiBlocks = Hud.AnyPanelOpen;
             if (!View.Busy && hitAt < 0)
             {
                 if (Input.Held(GameAction.Interact) && !uiBlocks)
@@ -117,8 +124,59 @@ namespace Horango.Player
                     if (chest != null && Input.Pressed(GameAction.Interact)) Hud.OpenChestPanel(chest);
                     else if (node != null) interaction.StartGather(node);
                 }
-                else if (Input.Held(GameAction.Attack) && !uiBlocks) combat.StartAttack(foe);
+                else if (Input.Held(GameAction.Attack) && !uiBlocks) combat.StartAttack(foe, Input.Pressed(GameAction.Attack));
             }
+        }
+
+        /// <summary>아래 안내: 원거리면 "쏘기 — 이름 (거리)", 타겟이 사거리 밖이면 그 거리.</summary>
+        string AttackPrompt(CreatureView foe)
+        {
+            bool ranged = State.Ranged.Equipped;
+            string verb = ranged ? "쏘기" : "공격";
+            if (combat.Target != null && combat.TargetOutOfRange)
+                return $"Space  {verb} — {combat.Target.State.Def.Name}: 너무 멀어요 ({combat.TargetDistance:0}m / 사거리 {State.Gear.AttackRange:0}m)";
+            if (foe == null) return null;
+            string where = ranged ? $" ({Vec2.Distance(foe.Pos, Pos):0}m)" : "";
+            return $"Space  {verb} — {foe.State.Def.Name}{where}";
+        }
+
+        // ───────────────────────── 타겟·퀵슬롯
+
+        /// <summary>Tab: 다음 적 고르기 (wrapToNone = 마지막 다음은 타겟 끄기 — 터치 버튼).</summary>
+        public CreatureView CycleTarget(bool wrapToNone = false)
+        {
+            var t = combat.CycleTarget(wrapToNone);
+            if (t != null) Hud.ShowBar(t, t.State.Def.Name);
+            else if (wrapToNone) Hud.Toast("타겟 끔", UiKit.Dim);
+            return t;
+        }
+
+        /// <summary>화면에 보이는 적 (Tab 이 고르는 후보).</summary>
+        public List<CreatureView> VisibleFoes() => combat.VisibleFoes();
+
+        /// <summary>Esc: 타겟 취소.</summary>
+        public void ClearTarget() => combat.ClearTarget();
+
+        /// <summary>숫자 키 1~8: 가방 창에서 아이템 위에 마우스를 두고 누르면 그 칸에 등록, 아니면 그 칸 쓰기.</summary>
+        void TickQuickbar()
+        {
+            for (int i = 0; i < QuickbarSystem.Size; i++)
+            {
+                if (!Input.Pressed(GameAction.Quick1 + i)) continue;
+                var hover = Hud.InventoryHoverId;
+                if (hover != null && QuickbarSystem.CanHold(State.Data.Item(hover))) Hud.Report(State.Quick.Assign(i, hover));
+                else UseQuick(i);
+            }
+        }
+
+        /// <summary>퀵슬롯 i 쓰기 (숫자 키·퀵슬롯 칸 누르기·터치): 먹을 것 = 먹기 동작, 무기 = 바꿔 들기.</summary>
+        public void UseQuick(int i)
+        {
+            if (State.Dead || build.Active) return;
+            var d = State.Data.Item(State.Quick.IdAt(i));
+            var r = State.Quick.Use(i);
+            Hud.Report(r);
+            if (r.Ok && d != null && d.Heal > 0 && !View.Busy && hitAt < 0) View.OneShot("Use_Item", 1.8f);
         }
 
         /// <summary>위치·방향을 화면에 반영.</summary>

@@ -18,6 +18,8 @@ namespace Horango.Core
         public List<BuildingSave> Buildings = new List<BuildingSave>();
         public List<TimerSave> DepletedNodes = new List<TimerSave>();
         public List<TimerSave> DeadCreatures = new List<TimerSave>();
+        /// <summary>퀵슬롯 1~8 (null = 빈 칸). 예전 저장엔 없음 → 빈 칸.</summary>
+        public List<string> Quickbar = new List<string>();
 
         public sealed class SlotSave { public int Slot; public string Id; public int Count; }
         public sealed class BuildingSave { public int Id; public string Type; public int X, Z, Rot; public List<SlotSave> Storage; }
@@ -54,6 +56,7 @@ namespace Horango.Core
                 Hp = g.Dead ? g.MaxHp : g.Hp,
                 Inventory = Slots(g.Inventory),
             };
+            s.Quickbar.AddRange(g.Quickbar);
             foreach (var kv in g.Equipped) s.Equipped[kv.Key.ToString()] = kv.Value;
             foreach (var kv in g.Tools) s.Tools[kv.Key.ToString()] = kv.Value;
             foreach (var b in g.Buildings.Values)
@@ -86,6 +89,9 @@ namespace Horango.Core
                 if (d.Kind == ItemKind.Tool && !g.Tools.ContainsKey(d.Tool)) g.Tools[d.Tool] = kv.Value;
                 else g.Inventory.Add(kv.Value, 1);
             }
+            if (Quickbar != null)
+                for (int i = 0; i < Quickbar.Count && i < g.Quickbar.Length; i++)
+                    if (QuickbarSystem.CanHold(data.Item(Quickbar[i]))) g.Quickbar[i] = Quickbar[i];
             foreach (var t in DepletedNodes)
             {
                 if (!g.Nodes.TryGetValue(t.Id, out var n)) continue;

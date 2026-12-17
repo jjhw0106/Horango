@@ -52,7 +52,8 @@ namespace Horango.Core
     /// <summary>
     /// 게임 상태(데이터)와 알림(이벤트). 유니티 없음.
     /// 규칙은 시스템별로 나뉘어 있다 — 장비·도구 <see cref="Gear"/> · 채집 <see cref="Gathering"/> · 제작 <see cref="Crafting"/>
-    /// · 건축 <see cref="Construction"/> · 전투 <see cref="Combat"/> · 시간 <see cref="Clock"/> (공룡 행동은 <see cref="CreatureBrain"/>).
+    /// · 건축 <see cref="Construction"/> · 전투 <see cref="Combat"/> · 원거리 <see cref="Ranged"/> · 퀵슬롯 <see cref="Quick"/>
+    /// · 기력 <see cref="Stamina"/> · 시간 <see cref="Clock"/> (공룡 행동은 <see cref="CreatureBrain"/>).
     /// 화면은 이 상태를 읽어 그리고, 행동은 시스템 메서드를 불러 바꾼다.
     /// </summary>
     public sealed class GameState
@@ -69,6 +70,8 @@ namespace Horango.Core
         public readonly Dictionary<int, NodeState> Nodes = new Dictionary<int, NodeState>();
         public readonly Dictionary<int, Building> Buildings = new Dictionary<int, Building>();
         public readonly List<CreatureState> Creatures = new List<CreatureState>();
+        /// <summary>퀵슬롯 1~8 에 등록한 아이템 id (null = 빈 칸). 규칙은 <see cref="QuickbarSystem"/>.</summary>
+        public readonly string[] Quickbar = new string[QuickbarSystem.Size];
 
         public float Hp;
         public bool Dead;
@@ -90,6 +93,8 @@ namespace Horango.Core
         public readonly CombatSystem Combat;
         public readonly ClockSystem Clock;
         public readonly StaminaSystem Stamina;
+        public readonly RangedSystem Ranged;
+        public readonly QuickbarSystem Quick;
 
         // ───────────────────────── 알림
 
@@ -103,6 +108,7 @@ namespace Horango.Core
         public event Action<string> Message;
         /// <summary>구르는 중이라 공룡 공격을 피함.</summary>
         public event Action PlayerDodged;
+        public event Action QuickbarChanged;
 
         internal void RaiseNodeChanged(NodeState n) => NodeChanged?.Invoke(n);
         internal void RaiseBuildingAdded(Building b) => BuildingAdded?.Invoke(b);
@@ -113,6 +119,7 @@ namespace Horango.Core
         internal void RaisePlayerDied() => PlayerDied?.Invoke();
         internal void Say(string msg) => Message?.Invoke(msg);
         internal void RaisePlayerDodged() => PlayerDodged?.Invoke();
+        internal void RaiseQuickbarChanged() => QuickbarChanged?.Invoke();
 
         public GameState(GameData data, Island island, int rngSeed = 1)
         {
@@ -127,6 +134,8 @@ namespace Horango.Core
             Combat = new CombatSystem(this);
             Clock = new ClockSystem(this);
             Stamina = new StaminaSystem(this);
+            Ranged = new RangedSystem(this);
+            Quick = new QuickbarSystem(this);
             Inventory = new Inventory(data, data.Player.InventorySlots);
             foreach (var n in island.Nodes)
             {

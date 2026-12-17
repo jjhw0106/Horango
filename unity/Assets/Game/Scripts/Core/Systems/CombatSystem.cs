@@ -21,10 +21,14 @@ namespace Horango.Core
             return best;
         }
 
-        public ActionResult HitCreature(CreatureState c)
+        /// <summary>근접: 지금 든 무기 공격력으로 때림.</summary>
+        public ActionResult HitCreature(CreatureState c) => HitCreature(c, s.Gear.AttackDamage);
+
+        /// <summary>공격력을 정해 때림 — 원거리는 쏜 순간의 공격력(<see cref="ShotInfo.Damage"/>)으로 맞는다.</summary>
+        public ActionResult HitCreature(CreatureState c, int baseDamage)
         {
             if (s.Dead || c == null || c.Dead) return ActionResult.Fail("");
-            int dmg = RollDamage(s.Gear.AttackDamage, out bool crit);
+            int dmg = RollDamage(baseDamage, out bool crit);
             c.Hp -= dmg;
             c.Angry = true;
             var r = new ActionResult { Ok = true, Damage = dmg, Crit = crit };
@@ -80,6 +84,7 @@ namespace Horango.Core
             s.Hp = s.MaxHp;
             s.Dead = false;
             s.Stamina.Refill();
+            s.Ranged.Refill();
             foreach (var c in s.Creatures) c.Angry = false;
         }
     }

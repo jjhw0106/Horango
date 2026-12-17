@@ -48,6 +48,11 @@ namespace Horango.Input
             GameAction.Cancel => Pad.buttonEast.wasPressedThisFrame,
             GameAction.DepositAll => Pad.leftShoulder.wasPressedThisFrame,
             GameAction.Roll => Pad.rightTrigger.wasPressedThisFrame,
+            GameAction.Target => Pad.rightStickButton.wasPressedThisFrame,
+            GameAction.Quick1 => Pad.dpad.up.wasPressedThisFrame,
+            GameAction.Quick2 => Pad.dpad.right.wasPressedThisFrame,
+            GameAction.Quick3 => Pad.dpad.down.wasPressedThisFrame,
+            GameAction.Quick4 => Pad.dpad.left.wasPressedThisFrame,
             _ => false,
         };
     }

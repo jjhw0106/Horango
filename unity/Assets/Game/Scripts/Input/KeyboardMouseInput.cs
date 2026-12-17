@@ -76,7 +76,9 @@ namespace Horango.Input
         {
             GameAction.Interact => Down(Key.E),
             GameAction.Attack => Down(Key.Space) || Click,
-            GameAction.Inventory => Down(Key.Tab) || Down(Key.I),
+            GameAction.Inventory => Down(Key.I),
+            GameAction.Target => Down(Key.Tab),
+            >= GameAction.Quick1 and <= GameAction.Quick8 => Down(Key.Digit1 + (a - GameAction.Quick1)),
             GameAction.Craft => Down(Key.C),
             GameAction.Build => Down(Key.B),
             GameAction.Cancel => Down(Key.Escape),

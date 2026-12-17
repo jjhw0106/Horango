@@ -91,6 +91,8 @@ namespace Horango
                 ? (c.transform.position + Vector3.up * (c.Radius * 1.6f + 1.2f), (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
                 : ((Vector3, float, bool)?)null;
             Hud.Touch.Building = () => Player.Building;
+            Hud.QuickUse = i => Player.UseQuick(i);
+            Hud.QuickHidden = () => Player.Building;
             Rig = CameraRig.Create(Player.transform);
             Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "원시 섬에 도착했어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
         }
@@ -106,7 +108,12 @@ namespace Horango
             if (Input.Pressed(GameAction.Craft)) Hud.ToggleCraft();
             if (Input.Pressed(GameAction.Build)) Player.ToggleBuild();
             if (Input.Pressed(GameAction.DepositAll) && !Player.Building) Hud.DepositAllToChest();
-            if (Input.Pressed(GameAction.Cancel)) { Hud.CloseAll(); Player.ExitBuild(); }
+            if (Input.Pressed(GameAction.Cancel))
+            {
+                // Esc: 창·건축 모드가 있으면 그걸 닫고, 없으면 타겟 취소
+                if (Hud.AnyPanelOpen || Player.Building) { Hud.CloseAll(); Player.ExitBuild(); }
+                else Player.ClearTarget();
+            }
             if (Input.Pressed(GameAction.Save)) { Save(); Hud.Toast("저장했어요", UiKit.Good); }
             if (Input.Pressed(GameAction.TouchMode))
             {

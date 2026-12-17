@@ -24,6 +24,7 @@ namespace Horango.Core
         {
             s.Time += dt;
             s.Stamina.Tick(dt);
+            s.Ranged.Tick(dt);
             if (!s.Dead && s.Hp < s.MaxHp) s.Hp = Math.Min(s.MaxHp, s.Hp + HealRateAt(s.PlayerPos) * dt);
 
             foreach (var n in s.Nodes.Values)

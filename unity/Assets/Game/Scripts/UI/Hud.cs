@@ -23,8 +23,9 @@ namespace Horango.UI
         CanvasScaler scaler;
         InputReader input;
 
-        Image hpFill, staminaFill;
-        Text hpText, statText, prompt, deathText, saveText, help;
+        Image hpFill, staminaFill, manaFill;
+        Text hpText, statText, prompt, deathText, saveText, help, targetMark;
+        object target;
         GameObject deathOverlay;
 
         Toasts toasts;
@@ -35,8 +36,20 @@ namespace Horango.UI
         CraftPanel craft;
         ChestPanel chest;
         TouchControls touch;
+        QuickBar quick;
 
-        const string HelpKeys = "WASD 이동(두 번: 달리기)  ·  Shift 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Tab 가방  ·  C 제작  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
+        const string HelpKeys = "WASD 이동(두 번: 달리기)  ·  Shift 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
+
+        /// <summary>퀵슬롯 칸을 눌렀을 때 (GameApp 이 캐릭터의 UseQuick 으로 이어 줌 — 먹는 동작까지).</summary>
+        public System.Action<int> QuickUse;
+        /// <summary>퀵슬롯 막대를 숨길 때 (건축 모드).</summary>
+        public System.Func<bool> QuickHidden;
+
+        /// <summary>가방 창에서 마우스를 올려 둔 아이템 (숫자 키로 퀵슬롯 등록). 창이 닫혀 있으면 null.</summary>
+        public string InventoryHoverId => inventory != null && inventory.IsOpen ? inventory.HoverId : null;
+        public QuickBar Quick => quick;
+        /// <summary>가방 창에서 이 아이템이 보이는 칸 (자동 시연용).</summary>
+        public SlotView InventorySlotOf(string id) => inventory.SlotOf(id);
         const string TouchPref = "touch_mode";
         /// <summary>터치 모드 캔버스 기준 크기 — PC(1600×900)보다 UI가 약 1.18배 커진다.</summary>
         static readonly Vector2 TouchReference = new Vector2(1360, 765), PcReference = new Vector2(1600, 900);
@@ -87,7 +100,7 @@ namespace Horango.UI
         void Build()
         {
             // 체력·능력치 (왼쪽 위)
-            var top = UiKit.Panel("Status", Root, new Color(0, 0, 0, 0.45f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(340, 84));
+            var top = UiKit.Panel("Status", Root, new Color(0, 0, 0, 0.45f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(390, 96));
             var hpBg = UiKit.Panel("HpBg", top, new Color(0.15f, 0.05f, 0.05f, 0.9f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(316, 24));
             hpFill = UiKit.Panel("HpFill", hpBg, new Color(0.85f, 0.28f, 0.22f), null);
             hpFill.rectTransform.Fill(2);
@@ -101,15 +114,21 @@ namespace Horango.UI
             staminaFill.rectTransform.Fill(1);
             staminaFill.type = Image.Type.Filled;
             staminaFill.fillMethod = Image.FillMethod.Horizontal;
+            // 마나 (마법 지팡이) — 기력 아래 파란 막대
+            var mnBg = UiKit.Panel("ManaBg", top, new Color(0.03f, 0.05f, 0.12f, 0.9f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -52), new Vector2(316, 9));
+            manaFill = UiKit.Panel("ManaFill", mnBg, new Color(0.35f, 0.6f, 1f), null);
+            manaFill.rectTransform.Fill(1);
+            manaFill.type = Image.Type.Filled;
+            manaFill.fillMethod = Image.FillMethod.Horizontal;
             statText = UiKit.Label("Stats", top, "", 15);
-            statText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -52), new Vector2(316, 24));
+            statText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -64), new Vector2(370, 24));
 
             // 조작 안내 (오른쪽 위)
             help = UiKit.Label("Help", Root, HelpKeys, 14, TextAnchor.UpperRight);
-            help.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -14), new Vector2(1180, 24));
+            help.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -14), new Vector2(1180, 42));
             help.color = new Color(1, 1, 1, 0.8f);
             saveText = UiKit.Label("Save", Root, "", 13, TextAnchor.UpperRight);
-            saveText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -36), new Vector2(400, 20));
+            saveText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -58), new Vector2(400, 20));
             saveText.color = UiKit.Dim;
 
             // 안내 문구 (아래 가운데)
@@ -119,9 +138,16 @@ namespace Horango.UI
             toasts = new Toasts(Root);
             floats = new FloatingTexts(this);
             bars = new WorldBars(this);
+            // 타겟 표시: 고른 적 머리 위 금색 ▼ (체력 막대는 고른 동안 계속 보임)
+            targetMark = UiKit.Label("Target", Root, "▼", 30, TextAnchor.MiddleCenter, true);
+            targetMark.rectTransform.sizeDelta = new Vector2(60, 40);
+            targetMark.color = UiKit.Gold;
+            targetMark.raycastTarget = false;
+            targetMark.gameObject.SetActive(false);
             buildBar = new BuildBar(Root);
             // 터치 버튼은 창보다 먼저(아래에) 만든다 — 창이 열리면 창이 위에서 터치를 받는다
             touch = new TouchControls(Root, input.Touch);
+            quick = new QuickBar(this);
             inventory = new InventoryPanel(this);
             craft = new CraftPanel(this);
             chest = new ChestPanel(this);
@@ -207,6 +233,7 @@ namespace Horango.UI
             prompt.rectTransform.Place(new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, on ? 270 : 150), new Vector2(on ? 620 : 900, 34));
             buildBar.SetTop(on);
             toasts.SetLift(on ? 130 : 0);
+            quick.Layout(on);
             help.text = on ? (Application.isMobilePlatform ? "" : "터치 모드 — F2로 끄기") : HelpKeys;
             if (remember) { PlayerPrefs.SetInt(TouchPref, on ? 1 : 0); PlayerPrefs.Save(); }
         }
@@ -219,6 +246,17 @@ namespace Horango.UI
 
         /// <summary>공룡 머리 위 체력 막대를 몇 초 보여 준다.</summary>
         public void ShowBar(object key, string name) => bars.Show(key, name);
+
+        /// <summary>타겟 표시(▼)가 지금 켜져 있나 (자동 시연 점검용).</summary>
+        public bool TargetMarkShown => targetMark.gameObject.activeSelf;
+
+        /// <summary>고른 적(타겟) 표시 — key 가 null 이면 끔. 고른 동안 체력 막대도 계속 보인다.</summary>
+        public void SetTarget(object key, string name)
+        {
+            target = key;
+            if (key != null) bars.Show(key, name);
+            else if (targetMark.gameObject.activeSelf) targetMark.gameObject.SetActive(false);
+        }
 
         // ───────────────────────── 갱신
 
@@ -233,6 +271,7 @@ namespace Horango.UI
         {
             if (inventory == null) return;
             inventory.Refresh();
+            quick?.Refresh();
             if (chest.IsOpen && chest.Target != null) chest.Refresh();
             if (craft.IsOpen) craft.Refresh();
         }
@@ -244,14 +283,23 @@ namespace Horango.UI
             var st = State.Stamina;
             staminaFill.fillAmount = st.Max > 0 ? st.Value / st.Max : 0;
             staminaFill.color = st.Value >= State.Data.Player.RollCost ? new Color(0.72f, 0.86f, 0.3f) : new Color(0.95f, 0.55f, 0.2f);
+            var rg = State.Ranged;
+            manaFill.fillAmount = rg.MaxMana > 0 ? rg.Mana / rg.MaxMana : 0;
             var w = State.Gear.EquippedDef(EquipSlot.Weapon);
-            statText.text = $"공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.0}m · 방어 {State.Gear.Armor} · {(w != null ? w.Name : "맨손")}";
+            string extra = w == null || !w.IsRanged ? ""
+                : w.IsMagic ? $" · 마나 {w.Mana}/발"
+                : $" · {State.Data.NameOf(w.Ammo)} {rg.AmmoLeft}";
+            statText.text = $"공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor} · {(w != null ? w.Name : "맨손")}{extra}";
+            quick.Tick();
 
             toasts.Tick();
             touch.Tick(AnyPanelOpen);
             var cam = Camera.main;
             floats.Tick(cam);
             bars.Tick(cam);
+            if (target != null && cam != null && BarSource?.Invoke(target) is var src && src != null && src.Value.alive)
+                PlaceOnScreen(targetMark.rectTransform, cam, src.Value.pos + Vector3.up * 0.55f);
+            else if (targetMark.gameObject.activeSelf) targetMark.gameObject.SetActive(false);
             craft.Tick();
         }
 

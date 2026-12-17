@@ -72,17 +72,21 @@ namespace Horango.Core
             {
                 if (i.Kind == ItemKind.Tool && (i.Tool == ToolType.None || ToolSlot(i.Tool) == null)) errors.Add($"도구 {i.Id}: 생산도구 칸이 없는 종류 '{i.Tool}'");
                 if (i.Kind == ItemKind.Tool && i.Slot != EquipSlot.None) errors.Add($"도구 {i.Id}: 도구는 무기 칸이 아니라 생산도구 칸에 낌 (Slot 빼기)");
+                if (!string.IsNullOrEmpty(i.Ammo) && Item(i.Ammo)?.Kind != ItemKind.Ammo) errors.Add($"원거리 무기 {i.Id}: 화살 '{i.Ammo}'이 Ammo 아이템이 아님");
+                if (i.IsRanged && (i.Range <= 0 || i.Cooldown <= 0)) errors.Add($"원거리 무기 {i.Id}: Range·Cooldown 이 있어야 함");
+                if ((!string.IsNullOrEmpty(i.Ammo) || i.Mana > 0) && i.Kind != ItemKind.Weapon) errors.Add($"{i.Id}: Ammo·Mana 는 무기에만");
             }
             return errors;
         }
     }
 
-    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building }
+    /// <summary>Ammo = 화살 같은 소모품(원거리 무기가 한 발에 하나씩 씀).</summary>
+    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo }
     /// <summary>생산도구 종류 (생산도구 칸 하나씩). 삽·낚싯대는 칸만 먼저 — 쓰는 곳(흙·물고기)은 나중.</summary>
     public enum ToolType { None, Axe, Pick, Shovel, Rod }
     public enum EquipSlot { None, Weapon, Head, Body }
 
-    /// <summary>가방 탭. 장비 = 무기·방어구·도구, 재료 = 재료·건물, 식량 = 먹을 것.</summary>
+    /// <summary>가방 탭. 장비 = 무기·방어구·도구·화살, 재료 = 재료·건물, 식량 = 먹을 것.</summary>
     public enum ItemTab { All, Gear, Material, Food }
 
     public sealed class ToolSlotDef
@@ -108,10 +112,21 @@ namespace Horango.Core
         public int Heal;         // 먹으면 회복
         public string Desc;
 
+        // 원거리 무기 (v0.4) — Ammo 나 Mana 가 있으면 원거리: 공격 = 쏘기(Range 안의 적에게 날아감)
+        /// <summary>한 발에 쓰는 소모품 아이템 id (활 = arrow). 가방에 없으면 못 쏨.</summary>
+        public string Ammo;
+        /// <summary>한 번에 쓰는 마나 (마법 지팡이).</summary>
+        public int Mana;
+        /// <summary>쏜 뒤 다음 발까지 기다리는 시간(초).</summary>
+        public float Cooldown;
+
+        [JsonIgnore] public bool IsRanged => Kind == ItemKind.Weapon && (!string.IsNullOrEmpty(Ammo) || Mana > 0);
+        [JsonIgnore] public bool IsMagic => IsRanged && Mana > 0;
+
         [JsonIgnore]
         public ItemTab Tab => Kind switch
         {
-            ItemKind.Weapon or ItemKind.Armor or ItemKind.Tool => ItemTab.Gear,
+            ItemKind.Weapon or ItemKind.Armor or ItemKind.Tool or ItemKind.Ammo => ItemTab.Gear,
             ItemKind.Food => ItemTab.Food,
             _ => ItemTab.Material,
         };
@@ -195,6 +210,11 @@ namespace Horango.Core
         /// <summary>안 쓰고 StaminaDelay 초가 지나면 초당 이만큼 참.</summary>
         public float StaminaRegen = 25f;
         public float StaminaDelay = 1f;
+        // 마나 (마법 무기에만 씀) — 천천히 참
+        public float MaxMana = 100f;
+        public float ManaRegen = 5f;
+        /// <summary>Tab 으로 고를 수 있는 적까지의 거리(m) — 화면에 보이는 것 중에서.</summary>
+        public float TargetRange = 30f;
         public float Regen = 0.4f;
         public float StationRange = 3.2f;
         public float ReachRange = 1.9f;

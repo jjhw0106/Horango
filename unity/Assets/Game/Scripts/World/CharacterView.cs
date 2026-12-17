@@ -185,6 +185,31 @@ namespace Horango.World
                     Part(root, PrimitiveType.Cylinder, c - up * L * 0.1f, up, new Vector3(0.07f, 0.16f, 0.07f) * L, Wood);
                     Part(root, PrimitiveType.Cube, c + up * L * 0.2f, up, new Vector3(0.1f, 0.42f, 0.04f) * L, Fang, side);
                     break;
+                case "wood_bow":
+                case "bone_bow":
+                {
+                    // 손잡이(가운데)에서 위아래로 뻗은 활대 두 개가 앞쪽으로 휘고, 끝을 시위가 잇는다 (길이 약 1.3L)
+                    var limb = id == "bone_bow" ? Bone : Wood;
+                    var fwd = Vector3.Cross(side, up).normalized;   // 활대가 휘는 쪽
+                    Part(root, PrimitiveType.Cube, c, up, new Vector3(0.07f, 0.2f, 0.07f) * L, id == "bone_bow" ? Fang : new Color(0.36f, 0.24f, 0.15f));
+                    foreach (float sgn in new[] { 1f, -1f })
+                    {
+                        var dir = (up * sgn * 0.92f + fwd * 0.39f).normalized;
+                        Part(root, PrimitiveType.Cube, c + dir * L * 0.36f, dir, new Vector3(0.05f, 0.58f, 0.05f) * L, limb);
+                    }
+                    var tipFwd = fwd * L * 0.27f;
+                    Part(root, PrimitiveType.Cylinder, c + tipFwd, up, new Vector3(0.012f, 0.62f, 0.012f) * L, new Color(0.9f, 0.88f, 0.8f));
+                    break;
+                }
+                case "amber_staff":
+                {
+                    // 긴 나무 지팡이 끝에 빛나는 호박 (불덩이가 여기서 나감)
+                    Part(root, PrimitiveType.Cylinder, c + up * L * 0.15f, up, new Vector3(0.06f, 0.75f, 0.06f) * L, Wood);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.86f, up, new Vector3(0.18f, 0.06f, 0.18f) * L, new Color(0.36f, 0.24f, 0.15f));
+                    var gem = Part(root, PrimitiveType.Sphere, c + up * L * 0.98f, up, Vector3.one * 0.2f * L, new Color(1f, 0.62f, 0.12f));
+                    if (flame != null) gem.GetComponent<Renderer>().sharedMaterial = flame;
+                    break;
+                }
                 case "lava_hammer":
                     Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.08f, 0.55f, 0.08f) * L, Obsidian);
                     Part(root, PrimitiveType.Cube, c + up * L * 0.45f, up, new Vector3(0.48f, 0.26f, 0.26f) * L, Flint, side);
