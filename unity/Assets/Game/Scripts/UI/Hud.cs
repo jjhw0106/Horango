@@ -24,7 +24,7 @@ namespace Horango.UI
         InputReader input;
 
         Image hpFill, staminaFill, manaFill;
-        Text hpText, statText, prompt, deathText, saveText, help, targetMark;
+        Text hpText, statText, baseText, prompt, deathText, saveText, help, targetMark;
         object target;
         GameObject deathOverlay;
 
@@ -102,7 +102,7 @@ namespace Horango.UI
         void Build()
         {
             // 체력·능력치 (왼쪽 위)
-            var top = UiKit.Panel("Status", Root, new Color(0, 0, 0, 0.45f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(390, 96));
+            var top = UiKit.Panel("Status", Root, new Color(0, 0, 0, 0.45f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(390, 116));
             var hpBg = UiKit.Panel("HpBg", top, new Color(0.15f, 0.05f, 0.05f, 0.9f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(316, 24));
             hpFill = UiKit.Panel("HpFill", hpBg, new Color(0.85f, 0.28f, 0.22f), null);
             hpFill.rectTransform.Fill(2);
@@ -124,6 +124,10 @@ namespace Horango.UI
             manaFill.fillMethod = Image.FillMethod.Horizontal;
             statText = UiKit.Label("Stats", top, "", 15);
             statText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -64), new Vector2(370, 24));
+            // 기지 등급·다음 목표 (M6)
+            baseText = UiKit.Label("Base", top, "", 13);
+            baseText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -88), new Vector2(370, 20));
+            baseText.color = UiKit.Gold;
 
             // 조작 안내 (오른쪽 위)
             help = UiKit.Label("Help", Root, HelpKeys, 14, TextAnchor.UpperRight);
@@ -302,7 +306,8 @@ namespace Horango.UI
             string extra = w == null || !w.IsRanged ? ""
                 : w.IsMagic ? $" · 마나 {w.Mana}/발"
                 : $" · {State.Data.NameOf(w.Ammo)} {rg.AmmoLeft}";
-            statText.text = $"공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor} · {(w != null ? w.Name : "맨손")}{extra}";
+            statText.text = $"공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor} · {(w != null ? State.Upgrade.DisplayName(w.Id) : "맨손")}{extra}";
+            baseText.text = State.Base.Summary;
             quick.Tick();
 
             toasts.Tick();
@@ -405,15 +410,17 @@ namespace Horango.UI
             var d = State.Data.Item(id);
             if (d == null) return null;
             var parts = new System.Collections.Generic.List<string>();
+            int lv = State.Upgrade.LevelOf(id);
+            if (lv > 0) parts.Add($"<color=#FFD27A>강화 +{lv}</color>");
             if (d.Kind == ItemKind.Tool)
             {
-                parts.Add($"공격 {d.Damage}");
+                parts.Add($"공격 {State.Upgrade.DamageOf(d)}");
                 string what = d.Tool == ToolType.Axe ? "나무" : d.Tool == ToolType.Pick ? "바위" : State.Data.ToolName(d.Tool) + " 대상";
                 parts.Add($"{what}에 {State.Gear.ToolDamage(d)} (×{State.Data.Player.ToolBonus:0.#})");
             }
-            else if (d.Damage > 0) parts.Add($"공격 {d.Damage}");
+            else if (d.Damage > 0) parts.Add($"공격 {State.Upgrade.DamageOf(d)}");
             if (d.Range > 0) parts.Add($"사거리 {d.Range:0.0}m");
-            if (d.Armor > 0) parts.Add($"방어 {d.Armor}");
+            if (d.Armor > 0) parts.Add($"방어 {State.Upgrade.ArmorOf(d)}");
             if (d.Heal > 0) parts.Add($"회복 {d.Heal}");
             if (d.Speed != 1f) parts.Add($"속도 ×{d.Speed:0.##}");
             if (!string.IsNullOrEmpty(d.Ammo)) parts.Add($"{State.Data.NameOf(d.Ammo)} 1개/발");
@@ -425,7 +432,7 @@ namespace Horango.UI
                 : d.Kind == ItemKind.Building ? (TouchMode ? "[건축] 버튼으로 짓기" : "B 키로 짓기") : "";
             if (QuickbarSystem.CanHold(d)) action += (action.Length > 0 ? " · " : "") + (TouchMode ? "퀵슬롯: 위 칸으로 끌어다 놓기" : "퀵슬롯: 끌어다 놓기 / 숫자 키");
             var stats = parts.Count > 0 ? "\n" + string.Join(" · ", parts) : "";
-            return $"<b>{d.Name}</b>  <color=#C8BBA0>{d.Tier}단계</color>{stats}\n<color=#C8BBA0>{d.Desc}</color>  <color=#FFD27A>{action}</color>";
+            return $"<b>{State.Upgrade.DisplayName(id)}</b>  <color=#C8BBA0>{d.Tier}단계</color>{stats}\n<color=#C8BBA0>{d.Desc}</color>  <color=#FFD27A>{action}</color>";
         }
 
         /// <summary>세상 위치를 화면 UI 위치로 (카메라 뒤면 숨김).</summary>

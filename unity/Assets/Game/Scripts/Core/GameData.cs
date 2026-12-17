@@ -17,6 +17,10 @@ namespace Horango.Core
         /// <summary>가방의 생산도구 칸 (순서대로 그림). 새 도구 종류는 <see cref="ToolType"/>에 이름을 더하고 여기에 한 줄.</summary>
         public List<ToolSlotDef> ToolSlots = new List<ToolSlotDef>();
         public PlayerDef Player = new PlayerDef();
+        /// <summary>장비 강화 (M6): 단계별 비용·필요 시설, 한 단계마다 오르는 비율.</summary>
+        public UpgradeDef Upgrade = new UpgradeDef();
+        /// <summary>기지 등급 효과 (M6): 모닥불 회복·기지 안 기력/마나 회복 배율.</summary>
+        public BaseDef Base = new BaseDef();
 
         [JsonIgnore] readonly Dictionary<string, ItemDef> items = new Dictionary<string, ItemDef>();
         [JsonIgnore] readonly Dictionary<string, NodeDef> nodes = new Dictionary<string, NodeDef>();
@@ -67,6 +71,13 @@ namespace Horango.Core
                 if (r.Station != null && !Buildings.Exists(b => b.Station == r.Station)) errors.Add($"레시피 {r.Out}: 없는 작업대 '{r.Station}'");
             }
             foreach (var b in Buildings) Check(b.Id, "건물");
+            for (int n = 0; n < Upgrade.Levels.Count; n++)
+            {
+                var u = Upgrade.Levels[n];
+                if (u.Level != n + 1) errors.Add($"강화 {n + 1}단계: Level 이 {u.Level} (1부터 차례로)");
+                foreach (var kv in u.In) Check(kv.Key, "강화 +" + u.Level);
+                if (u.Station != null && !Buildings.Exists(b => b.Station == u.Station)) errors.Add($"강화 +{u.Level}: 없는 작업대 '{u.Station}'");
+            }
             foreach (var i in Items) if (i.Kind == ItemKind.Building && Building(i.Id) == null) errors.Add($"건물 아이템 {i.Id}에 건물 정의가 없음");
             foreach (var i in Items)
             {
@@ -175,6 +186,35 @@ namespace Horango.Core
         public int Storage;      // 보관 칸 수 (0 = 보관함 아님)
         public bool Blocks = true;
         public float Heal;       // 가까이 있으면 초당 회복
+        /// <summary>이 건물이 있으면 기지 등급이 적어도 이만큼 (작업대 1·돌 화로 2·뼈 모루 3, 0 = 상관없음).</summary>
+        public int BaseLevel;
+    }
+
+    public sealed class UpgradeDef
+    {
+        /// <summary>강화 한 단계마다 공격력·방어력이 이 비율만큼 오름 (최소 +1).</summary>
+        public float Bonus = 0.15f;
+        public List<UpgradeLevelDef> Levels = new List<UpgradeLevelDef>();
+        [JsonIgnore] public int MaxLevel => Levels.Count;
+        public UpgradeLevelDef Step(int level) => level >= 1 && level <= Levels.Count ? Levels[level - 1] : null;
+    }
+
+    /// <summary>+Level 로 올리는 비용과 가까이 있어야 하는 시설.</summary>
+    public sealed class UpgradeLevelDef
+    {
+        public int Level;
+        public string Station;
+        public Dictionary<string, int> In = new Dictionary<string, int>();
+    }
+
+    public sealed class BaseDef
+    {
+        /// <summary>모닥불에서 이 거리(m) 안이 '기지 안'.</summary>
+        public float Radius = 8f;
+        /// <summary>모닥불 회복 = 기본 × (1 + 이 값 × 기지 등급).</summary>
+        public float HealPerLevel = 0.5f;
+        /// <summary>기지 안 기력·마나 회복 = 기본 × (1 + 이 값 × 기지 등급).</summary>
+        public float RegenPerLevel = 0.5f;
     }
 
     public sealed class RecipeDef

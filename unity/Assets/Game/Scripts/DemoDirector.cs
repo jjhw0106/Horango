@@ -171,6 +171,18 @@ namespace Horango
             yield return Wait(0.6f);
             yield return Shot("11_upgraded", 9f, 38f);
 
+            // 9a) 강화 (M6): 작업대 옆에서 뼈창 +1, 기지 1단계(작업대) → 강화 창
+            Check(S.Base.Level == 1, $"기지 등급: {S.Base.Summary}");
+            foreach (var kv in S.Data.Upgrade.Step(1).In) TopUp((kv.Key, kv.Value));
+            int preUp = S.Gear.AttackDamage;
+            var up = S.Upgrade.Upgrade("bone_spear");
+            Check(up.Ok && S.Gear.AttackDamage > preUp, $"뼈창 +1 강화 → 공격 {preUp} → {S.Gear.AttackDamage} ({up.Message})");
+            Check(!S.Upgrade.CanUpgrade("bone_spear", out var why2), $"+2 는 돌 화로가 있어야: {why2}");
+            app.Hud.ShowCraft(true);
+            yield return Wait(0.5f);
+            yield return Shot("11b_upgrade_panel");
+            app.Hud.ShowCraft(false);
+
             // 9b) 구르기(Shift)·달리기(방향키 두 번) — 기력
             Report.Add($"  (타격 {Horango.Player.PlayerCombat.Hits}번 중 치명타 {Horango.Player.PlayerCombat.Crits}번)");
             S.Stamina.Refill();

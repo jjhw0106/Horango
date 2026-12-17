@@ -79,14 +79,14 @@ namespace Horango.Core
             if (!string.IsNullOrEmpty(w.Ammo)) s.Inventory.Remove(w.Ammo, 1);
             if (w.Mana > 0) Mana -= w.Mana;
             readyAt = s.Time + w.Cooldown;
-            shot = new ShotInfo { Weapon = w, Damage = w.Damage, Magic = w.IsMagic };
+            shot = new ShotInfo { Weapon = w, Damage = s.Gear.AttackDamage, Magic = w.IsMagic };
             return true;
         }
 
         /// <summary>시간이 흐름 (ClockSystem 이 부름): 마나가 천천히 참.</summary>
         internal void Tick(float dt)
         {
-            if (Mana < MaxMana) Mana = Math.Min(MaxMana, Mana + P.ManaRegen * dt);
+            if (Mana < MaxMana) Mana = Math.Min(MaxMana, Mana + P.ManaRegen * s.Base.RegenMultiplierAt(s.PlayerPos) * dt);
         }
 
         public void Refill()

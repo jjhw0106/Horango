@@ -2,7 +2,7 @@ using System;
 
 namespace Horango.Core
 {
-    /// <summary>시간: 매 프레임 진행 — 체력 회복(모닥불 근처는 빠름), 다 캔 자원·쓰러진 공룡 다시 나타남.</summary>
+    /// <summary>시간: 매 프레임 진행 — 체력 회복(모닥불 근처는 빠름, 기지 등급이 높을수록 더), 다 캔 자원·쓰러진 공룡 다시 나타남.</summary>
     public sealed class ClockSystem
     {
         readonly GameState s;
@@ -15,7 +15,7 @@ namespace Horango.Core
             {
                 var def = s.Data.Building(b.Type);
                 if (def == null || def.Heal <= 0) continue;
-                if (Vec2.Distance(p, b.Center) <= 5f) rate = Math.Max(rate, def.Heal);
+                if (Vec2.Distance(p, b.Center) <= 5f) rate = Math.Max(rate, def.Heal * s.Base.HealMultiplier);
             }
             return rate;
         }

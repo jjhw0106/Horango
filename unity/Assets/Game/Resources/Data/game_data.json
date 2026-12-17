@@ -79,11 +79,11 @@
 
   "Buildings": [
     { "Id": "campfire", "Station": "campfire", "Heal": 3.0 },
-    { "Id": "workbench", "Station": "workbench" },
+    { "Id": "workbench", "Station": "workbench", "BaseLevel": 1 },
     { "Id": "storage_chest", "Storage": 12 },
     { "Id": "wood_wall" },
-    { "Id": "stone_forge", "Station": "forge" },
-    { "Id": "bone_anvil", "Station": "anvil" }
+    { "Id": "stone_forge", "Station": "forge", "BaseLevel": 2 },
+    { "Id": "bone_anvil", "Station": "anvil", "BaseLevel": 3 }
   ],
 
   "Recipes": [
@@ -123,5 +123,13 @@
     { "Tool": "Pick", "Name": "곡괭이" },
     { "Tool": "Shovel", "Name": "삽" },
     { "Tool": "Rod", "Name": "낚싯대" }
-  ]
+  ],
+
+  "Upgrade": { "Bonus": 0.15, "Levels": [
+    { "Level": 1, "Station": "workbench", "In": { "stone": 4, "bone": 2, "fiber": 2 } },
+    { "Level": 2, "Station": "forge", "In": { "bone": 4, "raptor_fang": 2, "obsidian": 1 } },
+    { "Level": 3, "Station": "anvil", "In": { "obsidian": 3, "amber": 2, "stego_plate": 1 } }
+  ] },
+
+  "Base": { "Radius": 8, "HealPerLevel": 0.5, "RegenPerLevel": 0.5 }
 }
