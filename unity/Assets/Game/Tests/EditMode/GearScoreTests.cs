@@ -42,12 +42,12 @@ namespace Horango.Tests
         public void UpgradeRaisesScore()
         {
             var g = Bare();
-            g.Equipped[EquipSlot.Weapon] = "bone_spear";
+            g.Equipped[EquipSlot.Weapon] = "obsidian_spear";
             int before = g.Gear.Score;
-            g.Upgrades["bone_spear"] = 2;
-            Assert.AreEqual(g.Upgrade.DamageOf(Data.Item("bone_spear")) * 10, g.Gear.Score, "강화된 공격력으로 계산");
+            g.Upgrades["obsidian_spear"] = 2;
+            Assert.AreEqual(g.Upgrade.DamageOf(Data.Item("obsidian_spear")) * 10, g.Gear.Score, "강화된 공격력으로 계산");
             Assert.Greater(g.Gear.Score, before);
-            Assert.AreEqual(g.Gear.Score, g.Gear.ScoreAt(Data.Item("bone_spear"), 2));
+            Assert.AreEqual(g.Gear.Score, g.Gear.ScoreAt(Data.Item("obsidian_spear"), 2));
         }
 
         [Test]
@@ -55,7 +55,7 @@ namespace Horango.Tests
         {
             var g = Bare();
             g.Equipped[EquipSlot.Body] = "hide_armor";
-            var bone = Data.Item("bone_armor");
+            var bone = Data.Item("bone_scale_armor");
             Assert.AreEqual(g.Gear.ScoreOf(bone) - g.Gear.ScoreOf(Data.Item("hide_armor")), g.Gear.ScoreChangeIfEquipped(bone));
             Assert.AreEqual(0, g.Gear.ScoreChangeIfEquipped(Data.Item("hide_armor")), "이미 낀 것은 0");
             Assert.Less(g.Gear.ScoreChangeIfEquipped(Data.Item("wood_bow")), g.Gear.ScoreOf(Data.Item("wood_bow")) + 1, "빈 무기 칸이면 그 장비 점수만큼");

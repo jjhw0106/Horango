@@ -159,8 +159,8 @@ namespace Horango.Tests
             var g = NewGame();
             var chest = new Inventory(Data, 12);
             chest.Add("stone", 5);
-            Give(g, ("stone", 30), ("wood", 12), ("stone_spear", 1), ("hide_armor", 1), ("bone_club", 1), ("stone_axe", 1));
-            g.Gear.Equip("bone_club");
+            Give(g, ("stone", 30), ("wood", 12), ("stone_spear", 1), ("hide_armor", 1), ("stone_hammer", 1), ("stone_axe", 1));
+            g.Gear.Equip("stone_hammer");
             g.Gear.EquipTool("stone_axe");
             int moved = g.Inventory.MoveAllTo(chest);
             Assert.AreEqual(30 + 12 + 1 + 1, moved);
@@ -169,7 +169,7 @@ namespace Horango.Tests
             Assert.AreEqual(1, chest.Slots.Count(s => s != null && s.Id == "stone"), "돌은 상자에 있던 칸에 합쳐짐");
             Assert.AreEqual(1, chest.Count("stone_spear"));
             Assert.AreEqual(1, chest.Count("hide_armor"), "장착 안 한 방어구도 옮김");
-            Assert.AreEqual("bone_club", g.Equipped[EquipSlot.Weapon], "끼고 있는 무기는 그대로");
+            Assert.AreEqual("stone_hammer", g.Equipped[EquipSlot.Weapon], "끼고 있는 무기는 그대로");
             Assert.AreEqual("stone_axe", g.Tools[ToolType.Axe], "생산도구 칸도 그대로");
 
             // 넘치면 남는다
@@ -267,7 +267,7 @@ namespace Horango.Tests
             int hits = 0;
             while (!raptor.Dead && hits < 100) { g.Combat.HitCreature(raptor); hits++; }
             Assert.IsTrue(raptor.Dead);
-            Assert.GreaterOrEqual(g.Inventory.Count("raptor_fang"), 1, "랩터는 이빨을 준다");
+            Assert.GreaterOrEqual(g.Inventory.Count("fang"), 1, "랩터는 이빨을 준다");
             g.Clock.Tick(raptor.Def.Respawn + 1);
             Assert.IsFalse(raptor.Dead, "다시 나타남");
         }
@@ -310,13 +310,13 @@ namespace Horango.Tests
         {
             var g = NewGame();
             Assert.AreEqual(Data.Player.ReachRange, g.Gear.AttackRange, 1e-4f);
-            Give(g, ("stone_spear", 1), ("fang_dagger", 1));
+            Give(g, ("stone_spear", 1), ("stone_sword", 1));
             g.Gear.Equip("stone_spear");
             float spear = g.Gear.AttackRange;
-            g.Gear.Equip("fang_dagger");
-            float dagger = g.Gear.AttackRange;
+            g.Gear.Equip("stone_sword");
+            float sword = g.Gear.AttackRange;
             Assert.Greater(spear, Data.Player.ReachRange, "창은 손보다 멀리");
-            Assert.Less(dagger, Data.Player.ReachRange, "단검은 손보다 가까이");
+            Assert.Less(sword, spear, "검은 창보다 가까이");
         }
 
         /// <summary>w6: 구르기 — 기력 25, 0.6초 쿨타임, 잠깐 무적(공룡에게 안 맞음), 기력이 모자라면 못 구름, 안 쓰면 1초 뒤부터 참. (달리기는 기력 안 씀)</summary>

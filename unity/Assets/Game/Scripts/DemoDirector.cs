@@ -160,24 +160,28 @@ namespace Horango
             S.Hp = S.MaxHp;
             yield return Hunt(raptor, "10_hunt_raptor");
             Check(raptor.Dead, "벨로키랍토르 사냥");
-            Check(S.Inventory.Count("raptor_fang") > 0, $"랩터 이빨 {S.Inventory.Count("raptor_fang")}개 (희귀 재료)");
+            Check(S.Inventory.Count("fang") > 0, $"송곳니 {S.Inventory.Count("fang")}개 (희귀 재료)");
 
-            // 9) 뼈창으로 업그레이드
-            TopUp(("bone", 4), ("raptor_fang", 2), ("fiber", 2));
+            // 9) 돌 망치로 업그레이드 + 나무 방패 (M7 장비 세트)
+            TopUp(("stone", 6), ("wood", 3), ("fiber", 2));
             yield return GoToCamp(new Vec2(3f, -1f));
-            Check(Craft("bone_spear"), "뼈창 제작 (랩터 이빨)");
+            Check(Craft("stone_hammer"), "돌 망치 제작");
             int before = S.Gear.AttackDamage;
-            Check(S.Gear.Equip("bone_spear").Ok && S.Gear.AttackDamage > before, $"뼈창 장착 → 공격 {before} → {S.Gear.AttackDamage}");
+            Check(S.Gear.Equip("stone_hammer").Ok && S.Gear.AttackDamage > before, $"돌 망치 장착 → 공격 {before} → {S.Gear.AttackDamage}");
+            TopUp(("wood", 8), ("hide", 2), ("fiber", 2));
+            int armorBefore = S.Gear.Armor;
+            Check(Craft("wood_shield") && S.Gear.Equip("wood_shield").Ok && S.Gear.Armor > armorBefore,
+                  $"나무 방패 왼손에 → 방어 {armorBefore} → {S.Gear.Armor}");
             yield return Wait(0.6f);
             yield return Shot("11_upgraded", 9f, 38f);
 
-            // 9a) 강화 (M6): 작업대 옆에서 뼈창 +1, 기지 1단계(작업대) → 강화 창
+            // 9a) 강화 (M6): 작업대 옆에서 돌 망치 +1, 기지 1단계(작업대) → 강화 창
             Check(S.Base.Level == 1, $"기지 등급: {S.Base.Summary}");
             foreach (var kv in S.Data.Upgrade.Step(1).In) TopUp((kv.Key, kv.Value));
             int preUp = S.Gear.AttackDamage;
-            var up = S.Upgrade.Upgrade("bone_spear");
-            Check(up.Ok && S.Gear.AttackDamage > preUp, $"뼈창 +1 강화 → 공격 {preUp} → {S.Gear.AttackDamage} ({up.Message})");
-            Check(!S.Upgrade.CanUpgrade("bone_spear", out var why2), $"+2 는 돌 화로가 있어야: {why2}");
+            var up = S.Upgrade.Upgrade("stone_hammer");
+            Check(up.Ok && S.Gear.AttackDamage > preUp, $"돌 망치 +1 강화 → 공격 {preUp} → {S.Gear.AttackDamage} ({up.Message})");
+            Check(!S.Upgrade.CanUpgrade("stone_hammer", out var why2), $"+2 는 돌 화로가 있어야: {why2}");
             app.Hud.ShowCraft(true);
             yield return Wait(0.5f);
             yield return Shot("11b_upgrade_panel");
@@ -289,21 +293,22 @@ namespace Horango
             kb.MakeCurrent();
             app.Hud.ShowInventory(true);
             yield return Wait(0.3f);
-            yield return DragToQuick(app.Hud.InventorySlotOf("bone_spear"), 0);   // 들고 있는 뼈창(장비 칸) → 1번
+            yield return DragToQuick(app.Hud.InventorySlotOf("stone_hammer"), 0);   // 들고 있는 돌 망치(장비 칸) → 1번
             yield return DragToQuick(app.Hud.InventorySlotOf("wood_bow"), 1);     // 가방의 나무 활 → 2번
             var berrySlot = app.Hud.InventorySlotOf("berry");
             if (berrySlot != null) ExecuteEvents.Execute(berrySlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
             yield return KeyState(kb, Key.Digit3);                                // 열매에 마우스를 올리고 3 → 3번
             yield return KeyState(kb, Key.None);
             if (berrySlot != null) ExecuteEvents.Execute(berrySlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
-            Check(S.Quick.IdAt(0) == "bone_spear" && S.Quick.IdAt(1) == "wood_bow" && S.Quick.IdAt(2) == "berry",
+            Check(S.Quick.IdAt(0) == "stone_hammer" && S.Quick.IdAt(1) == "wood_bow" && S.Quick.IdAt(2) == "berry",
                   $"퀵슬롯 등록: 끌어 놓기 1번 {S.Quick.IdAt(0)} · 2번 {S.Quick.IdAt(1)}, 숫자 키 3번 {S.Quick.IdAt(2)}");
             yield return Shot("17_quickbar", 14f, 40f);
             app.Hud.ShowInventory(false);
             yield return KeyState(kb, Key.Digit2);
             yield return KeyState(kb, Key.None);
-            Check(S.Equipped[EquipSlot.Weapon] == "wood_bow" && S.Inventory.Count("bone_spear") == 1 && S.Ranged.Equipped,
-                  "퀵슬롯 2 → 나무 활로 바꿔 들기 (뼈창은 가방으로)");
+            Check(S.Equipped[EquipSlot.Weapon] == "wood_bow" && S.Inventory.Count("stone_hammer") == 1 && S.Ranged.Equipped,
+                  "퀵슬롯 2 → 나무 활로 바꿔 들기 (돌 망치는 가방으로)");
+            Check(!S.Equipped.ContainsKey(EquipSlot.Offhand) && S.Inventory.Count("wood_shield") == 1, "활은 두 손 → 방패는 가방으로");
 
             // 가까운 공룡 앞으로 (10m 남짓) → Tab
             var prey = S.Creatures.Where(c => !c.Dead).OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).First();
@@ -377,10 +382,10 @@ namespace Horango
             Check(Horango.Player.PlayerCombat.Shots > shots0 && S.Ranged.Mana < mana0,
                   $"지팡이 불덩이 → 마나 {mana0:0} → {S.Ranged.Mana:0} (한 발 {S.Data.Item("amber_staff").Mana})");
 
-            // 1 → 뼈창으로 다시, 3 → 열매 먹기
+            // 1 → 돌 망치로 다시, 3 → 열매 먹기
             yield return KeyState(kb, Key.Digit1);
             yield return KeyState(kb, Key.None);
-            Check(S.Equipped[EquipSlot.Weapon] == "bone_spear", "퀵슬롯 1 → 뼈창으로 바꿔 들기");
+            Check(S.Equipped[EquipSlot.Weapon] == "stone_hammer", "퀵슬롯 1 → 돌 망치로 바꿔 들기");
             S.Hp = S.MaxHp - 30;
             int berries = S.Inventory.Count("berry");
             yield return Wait(0.8f);
@@ -437,7 +442,7 @@ namespace Horango
             var save = SaveData.From(S);
             var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Island.Field.Seed));
             Check(back.Buildings.Count == S.Buildings.Count && back.Inventory.Count("wood") == S.Inventory.Count("wood")
-                  && back.Equipped[EquipSlot.Weapon] == "bone_spear" && back.Tools.TryGetValue(ToolType.Axe, out var axe) && axe == "stone_axe",
+                  && back.Equipped[EquipSlot.Weapon] == "stone_hammer" && back.Tools.TryGetValue(ToolType.Axe, out var axe) && axe == "stone_axe",
                   $"저장·불러오기 (건물 {back.Buildings.Count}, 나무 {back.Inventory.Count("wood")}, 생산도구 {back.Tools.Count}칸)");
 
             // 11) 터치 모드 — 휴대폰 비율(20:9) 화면에서 조이스틱·버튼을 실제 화면 이벤트로 눌러 봄

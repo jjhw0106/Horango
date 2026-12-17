@@ -47,7 +47,7 @@ namespace Horango
             foreach (var f in Directory.GetFiles(OutDir, "f_*.jpg")) File.Delete(f);
 
             // 장비
-            foreach (var id in new[] { "obsidian_spear", "scale_helmet", "scale_armor" })
+            foreach (var id in new[] { "obsidian_spear", "lava_helmet", "lava_armor" })
             {
                 S.Inventory.Add(id, 1);
                 S.Gear.Equip(id);
@@ -118,8 +118,8 @@ namespace Horango
             var input = app.Input.Scripted;
             var rig = app.Rig;
             var me = app.Player;
-            foreach (var slot in new[] { EquipSlot.Weapon, EquipSlot.Head, EquipSlot.Body }) S.Gear.Unequip(slot);
-            foreach (var id in new[] { "stone_spear", "bone_club", "fang_dagger", "lava_hammer" }) S.Inventory.Add(id, 1);
+            foreach (var slot in new[] { EquipSlot.Weapon, EquipSlot.Offhand, EquipSlot.Head, EquipSlot.Body }) S.Gear.Unequip(slot);
+            foreach (var id in new[] { "stone_spear", "stone_hammer", "stone_sword", "lava_hammer" }) S.Inventory.Add(id, 1);
             S.PlayerPos = OpenSpot(S.PlayerPos, 8, 40);   // 걷기·구르기가 덤불에 가리지 않게 트인 땅에서
             me.Apply();
             S.Hp = S.MaxHp; S.Stamina.Refill();
@@ -135,10 +135,10 @@ namespace Horango
             IEnumerator Wait(float sec) { float end = Time.time + sec; while (Time.time < end) { if (S.Hp < 50) S.Hp = S.MaxHp; yield return null; } }
 
             yield return Wait(1.2f);                                   // 맨몸
-            S.Gear.Equip("scale_helmet"); S.Gear.Equip("scale_armor"); // 방어구 (지금 모델은 겉모습 없음)
+            S.Gear.Equip("lava_helmet"); S.Gear.Equip("lava_armor"); // 방어구 (지금 모델은 겉모습 없음)
             yield return Wait(0.8f);
             rig.Yaw = camYaw + 40f;                                    // 비스듬히 — 휘두르는 팔이 잘 보이게
-            foreach (var id in new[] { "stone_spear", "bone_club", "fang_dagger", "lava_hammer", "obsidian_spear" })
+            foreach (var id in new[] { "stone_spear", "stone_hammer", "stone_sword", "lava_hammer", "obsidian_spear" })
             {
                 S.Gear.Equip(id);
                 input.Hold(GameAction.Attack, true);
@@ -167,7 +167,7 @@ namespace Horango
             recording = false;
             Time.captureDeltaTime = 0;
             // 싸움 장면용 장비로 되돌림
-            S.Gear.Equip("scale_helmet"); S.Gear.Equip("scale_armor");
+            S.Gear.Equip("lava_helmet"); S.Gear.Equip("lava_armor");
         }
 
         int dodges;

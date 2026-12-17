@@ -93,13 +93,16 @@ namespace Horango.World
         Vector3 Side => axis == 1 ? Vector3.right : Vector3.up;
 
         static readonly Color Wood = new Color(0.48f, 0.32f, 0.21f), Stone = new Color(0.55f, 0.55f, 0.53f), Flint = new Color(0.36f, 0.34f, 0.38f),
-            Bone = new Color(0.92f, 0.87f, 0.76f), Fang = new Color(0.97f, 0.92f, 0.8f), Obsidian = new Color(0.2f, 0.16f, 0.26f), Teal = new Color(0.25f, 0.62f, 0.6f);
+            Bone = new Color(0.92f, 0.87f, 0.76f), Fang = new Color(0.97f, 0.92f, 0.8f), Obsidian = new Color(0.2f, 0.16f, 0.26f), Teal = new Color(0.25f, 0.62f, 0.6f),
+            BoneDark = new Color(0.74f, 0.68f, 0.56f), LavaRock = new Color(0.3f, 0.22f, 0.2f);   // 밝은 뼈색은 툰에서 하얗게 날아가 어둡게 (12-17)
 
         /// <summary>장착한 무기·머리·몸 장비를 캐릭터에 보이게 한다.</summary>
         public void ApplyEquipment(GameState state)
         {
             state.Equipped.TryGetValue(EquipSlot.Weapon, out equippedWeapon);
             ShowInHand(heldOverride ?? equippedWeapon);
+            state.Equipped.TryGetValue(EquipSlot.Offhand, out var shield);
+            ShowShield(shield);
             state.Equipped.TryGetValue(EquipSlot.Head, out var head);
             state.Equipped.TryGetValue(EquipSlot.Body, out var body);
             Show("Barbarian_Hat", head != null);
@@ -134,9 +137,39 @@ namespace Horango.World
         }
 
         static Color ArmorColor(string id) => id == null ? Color.white
-            : id.StartsWith("bone") ? new Color(1.25f, 1.2f, 1.1f)
-            : id.StartsWith("scale") ? new Color(0.55f, 1.15f, 1.1f)
+            : id.StartsWith("bone") ? new Color(1.15f, 1.12f, 1.05f)
+            : id.StartsWith("lava") ? new Color(1.25f, 0.6f, 0.45f)
             : Color.white;
+
+        GameObject shieldGo;
+        string shownShield;
+
+        /// <summary>왼손 방패 (임시 모양: 둥근 판 + 가운데 돌기). 원화 3D 장비가 오면 모델로 바꾼다.</summary>
+        void ShowShield(string id)
+        {
+            if (id == shownShield) return;
+            shownShield = id;
+            if (shieldGo != null) { if (Application.isPlaying) Destroy(shieldGo); else DestroyImmediate(shieldGo); }
+            shieldGo = null;
+            var hand = Find(transform, "handslot.l");
+            if (id == null || hand == null) return;
+            shieldGo = new GameObject("Shield_" + id);
+            shieldGo.transform.SetParent(hand, false);
+            bool lava = id.StartsWith("lava"), bone = id.StartsWith("bone");
+            float L = handleLen;
+            // 손잡이 축(Axis)과 옆(Side)에 수직인 쪽 = 손등 바깥 → 판의 앞면
+            Vector3 up = Axis, side = Side, outward = Vector3.Cross(side, up).normalized;
+            var board = Part(shieldGo, PrimitiveType.Cylinder, outward * 0.06f * L, outward, new Vector3(0.62f, 0.025f, 0.62f) * L,
+                lava ? LavaRock : bone ? BoneDark : Wood);
+            Part(shieldGo, PrimitiveType.Sphere, outward * 0.1f * L, outward, new Vector3(0.16f, 0.06f, 0.16f) * L, lava ? Obsidian : bone ? Obsidian : Stone);
+            if (lava)
+            {
+                var core = Part(shieldGo, PrimitiveType.Sphere, outward * 0.12f * L, outward, Vector3.one * 0.1f * L, Color.white);
+                var flame = Resources.Load<Material>("Materials/Flame");
+                if (flame != null) core.GetComponent<Renderer>().sharedMaterial = flame;
+            }
+            Toon.Apply(shieldGo, true);
+        }
 
         void TintPart(string part, Color c)
         {
@@ -159,46 +192,57 @@ namespace Horango.World
             float L = handleLen;
             Vector3 up = Axis, side = Side, c = gripCenter;
             var flame = Resources.Load<Material>("Materials/Flame");
-            switch (id)
+            // 계열(id 끝말) × 재질(id 앞말)로 모양을 만든다 — 원화 3D 장비가 들어오기 전 임시 모양
+            var fam = ItemDef.FamilyOf(id);
+            bool lava = id.StartsWith("lava"), dark = id.StartsWith("obsidian") || id.StartsWith("bone_obsidian") || id.StartsWith("bone_");
+            Color handle = lava ? Obsidian : dark ? BoneDark : Wood;
+            Color head = lava ? LavaRock : dark ? Obsidian : Stone;
+            Color edge = lava ? LavaRock : dark ? Obsidian : Flint;
+            void Core(Vector3 at, float size)
             {
-                case "stone_axe":
-                case "obsidian_axe":
-                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, Wood);
-                    Part(root, PrimitiveType.Cube, c + up * L * 0.36f + side * L * 0.12f, up, new Vector3(0.3f, 0.2f, 0.07f) * L, id == "obsidian_axe" ? Obsidian : Stone, side);
+                if (!lava) return;
+                var core = Part(root, PrimitiveType.Sphere, at, up, Vector3.one * size * L, Color.white);
+                if (flame != null) core.GetComponent<Renderer>().sharedMaterial = flame;
+            }
+            switch (fam)
+            {
+                case WeaponFamily.Axe:
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, handle);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.36f + side * L * 0.12f, up, new Vector3(0.3f, 0.2f, 0.07f) * L, head, side);
+                    Core(c + up * L * 0.36f + side * L * 0.12f, 0.1f);
                     break;
-                case "stone_pickaxe":
-                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, Wood);
-                    Part(root, PrimitiveType.Cube, c + up * L * 0.4f, up, new Vector3(0.62f, 0.1f, 0.08f) * L, Stone, side);
+                case WeaponFamily.Pick:
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, handle);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.4f, up, new Vector3(0.62f, 0.1f, 0.08f) * L, head, side);
+                    Core(c + up * L * 0.4f, 0.09f);
                     break;
-                case "stone_spear":
-                case "bone_spear":
-                case "obsidian_spear":
+                case WeaponFamily.Spear:
                 {
-                    var shaft = id == "bone_spear" ? Bone : Wood;
-                    var tip = id == "stone_spear" ? Flint : id == "bone_spear" ? Fang : Obsidian;
-                    // 손(c - 0.28L)이 자루 뒤쪽 1/3쯤을 쥐게: 자루 길이 1.4L(약 1.5m), 손 뒤 0.5L · 앞 0.9L.
-                    // 예전엔 1.9L 자루의 맨 끝 가까이를 쥐어 서 있을 때 창날이 땅에 끌렸다 (2026-12-14)
-                    Part(root, PrimitiveType.Cylinder, c - up * L * 0.08f, up, new Vector3(0.06f, 0.7f, 0.06f) * L, shaft);
-                    var t = Part(root, PrimitiveType.Cube, c + up * L * 0.69f, up, new Vector3(0.13f, 0.13f, 0.04f) * L * 1.4f, tip, side);
+                    // 손(c - 0.28L)이 자루 뒤쪽 1/3쯤을 쥐게: 자루 길이 1.4L(약 1.5m), 손 뒤 0.5L · 앞 0.9L (2026-12-14)
+                    Part(root, PrimitiveType.Cylinder, c - up * L * 0.08f, up, new Vector3(0.06f, 0.7f, 0.06f) * L, handle);
+                    var t = Part(root, PrimitiveType.Cube, c + up * L * 0.69f, up, new Vector3(0.13f, 0.13f, 0.04f) * L * 1.4f, edge, side);
                     t.transform.localRotation *= Quaternion.AngleAxis(45f, Vector3.forward);
-                    if (id == "obsidian_spear") Part(root, PrimitiveType.Cube, c + up * L * 0.52f, up, new Vector3(0.12f, 0.05f, 0.12f) * L, Teal);
+                    if (dark) Part(root, PrimitiveType.Cube, c + up * L * 0.52f, up, new Vector3(0.12f, 0.05f, 0.12f) * L, Teal);
+                    Core(c + up * L * 0.55f, 0.09f);
                     break;
                 }
-                case "bone_club":
-                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.08f, 0.5f, 0.08f) * L, Bone);
-                    Part(root, PrimitiveType.Sphere, c + up * L * 0.45f, up, new Vector3(0.26f, 0.3f, 0.26f) * L, Bone);
+                case WeaponFamily.Sword:
+                    Part(root, PrimitiveType.Cylinder, c - up * L * 0.12f, up, new Vector3(0.06f, 0.14f, 0.06f) * L, handle);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.03f, up, new Vector3(0.26f, 0.05f, 0.08f) * L, lava ? Obsidian : dark ? Teal : Wood, side);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.42f, up, new Vector3(0.11f, 0.75f, 0.035f) * L, edge, side);
+                    Core(c + up * L * 0.03f, 0.08f);
                     break;
-                case "fang_dagger":
-                    Part(root, PrimitiveType.Cylinder, c - up * L * 0.1f, up, new Vector3(0.07f, 0.16f, 0.07f) * L, Wood);
-                    Part(root, PrimitiveType.Cube, c + up * L * 0.2f, up, new Vector3(0.1f, 0.42f, 0.04f) * L, Fang, side);
+                case WeaponFamily.Hammer:
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.08f, 0.55f, 0.08f) * L, handle);
+                    Part(root, PrimitiveType.Cube, c + up * L * 0.45f, up, new Vector3(0.48f, 0.26f, 0.26f) * L, head, side);
+                    Core(c + up * L * 0.45f + side * L * 0.25f, 0.16f);
                     break;
-                case "wood_bow":
-                case "bone_bow":
+                case WeaponFamily.Bow:
                 {
                     // 손잡이(가운데)에서 위아래로 뻗은 활대 두 개가 앞쪽으로 휘고, 끝을 시위가 잇는다 (길이 약 1.3L)
-                    var limb = id == "bone_bow" ? Bone : Wood;
+                    var limb = lava ? Obsidian : dark ? BoneDark : Wood;
                     var fwd = Vector3.Cross(side, up).normalized;   // 활대가 휘는 쪽
-                    Part(root, PrimitiveType.Cube, c, up, new Vector3(0.07f, 0.2f, 0.07f) * L, id == "bone_bow" ? Fang : new Color(0.36f, 0.24f, 0.15f));
+                    Part(root, PrimitiveType.Cube, c, up, new Vector3(0.07f, 0.2f, 0.07f) * L, dark ? Obsidian : new Color(0.36f, 0.24f, 0.15f));
                     foreach (float sgn in new[] { 1f, -1f })
                     {
                         var dir = (up * sgn * 0.92f + fwd * 0.39f).normalized;
@@ -206,9 +250,10 @@ namespace Horango.World
                     }
                     var tipFwd = fwd * L * 0.27f;
                     Part(root, PrimitiveType.Cylinder, c + tipFwd, up, new Vector3(0.012f, 0.62f, 0.012f) * L, new Color(0.9f, 0.88f, 0.8f));
+                    Core(c, 0.09f);
                     break;
                 }
-                case "amber_staff":
+                case WeaponFamily.Staff:
                 {
                     // 긴 나무 지팡이 끝에 빛나는 호박 (불덩이가 여기서 나감)
                     Part(root, PrimitiveType.Cylinder, c + up * L * 0.15f, up, new Vector3(0.06f, 0.75f, 0.06f) * L, Wood);
@@ -217,14 +262,8 @@ namespace Horango.World
                     if (flame != null) gem.GetComponent<Renderer>().sharedMaterial = flame;
                     break;
                 }
-                case "lava_hammer":
-                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.08f, 0.55f, 0.08f) * L, Obsidian);
-                    Part(root, PrimitiveType.Cube, c + up * L * 0.45f, up, new Vector3(0.48f, 0.26f, 0.26f) * L, Flint, side);
-                    var core = Part(root, PrimitiveType.Sphere, c + up * L * 0.45f + side * L * 0.25f, up, Vector3.one * 0.16f * L, Color.white);
-                    if (flame != null) core.GetComponent<Renderer>().sharedMaterial = flame;
-                    break;
                 default:
-                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, Wood);
+                    Part(root, PrimitiveType.Cylinder, c, up, new Vector3(0.07f, 0.5f, 0.07f) * L, handle);
                     break;
             }
             return root;

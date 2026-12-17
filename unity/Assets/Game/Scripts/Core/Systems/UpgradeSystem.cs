@@ -79,7 +79,7 @@ namespace Horango.Core
             return new ActionResult { Ok = true, Message = $"{DisplayName(itemId)} 강화! {what} {before} → {after}" };
         }
 
-        /// <summary>강화 창에 보일 장비: 무기·머리·몸 칸, 생산도구 칸 순 (빈 칸은 null).</summary>
+        /// <summary>강화 창에 보일 장비: 무기·머리·몸·방패 칸, 생산도구 칸 순 (빈 칸은 null).</summary>
         public List<(string label, string itemId)> Targets()
         {
             var list = new List<(string, string)>
@@ -87,6 +87,7 @@ namespace Horango.Core
                 ("무기", s.Equipped.TryGetValue(EquipSlot.Weapon, out var w) ? w : null),
                 ("머리", s.Equipped.TryGetValue(EquipSlot.Head, out var h) ? h : null),
                 ("몸", s.Equipped.TryGetValue(EquipSlot.Body, out var b) ? b : null),
+                ("방패", s.Equipped.TryGetValue(EquipSlot.Offhand, out var o) ? o : null),
             };
             foreach (var t in Data.ToolSlots)
                 if (Data.Items.Exists(i => i.Kind == ItemKind.Tool && i.Tool == t.Tool))

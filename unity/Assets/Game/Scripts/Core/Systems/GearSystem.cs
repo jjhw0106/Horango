@@ -114,8 +114,18 @@ namespace Horango.Core
             var d = Data.Item(itemId);
             if (d != null && d.Kind == ItemKind.Tool) return EquipTool(itemId);
             if (d == null || d.Slot == EquipSlot.None) return ActionResult.Fail("장착할 수 없는 물건이에요");
-            if (!s.Inventory.Remove(itemId, 1)) return ActionResult.Fail("가방에 없어요");
+            if (s.Inventory.Count(itemId) <= 0) return ActionResult.Fail("가방에 없어요");
+            // 두 손 무기(활·지팡이)와 방패는 같이 못 든다
+            if (d.Slot == EquipSlot.Offhand && EquippedDef(EquipSlot.Weapon)?.TwoHanded == true)
+                return ActionResult.Fail(EquippedDef(EquipSlot.Weapon).Name + "은(는) 두 손으로 써서 방패를 못 들어요");
+            string shield = null;
+            if (d.TwoHanded && s.Equipped.TryGetValue(EquipSlot.Offhand, out shield) && shield != null)
+            {
+                if (!s.Inventory.CanAdd(shield, 1)) return ActionResult.Fail("가방이 가득 차서 방패를 내려놓을 수 없어요");
+            }
+            s.Inventory.Remove(itemId, 1);
             if (s.Equipped.TryGetValue(d.Slot, out var old) && old != null) s.Inventory.Add(old, 1);
+            if (shield != null) { s.Equipped.Remove(EquipSlot.Offhand); s.Inventory.Add(shield, 1); }
             s.Equipped[d.Slot] = itemId;
             s.RaiseEquipmentChanged();
             return new ActionResult { Ok = true, Message = d.Name + " 장착" };
