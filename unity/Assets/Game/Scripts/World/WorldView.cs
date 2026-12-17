@@ -26,7 +26,7 @@ namespace Horango.World
 
         static Material Faded(Material leaf)
         {
-            if (leaf == null || !leaf.name.Contains("Lea")) return leaf;
+            if (leaf == null) return leaf; // 원화 3D 나무는 재질이 하나라 통째로 반투명
             if (fadedLeaves.TryGetValue(leaf, out var f)) return f;
             f = new Material(Resources.Load<Material>("Materials/LeafFade")) { name = leaf.name + "_Faded" };
             Texture tex = null;
@@ -100,15 +100,15 @@ namespace Horango.World
         }
 
         // 종류 → (모델 목록 id들 — 개체마다 돌려 씀, 크기 배수). 크기(m)는 model_catalog.json 의 size_m.
-        static readonly string[] Rocks = { "environment.rock_medium_1", "environment.rock_medium_2", "environment.rock_medium_3" };
+        // 12-17: 원화 → 3D(모델링PC) 모델로 바꿈. 예전 무료 팩 모델은 목록에 "안 씀"으로 남김(되돌리기용).
         static readonly Dictionary<string, (string[] models, float mul)> NodeLooks = new Dictionary<string, (string[], float)>
         {
-            ["tree_common"] = (new[] { "environment.common_tree_1", "environment.common_tree_2", "environment.common_tree_3", "environment.common_tree_4", "environment.common_tree_5" }, 1f),
-            ["tree_pine"] = (new[] { "environment.pine_1", "environment.pine_2", "environment.pine_3", "environment.pine_4", "environment.pine_5" }, 1f),
-            ["tree_twisted"] = (new[] { "environment.twisted_tree_1", "environment.twisted_tree_2", "environment.twisted_tree_3", "environment.twisted_tree_4", "environment.twisted_tree_5" }, 1f),
-            ["tree_dead"] = (new[] { "environment.dead_tree_1", "environment.dead_tree_2", "environment.dead_tree_3", "environment.dead_tree_4", "environment.dead_tree_5" }, 1f),
-            ["rock"] = (Rocks, 1f),
-            ["rock_dark"] = (Rocks, 1.07f), // 검은 바위는 조금 더 크게 (약 1.6m)
+            ["tree_common"] = (new[] { "environment.tree_meadow" }, 1f), // 모래밭에선 야자수 (BuildNodes)
+            ["tree_pine"] = (new[] { "environment.node_amber_tree" }, 1f), // 호박이 나오는 나무
+            ["tree_twisted"] = (new[] { "environment.tree_forest_tall" }, 1f),
+            ["tree_dead"] = (new[] { "environment.tree_dead_charred" }, 1f),
+            ["rock"] = (new[] { "environment.boulder_grey", "environment.rock_beach" }, 1f),
+            ["rock_dark"] = (new[] { "environment.ore_obsidian", "environment.rock_basalt" }, 1f),
             ["bush"] = (new[] { "environment.bush_common_flowers" }, 1f),
         };
 
@@ -120,11 +120,11 @@ namespace Horango.World
             {
                 if (!NodeLooks.TryGetValue(node.Kind, out var look)) continue;
                 string model = look.models[node.Variant % look.models.Length];
+                if (node.Kind == "tree_common" && island.Map.GroundAt((int)node.X, (int)node.Z) == Ground.Sand) model = "environment.tree_palm";
                 var pos = new Vector3(node.X, terrain.HeightAt(node.X, node.Z) - 0.05f, node.Z);
                 var go = Models.Place(model, parent, pos, node.Yaw, mul: look.mul * node.Scale);
                 if (go == null) continue;
                 go.name = $"{node.Kind}#{node.Id}";
-                if (node.Kind == "rock_dark") TintDark(go);
                 if (node.Kind.StartsWith("tree")) RegisterTree(go);
                 NodeObjects[node.Id] = go;
             }
@@ -161,6 +161,9 @@ namespace Horango.World
             new Decor { Model = "environment.pebble_round_3", Rock = 0.06f, Ash = 0.05f, Sand = 0.015f, Dirt = 0.02f, Spread = 0.31f },
             new Decor { Model = "environment.pebble_square_2", Rock = 0.06f, Ash = 0.05f, Dirt = 0.015f, Spread = 0.31f },
             new Decor { Model = "environment.pebble_square_5", Rock = 0.05f, Ash = 0.04f, Spread = 0.31f },
+            new Decor { Model = "environment.grass_tuft", Grass = 0.05f, Forest = 0.04f, Sand = 0.02f, Dirt = 0.02f, Spread = 0.25f },
+            new Decor { Model = "environment.fern_prehistoric", Forest = 0.03f, Grass = 0.003f, Spread = 0.22f, Shadow = true },
+            new Decor { Model = "environment.vent_lava_crack", Ash = 0.004f, Spread = 0.2f },
             new Decor { Model = "environment.bush_common", Forest = 0.03f, Grass = 0.01f, Rock = 0.012f, Spread = 0.18f, Shadow = true },
         };
 
@@ -214,15 +217,5 @@ namespace Horango.World
         }
 
         /// <summary>검은 바위(흑요석): 짙은 보랏빛 돌.</summary>
-        static void TintDark(GameObject go)
-        {
-            var mpb = new MaterialPropertyBlock();
-            foreach (var r in go.GetComponentsInChildren<Renderer>())
-            {
-                r.GetPropertyBlock(mpb);
-                mpb.SetColor("baseColorFactor", new Color(0.32f, 0.27f, 0.38f));
-                r.SetPropertyBlock(mpb);
-            }
-        }
     }
 }

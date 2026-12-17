@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-12-02",
+  "updated": "2026-12-17",
   "categories": {
     "characters": "캐릭터",
     "creatures": "공룡",
@@ -47,7 +47,7 @@
       "group": "",
       "name_ko": "기사",
       "path": "characters/Knight",
-      "size_m": { "height": 1.9 },
+      "size_m": {"height": 1.9},
       "rigged": true,
       "anims": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Stab", "1H_Ranged_Aiming", "1H_Ranged_Reload", "1H_Ranged_Shoot", "1H_Ranged_Shooting", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "2H_Melee_Attack_Stab", "2H_Melee_Idle", "2H_Ranged_Aiming", "2H_Ranged_Reload", "2H_Ranged_Shoot", "2H_Ranged_Shooting", "Block", "Block_Attack", "Block_Hit", "Blocking", "Cheer", "Death_A", "Death_A_Pose", "Death_B", "Death_B_Pose", "Dodge_Backward", "Dodge_Forward", "Dodge_Left", "Dodge_Right", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Hit_A", "Hit_B", "Idle", "Interact", "Jump_Full_Long", "Jump_Full_Short", "Jump_Idle", "Jump_Land", "Jump_Start", "Lie_Down", "Lie_Idle", "Lie_Pose", "Lie_StandUp", "PickUp", "Running_A", "Running_B", "Running_Strafe_Left", "Running_Strafe_Right", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_Pose", "Sit_Chair_StandUp", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_Pose", "Sit_Floor_StandUp", "Spellcast_Long", "Spellcast_Raise", "Spellcast_Shoot", "Spellcasting", "T-Pose", "Throw", "Unarmed_Idle", "Unarmed_Melee_Attack_Kick", "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Punch_B", "Unarmed_Pose", "Use_Item", "Walking_A", "Walking_B", "Walking_Backwards", "Walking_C"],
       "attach": ["handslot.r", "handslot.l", "head"],
@@ -157,8 +157,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_common"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.common_tree_2",
@@ -172,8 +172,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_common"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.common_tree_3",
@@ -187,8 +187,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_common"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.common_tree_4",
@@ -202,8 +202,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_common"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.common_tree_5",
@@ -217,8 +217,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_common"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.pine_1",
@@ -232,8 +232,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_pine"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.pine_2",
@@ -247,8 +247,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_pine"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.pine_3",
@@ -262,8 +262,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_pine"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.pine_4",
@@ -277,8 +277,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_pine"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.pine_5",
@@ -292,8 +292,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_pine"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.twisted_tree_1",
@@ -307,8 +307,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_twisted"],
-      "notes": "섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
     },
     {
       "id": "environment.twisted_tree_2",
@@ -322,8 +322,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_twisted"],
-      "notes": "섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
     },
     {
       "id": "environment.twisted_tree_3",
@@ -337,8 +337,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_twisted"],
-      "notes": "섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
     },
     {
       "id": "environment.twisted_tree_4",
@@ -352,8 +352,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_twisted"],
-      "notes": "섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
     },
     {
       "id": "environment.twisted_tree_5",
@@ -367,8 +367,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_twisted"],
-      "notes": "섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배 · 잎은 원래 빨간 단풍색 — 게임에서 흰 텍스처+초록으로 칠함(Models.FixMaterials)"
     },
     {
       "id": "environment.dead_tree_1",
@@ -382,8 +382,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_dead"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.dead_tree_2",
@@ -397,8 +397,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_dead"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.dead_tree_3",
@@ -412,8 +412,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_dead"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.dead_tree_4",
@@ -427,8 +427,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_dead"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.dead_tree_5",
@@ -442,8 +442,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:tree_dead"],
-      "notes": "섬에서 그루마다 0.85~1.15배"
+      "used_by": [],
+      "notes": "안 씀 — 12-17 원화 3D 나무로 교체 · 섬에서 그루마다 0.85~1.15배"
     },
     {
       "id": "environment.rock_medium_1",
@@ -457,8 +457,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:rock", "Nodes:rock_dark", "Buildings:stone_forge"],
-      "notes": "섬에서 개체마다 0.85~1.15배 · 검은 바위는 1.07배(약 1.6m)로 키우고 보랏빛으로 칠함 · 돌 화로에는 0.28·0.24배(0.42·0.36m)로 쌓음"
+      "used_by": ["Buildings:stone_forge"],
+      "notes": "12-17 섬 바위는 원화 3D로 교체, 돌 화로에만 씀 · 섬에서 개체마다 0.85~1.15배 · 검은 바위는 1.07배(약 1.6m)로 키우고 보랏빛으로 칠함 · 돌 화로에는 0.28·0.24배(0.42·0.36m)로 쌓음"
     },
     {
       "id": "environment.rock_medium_2",
@@ -472,8 +472,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:rock", "Nodes:rock_dark", "Buildings:stone_forge"],
-      "notes": "섬에서 개체마다 0.85~1.15배 · 검은 바위는 1.07배(약 1.6m)로 키우고 보랏빛으로 칠함 · 돌 화로에는 0.28·0.24배(0.42·0.36m)로 쌓음"
+      "used_by": ["Buildings:stone_forge"],
+      "notes": "12-17 섬 바위는 원화 3D로 교체, 돌 화로에만 씀 · 섬에서 개체마다 0.85~1.15배 · 검은 바위는 1.07배(약 1.6m)로 키우고 보랏빛으로 칠함 · 돌 화로에는 0.28·0.24배(0.42·0.36m)로 쌓음"
     },
     {
       "id": "environment.rock_medium_3",
@@ -487,8 +487,8 @@
       "anims": [],
       "attach": [],
       "source": "Quaternius Stylized Nature MegaKit 무료판 (CC0 1.0)",
-      "used_by": ["Nodes:rock", "Nodes:rock_dark", "Buildings:stone_forge"],
-      "notes": "섬에서 개체마다 0.85~1.15배 · 검은 바위는 1.07배(약 1.6m)로 키우고 보랏빛으로 칠함 · 돌 화로에는 0.28·0.24배(0.42·0.36m)로 쌓음"
+      "used_by": ["Buildings:stone_forge"],
+      "notes": "12-17 섬 바위는 원화 3D로 교체, 돌 화로에만 씀 · 섬에서 개체마다 0.85~1.15배 · 검은 바위는 1.07배(약 1.6m)로 키우고 보랏빛으로 칠함 · 돌 화로에는 0.28·0.24배(0.42·0.36m)로 쌓음"
     },
     {
       "id": "environment.pebble_round_1",
@@ -1359,6 +1359,333 @@
       "source": "KayKit Character Pack: Adventurers 1.0 — Kay Lousberg (CC0 1.0)",
       "used_by": [],
       "notes": "안 씀 (KayKit 소품)"
+    },
+    {
+      "id": "characters.survivor_male_v2",
+      "category": "characters",
+      "sub": "",
+      "group": "",
+      "name_ko": "생존자 남2",
+      "path": "characters/Survivor_Male_V2",
+      "size_m": {"height": 1.9},
+      "rigged": true,
+      "attach": ["1H_Axe", "handslot.r", "handslot.l"],
+      "source": "원화 → TRELLIS.2(MIT) + KayKit Adventurers 뼈대·동작(CC0)",
+      "used_by": ["Mercs:warrior"],
+      "notes": "2026-12-17 모델링PC 리깅본(art/ai3d/rigged) — 뼈 41·동작 76 그대로",
+      "anims": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Stab", "1H_Ranged_Aiming", "1H_Ranged_Reload", "1H_Ranged_Shoot", "1H_Ranged_Shooting", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "2H_Melee_Attack_Stab", "2H_Melee_Idle", "2H_Ranged_Aiming", "2H_Ranged_Reload", "2H_Ranged_Shoot", "2H_Ranged_Shooting", "Block", "Block_Attack", "Block_Hit", "Blocking", "Cheer", "Death_A", "Death_A_Pose", "Death_B", "Death_B_Pose", "Dodge_Backward", "Dodge_Forward", "Dodge_Left", "Dodge_Right", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Hit_A", "Hit_B", "Idle", "Interact", "Jump_Full_Long", "Jump_Full_Short", "Jump_Idle", "Jump_Land", "Jump_Start", "Lie_Down", "Lie_Idle", "Lie_Pose", "Lie_StandUp", "PickUp", "Running_A", "Running_B", "Running_Strafe_Left", "Running_Strafe_Right", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_Pose", "Sit_Chair_StandUp", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_Pose", "Sit_Floor_StandUp", "Spellcast_Long", "Spellcast_Raise", "Spellcast_Shoot", "Spellcasting", "T-Pose", "Throw", "Unarmed_Idle", "Unarmed_Melee_Attack_Kick", "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Punch_B", "Unarmed_Pose", "Use_Item", "Walking_A", "Walking_B", "Walking_Backwards", "Walking_C"]
+    },
+    {
+      "id": "characters.survivor_male_v3",
+      "category": "characters",
+      "sub": "",
+      "group": "",
+      "name_ko": "생존자 남3",
+      "path": "characters/Survivor_Male_V3",
+      "size_m": {"height": 1.9},
+      "rigged": true,
+      "attach": ["1H_Axe", "handslot.r", "handslot.l"],
+      "source": "원화 → TRELLIS.2(MIT) + KayKit Adventurers 뼈대·동작(CC0)",
+      "used_by": [],
+      "notes": "2026-12-17 모델링PC 리깅본(art/ai3d/rigged) — 뼈 41·동작 76 그대로",
+      "anims": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Stab", "1H_Ranged_Aiming", "1H_Ranged_Reload", "1H_Ranged_Shoot", "1H_Ranged_Shooting", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "2H_Melee_Attack_Stab", "2H_Melee_Idle", "2H_Ranged_Aiming", "2H_Ranged_Reload", "2H_Ranged_Shoot", "2H_Ranged_Shooting", "Block", "Block_Attack", "Block_Hit", "Blocking", "Cheer", "Death_A", "Death_A_Pose", "Death_B", "Death_B_Pose", "Dodge_Backward", "Dodge_Forward", "Dodge_Left", "Dodge_Right", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Hit_A", "Hit_B", "Idle", "Interact", "Jump_Full_Long", "Jump_Full_Short", "Jump_Idle", "Jump_Land", "Jump_Start", "Lie_Down", "Lie_Idle", "Lie_Pose", "Lie_StandUp", "PickUp", "Running_A", "Running_B", "Running_Strafe_Left", "Running_Strafe_Right", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_Pose", "Sit_Chair_StandUp", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_Pose", "Sit_Floor_StandUp", "Spellcast_Long", "Spellcast_Raise", "Spellcast_Shoot", "Spellcasting", "T-Pose", "Throw", "Unarmed_Idle", "Unarmed_Melee_Attack_Kick", "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Punch_B", "Unarmed_Pose", "Use_Item", "Walking_A", "Walking_B", "Walking_Backwards", "Walking_C"]
+    },
+    {
+      "id": "characters.survivor_female_v1",
+      "category": "characters",
+      "sub": "",
+      "group": "",
+      "name_ko": "생존자 여1",
+      "path": "characters/Survivor_Female_V1",
+      "size_m": {"height": 1.84},
+      "rigged": true,
+      "attach": ["1H_Axe", "handslot.r", "handslot.l"],
+      "source": "원화 → TRELLIS.2(MIT) + KayKit Adventurers 뼈대·동작(CC0)",
+      "used_by": [],
+      "notes": "2026-12-17 모델링PC 리깅본(art/ai3d/rigged) — 뼈 41·동작 76 그대로",
+      "anims": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Stab", "1H_Ranged_Aiming", "1H_Ranged_Reload", "1H_Ranged_Shoot", "1H_Ranged_Shooting", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "2H_Melee_Attack_Stab", "2H_Melee_Idle", "2H_Ranged_Aiming", "2H_Ranged_Reload", "2H_Ranged_Shoot", "2H_Ranged_Shooting", "Block", "Block_Attack", "Block_Hit", "Blocking", "Cheer", "Death_A", "Death_A_Pose", "Death_B", "Death_B_Pose", "Dodge_Backward", "Dodge_Forward", "Dodge_Left", "Dodge_Right", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Hit_A", "Hit_B", "Idle", "Interact", "Jump_Full_Long", "Jump_Full_Short", "Jump_Idle", "Jump_Land", "Jump_Start", "Lie_Down", "Lie_Idle", "Lie_Pose", "Lie_StandUp", "PickUp", "Running_A", "Running_B", "Running_Strafe_Left", "Running_Strafe_Right", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_Pose", "Sit_Chair_StandUp", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_Pose", "Sit_Floor_StandUp", "Spellcast_Long", "Spellcast_Raise", "Spellcast_Shoot", "Spellcasting", "T-Pose", "Throw", "Unarmed_Idle", "Unarmed_Melee_Attack_Kick", "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Punch_B", "Unarmed_Pose", "Use_Item", "Walking_A", "Walking_B", "Walking_Backwards", "Walking_C"]
+    },
+    {
+      "id": "characters.survivor_female_v2",
+      "category": "characters",
+      "sub": "",
+      "group": "",
+      "name_ko": "생존자 여2",
+      "path": "characters/Survivor_Female_V2",
+      "size_m": {"height": 1.84},
+      "rigged": true,
+      "attach": ["1H_Axe", "handslot.r", "handslot.l"],
+      "source": "원화 → TRELLIS.2(MIT) + KayKit Adventurers 뼈대·동작(CC0)",
+      "used_by": ["Mercs:healer"],
+      "notes": "2026-12-17 모델링PC 리깅본(art/ai3d/rigged) — 뼈 41·동작 76 그대로",
+      "anims": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Stab", "1H_Ranged_Aiming", "1H_Ranged_Reload", "1H_Ranged_Shoot", "1H_Ranged_Shooting", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "2H_Melee_Attack_Stab", "2H_Melee_Idle", "2H_Ranged_Aiming", "2H_Ranged_Reload", "2H_Ranged_Shoot", "2H_Ranged_Shooting", "Block", "Block_Attack", "Block_Hit", "Blocking", "Cheer", "Death_A", "Death_A_Pose", "Death_B", "Death_B_Pose", "Dodge_Backward", "Dodge_Forward", "Dodge_Left", "Dodge_Right", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Hit_A", "Hit_B", "Idle", "Interact", "Jump_Full_Long", "Jump_Full_Short", "Jump_Idle", "Jump_Land", "Jump_Start", "Lie_Down", "Lie_Idle", "Lie_Pose", "Lie_StandUp", "PickUp", "Running_A", "Running_B", "Running_Strafe_Left", "Running_Strafe_Right", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_Pose", "Sit_Chair_StandUp", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_Pose", "Sit_Floor_StandUp", "Spellcast_Long", "Spellcast_Raise", "Spellcast_Shoot", "Spellcasting", "T-Pose", "Throw", "Unarmed_Idle", "Unarmed_Melee_Attack_Kick", "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Punch_B", "Unarmed_Pose", "Use_Item", "Walking_A", "Walking_B", "Walking_Backwards", "Walking_C"]
+    },
+    {
+      "id": "characters.survivor_female_v3",
+      "category": "characters",
+      "sub": "",
+      "group": "",
+      "name_ko": "생존자 여3",
+      "path": "characters/Survivor_Female_V3",
+      "size_m": {"height": 1.84},
+      "rigged": true,
+      "attach": ["1H_Axe", "handslot.r", "handslot.l"],
+      "source": "원화 → TRELLIS.2(MIT) + KayKit Adventurers 뼈대·동작(CC0)",
+      "used_by": ["Mercs:archer"],
+      "notes": "2026-12-17 모델링PC 리깅본(art/ai3d/rigged) — 뼈 41·동작 76 그대로",
+      "anims": ["1H_Melee_Attack_Chop", "1H_Melee_Attack_Slice_Diagonal", "1H_Melee_Attack_Slice_Horizontal", "1H_Melee_Attack_Stab", "1H_Ranged_Aiming", "1H_Ranged_Reload", "1H_Ranged_Shoot", "1H_Ranged_Shooting", "2H_Melee_Attack_Chop", "2H_Melee_Attack_Slice", "2H_Melee_Attack_Spin", "2H_Melee_Attack_Spinning", "2H_Melee_Attack_Stab", "2H_Melee_Idle", "2H_Ranged_Aiming", "2H_Ranged_Reload", "2H_Ranged_Shoot", "2H_Ranged_Shooting", "Block", "Block_Attack", "Block_Hit", "Blocking", "Cheer", "Death_A", "Death_A_Pose", "Death_B", "Death_B_Pose", "Dodge_Backward", "Dodge_Forward", "Dodge_Left", "Dodge_Right", "Dualwield_Melee_Attack_Chop", "Dualwield_Melee_Attack_Slice", "Dualwield_Melee_Attack_Stab", "Hit_A", "Hit_B", "Idle", "Interact", "Jump_Full_Long", "Jump_Full_Short", "Jump_Idle", "Jump_Land", "Jump_Start", "Lie_Down", "Lie_Idle", "Lie_Pose", "Lie_StandUp", "PickUp", "Running_A", "Running_B", "Running_Strafe_Left", "Running_Strafe_Right", "Sit_Chair_Down", "Sit_Chair_Idle", "Sit_Chair_Pose", "Sit_Chair_StandUp", "Sit_Floor_Down", "Sit_Floor_Idle", "Sit_Floor_Pose", "Sit_Floor_StandUp", "Spellcast_Long", "Spellcast_Raise", "Spellcast_Shoot", "Spellcasting", "T-Pose", "Throw", "Unarmed_Idle", "Unarmed_Melee_Attack_Kick", "Unarmed_Melee_Attack_Punch_A", "Unarmed_Melee_Attack_Punch_B", "Unarmed_Pose", "Use_Item", "Walking_A", "Walking_B", "Walking_Backwards", "Walking_C"]
+    },
+    {
+      "id": "environment.tree_palm",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "야자수",
+      "path": "environment/ai3d/Tree_Palm",
+      "size_m": {"width": 3.2},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:tree_common(모래밭)"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.tree_meadow",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "초원 나무",
+      "path": "environment/ai3d/Tree_Meadow",
+      "size_m": {"width": 3.2},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:tree_common"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.tree_forest_tall",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "큰 숲 나무",
+      "path": "environment/ai3d/Tree_Forest_Tall",
+      "size_m": {"width": 3.4},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:tree_twisted"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.tree_dead_charred",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "그을린 죽은 나무",
+      "path": "environment/ai3d/Tree_Dead_Charred",
+      "size_m": {"height": 4.3},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:tree_dead"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.node_amber_tree",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "호박 나무",
+      "path": "environment/ai3d/Node_Amber_Tree",
+      "size_m": {"width": 3.3},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:tree_pine"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.bush_berry",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "열매 덤불",
+      "path": "environment/ai3d/Bush_Berry",
+      "size_m": {"width": 1.4},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": [],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.grass_tuft",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "풀 무더기",
+      "path": "environment/ai3d/Grass_Tuft",
+      "size_m": {"height": 0.5},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["WorldView:장식"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.fern_prehistoric",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "큰 고사리",
+      "path": "environment/ai3d/Fern_Prehistoric",
+      "size_m": {"height": 0.9},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["WorldView:장식"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.log_fallen_moss",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "이끼 쓰러진 통나무",
+      "path": "environment/ai3d/Log_Fallen_Moss",
+      "size_m": {"width": 2.6},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": [],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.rock_beach",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "해변 바위",
+      "path": "environment/ai3d/Rock_Beach",
+      "size_m": {"width": 1.4},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:rock"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.boulder_grey",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "회색 큰 바위",
+      "path": "environment/ai3d/Boulder_Grey",
+      "size_m": {"width": 1.6},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:rock"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.rock_basalt",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "현무암",
+      "path": "environment/ai3d/Rock_Basalt",
+      "size_m": {"width": 1.6},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:rock_dark"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.ore_flint",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "부싯돌 광석",
+      "path": "environment/ai3d/Ore_Flint",
+      "size_m": {"height": 1.1},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": [],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.ore_obsidian",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "흑요석 광석",
+      "path": "environment/ai3d/Ore_Obsidian",
+      "size_m": {"width": 1.4},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["Nodes:rock_dark"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.stone_cairn",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "돌탑",
+      "path": "environment/ai3d/Stone_Cairn",
+      "size_m": {"height": 1.8},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": [],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.cliff_rock_module",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "절벽 바위",
+      "path": "environment/ai3d/Cliff_Rock_Module",
+      "size_m": {"height": 4.0},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": [],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.vent_lava_crack",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "용암 틈",
+      "path": "environment/ai3d/Vent_Lava_Crack",
+      "size_m": {"width": 2.0},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": ["WorldView:장식"],
+      "notes": "2026-12-17 들여옴"
+    },
+    {
+      "id": "environment.bone_pile_giant",
+      "category": "environment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "거대 뼈 더미",
+      "path": "environment/ai3d/Bone_Pile_Giant",
+      "size_m": {"width": 2.5},
+      "rigged": false,
+      "attach": [],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC 정리본(art/ai3d/environment)",
+      "used_by": [],
+      "notes": "2026-12-17 들여옴"
     }
   ]
 }

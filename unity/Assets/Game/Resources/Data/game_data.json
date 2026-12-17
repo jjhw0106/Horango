@@ -55,8 +55,8 @@
 
   "Nodes": [
     { "Kind": "tree_common", "Name": "나무", "Hp": 20, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 4 }, { "Item": "fiber", "Min": 0, "Max": 1 } ] },
-    { "Kind": "tree_twisted", "Name": "굽은 나무", "Hp": 36, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 5 }, { "Item": "fiber", "Min": 1, "Max": 2 } ] },
-    { "Kind": "tree_pine", "Name": "소나무", "Hp": 36, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 4, "Max": 5 }, { "Item": "amber", "Min": 1, "Max": 1, "Chance": 0.2 } ] },
+    { "Kind": "tree_twisted", "Name": "큰 나무", "Hp": 36, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 3, "Max": 5 }, { "Item": "fiber", "Min": 1, "Max": 2 } ] },
+    { "Kind": "tree_pine", "Name": "호박 나무", "Hp": 36, "Tool": "Axe", "Respawn": 150, "Drops": [ { "Item": "wood", "Min": 4, "Max": 5 }, { "Item": "amber", "Min": 1, "Max": 1, "Chance": 0.2 } ] },
     { "Kind": "tree_dead", "Name": "죽은 나무", "Hp": 12, "Tool": "Axe", "Respawn": 180, "Drops": [ { "Item": "wood", "Min": 2, "Max": 3 } ] },
     { "Kind": "rock", "Name": "바위", "Hp": 20, "Tool": "Pick", "Respawn": 180, "Drops": [ { "Item": "stone", "Min": 3, "Max": 4 }, { "Item": "flint", "Min": 1, "Max": 1, "Chance": 0.45 } ] },
     { "Kind": "rock_dark", "Name": "검은 바위", "Hp": 50, "Tool": "Pick", "MinPower": 2, "Respawn": 240, "Drops": [ { "Item": "obsidian", "Min": 1, "Max": 2 }, { "Item": "stone", "Min": 1, "Max": 2 } ] },
@@ -150,15 +150,15 @@
   "Base": { "Radius": 8, "HealPerLevel": 0.5, "RegenPerLevel": 0.5 },
   "GearScore": { "Weapon": 10, "Armor": 10 },
   "Mercs": [
-    { "Id": "warrior", "Name": "전사", "Model": "characters.knight", "Role": "Melee", "Hp": 130, "Damage": 9, "Armor": 6, "AttackRange": 1.8, "Cooldown": 1.2, "Speed": 4.8,
+    { "Id": "warrior", "Name": "전사", "Model": "characters.survivor_male_v2", "Weapon": "bone_club", "Role": "Melee", "Hp": 130, "Damage": 9, "Armor": 6, "AttackRange": 1.8, "Cooldown": 1.2, "Speed": 4.8,
       "Hire": { "meat_cooked": 3, "hide": 4, "stone": 6 }, "Desc": "앞에 서서 맞아 주는 용병. 때린 적이 전사를 노리기 쉽다",
       "Skills": [ { "Type": "Taunt", "Name": "도발", "Tier": 2, "Cooldown": 12, "Radius": 6, "Duration": 5 },
                   { "Type": "Whirl", "Name": "회전베기", "Tier": 3, "Cooldown": 9, "Radius": 3, "Damage": 1.8 } ] },
-    { "Id": "archer", "Name": "궁수", "Model": "characters.barbarian_kaykit", "Weapon": "wood_bow", "Tint": "#9FD08A", "Role": "Ranged", "Hp": 85, "Damage": 8, "Armor": 3, "AttackRange": 11, "Cooldown": 1.4, "Speed": 4.8,
+    { "Id": "archer", "Name": "궁수", "Model": "characters.survivor_female_v3", "Weapon": "wood_bow", "Role": "Ranged", "Hp": 85, "Damage": 8, "Armor": 3, "AttackRange": 11, "Cooldown": 1.4, "Speed": 4.8,
       "Hire": { "meat_cooked": 3, "hide": 2, "wood": 10, "flint": 2 }, "Desc": "멀리서 쏘는 용병. 화살은 쓰지 않는다",
       "Skills": [ { "Type": "Pierce", "Name": "관통 사격", "Tier": 2, "Cooldown": 8, "Damage": 2.5 },
                   { "Type": "Volley", "Name": "화살비", "Tier": 3, "Cooldown": 12, "Radius": 3.5, "Damage": 1.4 } ] },
-    { "Id": "healer", "Name": "치유사", "Model": "characters.barbarian", "Weapon": "amber_staff", "Tint": "#C8D8FF", "Role": "Healer", "Hp": 75, "Damage": 5, "Armor": 2, "AttackRange": 9, "Cooldown": 1.6, "Speed": 4.8, "Heal": 10,
+    { "Id": "healer", "Name": "치유사", "Model": "characters.survivor_female_v2", "Weapon": "amber_staff", "Role": "Healer", "Hp": 75, "Damage": 5, "Armor": 2, "AttackRange": 9, "Cooldown": 1.6, "Speed": 4.8, "Heal": 10,
       "Hire": { "meat_cooked": 4, "berry": 10, "amber": 1 }, "Desc": "나와 용병의 체력이 줄면 치유한다. 평소엔 약하게 공격",
       "Skills": [ { "Type": "GroupHeal", "Name": "함께 치유", "Tier": 2, "Cooldown": 12, "Radius": 9, "Heal": 18 },
                   { "Type": "BigHeal", "Name": "큰 치유", "Tier": 3, "Cooldown": 20, "Radius": 12, "Heal": 40 } ] }

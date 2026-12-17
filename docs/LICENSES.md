@@ -16,3 +16,4 @@
 | `unity/Assets/Game/Resources/Models/characters/Survivor_Male_V1.glb` (주인공) | 몸: 사용자 원화(`conceptArt/characters/survivor_male_v1`, 제미나이) → **TRELLIS.2** 로컬 생성(코드 MIT, `art/ai3d/report.md`) / 뼈대·동작 76개: KayKit **Adventurers** `Barbarian.glb` | MIT(생성 도구) · CC0 1.0(뼈대·동작) | 2026-12-14 · 저장소 안에서 만든 파일(외부 다운로드 없음) |
 
 직접 만든 것: 섬 지형·색 텍스처·모닥불(코드 생성). `art/`의 2D(콘셉트·아이콘·UI)는 안티그래비티 생성물.
+| 3D(원화→TRELLIS.2) 생존자 리깅 5종·환경 18종 | 모델링PC 생성(TRELLIS.2 MIT, 원화는 자체), 뼈대·동작 KayKit Adventurers(CC0) | 2026-12-17 |
