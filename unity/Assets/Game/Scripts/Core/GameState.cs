@@ -230,6 +230,7 @@ namespace Horango.Core
             var c = island.Field.Camp;
             s.Construction.AddBuilding("campfire", (int)Math.Floor(c.X), (int)Math.Floor(c.Z), 0);
             s.Regions.EnsureGate();
+            s.Regions.SetupDungeon();
             return s;
         }
 

@@ -199,6 +199,19 @@ namespace Horango.UI
             mercs.Show(on);
             RefreshAll();
         }
+        string DungeonProgress()
+        {
+            var L = State.Regions.Layout;
+            if (L == null) return "";
+            if (State.Regions.DungeonCleared) return "정복!";
+            int cleared = 0, battles = 0;
+            foreach (var r in L.Rooms)
+                if (r.Kind == RoomKind.Battle || r.Kind == RoomKind.Boss) { battles++; if (State.Regions.RoomCleared(r.Index)) cleared++; }
+            var here = L.RoomAt(State.PlayerPos);
+            string room = here == null ? "통로" : here.Kind switch { RoomKind.Entrance => "입구", RoomKind.Battle => "전투방", RoomKind.Treasure => "보물방", RoomKind.Rest => "쉼터", _ => "보스방" };
+            return $"{room} · 방 {cleared}/{battles}";
+        }
+
         /// <summary>지역 창 (출정 문·화톳불 앞 E) — 다른 창은 닫음.</summary>
         public void ShowRegions(bool on)
         {
@@ -349,7 +362,9 @@ namespace Horango.UI
                 : w.IsMagic ? $" · 마나 {w.Mana}/발"
                 : $" · {State.Data.NameOf(w.Ammo)} {rg.AmmoLeft}";
             statText.text = $"<b><color=#FFD27A>장비 점수 {State.Gear.Score}</color></b> · 공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor} · {(w != null ? State.Upgrade.DisplayName(w.Id) : "맨손")}{extra}";
-            baseText.text = State.InVillage ? $"{State.Region.Name} · {State.Base.Summary}" : $"{State.Region.Name} · 마을 {State.Base.Level}단계";
+            baseText.text = State.InVillage ? $"{State.Region.Name} · {State.Base.Summary}"
+                : State.Region.Dungeon ? $"{State.Region.Name} · {DungeonProgress()}"
+                : $"{State.Region.Name} · 마을 {State.Base.Level}단계";
             quick.Tick();
 
             toasts.Tick();

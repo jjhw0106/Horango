@@ -108,7 +108,7 @@ namespace Horango.UI
                 var r = x.R;
                 bool here = r.Id == s.Region.Id;
                 bool open = s.Regions.Unlocked(r);
-                string where = here ? "  <size=13><color=#A8E890>지금 여기</color></size>" : "";
+                string where = (r.Dungeon ? "  <size=13><color=#9FD8C8>던전</color></size>" : "") + (here ? "  <size=13><color=#A8E890>지금 여기</color></size>" : "");
                 string score = r.IsVillage ? "" : $"  <size=14><color={(mine >= r.Score ? "#A8E890" : "#FF9A8A")}>권장 {r.Score}</color></size>";
                 x.Title.text = $"{r.Name}{score}{where}";
                 var species = s.Regions.Species(r);

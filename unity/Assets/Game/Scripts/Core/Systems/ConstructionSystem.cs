@@ -52,6 +52,7 @@ namespace Horango.Core
         {
             if (!s.Buildings.TryGetValue(buildingId, out var b)) return ActionResult.Fail("없어요");
             if (b.Type == RegionSystem.Gate) return ActionResult.Fail("출정 문은 옮길 수 없어요");
+            if (!s.InVillage) return ActionResult.Fail("마을 밖 건물은 철거할 수 없어요");
             if (b.Storage != null && HasAny(b.Storage)) return ActionResult.Fail("보관함을 먼저 비워 주세요");
             if (!s.Inventory.CanAdd(b.Type, 1)) return ActionResult.Fail("가방이 가득 찼어요");
             s.Inventory.Add(b.Type, 1);
@@ -59,6 +60,14 @@ namespace Horango.Core
             Map.Clear(b.X, b.Z);
             s.RaiseBuildingRemoved(b);
             return new ActionResult { Ok = true, Message = Data.NameOf(b.Type) + " 철거 (가방으로)" };
+        }
+
+        /// <summary>규칙이 건물을 치움 (던전 문 열기 등) — 가방에 넣지 않음.</summary>
+        internal void RemoveBuilding(Building b)
+        {
+            if (!s.Buildings.Remove(b.Id)) return;
+            Map.Clear(b.X, b.Z);
+            s.RaiseBuildingRemoved(b);
         }
 
         static bool HasAny(Inventory inv) { foreach (var _ in inv.All()) return true; return false; }

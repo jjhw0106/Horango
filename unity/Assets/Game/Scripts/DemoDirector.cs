@@ -473,7 +473,8 @@ namespace Horango
                     bool bshot = false;
                     while (guards == 0 && Time.time < bend && !S.Dead)
                     {
-                        var to = bfoe.Pos - S.PlayerPos;
+                        var near = S.Creatures.Where(c => !c.Dead && c.Def.Damage > 0).OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).FirstOrDefault() ?? bfoe;
+                        var to = near.Pos - S.PlayerPos;
                         app.Player.Yaw = Mathf.Atan2(to.X, to.Z) * Mathf.Rad2Deg;
                         app.Player.Apply();
                         app.Input.Scripted.Hold(GameAction.Block, true);
@@ -482,7 +483,7 @@ namespace Horango
                     }
                     yield return Wait(0.3f);
                     app.Input.Scripted.Hold(GameAction.Block, false);
-                    Check(guards > 0, $"방패로 막음 {guards}번 (막는 비율 {S.Combat.BlockReduce:P0}) · 체력 {S.Hp:0}");
+                    Check(guards > 0, $"방패로 막음 {guards}번 (막는 비율 {S.Combat.BlockReduce:P0}) · 체력 {S.Hp:0} · 막는 중 {S.Blocking} · 방패 {S.Combat.CanBlock}");
                     if (!bfoe.Dead) yield return Hunt(bfoe, "18d_after_block");
                 }
                 S.CreatureStatus -= onStatus; S.Blocked -= onBlock; S.Parried -= onParry;
@@ -534,6 +535,38 @@ namespace Horango
                 yield return WalkTo(fire2.Center + new Vec2(1.4f, -1.2f), 0.5f, 8f);
                 yield return TravelTo(GameData.VillageId);
                 Check(S.InVillage, "잿불 산에서도 마을로 돌아옴");
+
+                // 던전 (M10): 드라우그 무덤 — 전투방(문) → 무덤왕 → 보상 상자 → 귀환
+                yield return WalkTo(gate.Center + new Vec2(0, -1.6f), 0.5f, 6f);
+                yield return TravelTo("barrow");
+                var DL = S.Regions.Layout;
+                Check(S.Region.Dungeon && DL != null && S.Buildings.Values.Any(b => b.Type == RegionSystem.Door),
+                    $"드라우그 무덤 입장: 방 {DL?.Rooms.Count} ({string.Join("·", DL?.Rooms.Select(r => r.Kind.ToString()) ?? new string[0])}) · 적 {S.Creatures.Count} · 문 {S.Buildings.Values.Count(b => b.Type == RegionSystem.Door)}칸");
+                yield return Shot("26_barrow_entrance", 26f, 55f);
+                var room1 = DL.Rooms.First(r => r.Kind == RoomKind.Battle);
+                var dfoe = S.Creatures.First(c => c.Spawn.Room == room1.Index && !c.Dead);
+                S.Hp = S.MaxHp;
+                yield return Hunt(dfoe, "27_draugr_fight");
+                foreach (var c in S.Creatures.Where(c => c.Spawn.Room == room1.Index && !c.Dead)) while (!c.Dead) S.Combat.HitCreature(c, 9999);
+                yield return Wait(0.5f);
+                Check(!S.Buildings.Values.Any(b => b.Type == RegionSystem.Door && b.X == room1.DoorX), $"첫 전투방을 비우자 문이 열림 (드라우그 {(dfoe.Dead ? "직접 쓰러뜨림" : "남음")})");
+                var bossRoom = DL.Rooms.Last();
+                foreach (var c in S.Creatures.Where(c => c.Spawn.Room != bossRoom.Index && !c.Dead)) while (!c.Dead) S.Combat.HitCreature(c, 9999);
+                S.Hp = S.MaxHp;
+                yield return WalkTo(bossRoom.Center + new Vec2(-bossRoom.HalfW + 2.5f, 0), 1.2f, 6f);
+                yield return Wait(1.0f);
+                yield return Shot("28_grave_king", 20f, 50f);
+                var king = S.Creatures.First(c => c.Def.Species == "GraveKing");
+                while (!king.Dead) S.Combat.HitCreature(king, 9999);
+                yield return Wait(0.8f);
+                var rchest = S.Buildings.Values.FirstOrDefault(b => b.Storage != null && bossRoom.Contains(b.Center, 1));
+                Check(S.Regions.DungeonCleared && rchest != null && rchest.Storage.Count("rune_stone") > 0,
+                    $"무덤왕 처치 → 보상 상자(룬석 {rchest?.Storage.Count("rune_stone")}·무덤 은 {rchest?.Storage.Count("grave_silver")})와 화톳불");
+                yield return Shot("29_barrow_cleared", 22f, 55f);
+                var exitFire = S.Buildings.Values.First(b => b.Type == "campfire" && bossRoom.Contains(b.Center, 2));
+                yield return WalkTo(exitFire.Center + new Vec2(1.4f, -1.2f), 0.5f, 6f);
+                yield return TravelTo(GameData.VillageId);
+                Check(S.InVillage, "던전에서 마을로 돌아옴");
             }
 
             // 9z) 효과음 (M8 일부): 실제 게임 동작이 소리를 냈는지 (배치 모드라 귀로는 못 듣고 횟수만)

@@ -30,7 +30,7 @@ namespace Horango.Tests
             Assert.IsTrue(v.Region.IsVillage);
             Assert.IsFalse(v.Creatures.Any(c => c.Species == "Trex"), "마을엔 티라노가 없음");
             Assert.IsFalse(v.Nodes.Any(n => n.Kind == "rock_dark"), "마을엔 흑요석 바위가 없음 (사냥터에서)");
-            foreach (var r in Data.Regions.Skip(1))
+            foreach (var r in Data.Regions.Skip(1).Where(r => !r.Dungeon))
             {
                 var isl = IslandGenerator.Generate(Data, r.Id);
                 Assert.AreEqual(r.Size, isl.Field.Size, r.Id);

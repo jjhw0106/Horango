@@ -152,6 +152,10 @@ namespace Horango.Core
             {
                 if (rg.Size < 64) errors.Add($"지역 {rg.Id}: 크기가 너무 작음 ({rg.Size})");
                 if (rg.Unlock != null && Creature(rg.Unlock) == null) errors.Add($"지역 {rg.Id}: 여는 조건 우두머리 '{rg.Unlock}'이 없음");
+                foreach (var sp in rg.Pool) if (Creature(sp) == null) errors.Add($"던전 {rg.Id}: 없는 적 '{sp}'");
+                if (rg.Dungeon && Creature(rg.Boss) == null) errors.Add($"던전 {rg.Id}: 보스 '{rg.Boss}'이 없음");
+                foreach (var dr in rg.Treasure) Check(dr.Item, "던전 보물 " + rg.Id);
+                foreach (var dr in rg.BossReward) Check(dr.Item, "던전 보스 보상 " + rg.Id);
                 foreach (var h in rg.Herds)
                 {
                     if (Creature(h.Species) == null) errors.Add($"지역 {rg.Id}: 없는 짐승 '{h.Species}'");
@@ -239,6 +243,16 @@ namespace Horango.Core
         public int Seed = 20261201;
         public float Forest = 1, Rock = 1, Bad = 1, Pond = 1;
         public float DarkRock;
+        /// <summary>던전 (M10): 들어갈 때마다 방 조각을 새로 이어 붙인다. Rooms = 보스방 앞 방 수, Pool = 전투방 적, Boss = 마지막 방.</summary>
+        public bool Dungeon;
+        public int Rooms = 4;
+        public List<string> Pool = new List<string>();
+        public string Boss;
+        /// <summary>보물방 상자·보스 보상 상자 안에 넣는 것.</summary>
+        public List<DropDef> Treasure = new List<DropDef>();
+        public List<DropDef> BossReward = new List<DropDef>();
+        /// <summary>해·주변광 밝기 배율 (던전은 어둡게).</summary>
+        public float Light = 1f;
         /// <summary>지역 색 (M8, 화면용): 땅 색을 Tint 쪽으로 TintAmount 만큼 섞고, 안개·하늘은 Fog, 물은 Water 색 (hex, 없으면 기본).</summary>
         public string Tint, Fog, Water;
         public float TintAmount;

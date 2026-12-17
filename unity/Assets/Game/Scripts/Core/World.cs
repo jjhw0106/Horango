@@ -81,6 +81,8 @@ namespace Horango.Core
         public string Species;   // Velociraptor 등 (모델 이름과 같음)
         public float X, Z;
         public float HomeRadius;
+        /// <summary>던전 방 번호 (-1 = 던전 아님). 방의 적을 다 잡으면 그 방 문이 열린다.</summary>
+        public int Room = -1;
     }
 
     public sealed class Island
@@ -89,6 +91,8 @@ namespace Horango.Core
         public WorldMap Map;
         /// <summary>이 맵의 지역 (M8).</summary>
         public RegionDef Region = RegionDef.Fallback;
+        /// <summary>던전 방 배치 (던전일 때만).</summary>
+        public DungeonLayout Dungeon;
         public readonly List<NodeSpawn> Nodes = new List<NodeSpawn>();
         public readonly List<CreatureSpawn> Creatures = new List<CreatureSpawn>();
         public Vec2 PlayerSpawn;

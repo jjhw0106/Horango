@@ -122,7 +122,8 @@ namespace Horango
             traveling = true;
             Fx.Sfx.Play("open");
             var data = State.Data;
-            var next = Expedition.Move(State, IslandGenerator.Generate(data, regionId), ref village);
+            bool dungeon = data.Region(regionId)?.Dungeon ?? false;   // 던전은 들어갈 때마다 새 모양
+            var next = Expedition.Move(State, IslandGenerator.Generate(data, regionId, dungeon ? System.Environment.TickCount & 0x7fffffff : (int?)null), ref village);
             Teardown();
             yield return null;   // 지운 것이 실제로 사라진 다음 프레임에 새로 짓기 (카메라·HUD 이름이 겹치지 않게)
             State = next;

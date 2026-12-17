@@ -10,8 +10,11 @@ namespace Horango.Core
         public const int DefaultSeed = 20261201;
 
         /// <summary>데이터의 지역 규칙으로 (없으면 마을).</summary>
-        public static Island Generate(GameData data, string regionId = GameData.VillageId) =>
-            Generate(data.Region(regionId) ?? data.Village);
+        public static Island Generate(GameData data, string regionId = GameData.VillageId, int? seed = null)
+        {
+            var r = data.Region(regionId) ?? data.Village;
+            return seed.HasValue ? Generate(seed.Value, r.Size, r) : Generate(r);
+        }
 
         public static Island Generate(RegionDef region) => Generate(region.Seed, region.Size, region);
 
@@ -19,7 +22,8 @@ namespace Horango.Core
         {
             region ??= RegionDef.Fallback;
             var field = new IslandField(seed, size, region);
-            var island = new Island { Field = field, Map = new WorldMap(field), Region = region };
+            var island = new Island { Field = field, Map = new WorldMap(field), Region = region, Dungeon = field.Layout };
+            if (field.Layout != null) return FillDungeon(island, seed);
             var map = island.Map;
             int nextId = 1;
 
@@ -124,6 +128,39 @@ namespace Horango.Core
             new HerdDef { Species = "VolcanicTrike", At = "Rocks", Dx = 7, Dz = 1, Count = 1, R = 4 },
             new HerdDef { Species = "TyrantKing", At = "Badlands", Dz = 8, Count = 1, R = 4 },
         };
+
+        /// <summary>던전: 전투방마다 적 무리(뒤 방일수록 많고 정예가 섞임), 보스방에 보스. 캘 것은 없음.</summary>
+        static Island FillDungeon(Island island, int seed)
+        {
+            var region = island.Region;
+            var rng = new Random(seed + 77);
+            foreach (var room in island.Dungeon.Rooms)
+            {
+                if (room.Kind == RoomKind.Battle && region.Pool.Count > 0)
+                {
+                    int count = Math.Min(5, 2 + room.Index / 2 + rng.Next(2));
+                    for (int i = 0; i < count; i++)
+                    {
+                        string sp = region.Pool.Count > 1 && room.Index >= 2 && i == 0 ? region.Pool[1] : region.Pool[0];
+                        AddInRoom(island, sp, room, rng);
+                    }
+                }
+                else if (room.Kind == RoomKind.Boss && region.Boss != null)
+                {
+                    var (fx, fz) = island.Map.NearestFree((int)room.Center.X + 2, (int)room.Center.Z);
+                    island.Creatures.Add(new CreatureSpawn { Species = region.Boss, X = fx + 0.5f, Z = fz + 0.5f, HomeRadius = room.HalfW, Room = room.Index });
+                }
+            }
+            island.PlayerSpawn = island.Dungeon.Rooms[0].Center + new Vec2(-2f, 0);
+            return island;
+        }
+
+        static void AddInRoom(Island island, string species, DungeonRoom room, Random rng)
+        {
+            var p = room.Center + new Vec2((float)(rng.NextDouble() * 2 - 1) * (room.HalfW - 1.5f), (float)(rng.NextDouble() * 2 - 1) * (room.HalfH - 1.5f));
+            var (fx, fz) = island.Map.NearestFree((int)Math.Floor(p.X), (int)Math.Floor(p.Z));
+            island.Creatures.Add(new CreatureSpawn { Species = species, X = fx + 0.5f, Z = fz + 0.5f, HomeRadius = Math.Min(room.HalfW, room.HalfH), Room = room.Index });
+        }
 
         static void AddHerd(Island island, string species, Vec2 at, int count, float radius, int salt)
         {
