@@ -58,7 +58,7 @@ namespace Horango.Tests
                     if (d.Tool == ToolType.Pick) bestPick = System.Math.Max(bestPick, d.Power);
                 }
             }
-            var missing = Data.Items.Where(i => !have.Contains(i.Id) && i.Id != RegionSystem.Gate).Select(i => i.Id).ToList();
+            var missing = Data.Items.Where(i => !have.Contains(i.Id) && i.Id != RegionSystem.Gate && i.Id != RegionSystem.Door).Select(i => i.Id).ToList();
             Assert.IsEmpty(missing, "얻을 수 없는 아이템: " + string.Join(", ", missing));
         }
 

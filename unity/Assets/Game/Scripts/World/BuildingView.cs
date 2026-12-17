@@ -65,6 +65,7 @@ namespace Horango.World
                 }
                 case "merc_lodge": return Lodge(parent, pos, yaw);
                 case "expedition_gate": return Gate(parent, pos, yaw);
+                case "grave_door": return GraveDoor(parent, pos);
                 default:
                 {
                     var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -164,6 +165,33 @@ namespace Horango.World
             Part(PrimitiveType.Cube, new Vector3(0, 2.12f, 0), Vector3.zero, new Vector3(2.1f, 0.12f, 0.2f), dark);
             Part(PrimitiveType.Cube, new Vector3(0, 1.78f, -0.02f), new Vector3(0, 0, 45f), new Vector3(0.42f, 0.42f, 0.06f), dark);
             Part(PrimitiveType.Cube, new Vector3(0, 1.78f, -0.06f), new Vector3(0, 0, 45f), new Vector3(0.26f, 0.26f, 0.04f), rune);
+            return root;
+        }
+
+        /// <summary>무덤 문 (임시 모습): 칸마다 굵은 돌판 + 녹색 룬 줄.</summary>
+        static GameObject GraveDoor(Transform parent, Vector3 pos)
+        {
+            var root = new GameObject("grave_door");
+            root.transform.SetParent(parent, false);
+            root.transform.position = pos;
+            var baseMat = Resources.Load<Material>("Materials/Ground");
+            var stone = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            stone.SetColor("_BaseColor", new Color(0.34f, 0.36f, 0.37f));
+            var glow = new Material(stone);
+            glow.SetColor("_BaseColor", new Color(0.4f, 0.85f, 0.6f));
+            glow.EnableKeyword("_EMISSION");
+            glow.SetColor("_EmissionColor", new Color(0.3f, 0.9f, 0.55f) * 1.5f);
+            void Part(Vector3 p, Vector3 sc, Material m)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = p;
+                go.transform.localScale = sc;
+                go.GetComponent<Renderer>().sharedMaterial = m;
+            }
+            Part(new Vector3(0, 1.1f, 0), new Vector3(0.5f, 2.2f, 1.02f), stone);
+            Part(new Vector3(-0.26f, 1.3f, 0), new Vector3(0.03f, 1.2f, 0.12f), glow);
             return root;
         }
 

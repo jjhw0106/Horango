@@ -70,7 +70,7 @@ namespace Horango.Core
         {
             c.Hp = 0;
             c.Dead = true;
-            c.RespawnAt = s.Time + c.Def.Respawn;
+            c.RespawnAt = s.Region.Dungeon ? double.MaxValue : s.Time + c.Def.Respawn;   // 던전 적은 다시 안 나옴
             c.Focus = null;
             c.FocusLeft = 0;
             c.StunLeft = c.BleedLeft = c.BurnLeft = 0;

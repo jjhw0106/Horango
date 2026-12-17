@@ -15,7 +15,17 @@ namespace Horango.World
         {
             public string Model;
             public float WalkSpeed, WalkAnim;
+            /// <summary>사람형 (M10 드라우그): 캐릭터 몸(같은 뼈대) + 손에 든 무기, 동작 이름은 Anims 로 바꿔 부름.</summary>
+            public bool Humanoid;
+            public string Weapon;
+            public float Length;
+            public Dictionary<string, string> Anims;
         }
+
+        static readonly Dictionary<string, string> HumanAnims = new Dictionary<string, string>
+        {
+            ["idle"] = "Idle", ["walk"] = "Walking_A", ["run"] = "Running_A", ["attack"] = "1H_Melee_Attack_Chop", ["death"] = "Death_A",
+        };
 
         /// <summary>
         /// 종 → 모델 목록 id와 걷는 속도 (화면용). 몸길이(m)는 model_catalog.json 의 size_m.width, 체력·피해는 game_data.json.
@@ -28,6 +38,10 @@ namespace Horango.World
             ["Triceratops"] = new Species { Model = "creatures.triceratops", WalkSpeed = 1.1f, WalkAnim = 0.9f },
             ["Apatosaurus"] = new Species { Model = "creatures.apatosaurus", WalkSpeed = 1.1f, WalkAnim = 0.7f },
             ["Trex"] = new Species { Model = "creatures.trex", WalkSpeed = 1.6f, WalkAnim = 0.9f },
+            // 사람형 임시 몸 (몬스터 모델이 오면 model_catalog 로 바꿈): 기사 모델을 회녹색으로
+            ["Draugr"] = new Species { Model = "characters.knight", WalkSpeed = 1.2f, WalkAnim = 1f, Humanoid = true, Weapon = "stone_sword", Length = 1.6f, Anims = HumanAnims },
+            ["GraveKing"] = new Species { Model = "characters.knight", WalkSpeed = 1.1f, WalkAnim = 0.9f, Humanoid = true, Weapon = "bone_obsidian_hammer", Length = 1.8f,
+                Anims = new Dictionary<string, string>(HumanAnims) { ["attack"] = "2H_Melee_Attack_Chop" } },
         };
 
         public string SpeciesName { get; private set; }
@@ -66,10 +80,19 @@ namespace Horango.World
             float scale = def != null && def.Scale > 0 ? def.Scale : 1f;
             var brain = new CreatureBrain(cs, game, sp.WalkSpeed, sp.WalkAnim);
             var pos = new Vector3(cs.Pos.X, terrain.HeightAt(cs.Pos.X, cs.Pos.Z), cs.Pos.Z);
-            var holder = Models.Place(sp.Model, parent, pos, brain.Yaw, pose: "idle");
+            GameObject holder;
+            if (sp.Humanoid)
+            {
+                var body = CharacterView.Create(parent, pos, brain.Yaw, sp.Model);
+                if (body == null) return null;
+                if (!string.IsNullOrEmpty(sp.Weapon)) body.ShowWeapon(sp.Weapon);
+                holder = body.gameObject;
+            }
+            else holder = Models.Place(sp.Model, parent, pos, brain.Yaw, pose: "idle");
             if (holder == null) return null;
             var c = holder.AddComponent<CreatureView>();
-            float length = Models.Entry(sp.Model)?.Width ?? 0;
+            c.anims = sp.Anims;
+            float length = sp.Length > 0 ? sp.Length : Models.Entry(sp.Model)?.Width ?? 0;
             if (length <= 0 && Models.MeasureBounds(holder, out var b)) length = Mathf.Max(b.size.x, b.size.z);
             c.Length = (length > 0 ? length : 3f) * scale;
             if (scale != 1f) holder.transform.localScale *= scale;
@@ -94,9 +117,12 @@ namespace Horango.World
             return c;
         }
 
+        Dictionary<string, string> anims;
+
         void Play(string key, float speed, bool restart = false)
         {
             if (anim == null) return;
+            if (anims != null && anims.TryGetValue(key, out var mapped)) key = mapped;
             var clip = Models.FindClip(anim, key);
             if (clip == null) return;
             anim[clip.name].speed = speed;

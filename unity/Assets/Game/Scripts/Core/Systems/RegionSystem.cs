@@ -10,6 +10,10 @@ namespace Horango.Core
     public sealed class RegionSystem
     {
         public const string Gate = "expedition_gate";
+        public const string Door = "grave_door";
+        /// <summary>던전 보스를 잡고 보상 상자가 나왔음.</summary>
+        public bool DungeonCleared { get; private set; }
+        public DungeonLayout Layout => s.Island.Dungeon;
         readonly GameState s;
         internal RegionSystem(GameState state) => s = state;
 
@@ -80,7 +84,82 @@ namespace Horango.Core
         {
             var list = new List<string>();
             foreach (var h in r.Herds) if (!list.Contains(h.Species)) list.Add(h.Species);
+            foreach (var p in r.Pool) if (!list.Contains(p)) list.Add(p);
+            if (r.Boss != null && !list.Contains(r.Boss)) list.Add(r.Boss);
             return list;
+        }
+
+        // ───────────────────────── 던전 (M10)
+
+        /// <summary>던전을 처음 만들 때: 쉼터 화톳불, 보물 상자, 전투방 출구 문.</summary>
+        internal void SetupDungeon()
+        {
+            var L = Layout;
+            if (L == null) return;
+            foreach (var room in L.Rooms)
+            {
+                int cx = (int)Math.Floor(room.Center.X), cz = (int)Math.Floor(room.Center.Z);
+                if (room.Kind == RoomKind.Rest) Place("campfire", cx, cz);
+                if (room.Kind == RoomKind.Treasure) FillChest(Place("storage_chest", cx, cz), s.Region.Treasure);
+                if (room.Kind == RoomKind.Battle && room.DoorX >= 0)
+                    for (int dz = -3; dz <= 3; dz++)
+                    {
+                        int z = room.DoorZ + dz;
+                        if (s.Map.GroundAt(room.DoorX, z) == Ground.Water || s.Map.OccupantAt(room.DoorX, z) != 0) continue;
+                        s.Construction.AddBuilding(Door, room.DoorX, z, 0);
+                    }
+            }
+        }
+
+        Building Place(string type, int x, int z)
+        {
+            var (fx, fz) = s.Map.NearestFree(x, z);
+            return s.Construction.AddBuilding(type, fx, fz, 0);
+        }
+
+        void FillChest(Building chest, List<DropDef> loot)
+        {
+            if (chest?.Storage == null) return;
+            foreach (var d in loot)
+            {
+                if (d.Chance < 1f && s.Rng.NextDouble() > d.Chance) continue;
+                int n = d.Min + s.Rng.Next(Math.Max(1, d.Max - d.Min + 1));
+                if (n > 0) chest.Storage.Add(d.Item, n);
+            }
+        }
+
+        /// <summary>방의 적을 다 잡았나 (적이 없던 방은 true).</summary>
+        public bool RoomCleared(int room)
+        {
+            foreach (var c in s.Creatures) if (c.Spawn.Room == room && !c.Dead) return false;
+            return true;
+        }
+
+        /// <summary>매 프레임: 다 잡은 전투방의 문을 열고, 보스를 잡으면 보상 상자와 돌아갈 화톳불을 놓는다.</summary>
+        internal void TickDungeon()
+        {
+            var L = Layout;
+            if (L == null) return;
+            foreach (var room in L.Rooms)
+            {
+                if (room.Kind != RoomKind.Battle || room.DoorX < 0 || !RoomCleared(room.Index)) continue;
+                bool opened = false;
+                foreach (var b in new List<Building>(s.Buildings.Values))
+                    if (b.Type == Door && b.X == room.DoorX && Math.Abs(b.Z - room.DoorZ) <= 3) { s.Construction.RemoveBuilding(b); opened = true; }
+                if (opened) s.Say("무덤 문이 열렸어요");
+            }
+            if (!DungeonCleared)
+            {
+                var boss = L.Rooms[L.Rooms.Count - 1];
+                if (boss.Kind == RoomKind.Boss && RoomCleared(boss.Index) && s.Creatures.Exists(c => c.Spawn.Room == boss.Index))
+                {
+                    DungeonCleared = true;
+                    int cx = (int)Math.Floor(boss.Center.X), cz = (int)Math.Floor(boss.Center.Z);
+                    FillChest(Place("storage_chest", cx - 2, cz), s.Region.BossReward);
+                    Place("campfire", cx + 2, cz + 2);
+                    s.Say($"{s.Region.Name}을(를) 정복했어요 — 보상 상자와 돌아갈 화톳불이 나타났어요");
+                }
+            }
         }
     }
 }
