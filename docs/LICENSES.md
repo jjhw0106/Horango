@@ -17,3 +17,4 @@
 
 직접 만든 것: 섬 지형·색 텍스처·모닥불(코드 생성). `art/`의 2D(콘셉트·아이콘·UI)는 안티그래비티 생성물.
 | 3D(원화→TRELLIS.2) 생존자 리깅 5종·환경 18종 | 모델링PC 생성(TRELLIS.2 MIT, 원화는 자체), 뼈대·동작 KayKit Adventurers(CC0) | 2026-12-17 |
+| 장비 아이콘 27종 (`Resources/Icons/<장비 id>.png`) | 사용자가 제미나이로 만든 장비 원화(`conceptArt/equipment`, 12-17)에서 `tools/make_equipment_icons.py`로 잘라 만듦 | 자체 제작 | — |

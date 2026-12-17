@@ -41,12 +41,16 @@ namespace Horango.Core
             return list;
         }
 
-        static void Fill(Inventory inv, List<SlotSave> slots)
+        static void Fill(Inventory inv, List<SlotSave> slots, GameData data)
         {
             inv.Clear();
             if (slots == null) return;
             foreach (var s in slots)
-                if (s.Slot >= 0 && s.Slot < inv.Slots.Length && s.Count > 0) inv.Slots[s.Slot] = new ItemStack(s.Id, s.Count);
+            {
+                var id = data.CurrentId(s.Id);   // 옛 id(M7 전) → 지금 id
+                if (data.Item(id) == null) continue;   // 없어진 아이템은 버림
+                if (s.Slot >= 0 && s.Slot < inv.Slots.Length && s.Count > 0) inv.Slots[s.Slot] = new ItemStack(id, s.Count);
+            }
             inv.NotifyChanged();
         }
 
@@ -82,27 +86,33 @@ namespace Horango.Core
             var g = new GameState(data, island) { Time = Time };
             g.PlayerPos = new Vec2(X, Z);
             g.Hp = Math.Max(1, Math.Min(g.MaxHp, Hp));
-            Fill(g.Inventory, Inventory);
+            Fill(g.Inventory, Inventory, data);
             foreach (var kv in Tools ?? new Dictionary<string, string>())
             {
-                var d = data.Item(kv.Value);
-                if (Enum.TryParse<ToolType>(kv.Key, out var tool) && d != null && d.Kind == ItemKind.Tool && d.Tool == tool) g.Tools[tool] = kv.Value;
+                var d = data.Item(data.CurrentId(kv.Value));
+                if (Enum.TryParse<ToolType>(kv.Key, out var tool) && d != null && d.Kind == ItemKind.Tool && d.Tool == tool) g.Tools[tool] = d.Id;
             }
             foreach (var kv in Equipped)
             {
-                var d = data.Item(kv.Value);
+                var d = data.Item(data.CurrentId(kv.Value));
                 if (!Enum.TryParse<EquipSlot>(kv.Key, out var slot) || d == null) continue;
-                if (d.Slot == slot) { g.Equipped[slot] = kv.Value; continue; }
+                if (d.Slot == slot) { g.Equipped[slot] = d.Id; continue; }
                 // 예전 저장(Version 1): 무기 칸에 끼워 둔 도끼·곡괭이 → 생산도구 칸(비었으면) 또는 가방
-                if (d.Kind == ItemKind.Tool && !g.Tools.ContainsKey(d.Tool)) g.Tools[d.Tool] = kv.Value;
-                else g.Inventory.Add(kv.Value, 1);
+                if (d.Kind == ItemKind.Tool && !g.Tools.ContainsKey(d.Tool)) g.Tools[d.Tool] = d.Id;
+                else g.Inventory.Add(d.Id, 1);
             }
             if (Quickbar != null)
                 for (int i = 0; i < Quickbar.Count && i < g.Quickbar.Length; i++)
-                    if (QuickbarSystem.CanHold(data.Item(Quickbar[i]))) g.Quickbar[i] = Quickbar[i];
+                {
+                    var q = data.CurrentId(Quickbar[i]);
+                    if (QuickbarSystem.CanHold(data.Item(q))) g.Quickbar[i] = q;
+                }
             foreach (var kv in Upgrades ?? new Dictionary<string, int>())
-                if (UpgradeSystem.CanUpgradeKind(data.Item(kv.Key)) && kv.Value > 0)
-                    g.Upgrades[kv.Key] = Math.Min(kv.Value, data.Upgrade.MaxLevel);
+            {
+                var up = data.CurrentId(kv.Key);
+                if (UpgradeSystem.CanUpgradeKind(data.Item(up)) && kv.Value > 0)
+                    g.Upgrades[up] = Math.Max(g.Upgrades.TryGetValue(up, out var had) ? had : 0, Math.Min(kv.Value, data.Upgrade.MaxLevel));
+            }
             foreach (var t in DepletedNodes)
             {
                 if (!g.Nodes.TryGetValue(t.Id, out var n)) continue;
@@ -124,7 +134,7 @@ namespace Horango.Core
                 if (data.Building(b.Type) == null) continue;
                 if (island.Map.OccupantAt(b.X, b.Z) != 0) continue; // 그 자리에 나무가 다시 자랐으면 건너뜀
                 var built = g.Construction.AddBuilding(b.Type, b.X, b.Z, b.Rot, b.Id);
-                if (built.Storage != null) Fill(built.Storage, b.Storage);
+                if (built.Storage != null) Fill(built.Storage, b.Storage, data);
             }
             // 용병은 건물 다음에 (동행 인원이 기지 등급을 따름) — 위치는 내 곁
             foreach (var ms in Mercs ?? new List<MercSave>())

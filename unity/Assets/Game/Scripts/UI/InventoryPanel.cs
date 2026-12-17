@@ -82,16 +82,16 @@ namespace Horango.UI
             empty.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(gridX, gridY - 70), new Vector2(6 * (s + gap) - gap, 40));
             empty.color = UiKit.Dim;
 
-            // 오른쪽: 장비 3칸, 생산도구 칸
+            // 오른쪽: 장비 4칸(2×2), 생산도구 칸(3줄씩)
             const float colX = 428;
             var eqLabel = UiKit.Label("EqTitle", p.transform, "장비 (누르면 벗기)", 15, TextAnchor.MiddleLeft, true);
             eqLabel.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX, -58), new Vector2(190, 22));
-            var kinds = new[] { (EquipSlot.Weapon, "무기"), (EquipSlot.Head, "머리"), (EquipSlot.Body, "몸") };
+            var kinds = new[] { (EquipSlot.Weapon, "무기"), (EquipSlot.Offhand, "방패"), (EquipSlot.Head, "머리"), (EquipSlot.Body, "몸") };
             for (int i = 0; i < kinds.Length; i++)
             {
                 var (slot, cap) = kinds[i];
                 var sv = SlotView.Create(p.transform, s, cap);
-                ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX + i * (s + gap), -84), new Vector2(s, s));
+                ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX + (i % 2) * (s + gap), -84 - (i / 2) * (s + gap)), new Vector2(s, s));
                 sv.OnClick = () => hud.Report(State.Gear.Unequip(slot));
                 sv.OnHover = ShowTooltip;
                 hud.AttachTip(sv);
@@ -106,14 +106,14 @@ namespace Horango.UI
                 equipSlots[slot] = sv;
             }
             var toolLabel = UiKit.Label("ToolTitle", p.transform, "생산도구 (캘 때 자동)", 15, TextAnchor.MiddleLeft, true);
-            toolLabel.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX, -158), new Vector2(200, 22));
+            toolLabel.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX, -222), new Vector2(200, 22));
             var tools = state.Data.ToolSlots;
             for (int i = 0; i < tools.Count; i++)
             {
                 var def = tools[i];
                 var sv = SlotView.Create(p.transform, s, def.Name);
-                // 2칸씩 줄바꿈 — 칸이 늘어나도(새 도구 종류) 아래로 쌓인다
-                ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX + (i % 2) * (s + gap), -184 - (i / 2) * (s + gap)), new Vector2(s, s));
+                // 3칸씩 줄바꿈 — 칸이 늘어나도(새 도구 종류) 아래로 쌓인다
+                ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX + (i % 3) * (s + gap), -248 - (i / 3) * (s + gap)), new Vector2(s, s));
                 var tool = def.Tool;
                 sv.OnClick = () => hud.Report(State.Gear.UnequipTool(tool));
                 sv.OnHover = ShowTooltip;
@@ -125,8 +125,8 @@ namespace Horango.UI
             foreach (var def in tools) if (!State.Data.Items.Exists(d => d.Kind == ItemKind.Tool && d.Tool == def.Tool)) missing.Add(def.Name);
             if (missing.Count > 0)
             {
-                var soon = UiKit.Label("ToolSoon", p.transform, string.Join("·", missing) + ": 칸만 먼저 — 도구는 나중에", 12, TextAnchor.UpperLeft);
-                soon.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX, -184 - ((tools.Count + 1) / 2) * (s + gap) - 2), new Vector2(200, 20));
+                soon = UiKit.Label("ToolSoon", p.transform, string.Join("·", missing) + ": 칸만 먼저 — 도구는 나중에", 12, TextAnchor.UpperLeft);
+                soon.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(colX, -248 - ((tools.Count + 2) / 3) * (s + gap) - 2), new Vector2(200, 20));
                 soon.color = UiKit.Dim;
             }
 
@@ -135,6 +135,8 @@ namespace Horango.UI
             tooltip.rectTransform.Place(new Vector2(0, 0), new Vector2(0, 0), new Vector2(24, 14), new Vector2(592, 96));
             panel.SetActive(false);
         }
+
+        Text soon;
 
         /// <summary>이 아이템이 보이는 칸 (가방 칸 먼저, 없으면 장비 칸) — 자동 시연이 끌기·마우스 올리기를 흉내 낼 때.</summary>
         public SlotView SlotOf(string id)
@@ -166,6 +168,7 @@ namespace Horango.UI
                 rt.localScale = Vector3.one;
             }
             tooltip.gameObject.SetActive(!touch);
+            if (soon != null) soon.gameObject.SetActive(!touch);   // 터치 창은 낮아서 안내 글이 넘침
         }
 
         /// <summary>터치 모드 창 배율 (자동 시연 점검용).</summary>

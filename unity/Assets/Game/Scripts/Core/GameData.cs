@@ -29,6 +29,15 @@ namespace Horango.Core
         public List<MercDef> Mercs = new List<MercDef>();
         /// <summary>용병 규칙: 기지 등급별 동행 인원, 쓰러진 뒤 쉬는 시간, 무기·갑옷 등급 비용.</summary>
         public MercRulesDef MercRules = new MercRulesDef();
+        /// <summary>옛 아이템 id → 지금 id (M7 장비·재료 개편). 옛 저장을 열 때 바꿔 읽는다.</summary>
+        public Dictionary<string, string> Renamed = new Dictionary<string, string>();
+
+        /// <summary>옛 id 면 지금 id 로 (바뀐 게 없으면 그대로).</summary>
+        public string CurrentId(string id)
+        {
+            for (int guard = 0; id != null && guard < 8 && Renamed != null && Renamed.TryGetValue(id, out var next); guard++) id = next;
+            return id;
+        }
 
         [JsonIgnore] readonly Dictionary<string, ItemDef> items = new Dictionary<string, ItemDef>();
         [JsonIgnore] readonly Dictionary<string, NodeDef> nodes = new Dictionary<string, NodeDef>();
@@ -153,7 +162,10 @@ namespace Horango.Core
     public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo }
     /// <summary>생산도구 종류 (생산도구 칸 하나씩). 삽·낚싯대는 칸만 먼저 — 쓰는 곳(흙·물고기)은 나중.</summary>
     public enum ToolType { None, Axe, Pick, Shovel, Rod }
-    public enum EquipSlot { None, Weapon, Head, Body }
+    public enum EquipSlot { None, Weapon, Head, Body, Offhand }
+
+    /// <summary>무기·도구 계열 (아이템 id 끝말로 정함) — 공격 동작·손에 든 모양을 고른다.</summary>
+    public enum WeaponFamily { None, Sword, Spear, Hammer, Bow, Staff, Axe, Pick, Shield }
 
     /// <summary>가방 탭. 장비 = 무기·방어구·도구·화살, 재료 = 재료·건물, 식량 = 먹을 것.</summary>
     public enum ItemTab { All, Gear, Material, Food }
@@ -191,6 +203,23 @@ namespace Horango.Core
 
         [JsonIgnore] public bool IsRanged => Kind == ItemKind.Weapon && (!string.IsNullOrEmpty(Ammo) || Mana > 0);
         [JsonIgnore] public bool IsMagic => IsRanged && Mana > 0;
+        /// <summary>두 손 무기(활·지팡이) — 방패와 같이 못 든다.</summary>
+        [JsonIgnore] public bool TwoHanded => IsRanged;
+        [JsonIgnore] public WeaponFamily Family => FamilyOf(Id, Slot);
+
+        public static WeaponFamily FamilyOf(string id, EquipSlot slot = EquipSlot.None)
+        {
+            if (string.IsNullOrEmpty(id)) return WeaponFamily.None;
+            if (slot == EquipSlot.Offhand || id.EndsWith("_shield")) return WeaponFamily.Shield;
+            if (id.EndsWith("_sword") || id.EndsWith("_dagger")) return WeaponFamily.Sword;
+            if (id.EndsWith("_spear")) return WeaponFamily.Spear;
+            if (id.EndsWith("_hammer") || id.EndsWith("_club")) return WeaponFamily.Hammer;
+            if (id.EndsWith("_bow")) return WeaponFamily.Bow;
+            if (id.EndsWith("_staff")) return WeaponFamily.Staff;
+            if (id.EndsWith("_pickaxe")) return WeaponFamily.Pick;
+            if (id.EndsWith("_axe")) return WeaponFamily.Axe;
+            return WeaponFamily.None;
+        }
 
         [JsonIgnore]
         public ItemTab Tab => Kind switch

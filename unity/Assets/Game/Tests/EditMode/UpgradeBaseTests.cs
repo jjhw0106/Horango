@@ -99,7 +99,7 @@ namespace Horango.Tests
             GiveUpgradeCost(g, 3);
             BuildNearCamp(g, "bone_anvil", 4);
             Assert.IsTrue(g.Upgrade.Upgrade("stone_spear").Ok);
-            Give(g, ("stone", 50), ("bone", 50), ("obsidian", 50), ("amber", 50), ("stego_plate", 50));
+            Give(g, ("stone", 50), ("bone", 50), ("obsidian", 50), ("amber", 50), ("hard_scale", 50));
             Assert.IsFalse(g.Upgrade.Upgrade("stone_spear").Ok, "+3 이 최고");
         }
 
@@ -123,8 +123,8 @@ namespace Horango.Tests
             Assert.Greater(g.Gear.AttackDamage, bow0, "활도 강화됨");
 
             Assert.IsFalse(g.Upgrade.Upgrade("wood").Ok, "재료는 강화 못 함");
-            Assert.IsFalse(g.Upgrade.Upgrade("bone_spear").Ok, "없는 장비는 강화 못 함");
-            Assert.AreEqual(new[] { "무기", "머리", "몸", "도끼", "곡괭이" }, g.Upgrade.Targets().Select(t => t.label).ToArray());
+            Assert.IsFalse(g.Upgrade.Upgrade("obsidian_spear").Ok, "없는 장비는 강화 못 함");
+            Assert.AreEqual(new[] { "무기", "머리", "몸", "방패", "도끼", "곡괭이" }, g.Upgrade.Targets().Select(t => t.label).ToArray());
         }
 
         [Test]

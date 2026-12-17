@@ -124,17 +124,37 @@ namespace Horango.Player
             Face(foe);
             var s = p.State;
             var w = s.Gear.EquippedDef(EquipSlot.Weapon);
-            string clip = w == null ? "Unarmed_Melee_Attack_Punch_A"
-                : w.Id.Contains("spear") || w.Id.Contains("dagger") ? "1H_Melee_Attack_Stab"
-                : w.Id.Contains("club") || w.Id.Contains("hammer") ? "2H_Melee_Attack_Chop"
-                : "1H_Melee_Attack_Slice_Diagonal";
+            // 이어 치기: 앞 공격이 끝나고 0.6초 안에 또 치면 다음 동작 (검 3타·창 2타·망치 2타)
+            combo = Time.time - lastSwingEnd < 0.6f ? combo + 1 : 0;
+            string clip = MeleeClip(w, combo);
             float dur = p.View.OneShot(clip, 1.5f * s.Gear.AttackSpeed);
+            lastSwingEnd = Time.time + dur;
             p.ScheduleHit(Time.time + dur * 0.42f, () =>
             {
                 var target = FindFoe();
                 if (target == null) return;
                 Land(target, s.Combat.HitCreature(target.State));
             });
+        }
+
+        int combo;
+        float lastSwingEnd = -9;
+
+        /// <summary>무기 계열별 근접 동작. combo = 이어 친 횟수(0부터).</summary>
+        public static string MeleeClip(ItemDef w, int combo)
+        {
+            if (w == null) return combo % 2 == 0 ? "Unarmed_Melee_Attack_Punch_A" : "Unarmed_Melee_Attack_Punch_B";
+            switch (w.Family)
+            {
+                case WeaponFamily.Sword:
+                    return (combo % 3) switch { 0 => "1H_Melee_Attack_Slice_Diagonal", 1 => "1H_Melee_Attack_Slice_Horizontal", _ => "1H_Melee_Attack_Chop" };
+                case WeaponFamily.Spear:
+                    return combo % 2 == 0 ? "1H_Melee_Attack_Stab" : "2H_Melee_Attack_Stab";
+                case WeaponFamily.Hammer:
+                    return combo % 2 == 0 ? "2H_Melee_Attack_Chop" : "2H_Melee_Attack_Slice";
+                default:
+                    return "1H_Melee_Attack_Slice_Diagonal";
+            }
         }
 
         // ───────────────────────── 원거리

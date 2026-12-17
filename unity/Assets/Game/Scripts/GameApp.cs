@@ -130,7 +130,7 @@ namespace Horango
             Hud.QuickUse = i => Player.UseQuick(i);
             Hud.QuickHidden = () => Player.Building;
             Rig = CameraRig.Create(Player.transform);
-            Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "원시 섬에 도착했어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
+            Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "변경 땅의 화톳불 곁에서 눈을 떴어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
             if (OverrideCells > 0) Hud.Toast($"보드에서 고친 수치 {OverrideCells}칸으로 시작해요", UiKit.Gold);
         }
 
@@ -161,7 +161,7 @@ namespace Horango
             if (Input.Pressed(GameAction.ToonLook))
             {
                 var m = Toon.Toggle();
-                Hud.Toast(m == ToonMode.Off ? "툰 화면 끔 (F3)" : "툰 화면 켬 — 캐릭터·공룡·무기 (F3)", UiKit.Gold);
+                Hud.Toast(m == ToonMode.Off ? "툰 화면 끔 (F3)" : "툰 화면 켬 — 캐릭터·몬스터·무기 (F3)", UiKit.Gold);
             }
             if (Input.Pressed(GameAction.CameraView))
             {
