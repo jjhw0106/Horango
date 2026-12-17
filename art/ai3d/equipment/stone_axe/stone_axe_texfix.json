@@ -1,0 +1,105 @@
+{
+ "input": "/mnt/c/workspace/00. tools/work/a2/stone_axe/winner_solid.glb",
+ "concept": "/mnt/c/workspace/02. programming/00. my-project/Horango/conceptArt/equipment/stone_axe/stone_axe_front.png",
+ "texture": [
+  1024,
+  1024
+ ],
+ "texels": 698619,
+ "project": {
+  "align_iou": 0.936,
+  "texels_changed": 99197,
+  "texels_total": 698619,
+  "mean_weight": 0.114
+ },
+ "delight": {
+  "slopes_removed_L_per_up": [
+   2.1,
+   0.1,
+   2.2
+  ]
+ },
+ "palette": {
+  "cluster_shifts": [
+   {
+    "from": [
+     30.0,
+     0.1,
+     -0.6
+    ],
+    "to": [
+     32.1,
+     0.1,
+     0.1
+    ],
+    "dE": 2.3
+   },
+   {
+    "from": [
+     45.7,
+     12.1,
+     23.5
+    ],
+    "to": [
+     49.9,
+     12.5,
+     25.0
+    ],
+    "dE": 4.5
+   },
+   {
+    "from": [
+     20.8,
+     8.6,
+     14.9
+    ],
+    "to": [
+     24.8,
+     9.5,
+     14.6
+    ],
+    "dE": 4.0
+   },
+   {
+    "from": [
+     28.7,
+     10.6,
+     19.5
+    ],
+    "to": [
+     24.8,
+     9.5,
+     14.6
+    ],
+    "dE": 6.4
+   },
+   {
+    "from": [
+     55.0,
+     -0.0,
+     -0.1
+    ],
+    "to": [
+     52.6,
+     -0.6,
+     1.7
+    ],
+    "dE": 3.0
+   },
+   {
+    "from": [
+     15.0,
+     8.7,
+     11.9
+    ],
+    "to": [
+     24.8,
+     9.5,
+     14.6
+    ],
+    "dE": 10.2
+   }
+  ]
+ },
+ "output": "/mnt/c/workspace/00. tools/work/a2/stone_axe/fixed.glb"
+}

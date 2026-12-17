@@ -1,0 +1,14 @@
+{
+  "tris": 672,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.055,
+  "L_mean": 44.0,
+  "chroma": 11.8,
+  "iou": 0.921,
+  "pal_de": 4.5,
+  "dL": 0.0,
+  "dChroma": 1.2,
+  "sharp_ratio": 0.88,
+  "tri_target": 700
+}

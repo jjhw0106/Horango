@@ -772,11 +772,15 @@ def run(recipe_path):
         for P in placed.values():
             P.ob.matrix_world = P.rest_world
 
-    # ---- 내보내기 (파츠만, 원점 = 뼈 위치)
+    # ---- 내보내기 (파츠만, 원점 = 뼈 위치; 무기/방패는 정규 로컬 축·원점 (0,0,0)으로 내보냄)
     ex = R.get('export')
     if ex:
         bpy.ops.object.select_all(action='DESELECT')
-        for P in placed.values():
+        part_by_name = {pt['name']: pt for pt in R['parts']}
+        for n, P in placed.items():
+            pt = part_by_name.get(n, {})
+            if pt.get('weapon') or pt.get('shield'):
+                P.ob.matrix_world = Matrix.Identity(4)
             P.ob.select_set(True)
         p = os.path.join(out, ex)
         bpy.ops.export_scene.gltf(filepath=p, use_selection=True, export_format='GLB',

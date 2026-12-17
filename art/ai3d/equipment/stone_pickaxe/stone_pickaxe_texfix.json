@@ -1,0 +1,105 @@
+{
+ "input": "/mnt/c/workspace/00. tools/work/a2/stone_pickaxe/winner_solid.glb",
+ "concept": "/mnt/c/workspace/02. programming/00. my-project/Horango/conceptArt/equipment/stone_pickaxe/stone_pickaxe_front.png",
+ "texture": [
+  1024,
+  1024
+ ],
+ "texels": 668500,
+ "project": {
+  "align_iou": 0.929,
+  "texels_changed": 102907,
+  "texels_total": 668500,
+  "mean_weight": 0.115
+ },
+ "delight": {
+  "slopes_removed_L_per_up": [
+   4.6,
+   1.8,
+   0.2
+  ]
+ },
+ "palette": {
+  "cluster_shifts": [
+   {
+    "from": [
+     53.8,
+     8.6,
+     24.9
+    ],
+    "to": [
+     51.1,
+     11.7,
+     24.6
+    ],
+    "dE": 4.2
+   },
+   {
+    "from": [
+     20.9,
+     11.1,
+     16.4
+    ],
+    "to": [
+     23.9,
+     9.5,
+     14.5
+    ],
+    "dE": 3.9
+   },
+   {
+    "from": [
+     26.7,
+     10.3,
+     18.1
+    ],
+    "to": [
+     23.9,
+     9.5,
+     14.5
+    ],
+    "dE": 4.6
+   },
+   {
+    "from": [
+     35.4,
+     2.8,
+     -2.1
+    ],
+    "to": [
+     34.2,
+     -0.0,
+     0.8
+    ],
+    "dE": 4.2
+   },
+   {
+    "from": [
+     34.9,
+     10.3,
+     21.7
+    ],
+    "to": [
+     36.5,
+     11.0,
+     18.8
+    ],
+    "dE": 3.4
+   },
+   {
+    "from": [
+     53.4,
+     0.8,
+     1.9
+    ],
+    "to": [
+     55.1,
+     -0.7,
+     2.3
+    ],
+    "dE": 2.4
+   }
+  ]
+ },
+ "output": "/mnt/c/workspace/00. tools/work/a2/stone_pickaxe/fixed.glb"
+}

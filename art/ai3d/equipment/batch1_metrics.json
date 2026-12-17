@@ -1,0 +1,347 @@
+{
+  "batch": "A2_batch1",
+  "gates": {
+    "iou_min": 0.8,
+    "pal_de_max": 6.0,
+    "abs_dL_max": 4.0,
+    "shade_corr_max": 0.35,
+    "sharp_ratio_min": 0.6,
+    "forge_warnings_max": 0
+  },
+  "items": {
+    "stone_axe": {
+      "selected_candidate": "stone_axe_1536_s5",
+      "selected_pipeline": "1536_cascade",
+      "selection_reason": "Top-1 점수(0.730, iou=0.884), 자루·도끼날 비례 최우수; remesh=True 및 세밀 폐곡면화 적용",
+      "texfix_align_iou": 0.936,
+      "final_metrics": {
+        "tris": 700,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.145,
+        "L_mean": 40.5,
+        "chroma": 13.6,
+        "iou": 0.924,
+        "pal_de": 4.4,
+        "dL": -3.7,
+        "dChroma": -0.0,
+        "sharp_ratio": 0.89,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 7개에서 뚫림 (최악 Running_B 41점, 프레임 15)"
+      ],
+      "checks": {
+        "iou": true,
+        "pal_de": true,
+        "abs_dL": true,
+        "shade_corr": true,
+        "sharp_ratio": true,
+        "forge_warnings_zero": false
+      },
+      "visual_pass": true,
+      "pass": false,
+      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 KayKit Running_B(팔을 얼굴 옆으로 크게 흔드는 비무장 달리기) 등에서 정식 축(+Z/+X) 유지 시 머리/팔과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+    },
+    "stone_pickaxe": {
+      "selected_candidate": "stone_pickaxe_1024_s7",
+      "selected_pipeline": "1024_cascade",
+      "selection_reason": "Top-1 점수(0.719, iou=0.857), 곡괭이 끝 휘어짐·상단 결속 최우수; remesh=True 적용",
+      "texfix_align_iou": 0.929,
+      "final_metrics": {
+        "tris": 693,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.157,
+        "L_mean": 39.1,
+        "chroma": 15.2,
+        "iou": 0.896,
+        "pal_de": 2.6,
+        "dL": -2.5,
+        "dChroma": 0.5,
+        "sharp_ratio": 0.81,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 25점, 프레임 15)"
+      ],
+      "checks": {
+        "iou": true,
+        "pal_de": true,
+        "abs_dL": true,
+        "shade_corr": true,
+        "sharp_ratio": true,
+        "forge_warnings_zero": false
+      },
+      "visual_pass": true,
+      "pass": false,
+      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 Running_B/Stab 등 비무장·극단 포즈에서 정식 축(+Z/+X) 무기 끝/자루가 머리·팔과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+    },
+    "stone_hammer": {
+      "selected_candidate": "stone_hammer_1024_s1",
+      "selected_pipeline": "1024_cascade",
+      "selection_reason": "Top-1 점수(0.666, iou=0.830), 좌우 타격면·균형추 각진 면 보존; remesh=True 및 세밀 폐곡면화 적용",
+      "texfix_align_iou": 0.92,
+      "final_metrics": {
+        "tris": 700,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.171,
+        "L_mean": 42.6,
+        "chroma": 13.8,
+        "iou": 0.904,
+        "pal_de": 4.6,
+        "dL": 1.1,
+        "dChroma": 0.7,
+        "sharp_ratio": 0.87,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 7개에서 뚫림 (최악 Running_B 97점, 프레임 15)"
+      ],
+      "checks": {
+        "iou": true,
+        "pal_de": true,
+        "abs_dL": true,
+        "shade_corr": true,
+        "sharp_ratio": true,
+        "forge_warnings_zero": false
+      },
+      "visual_pass": true,
+      "pass": false,
+      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 Running_B 등 극단 포즈에서 정식 축(+Z/+X) 해머 머리가 머리/팔과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+    },
+    "stone_sword": {
+      "selected_candidate": "stone_sword_1536_s2",
+      "selected_pipeline": "1536_cascade",
+      "selection_reason": "공동 Top-1 점수(0.797), dE=6.2로 가죽·나무 색감 가장 자연스럽고 검신·가드 깔끔",
+      "texfix_align_iou": 0.951,
+      "final_metrics": {
+        "tris": 672,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.055,
+        "L_mean": 44.0,
+        "chroma": 11.8,
+        "iou": 0.921,
+        "pal_de": 4.5,
+        "dL": 0.0,
+        "dChroma": 1.2,
+        "sharp_ratio": 0.88,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 7개에서 뚫림 (최악 Running_B 99점, 프레임 15)"
+      ],
+      "checks": {
+        "iou": true,
+        "pal_de": true,
+        "abs_dL": true,
+        "shade_corr": true,
+        "sharp_ratio": true,
+        "forge_warnings_zero": false
+      },
+      "visual_pass": true,
+      "pass": false,
+      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 Running_B(99점) 등 극단 포즈에서 정식 축(+Z/+X) 95cm 검신이 머리/팔과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+    },
+    "stone_spear": {
+      "selected_candidate": "stone_spear_1536_s4",
+      "selected_pipeline": "1536_cascade",
+      "selection_reason": "Top-1 점수(0.732, iou=0.870), 자루 전체가 끊김 없이 완전 폐곡면 유지",
+      "texfix_align_iou": 0.875,
+      "final_metrics": {
+        "tris": 699,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.17,
+        "L_mean": 42.5,
+        "chroma": 13.9,
+        "iou": 0.869,
+        "pal_de": 4.6,
+        "dL": 1.1,
+        "dChroma": -1.3,
+        "sharp_ratio": 0.87,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 8개에서 뚫림 (최악 Running_B 120점, 프레임 15)"
+      ],
+      "checks": {
+        "iou": true,
+        "pal_de": true,
+        "abs_dL": true,
+        "shade_corr": true,
+        "sharp_ratio": true,
+        "forge_warnings_zero": false
+      },
+      "visual_pass": true,
+      "pass": false,
+      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 Running_B(120점) 등 극단 포즈에서 정식 축(+Z/+X) 185cm 장창이 머리/몸과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+    },
+    "wood_bow": {
+      "selected_candidate": "wood_bow_1536_s2",
+      "selected_pipeline": "1536_cascade",
+      "selection_reason": "Top-1 점수(0.089), 활몸·양끝 돌장식 대칭 양호; remesh=True + 3D 활시위 실린더 추가",
+      "texfix_align_iou": 0.485,
+      "final_metrics": {
+        "tris": 692,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": -0.125,
+        "L_mean": 45.4,
+        "chroma": 19.7,
+        "iou": 0.459,
+        "pal_de": 6.1,
+        "dL": -19.4,
+        "dChroma": 8.9,
+        "sharp_ratio": 1.54,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 5개에서 뚫림 (최악 Running_A 16점, 프레임 10)"
+      ],
+      "checks": {
+        "iou": false,
+        "pal_de": false,
+        "abs_dL": false,
+        "shade_corr": true,
+        "sharp_ratio": true,
+        "forge_warnings_zero": false
+      },
+      "visual_pass": false,
+      "pass": false,
+      "note": "analyze.py 외곽 flood-fill 마스크가 활몸과 활시위 사이의 닫힌 빈 배경(#D9D9D9)을 전경으로 포함해 iou(0.459)·dL(-19.4)·pal_de(6.1) 저평가 발생; forge 경고 1건은 Running_A 등 달리기 시 135cm 활 하단이 다리와 스침(Idle·Walking_A·1H_Ranged_Shoot·rest 0뚫림)."
+    },
+    "wood_shield": {
+      "selected_candidate": "wood_shield_1536_s0",
+      "selected_pipeline": "1536_cascade",
+      "selection_reason": "Top-1 점수(0.892, iou=0.984), 원판 테두리 깨짐 없음; 후면 목재 손잡이 바 추가",
+      "texfix_align_iou": 0.986,
+      "final_metrics": {
+        "tris": 820,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.086,
+        "L_mean": 40.6,
+        "chroma": 22.6,
+        "iou": 0.984,
+        "pal_de": 1.7,
+        "dL": 1.6,
+        "dChroma": -0.1,
+        "sharp_ratio": 0.96,
+        "tri_target": 800
+      },
+      "forge_warnings": 0,
+      "forge_warning_messages": [],
+      "checks": {
+        "iou": true,
+        "pal_de": true,
+        "abs_dL": true,
+        "shade_corr": true,
+        "sharp_ratio": true,
+        "forge_warnings_zero": true
+      },
+      "visual_pass": true,
+      "pass": true,
+      "note": "전 항목(시각 5/5 + forge 경고 0 + 15동작 0뚫림) 완전 합격."
+    },
+    "hide_helmet": {
+      "selected_candidate": "hide_helmet_1024_s0",
+      "selected_pipeline": "1024_cascade",
+      "selection_reason": "Top-2(0.792, iou=0.930)가 #1(0.795, iou=0.885)보다 실루엣·코가드·볼가드 훨씬 매끈하고 측면 파편 없음",
+      "texfix_align_iou": 0.939,
+      "final_metrics": {
+        "tris": 1050,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": -0.002,
+        "L_mean": 37.0,
+        "chroma": 20.2,
+        "iou": 0.833,
+        "pal_de": 4.7,
+        "dL": 3.3,
+        "dChroma": 0.0,
+        "sharp_ratio": 0.63,
+        "tri_target": 1000
+      },
+      "forge_warnings": 0,
+      "forge_warning_messages": [],
+      "checks": {
+        "iou": true,
+        "pal_de": true,
+        "abs_dL": true,
+        "shade_corr": true,
+        "sharp_ratio": true,
+        "forge_warnings_zero": true
+      },
+      "visual_pass": true,
+      "pass": true,
+      "note": "전 항목(시각 5/5 + forge 경고 0 + 12동작 0뚫림) 완전 합격."
+    },
+    "hide_armor": {
+      "selected_candidate": "hide_armor_1024_s2",
+      "selected_pipeline": "1024_cascade",
+      "selection_reason": "Top-2(0.697, iou=0.845)가 #1(0.708)과 달리 좌측 허리 돌출 파편 없이 몸통·측면 정돈됨; remesh=True 적용",
+      "texfix_align_iou": 0.876,
+      "final_metrics": {
+        "tris": 1793,
+        "tex": 1024,
+        "mats": 3,
+        "shade_corr": 0.039,
+        "L_mean": 33.3,
+        "chroma": 23.1,
+        "iou": 0.206,
+        "pal_de": 4.7,
+        "dL": -4.6,
+        "dChroma": 2.1,
+        "sharp_ratio": 0.44,
+        "tri_target": 2200
+      },
+      "forge_warnings": 0,
+      "forge_warning_messages": [],
+      "checks": {
+        "iou": false,
+        "pal_de": true,
+        "abs_dL": false,
+        "shade_corr": true,
+        "sharp_ratio": false,
+        "forge_warnings_zero": true
+      },
+      "visual_pass": false,
+      "pass": false,
+      "note": "forge 경고 0(3파츠 합계 1,912 tris, 간격 2.32~3.97cm, 12동작 0뚫림) 달성했으나, V1 얇은 몸통·팔에 강체 3파츠로 맞추는 과정에서 좌우 절단·push_out 변형이 커 원화 정면 대비 iou(0.206)·dL(-4.6)·sharp(0.44) 미달."
+    }
+  },
+  "comparison_1024_vs_1536": {
+    "items_tested": 9,
+    "candidates_per_pipeline": 72,
+    "auto_rank1_wins": {
+      "1024_cascade": 4,
+      "1536_cascade": 5
+    },
+    "final_selected_wins": {
+      "1024_cascade": 4,
+      "1536_cascade": 5
+    },
+    "mean_iou": {
+      "1024_cascade": 0.6774,
+      "1536_cascade": 0.6686
+    },
+    "mean_score": {
+      "1024_cascade": 0.5039,
+      "1536_cascade": 0.4978
+    },
+    "mean_seconds_per_candidate": {
+      "1024_cascade": 35.48,
+      "1536_cascade": 69.31
+    },
+    "verdict": "1536_cascade는 자동 #1·최종 선정 모두 5승 vs 4승으로 근소 우위이나, 전체 72후보 평균 IoU는 1024_cascade(0.6774)가 1536_cascade(0.6686)보다 +0.0088 높고 생성 시간은 1536_cascade(69.3s)가 1024_cascade(35.5s)의 약 1.95배 소요됨."
+  }
+}

@@ -1,0 +1,126 @@
+{
+ "recipe": "wood_shield_recipe.json",
+ "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+ "landmarks": {
+  "head_top": 2.1969,
+  "head_bottom": 1.381,
+  "head_center": 1.789,
+  "head_front": -0.3173,
+  "head_back": 0.3326,
+  "head_half_width": 0.3138,
+  "neck": 1.42,
+  "chest_top": 1.4462,
+  "shoulder": 1.3451,
+  "shoulder_x": 0.25,
+  "arm_half_thick": 0.1098,
+  "spine": 1.02,
+  "chest_bone": 1.2104,
+  "hips": 0.86,
+  "torso_front": -0.2221,
+  "torso_back": 0.1721,
+  "torso_half_width": 0.2046,
+  "crotch": 0.9536,
+  "hips_bottom": 0.8305,
+  "height": 2.1969
+ },
+ "game_height_m": 1.65,
+ "rig_units_per_game_cm": 0.013315,
+ "parts": {
+  "Shield": {
+   "bone": "handslot.l",
+   "tris": 820,
+   "size_cm": [
+    78.2,
+    22.4,
+    78.0
+   ],
+   "rest_inside": 0,
+   "rest_where": null,
+   "gap_cm": {
+    "min": null,
+    "p10": null,
+    "near_body_verts": 0
+   },
+   "clip": {
+    "Idle": {
+     "max": 0,
+     "frame": 0
+    },
+    "Walking_A": {
+     "max": 0,
+     "frame": 0
+    },
+    "Running_A": {
+     "max": 0,
+     "frame": 0
+    },
+    "Running_B": {
+     "max": 0,
+     "frame": 0
+    },
+    "1H_Melee_Attack_Chop": {
+     "max": 0,
+     "frame": 0
+    },
+    "1H_Melee_Attack_Slice_Horizontal": {
+     "max": 0,
+     "frame": 0
+    },
+    "1H_Melee_Attack_Stab": {
+     "max": 0,
+     "frame": 0
+    },
+    "1H_Ranged_Shoot": {
+     "max": 0,
+     "frame": 0
+    },
+    "PickUp": {
+     "max": 0,
+     "frame": 0
+    },
+    "Hit_A": {
+     "max": 0,
+     "frame": 0
+    },
+    "Death_A": {
+     "max": 0,
+     "frame": 0
+    },
+    "Jump_Idle": {
+     "max": 0,
+     "frame": 0
+    },
+    "Block": {
+     "max": 0,
+     "frame": 0
+    },
+    "Blocking": {
+     "max": 0,
+     "frame": 0
+    },
+    "Block_Hit": {
+     "max": 0,
+     "frame": 0
+    }
+   },
+   "clip_pass_fail": []
+  }
+ },
+ "warnings": [],
+ "files": {
+  "sheet": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/wood_shield\\wood_shield_sheet.png",
+  "sheet_layout": {
+   "rows": [
+    "Idle mid",
+    "Blocking mid"
+   ],
+   "cols": [
+    "game50",
+    "front",
+    "side"
+   ]
+  },
+  "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/wood_shield\\wood_shield.glb"
+ },
+ "seconds": 6.3
+}

@@ -1,0 +1,108 @@
+{
+ "input": "/mnt/c/workspace/00. tools/work/a2/stone_sword/candidates/stone_sword_1536_s2.glb",
+ "concept": "/mnt/c/workspace/02. programming/00. my-project/Horango/conceptArt/equipment/stone_sword/stone_sword_front.png",
+ "texture": [
+  1024,
+  1024
+ ],
+ "texels": 600786,
+ "project": {
+  "align_iou": 0.951,
+  "texels_changed": 245878,
+  "texels_total": 600786,
+  "mean_weight": 0.356
+ },
+ "delight": {
+  "slopes_removed_L_per_up": [
+   16.6,
+   27.5,
+   0.6,
+   11.6,
+   31.3,
+   3.9
+  ]
+ },
+ "palette": {
+  "cluster_shifts": [
+   {
+    "from": [
+     49.6,
+     -1.1,
+     -1.3
+    ],
+    "to": [
+     55.2,
+     -0.7,
+     1.9
+    ],
+    "dE": 6.5
+   },
+   {
+    "from": [
+     38.3,
+     -0.5,
+     -0.9
+    ],
+    "to": [
+     39.9,
+     -0.3,
+     1.3
+    ],
+    "dE": 2.7
+   },
+   {
+    "from": [
+     63.4,
+     -1.0,
+     1.9
+    ],
+    "to": [
+     55.2,
+     -0.7,
+     1.9
+    ],
+    "dE": 8.1
+   },
+   {
+    "from": [
+     47.3,
+     10.1,
+     22.2
+    ],
+    "to": [
+     48.7,
+     12.5,
+     23.5
+    ],
+    "dE": 3.0
+   },
+   {
+    "from": [
+     23.2,
+     7.7,
+     14.1
+    ],
+    "to": [
+     23.1,
+     9.2,
+     13.9
+    ],
+    "dE": 1.5
+   },
+   {
+    "from": [
+     33.5,
+     8.9,
+     17.6
+    ],
+    "to": [
+     35.0,
+     12.4,
+     19.4
+    ],
+    "dE": 4.2
+   }
+  ]
+ },
+ "output": "/mnt/c/workspace/00. tools/work/a2/stone_sword/fixed.glb"
+}

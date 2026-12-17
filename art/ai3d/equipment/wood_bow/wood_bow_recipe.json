@@ -1,0 +1,26 @@
+{
+  "name": "wood_bow",
+  "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+  "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/wood_bow",
+  "export": "wood_bow.glb",
+  "parts": [
+    {
+      "name": "Weapon",
+      "bone": "handslot.r",
+      "weapon": true,
+      "tris_max": 800,
+      "ops": [
+        {"op": "import", "path": "C:/workspace/00. tools/work/a2/wood_bow/fixed.glb"},
+        {"op": "scale_to", "axis": "z", "length_cm": 135},
+        {"op": "origin_frac", "frac": [0.80, 0.5, 0.50]},
+        {"op": "decimate", "tris": 700}
+      ]
+    }
+  ],
+  "check": {"anims": "pass", "step": 5},
+  "render": {
+    "res": 300,
+    "views": ["game50", "front", "side"],
+    "poses": [["Idle", "mid"], ["1H_Ranged_Shoot", "mid"], ["worst", "all"]]
+  }
+}

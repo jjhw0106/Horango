@@ -1,0 +1,106 @@
+{
+ "input": "/mnt/c/workspace/00. tools/work/a2/stone_spear/candidates/stone_spear_1536_s4.glb",
+ "concept": "/mnt/c/workspace/02. programming/00. my-project/Horango/conceptArt/equipment/stone_spear/stone_spear_front.png",
+ "texture": [
+  1024,
+  1024
+ ],
+ "texels": 718089,
+ "project": {
+  "align_iou": 0.875,
+  "texels_changed": 152527,
+  "texels_total": 718089,
+  "mean_weight": 0.151
+ },
+ "delight": {
+  "slopes_removed_L_per_up": [
+   1.5,
+   9.5,
+   0.3,
+   0.1
+  ]
+ },
+ "palette": {
+  "cluster_shifts": [
+   {
+    "from": [
+     42.8,
+     13.9,
+     24.5
+    ],
+    "to": [
+     40.1,
+     14.2,
+     23.3
+    ],
+    "dE": 3.0
+   },
+   {
+    "from": [
+     28.5,
+     15.0,
+     20.2
+    ],
+    "to": [
+     30.3,
+     11.5,
+     17.1
+    ],
+    "dE": 5.0
+   },
+   {
+    "from": [
+     12.8,
+     16.1,
+     14.0
+    ],
+    "to": [
+     20.0,
+     9.2,
+     13.4
+    ],
+    "dE": 10.0
+   },
+   {
+    "from": [
+     21.0,
+     17.3,
+     19.1
+    ],
+    "to": [
+     20.0,
+     9.2,
+     13.4
+    ],
+    "dE": 9.9
+   },
+   {
+    "from": [
+     41.3,
+     -0.1,
+     1.5
+    ],
+    "to": [
+     43.2,
+     -0.5,
+     1.4
+    ],
+    "dE": 1.9
+   },
+   {
+    "from": [
+     58.3,
+     -0.3,
+     6.4
+    ],
+    "to": [
+     63.9,
+     -0.7,
+     3.1
+    ],
+    "dE": 6.6
+   }
+  ]
+ },
+ "output": "/mnt/c/workspace/00. tools/work/a2/stone_spear/fixed.glb"
+}

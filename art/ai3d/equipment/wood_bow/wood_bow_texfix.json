@@ -1,0 +1,105 @@
+{
+ "input": "/mnt/c/workspace/00. tools/work/a2/wood_bow/winner_with_string.glb",
+ "concept": "/mnt/c/workspace/02. programming/00. my-project/Horango/conceptArt/equipment/wood_bow/wood_bow_front.png",
+ "texture": [
+  1024,
+  1024
+ ],
+ "texels": 633049,
+ "project": {
+  "align_iou": 0.485,
+  "texels_changed": 115738,
+  "texels_total": 633049,
+  "mean_weight": 0.142
+ },
+ "delight": {
+  "slopes_removed_L_per_up": [
+   3.1,
+   0.9,
+   1.5
+  ]
+ },
+ "palette": {
+  "cluster_shifts": [
+   {
+    "from": [
+     27.0,
+     12.5,
+     19.0
+    ],
+    "to": [
+     27.6,
+     11.0,
+     16.4
+    ],
+    "dE": 3.0
+   },
+   {
+    "from": [
+     60.7,
+     5.0,
+     22.8
+    ],
+    "to": [
+     65.6,
+     2.0,
+     15.3
+    ],
+    "dE": 9.4
+   },
+   {
+    "from": [
+     21.7,
+     13.9,
+     17.4
+    ],
+    "to": [
+     27.6,
+     11.0,
+     16.4
+    ],
+    "dE": 6.6
+   },
+   {
+    "from": [
+     58.6,
+     1.1,
+     1.8
+    ],
+    "to": [
+     65.6,
+     2.0,
+     15.3
+    ],
+    "dE": 15.2
+   },
+   {
+    "from": [
+     45.1,
+     10.0,
+     23.7
+    ],
+    "to": [
+     48.9,
+     13.5,
+     25.3
+    ],
+    "dE": 5.5
+   },
+   {
+    "from": [
+     34.7,
+     10.4,
+     19.9
+    ],
+    "to": [
+     38.9,
+     7.4,
+     14.4
+    ],
+    "dE": 7.5
+   }
+  ]
+ },
+ "output": "/mnt/c/workspace/00. tools/work/a2/wood_bow/fixed.glb"
+}

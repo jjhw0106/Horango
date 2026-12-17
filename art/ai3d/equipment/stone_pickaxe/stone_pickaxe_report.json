@@ -1,0 +1,143 @@
+{
+ "recipe": "stone_pickaxe_recipe.json",
+ "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+ "landmarks": {
+  "head_top": 2.1969,
+  "head_bottom": 1.381,
+  "head_center": 1.789,
+  "head_front": -0.3173,
+  "head_back": 0.3326,
+  "head_half_width": 0.3138,
+  "neck": 1.42,
+  "chest_top": 1.4462,
+  "shoulder": 1.3451,
+  "shoulder_x": 0.25,
+  "arm_half_thick": 0.1098,
+  "spine": 1.02,
+  "chest_bone": 1.2104,
+  "hips": 0.86,
+  "torso_front": -0.2221,
+  "torso_back": 0.1721,
+  "torso_half_width": 0.2046,
+  "crotch": 0.9536,
+  "hips_bottom": 0.8305,
+  "height": 2.1969
+ },
+ "game_height_m": 1.65,
+ "rig_units_per_game_cm": 0.013315,
+ "parts": {
+  "Weapon": {
+   "bone": "handslot.r",
+   "tris": 699,
+   "size_cm": [
+    56.5,
+    18.7,
+    83.8
+   ],
+   "rest_inside": 0,
+   "rest_where": null,
+   "gap_cm": {
+    "min": 0.06,
+    "p10": 0.13,
+    "near_body_verts": 97
+   },
+   "clip": {
+    "Idle": {
+     "max": 0,
+     "frame": 0
+    },
+    "Walking_A": {
+     "max": 0,
+     "frame": 0
+    },
+    "Running_A": {
+     "max": 4,
+     "frame": 5
+    },
+    "Running_B": {
+     "max": 25,
+     "frame": 15
+    },
+    "1H_Melee_Attack_Chop": {
+     "max": 0,
+     "frame": 0
+    },
+    "1H_Melee_Attack_Slice_Horizontal": {
+     "max": 3,
+     "frame": 10
+    },
+    "1H_Melee_Attack_Stab": {
+     "max": 10,
+     "frame": 20
+    },
+    "1H_Ranged_Shoot": {
+     "max": 1,
+     "frame": 0
+    },
+    "PickUp": {
+     "max": 0,
+     "frame": 0
+    },
+    "Hit_A": {
+     "max": 0,
+     "frame": 0
+    },
+    "Death_A": {
+     "max": 0,
+     "frame": 0
+    },
+    "Jump_Idle": {
+     "max": 7,
+     "frame": 0
+    }
+   },
+   "worst": {
+    "anim": "Running_B",
+    "frame": 15,
+    "count": 25,
+    "where": {
+     "bones": {
+      "head": 25
+     },
+     "center_cm_from_origin": [
+      5.1,
+      2.6,
+      60.1
+     ],
+     "z_range_cm_from_origin": [
+      53.1,
+      65.0
+     ]
+    }
+   },
+   "clip_pass_fail": [
+    "Running_B",
+    "1H_Melee_Attack_Stab",
+    "Jump_Idle",
+    "Running_A",
+    "1H_Melee_Attack_Slice_Horizontal",
+    "1H_Ranged_Shoot"
+   ]
+  }
+ },
+ "warnings": [
+  "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 25점, 프레임 15)"
+ ],
+ "files": {
+  "sheet": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_pickaxe\\stone_pickaxe_sheet.png",
+  "sheet_layout": {
+   "rows": [
+    "Idle mid",
+    "1H_Melee_Attack_Chop mid",
+    "Running_B 15 (최악: Weapon)"
+   ],
+   "cols": [
+    "game50",
+    "front",
+    "side"
+   ]
+  },
+  "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_pickaxe\\stone_pickaxe.glb"
+ },
+ "seconds": 6.6
+}

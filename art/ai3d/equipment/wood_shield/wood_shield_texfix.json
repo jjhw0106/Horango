@@ -1,0 +1,108 @@
+{
+ "input": "/mnt/c/workspace/00. tools/work/a2/wood_shield/candidates/wood_shield_1536_s0.glb",
+ "concept": "/mnt/c/workspace/02. programming/00. my-project/Horango/conceptArt/equipment/wood_shield/wood_shield_front.png",
+ "texture": [
+  1024,
+  1024
+ ],
+ "texels": 539957,
+ "project": {
+  "align_iou": 0.986,
+  "texels_changed": 205547,
+  "texels_total": 539957,
+  "mean_weight": 0.35
+ },
+ "delight": {
+  "slopes_removed_L_per_up": [
+   12.2,
+   3.3,
+   16.5,
+   7.7,
+   10.1,
+   1.7
+  ]
+ },
+ "palette": {
+  "cluster_shifts": [
+   {
+    "from": [
+     35.2,
+     12.3,
+     23.1
+    ],
+    "to": [
+     36.6,
+     13.0,
+     21.5
+    ],
+    "dE": 2.2
+   },
+   {
+    "from": [
+     27.8,
+     11.2,
+     19.4
+    ],
+    "to": [
+     26.0,
+     11.8,
+     17.0
+    ],
+    "dE": 3.1
+   },
+   {
+    "from": [
+     44.8,
+     -0.1,
+     1.5
+    ],
+    "to": [
+     52.9,
+     -0.8,
+     2.7
+    ],
+    "dE": 8.3
+   },
+   {
+    "from": [
+     41.9,
+     12.9,
+     24.6
+    ],
+    "to": [
+     45.4,
+     14.3,
+     25.2
+    ],
+    "dE": 3.8
+   },
+   {
+    "from": [
+     19.7,
+     8.4,
+     13.8
+    ],
+    "to": [
+     21.5,
+     5.2,
+     8.4
+    ],
+    "dE": 6.5
+   },
+   {
+    "from": [
+     52.9,
+     12.8,
+     25.9
+    ],
+    "to": [
+     56.2,
+     12.6,
+     26.4
+    ],
+    "dE": 3.3
+   }
+  ]
+ },
+ "output": "/mnt/c/workspace/00. tools/work/a2/wood_shield/fixed.glb"
+}
