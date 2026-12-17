@@ -81,7 +81,8 @@ namespace Horango.Player
                 var r = p.State.Gathering.Gather(id);
                 var go = p.World.NodeObjects.TryGetValue(id, out var o) ? o : null;
                 var at = go != null ? go.transform.position + Vector3.up * 1.4f : p.transform.position + Vector3.up * 1.6f;
-                if (!r.Ok) { if (!string.IsNullOrEmpty(r.Message)) p.Hud.Toast(r.Message, UiKit.Bad); return; }
+                if (!r.Ok) { if (!string.IsNullOrEmpty(r.Message)) { p.Hud.Toast(r.Message, UiKit.Bad); Sfx.Play("error"); } return; }
+                Sfx.Play(pick ? "pick" : node.Def.Kind.StartsWith("tree") ? "chop" : "mine", r.Bonus ? 1f : 0.8f);
                 Chips.Burst(at - Vector3.up * 0.6f, node.Def.Kind.StartsWith("tree") ? new Color(0.55f, 0.4f, 0.25f) : node.Def.Kind == "bush" ? new Color(0.4f, 0.65f, 0.3f) : new Color(0.6f, 0.6f, 0.6f));
                 if (r.Finished) p.ReportGain(r.Gained, at);
                 else if (!pick) p.Hud.Float(at, r.Bonus ? $"{r.Damage} ({p.State.Data.ToolName(node.Def.Tool)} ×{p.State.Data.Player.ToolBonus:0.#})" : r.Damage.ToString(), r.Bonus ? UiKit.Gold : new Color(1f, 1f, 1f, 0.85f), r.Bonus ? 22 : 18);

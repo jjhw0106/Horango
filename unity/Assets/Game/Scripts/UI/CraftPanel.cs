@@ -85,7 +85,7 @@ namespace Horango.UI
                 var btn = UiKit.Button("Up", row, "강화", () =>
                 {
                     var id = State.Upgrade.Targets()[idx].itemId;
-                    if (id != null) { hud.Report(State.Upgrade.Upgrade(id)); hud.RefreshAll(); }
+                    if (id != null) { hud.Report(State.Upgrade.Upgrade(id), "upgrade"); hud.RefreshAll(); }
                 }, 15);
                 ((RectTransform)btn.transform).Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(88, 52));
                 upRows.Add((t, icon, name, inputs, btn, tag));
@@ -113,7 +113,7 @@ namespace Horango.UI
                 var inputs = UiKit.Label("Inputs", row, "", 14, TextAnchor.UpperLeft);
                 inputs.supportRichText = true;
                 inputs.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -34), new Vector2(330, 24));
-                var btn = UiKit.Button("Make", row, "만들기", () => hud.Report(State.Crafting.Craft(recipe)), 15);
+                var btn = UiKit.Button("Make", row, "만들기", () => hud.Report(State.Crafting.Craft(recipe), "craft"), 15);
                 ((RectTransform)btn.transform).Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(88, 52));
                 rows.Add((r, inputs, btn, tag));
                 i++;

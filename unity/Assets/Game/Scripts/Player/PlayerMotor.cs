@@ -20,6 +20,7 @@ namespace Horango.Player
         Vec2 rollDir;
 
         public bool Moving { get; private set; }
+        float stepDist;
         public bool Running { get; private set; }
         public bool Rolling => rollLeft > 0;
 
@@ -51,6 +52,7 @@ namespace Horango.Player
             p.Yaw = Mathf.Atan2(rollDir.X, rollDir.Z) * Mathf.Rad2Deg;
             p.CancelHit();
             p.View.PlayRoll(RollTime);
+            Sfx.Play("roll");
             rollLeft = RollTime;
             rollSpeed = s.Data.Player.RollDistance / RollTime;
             Running = false;
@@ -79,7 +81,11 @@ namespace Horango.Player
             if (Moving)
             {
                 float speed = Movement.PlayerSpeed * (Running ? s.Data.Player.RunSpeed : 1f);
+                var before = p.Pos;
                 p.Pos = Movement.Move(s.Map, p.Pos, d.X * speed * dt, d.Z * speed * dt);
+                // 발소리: 걸은 거리 1.5m(달리면 2m)마다
+                stepDist += Vec2.Distance(before, p.Pos);
+                if (stepDist >= (Running ? 2f : 1.5f)) { stepDist = 0; Sfx.Play("step", Running ? 1.2f : 1f, 0.12f); }
                 p.Yaw = Mathf.MoveTowardsAngle(p.Yaw, Mathf.Atan2(d.X, d.Z) * Mathf.Rad2Deg, 900f * dt);
             }
             wind.On = Running;

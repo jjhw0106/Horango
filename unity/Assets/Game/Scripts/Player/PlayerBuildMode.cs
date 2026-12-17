@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Horango.Fx;
 using Horango.Input;
 using Horango.UI;
 using Horango.World;
@@ -85,6 +86,7 @@ namespace Horango.Player
             if (input.Held(GameAction.Attack) && ok && !p.View.Busy)
             {
                 var r = s.Construction.Place(type, x, z, rot);
+                Sfx.Play(r.Ok ? "build" : "error");
                 p.Hud.Toast(r.Message, r.Ok ? UiKit.Good : UiKit.Bad);
                 if (r.Ok) p.View.OneShot("Interact", 1.6f);
             }

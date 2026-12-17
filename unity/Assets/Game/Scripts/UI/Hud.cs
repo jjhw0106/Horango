@@ -180,8 +180,8 @@ namespace Horango.UI
         // ───────────────────────── 창 열고 닫기
 
         // 터치 모드에선 창이 화면 가운데에 크게 뜨므로 가방·제작은 하나씩
-        public void ToggleInventory() { bool on = !inventory.IsOpen; CloseChest(); if (on && TouchMode) craft.SetOpen(false); inventory.SetOpen(on); RefreshAll(); }
-        public void ToggleCraft() { bool on = !craft.IsOpen; CloseChest(); if (on && TouchMode) inventory.SetOpen(false); craft.Show(on); RefreshAll(); }
+        public void ToggleInventory() { bool on = !inventory.IsOpen; Fx.Sfx.Play(on ? "open" : "close"); CloseChest(); if (on && TouchMode) craft.SetOpen(false); inventory.SetOpen(on); RefreshAll(); }
+        public void ToggleCraft() { bool on = !craft.IsOpen; Fx.Sfx.Play(on ? "open" : "close"); CloseChest(); if (on && TouchMode) inventory.SetOpen(false); craft.Show(on); RefreshAll(); }
         public void ShowInventory(bool on) { inventory.SetOpen(on); RefreshAll(); }
         public void SetInventoryTab(ItemTab tab) => inventory.SetTab(tab);
         public void ShowCraft(bool on) { craft.Show(on); RefreshAll(); }
@@ -278,8 +278,9 @@ namespace Horango.UI
         // ───────────────────────── 갱신
 
         /// <summary>행동 결과를 알림으로 보이고 창을 새로 그린다 (가방·제작 버튼).</summary>
-        internal void Report(ActionResult r)
+        internal void Report(ActionResult r, string okSound = "click")
         {
+            Fx.Sfx.Play(r.Ok ? okSound : "error");
             if (!string.IsNullOrEmpty(r.Message)) Toast(r.Message, r.Ok ? UiKit.Good : UiKit.Bad);
             RefreshAll();
         }

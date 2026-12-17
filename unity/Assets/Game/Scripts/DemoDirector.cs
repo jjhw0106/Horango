@@ -392,6 +392,14 @@ namespace Horango
             app.Player.ClearTarget();
             S.Hp = S.MaxHp;
 
+            // 9z) 효과음 (M8 일부): 실제 게임 동작이 소리를 냈는지 (배치 모드라 귀로는 못 듣고 횟수만)
+            {
+                var sp = Horango.Fx.Sfx.Played;
+                int N(string k) => sp.TryGetValue(k, out var n) ? n : 0;
+                Check(N("chop") > 0 && N("hit") > 0 && N("step") > 0 && N("loot") > 0 && N("bow") + N("magic") > 0,
+                    "효과음: " + string.Join(" ", sp.OrderBy(kv => kv.Key).Select(kv => $"{kv.Key}{kv.Value}")));
+            }
+
             // 10) 저장 → 불러오기 점검
             var save = SaveData.From(S);
             var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Island.Field.Seed));

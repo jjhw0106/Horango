@@ -159,6 +159,7 @@ namespace Horango.Player
             }
             if (!s.Ranged.TryFire(out var shot)) return;
             Shots++;
+            Sfx.Play(shot.Magic ? "magic" : "bow");
             Face(foe);
             string clip = shot.Magic ? "Spellcast_Shoot" : "2H_Ranged_Shoot";
             float dur = p.View.OneShot(clip, shot.Magic ? 1.6f : 1.8f);
@@ -189,6 +190,8 @@ namespace Horango.Player
             var at = target.transform.position + Vector3.up * (target.Radius * 1.4f + 0.8f);
             if (r.Crit) p.Hud.Float(at, $"치명타 {r.Damage}!", UiKit.Gold, 36);
             else p.Hud.Float(at, r.Damage.ToString(), r.Finished ? UiKit.Gold : Color.white, r.Finished ? 30 : 26);
+            Sfx.Play(r.Crit ? "crit" : "hit");
+            if (r.Finished) Sfx.Play("kill");
             Chips.Burst(at - Vector3.up * 0.4f, magic ? new Color(1f, 0.55f, 0.15f) : new Color(0.85f, 0.25f, 0.2f));
             CameraShake.Kick(r.Finished ? 0.25f : r.Crit ? 0.2f : 0.1f);
             HitStop.Freeze(r.Finished ? 0.12f : r.Crit ? 0.09f : 0.05f);

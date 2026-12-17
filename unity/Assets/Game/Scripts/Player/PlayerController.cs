@@ -65,7 +65,9 @@ namespace Horango.Player
                 Hud.Float(transform.position + Vector3.up * 2.1f, "-" + dmg, new Color(1f, 0.4f, 0.35f), 24);
                 if (!State.Dead && !View.Busy) View.OneShot("Hit_A", 1.4f);
                 CameraShake.Kick(0.18f);
+                Sfx.Play("hurt");
             };
+            State.PlayerDodged += () => Sfx.Play("dodge");
             State.PlayerDodged += () => Hud.Float(transform.position + Vector3.up * 2.1f, "회피!", new Color(0.55f, 0.85f, 1f), 26);
             State.PlayerDied += () =>
             {
@@ -205,6 +207,7 @@ namespace Horango.Player
         internal void ReportGain(List<ItemStack> gained, Vector3 at)
         {
             if (gained == null) return;
+            if (gained.Count > 0) Sfx.Play("loot");
             float y = 0;
             foreach (var g in gained)
             {
