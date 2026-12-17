@@ -20,6 +20,8 @@ namespace Horango.Core
         public List<TimerSave> DeadCreatures = new List<TimerSave>();
         /// <summary>퀵슬롯 1~8 (null = 빈 칸). 예전 저장엔 없음 → 빈 칸.</summary>
         public List<string> Quickbar = new List<string>();
+        /// <summary>장비 강화 단계 (아이템 id → 1~3). 예전 저장엔 없음 → 강화 없음.</summary>
+        public Dictionary<string, int> Upgrades = new Dictionary<string, int>();
 
         public sealed class SlotSave { public int Slot; public string Id; public int Count; }
         public sealed class BuildingSave { public int Id; public string Type; public int X, Z, Rot; public List<SlotSave> Storage; }
@@ -57,6 +59,7 @@ namespace Horango.Core
                 Inventory = Slots(g.Inventory),
             };
             s.Quickbar.AddRange(g.Quickbar);
+            foreach (var kv in g.Upgrades) s.Upgrades[kv.Key] = kv.Value;
             foreach (var kv in g.Equipped) s.Equipped[kv.Key.ToString()] = kv.Value;
             foreach (var kv in g.Tools) s.Tools[kv.Key.ToString()] = kv.Value;
             foreach (var b in g.Buildings.Values)
@@ -92,6 +95,9 @@ namespace Horango.Core
             if (Quickbar != null)
                 for (int i = 0; i < Quickbar.Count && i < g.Quickbar.Length; i++)
                     if (QuickbarSystem.CanHold(data.Item(Quickbar[i]))) g.Quickbar[i] = Quickbar[i];
+            foreach (var kv in Upgrades ?? new Dictionary<string, int>())
+                if (UpgradeSystem.CanUpgradeKind(data.Item(kv.Key)) && kv.Value > 0)
+                    g.Upgrades[kv.Key] = Math.Min(kv.Value, data.Upgrade.MaxLevel);
             foreach (var t in DepletedNodes)
             {
                 if (!g.Nodes.TryGetValue(t.Id, out var n)) continue;

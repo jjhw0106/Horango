@@ -42,7 +42,7 @@ namespace Horango.Core
         internal void Tick(float dt)
         {
             if (Value >= Max || s.Time - lastUse < P.StaminaDelay) return;
-            Value = Math.Min(Max, Value + P.StaminaRegen * dt);
+            Value = Math.Min(Max, Value + P.StaminaRegen * s.Base.RegenMultiplierAt(s.PlayerPos) * dt);
         }
 
         public void Refill() => Value = Max;

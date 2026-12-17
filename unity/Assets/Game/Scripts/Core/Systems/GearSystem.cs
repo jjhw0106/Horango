@@ -12,7 +12,15 @@ namespace Horango.Core
 
         public ItemDef EquippedDef(EquipSlot slot) => s.Equipped.TryGetValue(slot, out var id) ? Data.Item(id) : null;
 
-        public int AttackDamage => EquippedDef(EquipSlot.Weapon)?.Damage ?? Data.Player.HandDamage;
+        /// <summary>공격력 (강화 포함). 무기가 없으면 맨손.</summary>
+        public int AttackDamage
+        {
+            get
+            {
+                var w = EquippedDef(EquipSlot.Weapon);
+                return w != null ? s.Upgrade.DamageOf(w) : Data.Player.HandDamage;
+            }
+        }
         public float AttackSpeed => EquippedDef(EquipSlot.Weapon)?.Speed ?? 1f;
 
         /// <summary>공격 사거리(m): 무기에 Range 가 있으면 그것, 없으면 손 거리.</summary>
@@ -30,7 +38,7 @@ namespace Horango.Core
             get
             {
                 int a = 0;
-                foreach (var kv in s.Equipped) a += Data.Item(kv.Value)?.Armor ?? 0;
+                foreach (var kv in s.Equipped) a += s.Upgrade.ArmorOf(Data.Item(kv.Value));
                 return a;
             }
         }
@@ -40,8 +48,8 @@ namespace Horango.Core
         /// <summary>생산도구 칸에 낀 이 종류의 도구 (없으면 null = 맨손).</summary>
         public ItemDef ToolIn(ToolType tool) => tool != ToolType.None && s.Tools.TryGetValue(tool, out var id) ? Data.Item(id) : null;
 
-        /// <summary>도구로 맞는 자원을 칠 때 피해: 도구 공격력 × 배율(기본 4).</summary>
-        public int ToolDamage(ItemDef tool) => Math.Max(1, (int)Math.Round(tool.Damage * Data.Player.ToolBonus));
+        /// <summary>도구로 맞는 자원을 칠 때 피해: 도구 공격력(강화 포함) × 배율(기본 4).</summary>
+        public int ToolDamage(ItemDef tool) => Math.Max(1, (int)Math.Round(s.Upgrade.DamageOf(tool) * Data.Player.ToolBonus));
 
         /// <summary>가방의 도구를 생산도구 칸에 낀다 (같은 종류가 있으면 가방으로 돌려보냄).</summary>
         public ActionResult EquipTool(string itemId)
