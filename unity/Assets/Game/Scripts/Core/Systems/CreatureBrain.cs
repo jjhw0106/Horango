@@ -49,6 +49,7 @@ namespace Horango.Core
         readonly float[] skillReady;
         float dashLeft, enrageSpeed = 1.3f;
         bool dashHit;
+        readonly System.Collections.Generic.HashSet<MercState> dashHitMercs = new System.Collections.Generic.HashSet<MercState>();
         string evt;
 
         // 이번 프레임에 틀 동작 (호출 한 번에 많아야 하나)
@@ -151,6 +152,16 @@ namespace Horango.Core
             var def = State.Def;
             var home = new Vec2(State.Spawn.X, State.Spawn.Z);
 
+            // 노리는 대상: 용병에게 맞았거나 도발당했으면 그 용병 (FocusLeft 초), 아니면 주인공
+            if (State.Focus != null)
+            {
+                State.FocusLeft -= dt;
+                if (State.FocusLeft <= 0 || !State.Focus.Active) { State.Focus = null; State.FocusLeft = 0; }
+            }
+            var focus = State.Focus;
+            var tgt = focus != null ? focus.Pos : player;
+            float toTgt = Vec2.Distance(tgt, Pos);
+
             // 격노: 체력이 줄면 한 번
             if (!Enraged)
                 foreach (var sk in def.Skills)
@@ -173,9 +184,9 @@ namespace Horango.Core
             if (Current == Mode.Cast)
             {
                 if (!playerAlive) EndCast(now);
-                else return dealt + UpdateCast(dt, now, player, toPlayer);
+                else return dealt + UpdateCast(dt, now, player, toPlayer, tgt);
             }
-            if (Current == Mode.Chase && (!playerAlive || Vec2.Distance(Pos, home) > 22f || (now > calmAt && toPlayer > def.AggroRange + 4)))
+            if (Current == Mode.Chase && (!playerAlive || Vec2.Distance(Pos, home) > 22f || (now > calmAt && toTgt > def.AggroRange + 4)))
             {
                 Current = Mode.Wander;
                 target = home;
@@ -187,7 +198,11 @@ namespace Horango.Core
             if (attackHitAt > 0 && now >= attackHitAt)
             {
                 attackHitAt = -1;
-                if (playerAlive && toPlayer <= def.AttackRange + Radius + 0.6f)
+                if (focus != null)
+                {
+                    if (toTgt <= def.AttackRange + Radius + 0.6f) game.Combat.CreatureHitsMerc(State, focus);
+                }
+                else if (playerAlive && toPlayer <= def.AttackRange + Radius + 0.6f)
                     dealt = game.Combat.CreatureHitsPlayer(State);
             }
 
@@ -195,10 +210,10 @@ namespace Horango.Core
             {
                 case Mode.Chase:
                 {
-                    var to = player - Pos;
+                    var to = tgt - Pos;
                     float want = UMath.Atan2(to.X, to.Z) * UMath.Rad2Deg;
-                    if (attackHitAt < 0 && TryStartSkill(now, toPlayer, to)) break;
-                    if (toPlayer <= def.AttackRange + Radius)
+                    if (attackHitAt < 0 && TryStartSkill(now, toTgt, to)) break;
+                    if (toTgt <= def.AttackRange + Radius)
                     {
                         Yaw = UMath.MoveTowardsAngle(Yaw, want, 360f * dt);
                         if (attackCd <= 0)
@@ -211,7 +226,7 @@ namespace Horango.Core
                     }
                     else if (attackHitAt < 0)
                     {
-                        MoveToward(player, def.Speed * SpeedMul, dt);
+                        MoveToward(tgt, def.Speed * SpeedMul, dt);
                         Play("run", SpeedMul);
                     }
                     break;
@@ -278,13 +293,14 @@ namespace Horango.Core
                 Current = Mode.Cast;
                 attackHitAt = -1;
                 dashHit = false;
+                dashHitMercs.Clear();
                 if (sk.Type == SkillType.Charge) Play("idle", 1.6f, true);
                 else Play("attack", 0.55f, true);
                 return true;
             }
         }
 
-        int UpdateCast(float dt, float now, Vec2 player, float toPlayer)
+        int UpdateCast(float dt, float now, Vec2 player, float toPlayer, Vec2 tgt)
         {
             var sk = Casting;
             int dealt = 0;
@@ -292,7 +308,7 @@ namespace Horango.Core
             {
                 if (sk.Type == SkillType.Slam)   // 땅 찍기는 준비 중에도 나를 바라봄
                 {
-                    var to = player - Pos;
+                    var to = tgt - Pos;
                     Yaw = UMath.MoveTowardsAngle(Yaw, UMath.Atan2(to.X, to.Z) * UMath.Rad2Deg, 120f * dt);
                 }
                 if (now < CastHitAt) return 0;
@@ -307,6 +323,8 @@ namespace Horango.Core
                     case SkillType.Slam:
                         evt = "slam";
                         if (toPlayer <= sk.Radius + 0.3f) dealt = game.Combat.CreatureHitsPlayer(State, sk.Damage);
+                        foreach (var m in game.Mercs)   // 둘레의 용병도 맞음
+                            if (m.Active && Vec2.Distance(m.Pos, Pos) <= sk.Radius + 0.3f) game.Combat.CreatureHitsMerc(State, m, sk.Damage);
                         break;
                     case SkillType.Roar:
                         evt = "roar";
@@ -328,6 +346,12 @@ namespace Horango.Core
                 dashHit = true;
                 dealt = game.Combat.CreatureHitsPlayer(State, sk.Damage);
             }
+            foreach (var m in game.Mercs)   // 길에 있던 용병도 한 번씩
+                if (m.Active && !dashHitMercs.Contains(m) && Vec2.Distance(m.Pos, Pos) <= Radius + sk.Radius)
+                {
+                    dashHitMercs.Add(m);
+                    game.Combat.CreatureHitsMerc(State, m, sk.Damage);
+                }
             if (blocked || dashLeft <= 0.01f) EndCast(now);
             return dealt;
         }

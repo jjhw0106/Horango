@@ -44,6 +44,8 @@ namespace Horango.Input
         CameraView,
         /// <summary>타겟: 화면에 보이는 적을 가까운 순서로 돌아가며 고름 — Tab · 패드 오른쪽 스틱 누르기 · 터치 [타겟] (Esc 취소)</summary>
         Target,
+        /// <summary>용병 창 (고용·동행·무기·갑옷 등급) — M · 터치 [용병]</summary>
+        Mercs,
         /// <summary>퀵슬롯 1~8 — 숫자 키 1~8 · 패드 십자키(위·오른쪽·아래·왼쪽 = 1~4). 반드시 Quick1~Quick8 순서로 붙여 둘 것 (Quick1 + i 로 씀)</summary>
         Quick1, Quick2, Quick3, Quick4, Quick5, Quick6, Quick7, Quick8,
     }

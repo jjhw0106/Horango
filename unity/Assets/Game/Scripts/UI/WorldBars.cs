@@ -17,13 +17,13 @@ namespace Horango.UI
             box = UiKit.Rect("Bars", hud.Root).Fill();
         }
 
-        public void Show(object key, string name)
+        public void Show(object key, string name, Color? color = null, float width = 110)
         {
             if (!bars.TryGetValue(key, out var b))
             {
                 var bg = UiKit.Panel("Bar", box, new Color(0, 0, 0, 0.6f), null).rectTransform;
-                bg.sizeDelta = new Vector2(110, 12);
-                var fill = UiKit.Panel("Fill", bg, new Color(0.9f, 0.3f, 0.25f), null);
+                bg.sizeDelta = new Vector2(width, 12);
+                var fill = UiKit.Panel("Fill", bg, color ?? new Color(0.9f, 0.3f, 0.25f), null);
                 fill.rectTransform.Fill(2);
                 fill.type = Image.Type.Filled;
                 fill.fillMethod = Image.FillMethod.Horizontal;

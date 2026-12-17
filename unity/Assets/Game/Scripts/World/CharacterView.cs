@@ -108,6 +108,13 @@ namespace Horango.World
             TintPart("Barbarian_Cape", ArmorColor(body));
         }
 
+        /// <summary>손에 무기 하나를 보이게 한다 (용병 — 가방·장비 칸과 상관없이 모습만).</summary>
+        public void ShowWeapon(string itemId)
+        {
+            equippedWeapon = itemId;
+            ShowInHand(itemId);
+        }
+
         /// <summary>채집할 때 생산도구(null = 빈손)를 잠깐 손에 든다. seconds 뒤 무기로 돌아간다 (자동 바꿔 들기).</summary>
         public void HoldFor(string itemId, float seconds)
         {

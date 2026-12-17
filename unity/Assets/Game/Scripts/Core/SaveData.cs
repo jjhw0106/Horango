@@ -22,10 +22,13 @@ namespace Horango.Core
         public List<string> Quickbar = new List<string>();
         /// <summary>장비 강화 단계 (아이템 id → 1~3). 예전 저장엔 없음 → 강화 없음.</summary>
         public Dictionary<string, int> Upgrades = new Dictionary<string, int>();
+        /// <summary>용병 (C3) — 고용한 것만.</summary>
+        public List<MercSave> Mercs = new List<MercSave>();
 
         public sealed class SlotSave { public int Slot; public string Id; public int Count; }
         public sealed class BuildingSave { public int Id; public string Type; public int X, Z, Rot; public List<SlotSave> Storage; }
         public sealed class TimerSave { public int Id; public double Left; }
+        public sealed class MercSave { public string Id; public bool Following; public int WeaponTier = 1, ArmorTier = 1; public float Hp; public float DownLeft; }
 
         public string ToJson() => JsonConvert.SerializeObject(this, Formatting.Indented);
         public static SaveData FromJson(string json) => JsonConvert.DeserializeObject<SaveData>(json);
@@ -60,6 +63,8 @@ namespace Horango.Core
             };
             s.Quickbar.AddRange(g.Quickbar);
             foreach (var kv in g.Upgrades) s.Upgrades[kv.Key] = kv.Value;
+            foreach (var m in g.Mercs)
+                if (m.Hired) s.Mercs.Add(new MercSave { Id = m.Def.Id, Following = m.Following, WeaponTier = m.WeaponTier, ArmorTier = m.ArmorTier, Hp = m.Hp, DownLeft = m.DownLeft });
             foreach (var kv in g.Equipped) s.Equipped[kv.Key.ToString()] = kv.Value;
             foreach (var kv in g.Tools) s.Tools[kv.Key.ToString()] = kv.Value;
             foreach (var b in g.Buildings.Values)
@@ -120,6 +125,19 @@ namespace Horango.Core
                 if (island.Map.OccupantAt(b.X, b.Z) != 0) continue; // 그 자리에 나무가 다시 자랐으면 건너뜀
                 var built = g.Construction.AddBuilding(b.Type, b.X, b.Z, b.Rot, b.Id);
                 if (built.Storage != null) Fill(built.Storage, b.Storage);
+            }
+            // 용병은 건물 다음에 (동행 인원이 기지 등급을 따름) — 위치는 내 곁
+            foreach (var ms in Mercs ?? new List<MercSave>())
+            {
+                var m = g.Merc.Get(ms.Id);
+                if (m == null) continue;
+                m.Hired = true;
+                m.WeaponTier = Math.Max(1, Math.Min(ms.WeaponTier, data.MercRules.Weapon.Count + 1));
+                m.ArmorTier = Math.Max(1, Math.Min(ms.ArmorTier, data.MercRules.Armor.Count + 1));
+                m.Hp = Math.Max(1, Math.Min(ms.Hp, g.Merc.MaxHp(m)));
+                m.DownLeft = Math.Max(0, ms.DownLeft);
+                m.Following = ms.Following && g.Merc.FollowingCount < g.Merc.Slots;
+                m.Pos = g.PlayerPos + new Vec2(-1.5f, -1f);
             }
             return g;
         }

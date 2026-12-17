@@ -34,11 +34,12 @@ namespace Horango.UI
         BuildBar buildBar;
         InventoryPanel inventory;
         CraftPanel craft;
+        MercPanel mercs;
         ChestPanel chest;
         TouchControls touch;
         QuickBar quick;
 
-        const string HelpKeys = "WASD 이동(두 번: 달리기)  ·  Shift 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
+        const string HelpKeys = "WASD 이동(두 번: 달리기)  ·  Shift 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  M 용병  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
 
         /// <summary>퀵슬롯 칸을 눌렀을 때 (GameApp 이 캐릭터의 UseQuick 으로 이어 줌 — 먹는 동작까지).</summary>
         public System.Action<int> QuickUse;
@@ -58,7 +59,8 @@ namespace Horango.UI
         public bool TouchMode { get; private set; }
         public TouchControls Touch => touch;
 
-        public bool AnyPanelOpen => inventory.IsOpen || craft.IsOpen || chest.IsOpen;
+        public bool AnyPanelOpen => inventory.IsOpen || craft.IsOpen || chest.IsOpen || mercs.IsOpen;
+        public bool MercsOpen => mercs.IsOpen;
         public bool InventoryOpen => inventory.IsOpen;
         public bool CraftOpen => craft.IsOpen;
         public Building OpenChest => chest.Target;
@@ -157,6 +159,7 @@ namespace Horango.UI
             inventory = new InventoryPanel(this);
             craft = new CraftPanel(this);
             chest = new ChestPanel(this);
+            mercs = new MercPanel(this);
 
             // 길게 눌러 보는 아이템 설명 (맨 위에 뜸)
             tipBg = UiKit.Panel("Tip", Root, new Color(0.09f, 0.07f, 0.05f, 0.95f), null);
@@ -180,8 +183,19 @@ namespace Horango.UI
         // ───────────────────────── 창 열고 닫기
 
         // 터치 모드에선 창이 화면 가운데에 크게 뜨므로 가방·제작은 하나씩
-        public void ToggleInventory() { bool on = !inventory.IsOpen; Fx.Sfx.Play(on ? "open" : "close"); CloseChest(); if (on && TouchMode) craft.SetOpen(false); inventory.SetOpen(on); RefreshAll(); }
-        public void ToggleCraft() { bool on = !craft.IsOpen; Fx.Sfx.Play(on ? "open" : "close"); CloseChest(); if (on && TouchMode) inventory.SetOpen(false); craft.Show(on); RefreshAll(); }
+        public void ToggleInventory() { bool on = !inventory.IsOpen; Fx.Sfx.Play(on ? "open" : "close"); CloseChest(); if (on) mercs.SetOpen(false); if (on && TouchMode) craft.SetOpen(false); inventory.SetOpen(on); RefreshAll(); }
+        public void ToggleCraft() { bool on = !craft.IsOpen; Fx.Sfx.Play(on ? "open" : "close"); CloseChest(); if (on) mercs.SetOpen(false); if (on && TouchMode) inventory.SetOpen(false); craft.Show(on); RefreshAll(); }
+        /// <summary>용병 창 (다른 창은 닫음 — 화면 왼쪽 같은 자리).</summary>
+        public void ToggleMercs()
+        {
+            bool on = !mercs.IsOpen;
+            Fx.Sfx.Play(on ? "open" : "close");
+            if (on) { inventory.SetOpen(false); craft.SetOpen(false); CloseChest(); }
+            mercs.Show(on);
+            RefreshAll();
+        }
+        public void ShowMercs(bool on) { if (on) { inventory.SetOpen(false); craft.SetOpen(false); } mercs.Show(on); }
+
         public void ShowInventory(bool on) { inventory.SetOpen(on); RefreshAll(); }
         public void SetInventoryTab(ItemTab tab) => inventory.SetTab(tab);
         public void ShowCraft(bool on) { craft.Show(on); RefreshAll(); }
@@ -203,6 +217,7 @@ namespace Horango.UI
         {
             inventory.SetOpen(false);
             craft.SetOpen(false);
+            mercs.SetOpen(false);
             CloseChest();
         }
 
@@ -263,6 +278,8 @@ namespace Horango.UI
 
         /// <summary>공룡 머리 위 체력 막대를 몇 초 보여 준다.</summary>
         public void ShowBar(object key, string name) => bars.Show(key, name);
+        /// <summary>내 편(용병) 체력 막대: 초록, 조금 짧게.</summary>
+        public void ShowAllyBar(object key, string name) => bars.Show(key, name, new Color(0.45f, 0.85f, 0.35f), 80);
 
         /// <summary>타겟 표시(▼)가 지금 켜져 있나 (자동 시연 점검용).</summary>
         public bool TargetMarkShown => targetMark.gameObject.activeSelf;
@@ -331,6 +348,7 @@ namespace Horango.UI
                 PlaceOnScreen(targetMark.rectTransform, cam, src.Value.pos + Vector3.up * 0.55f);
             else if (targetMark.gameObject.activeSelf) targetMark.gameObject.SetActive(false);
             craft.Tick();
+            mercs.Tick();
             if (Root.rect.size != lastRootSize) LayoutPanels();   // 화면 크기·비율이 바뀌면(회전·창 크기) 창 배율 다시
         }
 
@@ -371,6 +389,7 @@ namespace Horango.UI
             inventory.Layout(TouchMode);
             craft.Layout(TouchMode);
             chest.Layout(TouchMode);
+            mercs.Layout(TouchMode);
             if (TipShown && tipFor != null) ShowTip(tipFor);
         }
 

@@ -15,7 +15,7 @@ namespace Horango.UI
         readonly GameObject root;
         readonly RectTransform safe;
         readonly TouchInput input;
-        readonly TouchButton attack, interact, slotA, slotB, slotC, slotD, target, close;
+        readonly TouchButton attack, interact, slotA, slotB, slotC, slotD, target, mercs, close;
         readonly List<TouchButton> buttons = new List<TouchButton>();
         Rect lastSafe;
         Vector2Int lastScreen;
@@ -51,6 +51,7 @@ namespace Horango.UI
             slotD = Add(br, new Vector2(-520, 110), 104, 18);
             // 공격 위: 타겟 (누를 때마다 다음 적, 마지막 다음은 끔)
             target = Add(br, new Vector2(-70, 458), 96, 17);
+            mercs = Add(br, new Vector2(-180, 458), 96, 17);
             // 오른쪽 위: 닫기 (창이 열렸을 때)
             close = Add(new Vector2(1, 1), new Vector2(-70, -70), 96, 18);
             close.Set(GameAction.Cancel, "닫기");
@@ -92,6 +93,7 @@ namespace Horango.UI
                 slotC.Set(GameAction.Build, "끝");
                 slotD.Set(GameAction.Demolish, "철거");
                 Show(target, false);
+                Show(mercs, false);
             }
             else
             {
@@ -102,13 +104,15 @@ namespace Horango.UI
                 slotC.Set(GameAction.Build, "건축");
                 slotD.Set(GameAction.Roll, "구르기");
                 target.Set(GameAction.Target, "타겟");
+                mercs.Set(GameAction.Mercs, "용병");
                 Show(target, true);
+                Show(mercs, true);
             }
             Show(close, panelOpen && !building);
             // 창이 열려 있으면 창 뒤에 비치는 오른쪽 버튼은 숨김 (조이스틱·닫기만)
             bool actions = !panelOpen || building;
             foreach (var b in new[] { attack, interact, slotA, slotB, slotC, slotD }) Show(b, actions);
-            if (!actions) Show(target, false);
+            if (!actions) { Show(target, false); Show(mercs, false); }
         }
 
         static void Show(TouchButton b, bool on) { if (b.gameObject.activeSelf != on) b.gameObject.SetActive(on); }

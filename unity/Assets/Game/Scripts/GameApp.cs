@@ -26,6 +26,7 @@ namespace Horango
         public CameraRig Rig { get; private set; }
         public Hud Hud { get; private set; }
         public InputReader Input { get; private set; }
+        public MercsView Mercs { get; private set; }
 
         float autosave = 30f, newGameArmed;
 
@@ -119,8 +120,11 @@ namespace Horango
                     else if (e == "enrage") Hud.Toast($"{d.Name}이(가) 격노했어요!", UiKit.Bad);
                 };
             }
+            Mercs = MercsView.Create(gameObject, State, World.Terrain, Hud, Player, World.ByState);
             Hud.BarSource = key => key is CreatureView c && c != null
                 ? (c.transform.position + Vector3.up * (c.Radius * 1.6f + 1.2f), (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
+                : key is MercView mv && mv != null
+                ? (mv.transform.position + Vector3.up * (mv.Height + 0.45f), mv.State.Hp / Mathf.Max(1, State.Merc.MaxHp(mv.State)), mv.State.Active)
                 : ((Vector3, float, bool)?)null;
             Hud.Touch.Building = () => Player.Building;
             Hud.QuickUse = i => Player.UseQuick(i);
@@ -139,6 +143,7 @@ namespace Horango
 
             if (Input.Pressed(GameAction.Inventory)) Hud.ToggleInventory();
             if (Input.Pressed(GameAction.Craft)) Hud.ToggleCraft();
+            if (Input.Pressed(GameAction.Mercs)) Hud.ToggleMercs();
             if (Input.Pressed(GameAction.Build)) Player.ToggleBuild();
             if (Input.Pressed(GameAction.DepositAll) && !Player.Building) Hud.DepositAllToChest();
             if (Input.Pressed(GameAction.Cancel))
@@ -215,6 +220,7 @@ namespace Horango
         public BuildingView Buildings;
         public Light Sun;
         public readonly List<CreatureView> Creatures = new List<CreatureView>();
+        public readonly Dictionary<CreatureState, CreatureView> ByState = new Dictionary<CreatureState, CreatureView>();
 
         public static WorldContext Build(GameState state, Transform parent)
         {
@@ -227,7 +233,7 @@ namespace Horango
             ctx.Buildings = new BuildingView(state, ctx.Terrain, parent);
             var creatures = new GameObject("Creatures").transform;
             creatures.SetParent(parent, false);
-            var byState = new Dictionary<CreatureState, CreatureView>();
+            var byState = ctx.ByState;
             foreach (var cs in state.Creatures)
             {
                 var c = CreatureView.Create(cs, state, ctx.Terrain, creatures);

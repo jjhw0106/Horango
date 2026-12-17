@@ -41,6 +41,7 @@ namespace Horango.Core
             "workbench" => Data.NameOf("workbench"),
             "forge" => Data.NameOf("stone_forge"),
             "anvil" => Data.NameOf("bone_anvil"),
+            "lodge" => Data.NameOf("merc_lodge"),
             _ => station,
         };
 

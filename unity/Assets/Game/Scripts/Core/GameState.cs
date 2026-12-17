@@ -33,6 +33,28 @@ namespace Horango.Core
         public double RespawnAt;
         public bool Angry;        // 맞아서 화남(반격형) / 겁먹음(도망형)
         public Vec2 Pos;
+        /// <summary>몸 반지름(m) — 화면이 모델 크기로 정함 (용병이 거리 잴 때).</summary>
+        public float Radius = 1f;
+        /// <summary>나 대신 노리는 용병 (용병에게 맞았거나 도발) — FocusLeft 초 동안.</summary>
+        public MercState Focus;
+        public float FocusLeft;
+    }
+
+    /// <summary>용병 한 명의 상태 (C3). 규칙은 <see cref="MercSystem"/>, 행동은 <see cref="MercBrain"/>.</summary>
+    public sealed class MercState
+    {
+        public MercDef Def;
+        public bool Hired;
+        /// <summary>같이 다님 (아니면 숙소에서 쉼).</summary>
+        public bool Following;
+        public int WeaponTier = 1, ArmorTier = 1;
+        public float Hp;
+        public Vec2 Pos;
+        /// <summary>쓰러져 숙소에서 쉬는 남은 시간(초).</summary>
+        public float DownLeft;
+        public bool Down => DownLeft > 0;
+        /// <summary>지금 곁에서 싸우는 중.</summary>
+        public bool Active => Hired && Following && !Down;
     }
 
     /// <summary>한 번 휘두르거나 캔 결과 (화면 연출용).</summary>
@@ -74,6 +96,8 @@ namespace Horango.Core
         public readonly string[] Quickbar = new string[QuickbarSystem.Size];
         /// <summary>장비 강화 단계 (아이템 id → +1~+3). 규칙은 <see cref="UpgradeSystem"/>.</summary>
         public readonly Dictionary<string, int> Upgrades = new Dictionary<string, int>();
+        /// <summary>용병 (데이터의 용병 종류마다 하나, 고용 전엔 Hired = false).</summary>
+        public readonly List<MercState> Mercs = new List<MercState>();
 
         public float Hp;
         public bool Dead;
@@ -99,6 +123,7 @@ namespace Horango.Core
         public readonly QuickbarSystem Quick;
         public readonly UpgradeSystem Upgrade;
         public readonly BaseSystem Base;
+        public readonly MercSystem Merc;
 
         // ───────────────────────── 알림
 
@@ -113,6 +138,12 @@ namespace Horango.Core
         /// <summary>구르는 중이라 공룡 공격을 피함.</summary>
         public event Action PlayerDodged;
         public event Action QuickbarChanged;
+        /// <summary>용병 고용·동행·등급·쓰러짐·복귀.</summary>
+        public event Action<MercState> MercChanged;
+        /// <summary>용병이 맞음 (피해).</summary>
+        public event Action<MercState, int> MercHurt;
+        internal void RaiseMercChanged(MercState m) => MercChanged?.Invoke(m);
+        internal void RaiseMercHurt(MercState m, int dmg) => MercHurt?.Invoke(m, dmg);
 
         internal void RaiseNodeChanged(NodeState n) => NodeChanged?.Invoke(n);
         internal void RaiseBuildingAdded(Building b) => BuildingAdded?.Invoke(b);
@@ -142,6 +173,8 @@ namespace Horango.Core
             Quick = new QuickbarSystem(this);
             Upgrade = new UpgradeSystem(this);
             Base = new BaseSystem(this);
+            Merc = new MercSystem(this);
+            foreach (var md in data.Mercs) Mercs.Add(new MercState { Def = md });
             Inventory = new Inventory(data, data.Player.InventorySlots);
             foreach (var n in island.Nodes)
             {
