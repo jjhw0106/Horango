@@ -74,7 +74,8 @@ for base, mt in meta.items():
     lab_r = srgb2lab(rgb_r[m_r].astype(float))
     r["L_mean"] = round(float(lab_r[:, 0].mean()), 1); r["chroma"] = round(float(np.hypot(lab_r[:, 1], lab_r[:, 2]).mean()), 1)
     if rid in cfg:
-        cim = Image.open(H + cfg[rid]["front_image"])
+        fi = cfg[rid]["front_image"]
+        cim = Image.open(fi if os.path.isabs(fi) else H + fi)
         m_c, rgb_c = concept_mask(cim, cfg[rid].get("bg_tol", 20) + 4)
         r["iou"] = round(float((norm_mask(m_c) & norm_mask(m_r)).sum() / (norm_mask(m_c) | norm_mask(m_r)).sum()), 3)
         lab_c = srgb2lab(rgb_c[m_c].astype(float))

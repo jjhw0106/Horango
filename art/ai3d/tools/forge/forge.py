@@ -22,6 +22,11 @@ PASS_ANIMS = ['Idle', 'Walking_A', 'Running_A', 'Running_B', '1H_Melee_Attack_Ch
               'PickUp', 'Hit_A', 'Death_A', 'Jump_Idle']
 RAY_DIR = Vector((1.0, 0.0013, 0.0007)).normalized()
 WEAPON_SKIP = {'hand.r', 'wrist.r', 'handslot.r'}
+SHIELD_SKIP = {'hand.l', 'wrist.l', 'handslot.l'}
+BLOCK_ANIMS = ['Block', 'Blocking', 'Block_Hit']
+# KayKit Barbarian_Round_Shield가 handslot.l 뼈에 붙는 상대 행렬(Barbarian.glb에서 잼, 12-17).
+# 방패 파일 규칙 = 이 방패와 같은 축: 원판은 XZ 평면, 앞면(바깥)은 -Y, 원점은 원판 중심(손잡이는 +Y 뒤쪽).
+SHIELD_LOCAL = ((1.0, 0.0, 0.0, 0.0), (0.0, 0.0, 1.0, 0.01701), (0.0, -1.0, 0.0, 0.15589), (0.0, 0.0, 0.0, 1.0))
 CM = 0.01   # 리그 단위로 본 '게임 1cm'. run()에서 game_height_m / 몸 키로 다시 잡는다
 
 
@@ -634,6 +639,7 @@ def run(recipe_path):
     report = {'recipe': os.path.basename(recipe_path), 'body': R['body'], 'landmarks': L, 'game_height_m': gh, 'rig_units_per_game_cm': round(CM, 6),
               'parts': {}, 'warnings': [], 'files': {}}
     placed = {}
+    skip_masks = {}
     for part in R['parts']:
         name = part['name']
         ops = part['ops']
@@ -644,7 +650,11 @@ def run(recipe_path):
             OPS[o['op']](ob, o, B, L)
         finish(ob, part)
         bone = part['bone']
-        if part.get('weapon'):
+        if part.get('shield'):
+            # 방패: 왼손 handslot.l, KayKit 방패와 같은 상대 위치·축
+            bone = part['bone'] = 'handslot.l'
+            placed[name] = Placed(ob, bone, B, B.bone_rest(bone) @ Matrix(SHIELD_LOCAL))
+        elif part.get('weapon'):
             # 무기: 원래 1H_Axe 자리(handslot.r 아래)에 원점·방향을 맞춘다
             rest_world = B.axe.matrix_world.copy() if B.axe else B.bone_rest(bone)
             placed[name] = Placed(ob, bone, B, rest_world)
@@ -652,8 +662,9 @@ def run(recipe_path):
             placed[name] = Placed(ob, bone, B)
         tris = tri_count(ob)
         B.set_rest(True)
-        hits0 = placed[name].inside_count(B.rest, placed[name].rest_world,
-                                          np.isin(B.dom, list(WEAPON_SKIP)) if part.get('weapon') else None)
+        sk = part.get('skip_bones') or (SHIELD_SKIP if part.get('shield') else WEAPON_SKIP if part.get('weapon') else None)
+        skip_masks[name] = np.isin(B.dom, list(sk)) if sk else None
+        hits0 = placed[name].inside_count(B.rest, placed[name].rest_world, skip_masks[name])
         g = placed[name].gaps(B.rest)
         info = {'bone': bone, 'tris': tris,
                 'size_cm': [round(float(x) / CM, 1) for x in (placed[name].hi - placed[name].lo)],
@@ -668,17 +679,19 @@ def run(recipe_path):
         if budget and tris > budget:
             report['warnings'].append(f'{name}: 삼각형 {tris} > 상한 {budget}')
         gmin = info['gap_cm']['min']
-        if not part.get('weapon') and gmin is not None and gmin < part.get('gap_min_cm', 1.5) and info['rest_inside'] == 0:
+        if not part.get('weapon') and not part.get('shield') and gmin is not None and gmin < part.get('gap_min_cm', 1.5) and info['rest_inside'] == 0:
             report['warnings'].append(f'{name}: 몸과 가장 가까운 간격 {gmin}cm < {part.get("gap_min_cm", 1.5)}cm')
 
     # ---- 동작 뚫림 검사
     chk = R.get('check', {})
     anims = chk.get('anims', 'pass')
     names = PASS_ANIMS if anims == 'pass' else (sorted(B.actions) if anims == 'all' else anims)
+    has_shield = any(p.get('shield') for p in R['parts'])
+    if has_shield and anims == 'pass':
+        names = names + [a for a in BLOCK_ANIMS if a not in names]
     names = [n for n in names if any(k.startswith(n) for k in B.actions)]
     step = int(chk.get('step', 5))
     B.set_rest(False)
-    skip = np.isin(B.dom, list(WEAPON_SKIP))
     clip = {n: {} for n in placed}
     worst_where = {}
     for an in names:
@@ -687,9 +700,8 @@ def run(recipe_path):
             B.set_anim(an, f)
             w = B.world_verts()
             for n, P in placed.items():
-                is_w = any(p['name'] == n and p.get('weapon') for p in R['parts'])
                 M = P.matrix_at_pose()
-                hits = P.inside_count(w, M, skip if is_w else None)
+                hits = P.inside_count(w, M, skip_masks[n])
                 c = len(hits)
                 cur = clip[n].get(an)
                 if cur is None or c > cur[0]:
@@ -698,7 +710,7 @@ def run(recipe_path):
                         worst_where[n] = (c, an, f, where(B, hits, P, M))
     for n in placed:
         report['parts'][n]['clip'] = {an: {'max': c, 'frame': f} for an, (c, f) in clip[n].items()}
-        bad = {an: v for an, v in report['parts'][n]['clip'].items() if v['max'] > 0 and an in PASS_ANIMS}
+        bad = {an: v for an, v in report['parts'][n]['clip'].items() if v['max'] > 0 and (an in PASS_ANIMS or an in BLOCK_ANIMS)}
         if n in worst_where:
             c, an, f, wh = worst_where[n]
             report['parts'][n]['worst'] = {'anim': an, 'frame': f, 'count': c, 'where': wh}

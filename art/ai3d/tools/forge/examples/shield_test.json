@@ -1,0 +1,11 @@
+{
+ "name": "shield_test",
+ "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+ "out": "C:/workspace/model/tools/forge/out/shield_test",
+ "parts": [
+  {"name": "Shield", "shield": true, "bone": "handslot.l", "color": "#8a6a44", "tris_max": 900,
+   "ops": [{"op": "box", "center": [0, 0, 0], "size_cm": [55, 8, 55]}]}
+ ],
+ "check": {"anims": "pass", "step": 5},
+ "render": {"res": 300, "views": ["game50", "front", "side"], "poses": [["Idle", "mid"], ["Blocking", "mid"], ["worst", "all"]]}
+}

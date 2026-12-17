@@ -13,7 +13,7 @@ def tile(p):
     im = bg.convert("RGB"); im.thumbnail((C - 8, C - 8)); return im
 for r, base in enumerate(rows):
     y = head + r * (C + 10); rid = base.lower(); m = M[base]
-    cells = [H + cfg[rid]["front_image"] if rid in cfg else None, R + f"{base}_front_albedo.png", R + f"{base}_side_albedo.png", R + f"{base}_front_normal.png"]
+    cells = [(cfg[rid]["front_image"] if os.path.isabs(cfg[rid]["front_image"]) else H + cfg[rid]["front_image"]) if rid in cfg else None, R + f"{base}_front_albedo.png", R + f"{base}_side_albedo.png", R + f"{base}_front_normal.png"]
     for c, p in enumerate(cells):
         if p: t = tile(p); img.paste(t, (c * C + (C - t.width) // 2, y + (C - t.height) // 2))
         else: d.text((c * C + 20, y + C // 2), "(원화 없음 · CC0 기준)", font=f, fill=(90, 90, 90))
