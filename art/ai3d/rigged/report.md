@@ -67,3 +67,87 @@
 
 - 검사: `verify_rig.py` 6항목 통과(뼈 41·동작 76·`1H_Axe`·삼각형 4,076·텍스처 1), 게임 `check-models` 문제 0, `test` 28/28, `playtest` 통과, `tools/highlight.sh --showcase` 영상으로 확인.
 - 나머지 동작(공격·구르기·줍기 등)은 손대지 않음.
+
+---
+
+## 8. 4단계 3단계 완료 — 나머지 생존자 5종 리깅 (2026-12-15)
+
+> 작성 시각: 2026-12-15 16:46 (agy, 브랜치 `ai3d-survivor-rig`, `origin/main` `acd9b48` 기준)  
+> 도구: Blender 4.5.17 LTS (`BLENDER_EEVEE_NEXT`) · `art/ai3d/tools/rig/{rig_character.py, verify_rig.py, render_poses.py, make_pose_sheet.py}`  
+> 범위: 생존자 5종 리깅·자동 검증·8포즈 시각 검수만 완료(게임 `Resources`·`model_catalog.json`·코드 미수정, push·PR 미실행).
+
+### 8-1. 생존자 5종 실측 · 자동 검증 요약 (`verify_rig.py` 전수 6/6 PASS)
+
+| 모델 | 원본 키 → 리깅 키 (`h_ref=2.186m`) | 원본 → 최종 삼각형 (떠 있는 조각 제거) | 뼈 41개 · 동작 76개 | `1H_Axe` 위치 (부모 · 로컬 T) | 텍스처 | 출력 GLB / 8포즈 렌더 |
+| :--- | :---: | :---: | :---: | :--- | :---: | :--- |
+| **`survivor_male_v2`** | `1.650m` → `2.203m` | `3,959` → **`3,952`** (**2개 조각 / 7 tris 제거**) | **41/41 · 76/76 PASS** | `handslot.r` (`T=[~0, 0.0333, ~0]`) | 1장 | `art/ai3d/rigged/survivor_male_v2/{survivor_male_v2_rigged.glb, survivor_male_v2_poses.png}` |
+| **`survivor_male_v3`** | `1.650m` → `2.209m` | `4,104` → **`4,104`** (0개 제거) | **41/41 · 76/76 PASS** | `handslot.r` (`T=[~0, 0.0333, ~0]`) | 1장 | `art/ai3d/rigged/survivor_male_v3/{survivor_male_v3_rigged.glb, survivor_male_v3_poses.png}` |
+| **`survivor_female_v1`** | `1.600m` → `2.181m` | `4,163` → **`4,163`** (0개 제거) | **41/41 · 76/76 PASS** | `handslot.r` (`T=[~0, 0.0333, ~0]`) | 1장 | `art/ai3d/rigged/survivor_female_v1/{survivor_female_v1_rigged.glb, survivor_female_v1_poses.png}` |
+| **`survivor_female_v2`** | `1.600m` → `2.186m` | `4,138` → **`4,138`** (0개 제거) | **41/41 · 76/76 PASS** | `handslot.r` (`T=[~0, 0.0333, ~0]`) | 1장 | `art/ai3d/rigged/survivor_female_v2/{survivor_female_v2_rigged.glb, survivor_female_v2_poses.png}` |
+| **`survivor_female_v3`** | `1.600m` → `2.176m` | `4,141` → **`4,141`** (0개 제거) | **41/41 · 76/76 PASS** | `handslot.r` (`T=[~0, 0.0333, ~0]`) | 1장 | `art/ai3d/rigged/survivor_female_v3/{survivor_female_v3_rigged.glb, survivor_female_v3_poses.png}` |
+
+- **삭제한 KayKit 메시(5종 공통 12종 + `Icosphere` 미선택)**: `Barbarian_ArmLeft`, `Barbarian_ArmRight`, `Barbarian_Body`, `Barbarian_Head`, `Barbarian_LegLeft`, `Barbarian_LegRight`, `Barbarian_Hat`, `Barbarian_Cape`, `1H_Axe_Offhand`, `Barbarian_Round_Shield`, `2H_Axe`, `Mug` (잔존 0개).
+- **떠 있는 조각(`remove_floating_fragments`) 판정 기준**: TRELLIS.2 GLB는 UV 이음매마다 정점이 분리돼 있으므로 임시 bmesh를 `1mm` 용접한 뒤 `BVHTree`로 본체 표면과의 최단 거리가 `> 8mm`이고 `<= 25면`인 진짜 부유 조각만 삭제(소매·땋은 머리·허리 주머니 등 본체에 닿은 부속은 보존). `survivor_male_v2` 머리 옆 부유 조각 **2개(6 tris + 1 tri = 7 tris)**를 제거했고, 나머지 4종은 `> 8mm` 부유 조각 **0개**.
+
+### 8-2. 반바지·치마 가랑이 가중치 개선 전·후 비교 (`art/ai3d/rigged/crotch_fix_compare.png`)
+- **원인**: 기존 `clean_t_pose_weights`는 `z < 0.64`만 좌·우 다리를 분리하고, 반바지 상단·가랑이(`z = 0.64~0.82`)에는 `hips`와 반대쪽 `upperleg` 가중치가 스무딩(`repeat=4`)으로 번져 다리를 벌릴 때 반바지 밑단이 가운데로 당겨지며 치마처럼 벌어졌다.
+- **개선 (`rig_character.py` `--outfit shorts|skirt`)**:
+  - **반바지 (`shorts`: `male_v2/v3`, `female_v2/v3`)**: 가랑이 높이(`z_crotch`)부터 골반 상단(`z_hip + 0.06`)까지 `x > +0.006` / `x < -0.006`으로 좌·우 다리 뼈를 엄격히 분리하고, 가랑이 아래(`z < z_crotch - 0.01`)에서 `hips` 가중치를 제거(스무딩 `repeat=2` 뒤 재차 강제)해 양쪽 바짓단이 각 허벅지를 독립적으로 따라가도록 수정.
+  - **치마 (`skirt`: `female_v1`)**: 치마 영역(`z = 0.64 ~ z_hip + 0.14`)에 골반 `hips` 가중치를 높게(`0.58~0.90`) 배정하고 밑단에는 같은 쪽 `upperleg`를 부드럽게 섞어(`0.42` 이하, 좌우 중앙 연속 블렌드) 치마 중앙 찢어짐과 보행/달리기 시 허벅지 관통을 모두 방지.
+- **개선 전·후 비교 결과 (`crotch_fix_compare.png` 직접 열람)**:
+  - `Idle (Front)` · `Walking_A (Front)` · `Running_B (Front)` · `PickUp (Front)` 4개 동작 모두에서 기존 `survivor_male_v1`(1단계)의 치마형 벌어짐과 `--legacy-crotch`(`z<0.64`만 분리)의 가랑이 안쪽 당김이 사라지고, 좌·우 바짓단이 깔끔한 V자 형태로 분리됨을 확인. `survivor_female_v1` 치마 역시 `Running_B`·`PickUp`에서도 다리 관통 0.
+
+### 8-3. 체형 적응형 리깅 · 포니테일/땋은 머리 보호 및 검수 중 수정 이력
+- **적응형 관절 측정**: 기존 `male_v1` 고정 좌표 대신 모델별 목(`z_neck`)·어깨·손끝(`ft_l`)·가랑이(`z_crotch`)·골반 폭(`x_hip`)을 직접 측정해 슬림한 여성 체형(팔 폭 `0.55~0.60m`, 좁은 보폭)에도 정확히 맞도록 개선.
+- **포니테일·긴 머리 보호 (`--hair-mode`)**:
+  - `survivor_female_v1` (`ponytail_r`): 오른쪽 뒤로 길게 내려온 큰 포니테일(`x < -0.12`, `y > 0.105`)을 `head` 100%로 고정하고 T자세 오른팔(`y <= 0.06`)과 Y 경계로 분리해 팔 움직임에 머리카락이 끌리거나 몸을 뚫지 않게 처리.
+  - `survivor_male_v3`·`survivor_female_v2` (`braids`): 머리 위·옆 땋은 머리는 `head` 100%, 앞가슴에 닿는 끝부분은 `head`/`chest` 부드러운 블렌드로 몸 관통 방지.
+- **시각 검수 중 발견·수정 3건 (전수 재검수 통과)**:
+  1. 1차 검수에서 `survivor_male_v2`·`survivor_male_v3` 팔꿈치/손목보호대 하단 2~3정점이 A→T `clean_a_pose_weights`의 비팔 제거 마스크에 걸려 스파이크 발생 → 비팔 제거 범위를 반바지/허리 영역(`z < z_hip + 0.30` & `|x| < x_torso_max + 0.03`)으로 한정해 완전 해소.
+  2. 1차 검수에서 `survivor_female_v1` T자세 오른팔 뒷면 일부가 `ponytail_r` 마스크(`y > 0.03`)에 겹쳐 팔↔포니테일 리본 발생 → 포니테일 경계를 `y > 0.105`·`z > z_neck + 0.06`으로 분리해 완전 해소.
+  3. `survivor_male_v3` 가중치 정리 후 무가중치 정점이 남아 `reorder_glb_skin_joints`에서 `JOINTS_0` 범위 초과 발생 → `clean_a_pose_weights`/`clean_t_pose_weights` 끝에 `ensure_all_vertices_weighted` 재호출 추가해 해소.
+
+### 8-4. 5종 EEVEE 8포즈 최종 시각 검수 (전 5장 직접 열람)
+
+| 모델 | 8포즈 (`Idle`, `Walking_A`, `Running_B`, `1H_Melee_Attack_Chop`, `Dodge_Forward`, `Jump_Idle`, `PickUp`, `Death_A`) 관찰 | 판정 |
+| :--- | :--- | :---: |
+| **`survivor_male_v2`** | 반바지 좌·우 분리 깔끔, 팔·어깨 스파이크 0, `1H_Axe` 오른주먹 파지·`Running_B` 팔 흔들기 자연스러움, 부유 조각 제거 확인 | **양호** |
+| **`survivor_male_v3`** | 레게/땋은 머리·깃털 머리띠 `head` 추종 정상(관통 0), 십자 조끼·반바지·팔꿈치 변형 매끄러움, `1H_Axe` 정상 | **양호** |
+| **`survivor_female_v1`** | 큰 사이드 포니테일 `head` 추종 정상(팔 끌림·몸 관통 0), 치마 골반 가중치로 `Running_B`·`PickUp` 다리 관통 0, `1H_Axe` 정상 | **양호** |
+| **`survivor_female_v2`** | 양갈래 땋은 머리·청록 숄·반바지·니삭스 8포즈 전수 찢어짐/관통 0, `1H_Axe` 정상 | **양호** |
+| **`survivor_female_v3`** | 단발 머리·어깨 망토·허리 주머니·반바지·털부츠 8포즈 전수 찢어짐/관통 0, `1H_Axe` 정상 | **양호** |
+
+---
+
+## 9. `survivor_male_v1` 재리깅 — 가랑이 가중치 개선 적용 (2026-12-16)
+
+> 작성 시각: 2026-12-16 13:08 (agy, 브랜치 `ai3d-survivor-rig`)  
+> 입력: 이 브랜치 원본 `art/ai3d/characters/survivor_male_v1/survivor_male_v1.glb` (`ai3d-env-fix` 색 보정본 미사용, 게임 현행 V1과 겉모습·텍스처 동일)  
+> 도구·옵션: `art/ai3d/tools/rig/rig_character.py --outfit shorts --hair-mode short --floater-dist-mm 0` (Blender 4.5.17 LTS)  
+> 범위: `art/ai3d/rigged/survivor_male_v1/` 갱신·비교 시트·보고서만 완료(`unity/` 미수정, push·PR 미실행).
+
+### 9-1. 실측 · 자동 검증 결과 (`verify_rig.py` 6/6 PASS)
+
+| 항목 | 기준 (`Barbarian` / 원본 V1) | 결과 (`survivor_male_v1_rigged`) | 판정 |
+|---|---|---|---|
+| 뼈 개수·이름·순서·부모 | 41개 | 41개 | **PASS** |
+| 애니메이션 개수·이름 | 76개 | 76개 | **PASS** |
+| `1H_Axe` 부모·메시 | `parent=handslot.r` | `parent=handslot.r` | **PASS** |
+| KayKit 불필요 메시 제거 | 0개 잔존 | 0개 잔존 (12종 삭제) | **PASS** |
+| 본체 삼각형 수 | 4,076 | 4,076 (원본 그대로) | **PASS** |
+| 텍스처 이미지 수 | 1장 | 1장 (원본 그대로) | **PASS** |
+| 키 · 발바닥 `Z=0` · 앞 방향 | 원본 `1.650m` → 게임 현행 `h=2.204m`, `Z=0.0` | 원본 `1.650m` → `h=2.197m`, `Z=0.0000`, 앞 방향 동일 | **PASS** |
+
+- 산출물:
+  - `art/ai3d/rigged/survivor_male_v1/survivor_male_v1_rigged.glb` (4,457,596 bytes)
+  - `art/ai3d/rigged/survivor_male_v1/survivor_male_v1_poses.png` (1720×1900, 8포즈 정면·우측면)
+  - `art/ai3d/rigged/survivor_male_v1/v1_crotch_fix_compare.png` (1730×1040, 게임 현행 이전 V1 vs 재리깅 후 `Idle`·`Walking_A`·`Running_B`·`PickUp` 정면 비교)
+
+### 9-2. 검수 중 발견·보정 및 전·후 시각 검수 결과
+- **1차 검수 발견·수정 (`rig_character.py` `measure_a_pose_landmarks`)**: 적응형 목 높이 탐색 상한이 `1.62`까지 열려 있어 V1의 좁은 윗얼굴 구간으로 `z_neck`이 `1.540`까지 올라가고, 그 여파로 어깨 중심 `sh_l.z`가 실제(`1.30m`)보다 높은 `1.427m`로 측정되어 `Idle`/`Walking_A`에서 팔이 과하게 벌어지고 `PickUp` 오른쪽 소매에 미세한 접힘이 생겼다. 목 탐색 상한을 `1.52`로 조정하고 어깨 중심을 실제 팔 뿌리 구간(`1.18~min(z_neck-0.02, 1.43)`)에서 직접 측정하도록 보정(`z_neck=1.420`, `sh_l=(0.250, 1.296)`, `ft_l=(0.743, 0.887)`)한 뒤 재리깅·재렌더하여 완전 해소했다.
+- **전·후 비교 시트 (`v1_crotch_fix_compare.png`) 직접 열람 결과**:
+  - `Idle` · `Walking_A` · `Running_B` · `PickUp` 정면 4동작 모두에서 이전 게임 현행 V1의 가랑이 안쪽 늘어남·치마형 벌어짐이 해소되어 좌·우 바짓단이 각 허벅지를 독립적으로 따라가며 깔끔한 V자 분리를 유지함.
+  - 팔 휴식 각도·오른주먹 `1H_Axe` 파지·`Running_B` 팔 흔들기·소매/어깨 변형 모두 기존 V1과 동등 이상으로 자연스러움.
+- **8포즈 전체 (`survivor_male_v1_poses.png`) 직접 열람 결과**: `Idle`, `Walking_A`, `Running_B`, `1H_Melee_Attack_Chop`, `Dodge_Forward`, `Jump_Idle`, `PickUp`, `Death_A` 전 16컷 찢어짐·관통·스파이크 0, **양호**.
+
+

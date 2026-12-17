@@ -44,7 +44,10 @@ def parse_args():
 
 def setup_eevee_studio(res: int):
     scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE"
+    avail = {e.identifier for e in scene.render.bl_rna.properties["engine"].enum_items}
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in avail else "BLENDER_EEVEE"
+    if hasattr(scene, "eevee") and hasattr(scene.eevee, "taa_render_samples"):
+        scene.eevee.taa_render_samples = 16
     scene.render.resolution_x = res
     scene.render.resolution_y = res
     scene.render.resolution_percentage = 100
@@ -103,7 +106,8 @@ def main():
     if arm is None:
         raise RuntimeError("No armature found in rigged GLB")
 
-    mesh_objs = [o for o in bpy.data.objects if o.type == "MESH"]
+    scene_objs = set(bpy.context.scene.collection.all_objects)
+    mesh_objs = [o for o in bpy.data.objects if o.type == "MESH" and o in scene_objs and o.name != "Icosphere"]
     if not mesh_objs:
         raise RuntimeError("No mesh objects found in rigged GLB")
 
