@@ -1,0 +1,6 @@
+Command: "C:\Program Files\Windows Defender\MpCmdRun.exe" -Scan -ScanType 3 -File "C:\Users\Public\blender-skills"
+ExitCode: 0
+
+Scan starting...
+Scan finished.
+Scanning C:\Users\Public\blender-skills found no threats.
