@@ -1,0 +1,7 @@
+이름: 나무·가죽 원형 방패 / wood_shield
+분류: equipment
+원래 묶음 이름: t1_arm_wood_shield (norse_survival_assets_31set_full, 티어 T1)
+게임 속 크기(대략): 0.78 x 0.78 x 0.14 m
+주요 색: #8A5A36, #9C6B43, #7D7F80, #EDE3CC
+3D 주의: 정면 단독 입력 시 후면 손잡이·팔 스트랩이 평평하게 막히므로 변환 후 후면 그립 파츠 별도 부착 권장.
+보는 방향: 정면 1장(옆·뒤 없음)

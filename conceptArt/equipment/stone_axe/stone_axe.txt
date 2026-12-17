@@ -1,0 +1,7 @@
+이름: 돌·나무 손도끼 / stone_axe
+분류: equipment
+원래 묶음 이름: t1_wpn_stone_axe (norse_survival_assets_31set_full, 티어 T1)
+게임 속 크기(대략): 0.75 x 0.34 x 0.09 m
+주요 색: #7D7F80, #8A5A36, #9C6B43, #EDE3CC
+3D 주의: 도끼날과 자루 교차 가죽·끈 매듭 겹침부 두께 확보 및 우측 날끝 얇아짐 보정 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

@@ -1,0 +1,7 @@
+이름: 용암 코어 흑요석 투구 / lava_helmet
+분류: equipment
+원래 묶음 이름: t3_arm_lava_helmet (norse_survival_assets_31set_full, 티어 T3)
+게임 속 크기(대략): 0.44 x 0.34 x 0.36 m
+주요 색: #3B2F4A, #FF7A1A, #7D7F80, #EDE3CC, #9C6B43
+3D 주의: 양측 대형 뼈 뿔 대칭성·두께 확보 및 이마 용암 코어·균열 채널 발광 맵 분리 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

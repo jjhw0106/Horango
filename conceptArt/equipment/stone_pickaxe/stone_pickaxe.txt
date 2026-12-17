@@ -1,0 +1,7 @@
+이름: 돌·나무 곡괭이 / stone_pickaxe
+분류: equipment
+원래 묶음 이름: t1_wpn_stone_pickaxe (norse_survival_assets_31set_full, 티어 T1)
+게임 속 크기(대략): 0.85 x 0.48 x 0.10 m
+주요 색: #7D7F80, #8A5A36, #9C6B43, #EDE3CC
+3D 주의: 우측으로 휘어진 곡괭이 끝이 끊기지 않도록 측면 두께 보강 및 상단 매듭 정리 권장.
+보는 방향: 정면 1장(옆·뒤 없음)

@@ -1,0 +1,7 @@
+이름: 나무·돌 제작 작업대 / workbench
+분류: buildings
+원래 묶음 이름: prop_workbench (norse_survival_assets_31set_full, 티어 Prop)
+게임 속 크기(대략): 1.60 x 0.95 x 0.80 m
+주요 색: #8A5A36, #7D7F80, #9C6B43, #EDE3CC
+3D 주의: 정면 뷰 단독 입력 시 뒷다리·하단 선반 깊이감과 모루 후면이 뭉칠 수 있어 네 다리 간격과 상판 두께 정리 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

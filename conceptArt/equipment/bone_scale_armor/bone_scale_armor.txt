@@ -1,0 +1,7 @@
+이름: 뼈·비늘·호박 갑옷 / bone_scale_armor
+분류: equipment
+원래 묶음 이름: t2_arm_bone_scale_chest (norse_survival_assets_31set_full, 티어 T2)
+게임 속 크기(대략): 0.80 x 0.70 x 0.36 m
+주요 색: #3FA7A0, #EDE3CC, #9C6B43, #E8A33D
+3D 주의: 가슴 중앙 호박 보석(#E8A33D) 별도 메시 분리, 어깨 뿔 두께 유지 및 등판·겨드랑이 스트랩 점검 필요.
+보는 방향: 정면 1장(옆·뒤 없음)
