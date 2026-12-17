@@ -15,7 +15,7 @@ namespace Horango.UI
         readonly GameObject root;
         readonly RectTransform safe;
         readonly TouchInput input;
-        readonly TouchButton attack, interact, slotA, slotB, slotC, slotD, target, mercs, close;
+        readonly TouchButton attack, interact, slotA, slotB, slotC, slotD, target, mercs, close, block;
         readonly List<TouchButton> buttons = new List<TouchButton>();
         Rect lastSafe;
         Vector2Int lastScreen;
@@ -24,6 +24,8 @@ namespace Horango.UI
 
         /// <summary>건축 모드인가 (GameApp이 정해 줌).</summary>
         public System.Func<bool> Building = () => false;
+        /// <summary>방패를 들었으면 [타겟] 자리를 [막기]로 (M9).</summary>
+        public System.Func<bool> CanBlock;
 
         public bool Visible => root.activeSelf;
 
@@ -52,6 +54,8 @@ namespace Horango.UI
             // 공격 위: 타겟 (누를 때마다 다음 적, 마지막 다음은 끔)
             target = Add(br, new Vector2(-70, 458), 96, 17);
             mercs = Add(br, new Vector2(-180, 458), 96, 17);
+            // 방패를 들었을 때만: 막기 (누르는 동안)
+            block = Add(br, new Vector2(-425, 290), 110, 19);
             // 오른쪽 위: 닫기 (창이 열렸을 때)
             close = Add(new Vector2(1, 1), new Vector2(-70, -70), 96, 18);
             close.Set(GameAction.Cancel, "닫기");
@@ -104,6 +108,7 @@ namespace Horango.UI
                 slotC.Set(GameAction.Build, "건축");
                 slotD.Set(GameAction.Roll, "구르기");
                 target.Set(GameAction.Target, "타겟");
+                block.Set(GameAction.Block, "막기");
                 mercs.Set(GameAction.Mercs, "용병");
                 Show(target, true);
                 Show(mercs, true);
@@ -112,6 +117,7 @@ namespace Horango.UI
             // 창이 열려 있으면 창 뒤에 비치는 오른쪽 버튼은 숨김 (조이스틱·닫기만)
             bool actions = !panelOpen || building;
             foreach (var b in new[] { attack, interact, slotA, slotB, slotC, slotD }) Show(b, actions);
+            Show(block, actions && !building && CanBlock != null && CanBlock());
             if (!actions) { Show(target, false); Show(mercs, false); }
         }
 

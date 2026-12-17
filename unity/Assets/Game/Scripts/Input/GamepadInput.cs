@@ -35,6 +35,7 @@ namespace Horango.Input
             GameAction.Interact => Pad.buttonWest.isPressed,
             GameAction.Attack => Pad.buttonSouth.isPressed,
             GameAction.Run => RunHeld(),
+            GameAction.Block => Pad.leftTrigger.isPressed,
             _ => false,
         };
 

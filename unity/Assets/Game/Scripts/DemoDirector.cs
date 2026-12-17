@@ -430,6 +430,64 @@ namespace Horango
                 Check(Horango.Player.MercsView.Hits > mh0, $"전사가 같이 싸움: 용병 타격 {Horango.Player.MercsView.Hits - mh0}번, {mfoe.Def.Name} {(mfoe.Dead ? "사냥" : "체력 " + mfoe.Hp)} · 곁까지 {gap:0.0}m");
             }
 
+            // 9v) 전투 손맛 (M9): 망치 이어 치기 마무리(기절·밀쳐내기) → 방패 들고 막기
+            {
+                if (S.Inventory.Count("wood_shield") > 0) S.Gear.Equip("wood_shield");
+                int stuns = 0, guards = 0;
+                System.Action<CreatureState, StatusEffect> onStatus = (c, e) => { if (e == StatusEffect.Stun) stuns++; };
+                System.Action<int> onBlock = _ => guards++;
+                System.Action<CreatureState> onParry = _ => guards++;
+                S.CreatureStatus += onStatus; S.Blocked += onBlock; S.Parried += onParry;
+                int fin0 = Horango.Player.PlayerCombat.Finishers;
+                S.Hp = S.MaxHp;
+                // 체력이 넉넉한 짐승(아파토사우루스)에게 이어 치기 — 마무리 일격이 나올 때까지만
+                var cfoe = S.Creatures.Where(c => !c.Dead && c.Def.Species == "Apatosaurus").OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).FirstOrDefault();
+                if (cfoe != null)
+                {
+                    var cview = app.World.Creatures.First(c => c.State == cfoe);
+                    yield return WalkTo(cfoe.Pos, cview.Radius + 2.5f, 10f);
+                    float cend = Time.time + 10f;
+                    bool cshot = false;
+                    while ((Horango.Player.PlayerCombat.Finishers == fin0 || stuns == 0) && Time.time < cend && !cfoe.Dead && !S.Dead)
+                    {
+                        var to = cfoe.Pos - S.PlayerPos;
+                        float d = to.Length;
+                        if (d > cview.Radius + 1.6f) { app.Input.Scripted.Hold(GameAction.Attack, false); app.Input.Scripted.MoveOverride = new Vector2(to.X / d, to.Z / d); }
+                        else { app.Input.Scripted.MoveOverride = null; app.Input.Scripted.Hold(GameAction.Attack, true); }
+                        if (!cshot && Horango.Player.PlayerCombat.Finishers > fin0) { cshot = true; app.Input.Scripted.Hold(GameAction.Attack, false); yield return Wait(0.15f); yield return Shot("18b_finisher", 13f, 45f); }
+                        yield return null;
+                    }
+                    app.Input.Scripted.Hold(GameAction.Attack, false);
+                    app.Input.Scripted.MoveOverride = null;
+                }
+                Check(Horango.Player.PlayerCombat.Finishers > fin0 && stuns > 0,
+                    $"망치 이어 치기 마무리 일격 {Horango.Player.PlayerCombat.Finishers - fin0}번 · 기절 {stuns}번 ({(S.Equipped.TryGetValue(EquipSlot.Weapon, out var cw) ? cw : "-")})");
+                var bfoe = S.Creatures.Where(c => !c.Dead && c.Def.Species == "Velociraptor").OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).FirstOrDefault();
+                if (bfoe != null && S.Combat.CanBlock)
+                {
+                    S.Hp = S.MaxHp;
+                    S.Stamina.Refill();
+                    yield return WalkTo(bfoe.Pos, 2.4f, 10f);
+                    bfoe.Angry = true;
+                    float bend = Time.time + 8f;
+                    bool bshot = false;
+                    while (guards == 0 && Time.time < bend && !S.Dead)
+                    {
+                        var to = bfoe.Pos - S.PlayerPos;
+                        app.Player.Yaw = Mathf.Atan2(to.X, to.Z) * Mathf.Rad2Deg;
+                        app.Player.Apply();
+                        app.Input.Scripted.Hold(GameAction.Block, true);
+                        if (!bshot && Time.time > bend - 6.5f) { bshot = true; yield return Shot("18c_block", 13f, 45f); }
+                        yield return null;
+                    }
+                    yield return Wait(0.3f);
+                    app.Input.Scripted.Hold(GameAction.Block, false);
+                    Check(guards > 0, $"방패로 막음 {guards}번 (막는 비율 {S.Combat.BlockReduce:P0}) · 체력 {S.Hp:0}");
+                    if (!bfoe.Dead) yield return Hunt(bfoe, "18d_after_block");
+                }
+                S.CreatureStatus -= onStatus; S.Blocked -= onBlock; S.Parried -= onParry;
+            }
+
             // 9w) 지역 (M8): 출정 문 앞 E → 지역 창(잠김) → 우두머리 랩터 처치로 열림 → 뼈 골짜기 늪 → 화톳불에서 마을로
             {
                 var gate = S.Buildings.Values.First(b => b.Type == RegionSystem.Gate);

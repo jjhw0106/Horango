@@ -161,6 +161,18 @@ namespace Horango
                     else if (e == "enrage") Hud.Toast($"{d.Name}이(가) 격노했어요!", UiKit.Bad);
                 };
             }
+            // 상태 이상·지속 피해 글자 (M9)
+            State.CreatureStatus += (cs, e) =>
+            {
+                if (!World.ByState.TryGetValue(cs, out var v) || v == null) return;
+                var (txt, col) = e == StatusEffect.Bleed ? ("출혈", new Color(0.95f, 0.3f, 0.3f)) : e == StatusEffect.Burn ? ("화상", new Color(1f, 0.6f, 0.2f)) : ("기절", new Color(1f, 0.92f, 0.4f));
+                Hud.Float(v.transform.position + Vector3.up * (v.Radius * 1.6f + 1.6f), txt, col, 24);
+            };
+            State.CreatureDot += (cs, dmg, e) =>
+            {
+                if (!World.ByState.TryGetValue(cs, out var v) || v == null) return;
+                Hud.Float(v.transform.position + Vector3.up * (v.Radius * 1.4f + 0.9f), dmg.ToString(), e == StatusEffect.Burn ? new Color(1f, 0.6f, 0.25f) : new Color(0.9f, 0.35f, 0.35f), 18);
+            };
             Mercs = MercsView.Create(gameObject, State, World.Terrain, Hud, Player, World.ByState);
             Hud.BarSource = key => key is CreatureView c && c != null
                 ? (c.transform.position + Vector3.up * (c.Radius * 1.6f + 1.2f), (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
@@ -168,6 +180,7 @@ namespace Horango
                 ? (mv.transform.position + Vector3.up * (mv.Height + 0.45f), mv.State.Hp / Mathf.Max(1, State.Merc.MaxHp(mv.State)), mv.State.Active)
                 : ((Vector3, float, bool)?)null;
             Hud.Touch.Building = () => Player.Building;
+            Hud.Touch.CanBlock = () => State.Combat.CanBlock;
             Hud.QuickUse = i => Player.UseQuick(i);
             Hud.QuickHidden = () => Player.Building;
             Rig = CameraRig.Create(Player.transform);
