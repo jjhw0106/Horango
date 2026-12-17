@@ -48,7 +48,7 @@ B="/mnt/c/workspace/00. tools/blender-4.5.17-windows-x64/blender.exe"
 |---|---|---|
 | `hull` | 고른 뼈에 주로 붙은 몸 정점을 감싸는 볼록 껍질 | `bones`, `z_min`/`z_max`/`x_min`/`x_max`(기준점 문자열 가능), `mirror_x` |
 | `box` | 상자 | `center` [x,y,z], `size_cm` [x,y,z] |
-| `import` | GLB 들여오기(TRELLIS 결과). 정점을 이어 붙이고 작은 조각을 지운다. 텍스처는 유지 | `path`, `floater_ratio`(기본 0.02) |
+| `import` | GLB 들여오기(TRELLIS 결과). 정점을 이어 붙이고 작은 조각을 지운다. 텍스처는 유지 | `path`, `floater_ratio`(기본 0.02), `drop_floaters`(기본 true), `origin_at_bone`(완성 방어구 GLB처럼 '원점 = 붙을 뼈'인 파일을 검사할 때 true. 무기 파일은 원점=쥐는 자리라 그대로) |
 
 ### 다듬기 op
 | op | 뜻 | 인자 |

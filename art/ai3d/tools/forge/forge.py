@@ -262,6 +262,9 @@ def op_import(part, a, B, L):
     mats = [m for o in new for m in o.data.materials if m]
     for o in new:
         bpy.data.objects.remove(o)
+    if a.get('origin_at_bone'):
+        # 파일 좌표가 '붙을 뼈 = 원점' 기준(완성된 방어구 GLB)이면 기준 자세 뼈 위치로 옮겨 놓는다
+        bm.transform(Matrix.Translation(B.bone_rest(part['bone']).translation))
     ob = obj_from_bm(part['name'], bm)
     for m in mats[:1]:
         ob.data.materials.append(m)
