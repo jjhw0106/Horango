@@ -14,14 +14,24 @@ namespace Horango.Player
 
         public PlayerInteraction(PlayerController controller) => p = controller;
 
+        /// <summary>바로 앞의 출정 문(마을)·화톳불(사냥터) — E 로 지역 창.</summary>
+        public Building Departure { get; private set; }
+
         /// <summary>가까운 상자 또는 바라보는 쪽의 캘 것. 안내 문구를 돌려준다 (없으면 null).</summary>
         public string Find(out NodeState node, out Building chest)
         {
             var s = p.State;
             node = null;
             chest = null;
+            Departure = null;
             foreach (var b in s.Buildings.Values)
                 if (b.Storage != null && Vec2.Distance(p.Pos, b.Center) < 1.7f) { chest = b; return "E  보관 상자 열기"; }
+            var dep = s.Regions.Departure(p.Pos);
+            if (dep != null && Vec2.Distance(p.Pos, dep.Center) < 2.3f)
+            {
+                Departure = dep;
+                return s.InVillage ? "E  출정 문 — 사냥터 고르기" : "E  화톳불 — 마을로 돌아가기";
+            }
 
             float reach = s.Data.Player.ReachRange;
             float best = float.MaxValue;

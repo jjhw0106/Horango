@@ -87,6 +87,8 @@ namespace Horango.Core
     {
         public IslandField Field;
         public WorldMap Map;
+        /// <summary>이 맵의 지역 (M8).</summary>
+        public RegionDef Region = RegionDef.Fallback;
         public readonly List<NodeSpawn> Nodes = new List<NodeSpawn>();
         public readonly List<CreatureSpawn> Creatures = new List<CreatureSpawn>();
         public Vec2 PlayerSpawn;

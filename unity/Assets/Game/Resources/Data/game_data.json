@@ -61,6 +61,7 @@
     { "Id": "wood_wall", "Name": "통나무 울타리", "Kind": "Building", "Tier": 1, "Stack": 20, "Desc": "짐승이 못 지나간다" },
     { "Id": "stone_forge", "Name": "돌 화로", "Kind": "Building", "Tier": 2, "Stack": 5, "Desc": "2단계 장비를 만든다" },
     { "Id": "merc_lodge", "Name": "용병 숙소", "Kind": "Building", "Tier": 1, "Stack": 5, "Desc": "용병을 고용하고 무기·갑옷 등급을 올린다. 쓰러진 용병이 쉬는 곳" },
+    { "Id": "expedition_gate", "Name": "출정 문", "Kind": "Building", "Tier": 1, "Stack": 1, "Desc": "마을에 처음부터 서 있는 문. 앞에서 E를 누르면 사냥터를 골라 떠난다" },
     { "Id": "bone_anvil", "Name": "뼈 모루", "Kind": "Building", "Tier": 3, "Stack": 5, "Desc": "3단계 장비를 만든다" }
   ],
 
@@ -109,7 +110,8 @@
     { "Id": "wood_wall" },
     { "Id": "stone_forge", "Station": "forge", "BaseLevel": 2 },
     { "Id": "bone_anvil", "Station": "anvil", "BaseLevel": 3 },
-    { "Id": "merc_lodge", "Station": "lodge" }
+    { "Id": "merc_lodge", "Station": "lodge" },
+    { "Id": "expedition_gate" }
   ],
 
   "Recipes": [
@@ -191,5 +193,13 @@
     "Weapon": [ { "Tier": 2, "BaseLevel": 2, "In": { "bone": 8, "fang": 3, "flint": 3 } },
                 { "Tier": 3, "BaseLevel": 3, "In": { "obsidian": 4, "giant_tooth": 1, "amber": 2 } } ],
     "Armor":  [ { "Tier": 2, "BaseLevel": 2, "In": { "hide": 8, "bone": 6, "hard_scale": 1 } },
-                { "Tier": 3, "BaseLevel": 3, "In": { "hide": 10, "curved_horn": 2, "obsidian": 2 } } ] }
+                { "Tier": 3, "BaseLevel": 3, "In": { "hide": 10, "curved_horn": 2, "obsidian": 2 } } ] },
+  "Regions": [
+    { "Id": "village", "Name": "화톳불 마을", "Desc": "마을과 둘레의 서리풀 들판. 나무·돌·가죽을 모으고 숲의 우두머리 랩터를 잡으면 다음 지역이 열린다", "Score": 0, "Size": 112, "Seed": 20261201, "Forest": 1, "Rock": 1, "Bad": 0, "Pond": 1, "DarkRock": 0, "Loot": [ "wood", "stone", "flint", "hide", "fang", "bone" ],
+      "Herds": [ { "Species": "Parasaurolophus", "At": "Camp", "Dx": 14, "Dz": 10, "Count": 3, "R": 6 }, { "Species": "Apatosaurus", "At": "Pond", "Dx": 8, "Dz": 6, "Count": 1, "R": 5 }, { "Species": "Velociraptor", "At": "Forest", "Dx": 2, "Dz": 2, "Count": 3, "R": 5 }, { "Species": "AlphaRaptor", "At": "Forest", "Dx": 4, "Dz": 0, "Count": 1, "R": 4 } ] },
+    { "Id": "bonevale", "Name": "뼈 골짜기 늪", "Desc": "물웅덩이와 굽은 숲 사이로 큰 짐승이 다니는 골짜기. 뼈·단단한 비늘·흑요석이 난다", "Score": 300, "Size": 150, "Seed": 20261202, "Forest": 1.25, "Rock": 0.9, "Bad": 0, "Pond": 2.6, "DarkRock": 0.35, "Tint": "6E7A4E", "TintAmount": 0.38, "Fog": "B4C2A8", "Water": "4F7F6A", "Unlock": "AlphaRaptor", "Loot": [ "bone", "hard_scale", "curved_horn", "obsidian", "hide" ],
+      "Herds": [ { "Species": "Stegosaurus", "At": "Rocks", "Dx": -3, "Dz": 6, "Count": 3, "R": 6 }, { "Species": "Triceratops", "At": "Rocks", "Dx": 4, "Dz": -6, "Count": 2, "R": 5 }, { "Species": "Velociraptor", "At": "Forest", "Dx": 2, "Dz": 2, "Count": 4, "R": 5 }, { "Species": "Velociraptor", "At": "Pond", "Dx": 9, "Dz": -6, "Count": 3, "R": 5 }, { "Species": "Apatosaurus", "At": "Pond", "Dx": 13, "Dz": 9, "Count": 2, "R": 6 }, { "Species": "Parasaurolophus", "At": "Camp", "Dx": 12, "Dz": 10, "Count": 3, "R": 6 }, { "Species": "VolcanicTrike", "At": "Rocks", "Dx": 8, "Dz": 2, "Count": 1, "R": 4 } ] },
+    { "Id": "emberpeak", "Name": "잿불 산", "Desc": "재가 내려앉은 화산 비탈. 거인 이빨·용암 핵·흑요석이 나고 폭군이 산다", "Score": 650, "Size": 150, "Seed": 20261203, "Forest": 0.35, "Rock": 1.3, "Bad": 1.9, "Pond": 0, "DarkRock": 0.5, "Tint": "8C6B58", "TintAmount": 0.34, "Fog": "D9BCA4", "Unlock": "VolcanicTrike", "Loot": [ "obsidian", "giant_tooth", "lava_core", "amber", "curved_horn" ],
+      "Herds": [ { "Species": "Trex", "At": "Badlands", "Dx": 0, "Dz": -5, "Count": 2, "R": 6 }, { "Species": "Triceratops", "At": "Rocks", "Dx": 2, "Dz": -6, "Count": 3, "R": 5 }, { "Species": "Stegosaurus", "At": "Rocks", "Dx": -4, "Dz": 6, "Count": 2, "R": 5 }, { "Species": "Velociraptor", "At": "Forest", "Dx": 2, "Dz": 2, "Count": 3, "R": 5 }, { "Species": "TyrantKing", "At": "Badlands", "Dx": 0, "Dz": 9, "Count": 1, "R": 4 } ] }
+  ]
 }

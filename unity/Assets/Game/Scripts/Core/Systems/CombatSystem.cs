@@ -41,6 +41,7 @@ namespace Horango.Core
                 c.FocusLeft = 0;
                 r.Finished = true;
                 r.Gained = s.Grant(c.Def.Drops);
+                s.Regions.OnKilled(c.Def);
             }
             s.RaiseCreatureChanged(c);
             return r;

@@ -20,11 +20,14 @@ namespace Horango.Core
         public const float CampRadius = 7f;
 
         readonly Vec2[][] paths;
+        /// <summary>지역 규칙 (넓이 배율·흑요석 비율) — 마을은 기본값.</summary>
+        public readonly RegionDef Region;
 
-        public IslandField(int seed, int size = 112)
+        public IslandField(int seed, int size = 112, RegionDef region = null)
         {
             Seed = seed;
             Size = size;
+            Region = region ?? RegionDef.Fallback;
             Center = new Vec2(size * 0.5f, size * 0.52f);
             Radius = size * 0.41f;
             Camp = Center + new Vec2(0, -Radius * 0.52f);
@@ -51,15 +54,21 @@ namespace Horango.Core
 
         float Blob(Vec2 c, float r, float x, float z, int salt, float wobble = 0.35f)
         {
+            if (r <= 0.01f) return 0;
             float d = Vec2.Distance(c, new Vec2(x, z)) / r;
             float n = Noise.Fbm(x * 0.07f, z * 0.07f, Seed + salt, 3) * wobble;
             return Noise.SmoothStep(0.05f, 0.35f, 1f - d + n);
         }
 
-        public float ForestW(float x, float z) => Blob(Forest, Radius * 0.52f, x, z, 11);
-        public float RockW(float x, float z) => Blob(Rocks, Radius * 0.38f, x, z, 12);
-        public float BadW(float x, float z) => Blob(Badlands, Radius * 0.3f, x, z, 13);
-        public float PondW(float x, float z) => Blob(Pond, 4.6f, x, z, 14, 0.25f);
+        public float ForestW(float x, float z) => Blob(Forest, Radius * 0.52f * Region.Forest, x, z, 11);
+        public float RockW(float x, float z) => Blob(Rocks, Radius * 0.38f * Region.Rock, x, z, 12);
+        public float BadW(float x, float z) => Blob(Badlands, Radius * 0.3f * Region.Bad, x, z, 13);
+        public float PondW(float x, float z) => Blob(Pond, 4.6f * Region.Pond, x, z, 14, 0.25f);
+
+        public Vec2 Anchor(string name) => name switch
+        {
+            "Camp" => Camp, "Forest" => Forest, "Rocks" => Rocks, "Badlands" => Badlands, "Pond" => Pond, _ => Center,
+        };
 
         public float CampW(float x, float z)
         {

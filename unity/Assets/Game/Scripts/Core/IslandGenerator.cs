@@ -9,10 +9,17 @@ namespace Horango.Core
     {
         public const int DefaultSeed = 20261201;
 
-        public static Island Generate(int seed = DefaultSeed, int size = 112)
+        /// <summary>데이터의 지역 규칙으로 (없으면 마을).</summary>
+        public static Island Generate(GameData data, string regionId = GameData.VillageId) =>
+            Generate(data.Region(regionId) ?? data.Village);
+
+        public static Island Generate(RegionDef region) => Generate(region.Seed, region.Size, region);
+
+        public static Island Generate(int seed = DefaultSeed, int size = 112, RegionDef region = null)
         {
-            var field = new IslandField(seed, size);
-            var island = new Island { Field = field, Map = new WorldMap(field) };
+            region ??= RegionDef.Fallback;
+            var field = new IslandField(seed, size, region);
+            var island = new Island { Field = field, Map = new WorldMap(field), Region = region };
             var map = island.Map;
             int nextId = 1;
 
@@ -64,7 +71,12 @@ namespace Horango.Core
                     };
                     spacing = 2;
                 }
-                else if (roll < treeP + rockP) { kind = g == Ground.Ash ? "rock_dark" : "rock"; spacing = 1; }
+                else if (roll < treeP + rockP)
+                {
+                    bool dark = g == Ground.Ash || (g == Ground.Rock && Noise.Hash01(x, z, seed + 107) < region.DarkRock);
+                    kind = dark ? "rock_dark" : "rock";
+                    spacing = 1;
+                }
                 else if (roll < treeP + rockP + bushP) { kind = "bush"; spacing = 1; }
                 else continue;
 
@@ -87,21 +99,31 @@ namespace Horango.Core
                 map.Occupy(x, z, node.Id);
             }
 
-            // 2) 짐승 무리 — 지역마다 정해진 종
-            AddHerd(island, "Parasaurolophus", field.Camp + new Vec2(14, 10), 3, 6f, seed + 201);
-            AddHerd(island, "Apatosaurus", field.Pond + new Vec2(8, 6), 1, 5f, seed + 202);
-            AddHerd(island, "Velociraptor", field.Forest + new Vec2(2, 2), 3, 5f, seed + 203);
-            AddHerd(island, "Stegosaurus", field.Rocks + new Vec2(-3, 6), 2, 5f, seed + 204);
-            AddHerd(island, "Triceratops", field.Rocks + new Vec2(2, -6), 2, 5f, seed + 205);
-            AddHerd(island, "Trex", field.Badlands, 1, 4f, seed + 206);
-            // 정예·우두머리 (C2 변종) — 목록 끝에 붙여야 저장된 공룡 번호가 안 밀림
-            AddHerd(island, "AlphaRaptor", field.Forest + new Vec2(4, 0), 1, 4f, seed + 207);
-            AddHerd(island, "VolcanicTrike", field.Rocks + new Vec2(7, 1), 1, 4f, seed + 208);
-            AddHerd(island, "TyrantKing", field.Badlands + new Vec2(0, 8), 1, 4f, seed + 209);
+            // 2) 짐승 무리 — 지역 표대로 (데이터 없이 만든 마을은 예전 표)
+            var herds = region.Herds.Count > 0 ? region.Herds : LegacyHerds;
+            for (int i = 0; i < herds.Count; i++)
+            {
+                var h = herds[i];
+                AddHerd(island, h.Species, field.Anchor(h.At) + new Vec2(h.Dx, h.Dz), h.Count, h.R, seed + 201 + i);
+            }
 
             island.PlayerSpawn = field.Camp + new Vec2(1.8f, -1.6f);
             return island;
         }
+
+        /// <summary>지역 표가 없을 때(데이터 없이 만든 섬) — M8 전 한 섬 시절 무리.</summary>
+        static readonly System.Collections.Generic.List<HerdDef> LegacyHerds = new System.Collections.Generic.List<HerdDef>
+        {
+            new HerdDef { Species = "Parasaurolophus", At = "Camp", Dx = 14, Dz = 10, Count = 3, R = 6 },
+            new HerdDef { Species = "Apatosaurus", At = "Pond", Dx = 8, Dz = 6, Count = 1, R = 5 },
+            new HerdDef { Species = "Velociraptor", At = "Forest", Dx = 2, Dz = 2, Count = 3, R = 5 },
+            new HerdDef { Species = "Stegosaurus", At = "Rocks", Dx = -3, Dz = 6, Count = 2, R = 5 },
+            new HerdDef { Species = "Triceratops", At = "Rocks", Dx = 2, Dz = -6, Count = 2, R = 5 },
+            new HerdDef { Species = "Trex", At = "Badlands", Count = 1, R = 4 },
+            new HerdDef { Species = "AlphaRaptor", At = "Forest", Dx = 4, Count = 1, R = 4 },
+            new HerdDef { Species = "VolcanicTrike", At = "Rocks", Dx = 7, Dz = 1, Count = 1, R = 4 },
+            new HerdDef { Species = "TyrantKing", At = "Badlands", Dz = 8, Count = 1, R = 4 },
+        };
 
         static void AddHerd(Island island, string species, Vec2 at, int count, float radius, int salt)
         {

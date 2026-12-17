@@ -430,6 +430,54 @@ namespace Horango
                 Check(Horango.Player.MercsView.Hits > mh0, $"전사가 같이 싸움: 용병 타격 {Horango.Player.MercsView.Hits - mh0}번, {mfoe.Def.Name} {(mfoe.Dead ? "사냥" : "체력 " + mfoe.Hp)} · 곁까지 {gap:0.0}m");
             }
 
+            // 9w) 지역 (M8): 출정 문 앞 E → 지역 창(잠김) → 우두머리 랩터 처치로 열림 → 뼈 골짜기 늪 → 화톳불에서 마을로
+            {
+                var gate = S.Buildings.Values.First(b => b.Type == RegionSystem.Gate);
+                yield return WalkTo(gate.Center + new Vec2(0, -1.6f), 0.5f, 6f);
+                app.Hud.CloseAll();
+                app.Input.Scripted.Hold(GameAction.Interact, true);
+                yield return Wait(0.2f);
+                app.Input.Scripted.Hold(GameAction.Interact, false);
+                yield return Wait(0.3f);
+                Check(app.Hud.RegionsOpen, "출정 문 앞에서 E → 지역 창");
+                Check(!S.Regions.CanTravel("bonevale", out var rwhy0), "뼈 골짜기 늪은 처음엔 잠김: " + rwhy0);
+                yield return Shot("20_regions_locked");
+                var alpha = S.Creatures.First(c => c.Def.Species == "AlphaRaptor");
+                while (!alpha.Dead) S.Combat.HitCreature(alpha, 9999);   // 우두머리 처치는 시연에서 힘으로 바로
+                yield return Wait(0.4f);
+                Check(S.Regions.CanTravel("bonevale", out var rwhy1), "우두머리 랩터를 잡자 뼈 골짜기 늪이 열림 " + (rwhy1 ?? ""));
+                yield return Shot("20b_regions_open");
+                int stone0 = S.Inventory.Count("stone"), lv0 = S.Base.Level;
+                string wep0 = S.Equipped.TryGetValue(EquipSlot.Weapon, out var rw0) ? rw0 : "";
+                int buildings0 = S.Buildings.Count;
+                yield return TravelTo("bonevale");
+                Check(S.Region.Id == "bonevale" && S.Inventory.Count("stone") == stone0 && (S.Equipped.TryGetValue(EquipSlot.Weapon, out var rw1) ? rw1 : "") == wep0 && S.Base.Level == lv0,
+                    $"뼈 골짜기 늪 도착: 맵 {S.Island.Field.Size}m · 캘 것 {S.Nodes.Count} · 짐승 {S.Creatures.Count} · 가방·장비 그대로 · 마을 {S.Base.Level}단계 · 용병 {app.Mercs.Live.Count()}명");
+                yield return Shot("21_bonevale", 30f, 55f);
+                yield return WalkTo(S.Island.Field.Pond + new Vec2(9, -5), 1.5f, 10f);
+                yield return Shot("22_bonevale_swamp", 26f, 50f);
+                var fire = S.Buildings.Values.First(b => b.Type == "campfire");
+                yield return WalkTo(fire.Center + new Vec2(1.4f, -1.2f), 0.5f, 8f);
+                Check(S.Regions.CanTravel(GameData.VillageId, out var rwhy2), "화톳불 곁에서 마을로 갈 수 있음 " + (rwhy2 ?? ""));
+                yield return TravelTo(GameData.VillageId);
+                Check(S.InVillage && S.Buildings.Count == buildings0 && S.Bosses.Contains("AlphaRaptor"),
+                    $"마을로 돌아옴 — 건물 {S.Buildings.Count}채 그대로, 우두머리 기록 유지");
+                yield return Shot("23_back_home");
+                // 잿불 산도 한 번 (화산 트리케라톱스 처치는 기록만 넣어서)
+                S.Bosses.Add("VolcanicTrike");
+                yield return WalkTo(gate.Center + new Vec2(0, -1.6f), 0.5f, 6f);
+                yield return TravelTo("emberpeak");
+                Check(S.Region.Id == "emberpeak" && S.Creatures.Any(c => c.Def.Species == "TyrantKing") && S.Nodes.Values.Count(n => n.Def.Kind == "rock_dark") > 5,
+                    $"잿불 산 도착: 맵 {S.Island.Field.Size}m · 흑요석 바위 {S.Nodes.Values.Count(n => n.Def.Kind == "rock_dark")} · 짐승 {S.Creatures.Count}");
+                yield return Shot("24_emberpeak", 30f, 55f);
+                yield return WalkTo(S.Island.Field.Badlands + new Vec2(-4, -10), 1.5f, 10f);
+                yield return Shot("25_emberpeak_ash", 26f, 50f);
+                var fire2 = S.Buildings.Values.First(b => b.Type == "campfire");
+                yield return WalkTo(fire2.Center + new Vec2(1.4f, -1.2f), 0.5f, 8f);
+                yield return TravelTo(GameData.VillageId);
+                Check(S.InVillage, "잿불 산에서도 마을로 돌아옴");
+            }
+
             // 9z) 효과음 (M8 일부): 실제 게임 동작이 소리를 냈는지 (배치 모드라 귀로는 못 듣고 횟수만)
             {
                 var sp = Horango.Fx.Sfx.Played;
@@ -440,7 +488,7 @@ namespace Horango
 
             // 10) 저장 → 불러오기 점검
             var save = SaveData.From(S);
-            var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Island.Field.Seed));
+            var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Data));
             Check(back.Buildings.Count == S.Buildings.Count && back.Inventory.Count("wood") == S.Inventory.Count("wood")
                   && back.Equipped[EquipSlot.Weapon] == "stone_hammer" && back.Tools.TryGetValue(ToolType.Axe, out var axe) && axe == "stone_axe",
                   $"저장·불러오기 (건물 {back.Buildings.Count}, 나무 {back.Inventory.Count("wood")}, 생산도구 {back.Tools.Count}칸)");
@@ -577,6 +625,16 @@ namespace Horango
         {
             float until = Time.time + seconds;
             while (Time.time < until) yield return null;
+        }
+
+        /// <summary>지역 옮기기 (화면을 통째로 다시 지음) — 끝나면 새 HUD·카메라로 다시 찍게 묶는다.</summary>
+        IEnumerator TravelTo(string id)
+        {
+            bool ok = app.Travel(id);
+            if (!ok) { Check(false, "지역 이동 실패: " + id); yield break; }
+            while (app.Traveling || app.Player == null || app.Rig == null) yield return null;
+            if (renderToTexture) app.Hud.UseCamera(app.Rig.Camera);
+            yield return Wait(1.2f);
         }
 
         IEnumerator WalkTo(Vec2 goal, float stop, float teleportIfFar = 999f, float timeout = 12f)

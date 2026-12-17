@@ -31,6 +31,12 @@ namespace Horango.Core
         public MercRulesDef MercRules = new MercRulesDef();
         /// <summary>옛 아이템 id → 지금 id (M7 장비·재료 개편). 옛 저장을 열 때 바꿔 읽는다.</summary>
         public Dictionary<string, string> Renamed = new Dictionary<string, string>();
+        /// <summary>지역 (M8): 마을과 사냥터. 첫 줄이 마을. 출정 문에서 골라 따로 불러온다.</summary>
+        public List<RegionDef> Regions = new List<RegionDef>();
+
+        public const string VillageId = "village";
+        public RegionDef Region(string id) => Regions.Find(r => r.Id == id);
+        public RegionDef Village => Region(VillageId) ?? RegionDef.Fallback;
 
         /// <summary>옛 id 면 지금 id 로 (바뀐 게 없으면 그대로).</summary>
         public string CurrentId(string id)
@@ -88,6 +94,7 @@ namespace Horango.Core
 
         void Index()
         {
+            items.Clear(); nodes.Clear(); creatures.Clear(); buildings.Clear();
             foreach (var i in Items) items[i.Id] = i;
             foreach (var n in Nodes) nodes[n.Kind] = n;
             foreach (var c in Creatures) creatures[c.Species] = c;
@@ -138,6 +145,17 @@ namespace Horango.Core
                 if (r.Station != null && !Buildings.Exists(b => b.Station == r.Station)) errors.Add($"레시피 {r.Out}: 없는 작업대 '{r.Station}'");
             }
             foreach (var b in Buildings) Check(b.Id, "건물");
+            if (Region(VillageId) == null) errors.Add("지역: 마을(village)이 없음");
+            foreach (var rg in Regions)
+            {
+                if (rg.Size < 64) errors.Add($"지역 {rg.Id}: 크기가 너무 작음 ({rg.Size})");
+                if (rg.Unlock != null && Creature(rg.Unlock) == null) errors.Add($"지역 {rg.Id}: 여는 조건 우두머리 '{rg.Unlock}'이 없음");
+                foreach (var h in rg.Herds)
+                {
+                    if (Creature(h.Species) == null) errors.Add($"지역 {rg.Id}: 없는 짐승 '{h.Species}'");
+                    if (!RegionDef.Anchors.Contains(h.At)) errors.Add($"지역 {rg.Id}: 모르는 자리 '{h.At}'");
+                }
+            }
             for (int n = 0; n < Upgrade.Levels.Count; n++)
             {
                 var u = Upgrade.Levels[n];
@@ -169,6 +187,46 @@ namespace Horango.Core
 
     /// <summary>가방 탭. 장비 = 무기·방어구·도구·화살, 재료 = 재료·건물, 식량 = 먹을 것.</summary>
     public enum ItemTab { All, Gear, Material, Food }
+
+    /// <summary>
+    /// 지역 하나 (M8). 같은 섬 생성기에 지역 규칙(크기·지형 비중·짐승 표)을 넣어 만든다. 시드 고정 → 늘 같은 맵.
+    /// Forest·Rock·Bad·Pond = 숲·바위 언덕·잿빛 황무지·늪(못)의 넓이 배율(0 = 없음). DarkRock = 바위 언덕의 바위 중 흑요석 바위 비율.
+    /// </summary>
+    public sealed class RegionDef
+    {
+        public string Id;
+        public string Name;
+        public string Desc;
+        /// <summary>권장 장비 점수 (표시만, 막지 않음).</summary>
+        public int Score;
+        public int Size = 112;
+        public int Seed = 20261201;
+        public float Forest = 1, Rock = 1, Bad = 1, Pond = 1;
+        public float DarkRock;
+        /// <summary>지역 색 (M8, 화면용): 땅 색을 Tint 쪽으로 TintAmount 만큼 섞고, 안개·하늘은 Fog, 물은 Water 색 (hex, 없으면 기본).</summary>
+        public string Tint, Fog, Water;
+        public float TintAmount;
+        /// <summary>이 우두머리를 잡아야 열림 (null = 처음부터).</summary>
+        public string Unlock;
+        /// <summary>나오는 재료 (선택 창에 보여 줄 아이템 id).</summary>
+        public List<string> Loot = new List<string>();
+        public List<HerdDef> Herds = new List<HerdDef>();
+
+        [JsonIgnore] public bool IsVillage => Id == GameData.VillageId;
+        public static readonly HashSet<string> Anchors = new HashSet<string> { "Camp", "Forest", "Rocks", "Badlands", "Pond", "Center" };
+        /// <summary>데이터 없이 만들 때(옛 테스트) 쓰는 마을.</summary>
+        public static readonly RegionDef Fallback = new RegionDef { Id = GameData.VillageId, Name = "마을" };
+    }
+
+    /// <summary>짐승 무리: At(Camp·Forest·Rocks·Badlands·Pond·Center) + (Dx, Dz) 자리에 Count 마리, R 반경 안을 돌아다님.</summary>
+    public sealed class HerdDef
+    {
+        public string Species;
+        public string At = "Center";
+        public float Dx, Dz;
+        public int Count = 1;
+        public float R = 5;
+    }
 
     public sealed class ToolSlotDef
     {

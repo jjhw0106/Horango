@@ -58,7 +58,7 @@ namespace Horango.Tests
                     if (d.Tool == ToolType.Pick) bestPick = System.Math.Max(bestPick, d.Power);
                 }
             }
-            var missing = Data.Items.Where(i => !have.Contains(i.Id)).Select(i => i.Id).ToList();
+            var missing = Data.Items.Where(i => !have.Contains(i.Id) && i.Id != RegionSystem.Gate).Select(i => i.Id).ToList();
             Assert.IsEmpty(missing, "얻을 수 없는 아이템: " + string.Join(", ", missing));
         }
 
@@ -400,7 +400,7 @@ namespace Horango.Tests
             Assert.AreEqual(1, chest.Rot);
             Assert.AreEqual(2, chest.Storage.Count("hide"));
             Assert.IsTrue(back.Creatures[raptor.Index].Dead);
-            Assert.AreEqual(2, back.Buildings.Count, "처음 모닥불 + 상자");
+            Assert.AreEqual(3, back.Buildings.Count, "처음 모닥불 + 출정 문 + 상자");
             Assert.AreEqual(g.PlayerPos.X, back.PlayerPos.X, 1e-4f);
         }
 
