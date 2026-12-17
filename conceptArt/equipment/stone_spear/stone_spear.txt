@@ -1,0 +1,7 @@
+이름: 돌·나무 창 / stone_spear
+분류: equipment
+원래 묶음 이름: t1_wpn_stone_spear (norse_survival_assets_31set_full, 티어 T1)
+게임 속 크기(대략): 1.85 x 0.24 x 0.08 m
+주요 색: #7D7F80, #8A5A36, #9C6B43, #EDE3CC
+3D 주의: 긴 나무 자루가 얇아져 휘거나 끊어지지 않도록 직경 유지 및 창날 접합부 가죽·끈 매듭 두께 확보 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

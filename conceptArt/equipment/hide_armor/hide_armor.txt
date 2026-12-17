@@ -1,0 +1,7 @@
+이름: 가죽·나무 갑옷 / hide_armor
+분류: equipment
+원래 묶음 이름: t1_arm_leather_chest (norse_survival_assets_31set_full, 티어 T1)
+게임 속 크기(대략): 0.78 x 0.68 x 0.34 m
+주요 색: #9C6B43, #8A5A36, #EDE3CC, #7D7F80
+3D 주의: 정면 뷰 단독 입력 시 등판·겨드랑이 스트랩 오추론 주의, 어깨 패드 분리 및 리깅 간섭 확인 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

@@ -1,0 +1,7 @@
+이름: 뼈·흑요석·비늘 검 / bone_obsidian_sword
+분류: equipment
+원래 묶음 이름: t2_wpn_bone_obsidian_sword (norse_survival_assets_31set_full, 티어 T2)
+게임 속 크기(대략): 1.05 x 0.34 x 0.09 m
+주요 색: #3B2F4A, #EDE3CC, #3FA7A0, #9C6B43, #E8A33D
+3D 주의: 가드 중앙 호박 보석(#E8A33D) 별도 파츠 분리 및 양측 뼈 송곳니 가드 끝단 두께 유지 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

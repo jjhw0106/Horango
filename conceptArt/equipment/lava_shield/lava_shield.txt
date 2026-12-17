@@ -1,0 +1,7 @@
+이름: 용암 코어 흑요석 원형 방패 / lava_shield
+분류: equipment
+원래 묶음 이름: t3_arm_lava_shield (norse_survival_assets_31set_full, 티어 T3)
+게임 속 크기(대략): 0.86 x 0.86 x 0.18 m
+주요 색: #3B2F4A, #FF7A1A, #7D7F80, #EDE3CC, #9C6B43
+3D 주의: 중앙 다이아 용암 코어·방사형 균열 라인을 별도 Emissive 머티리얼로 분리 및 4방향 뿔 대칭 확인 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

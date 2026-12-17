@@ -1,0 +1,7 @@
+이름: 뼈·흑요석·비늘 워해머 / bone_obsidian_hammer
+분류: equipment
+원래 묶음 이름: t2_wpn_bone_obsidian_hammer (norse_survival_assets_31set_full, 티어 T2)
+게임 속 크기(대략): 0.86 x 0.45 x 0.18 m
+주요 색: #EDE3CC, #3B2F4A, #3FA7A0, #9C6B43, #E8A33D
+3D 주의: 두개골 입 안쪽과 흑요석 타격면 접합부 뭉개짐 주의, 좌측 뼈 가시 끝 두께 확보 필요.
+보는 방향: 정면 1장(옆·뒤 없음)
