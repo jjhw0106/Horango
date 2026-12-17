@@ -1,0 +1,57 @@
+{
+ "name": "verify_test2",
+ "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+ "out": "C:/workspace/model/tools/forge/out/verify_test2",
+ "parts": [
+  {
+   "name": "Helmet",
+   "bone": "head",
+   "ops": [
+    {
+     "op": "import",
+     "path": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_helmet/hide_helmet.glb",
+     "drop_floaters": false,
+     "origin_at_bone": true
+    }
+   ]
+  },
+  {
+   "name": "Weapon",
+   "bone": "handslot.r",
+   "weapon": true,
+   "ops": [
+    {
+     "op": "import",
+     "path": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_axe/stone_axe.glb",
+     "drop_floaters": false
+    }
+   ]
+  }
+ ],
+ "check": {
+  "anims": "all",
+  "step": 5
+ },
+ "render": {
+  "res": 300,
+  "views": [
+   "game50",
+   "front",
+   "side"
+  ],
+  "poses": [
+   [
+    "Idle",
+    "mid"
+   ],
+   [
+    "1H_Melee_Attack_Chop",
+    "mid"
+   ],
+   [
+    "worst",
+    "all"
+   ]
+  ]
+ }
+}

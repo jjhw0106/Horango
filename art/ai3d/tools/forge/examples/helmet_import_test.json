@@ -1,0 +1,70 @@
+{
+ "name": "helmet_import_test",
+ "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+ "out": "C:/workspace/model/tools/forge/out/helmet_import_test",
+ "parts": [
+  {
+   "name": "Helmet",
+   "bone": "head",
+   "tris_max": 1200,
+   "ops": [
+    {
+     "op": "import",
+     "path": "C:/workspace/model/tools/forge/out/_in/ore_flint.glb",
+     "floater_ratio": 0.9
+    },
+    {
+     "op": "fit_around",
+     "bones": [
+      "head"
+     ],
+     "z_min": "head_center",
+     "gap_cm": 2,
+     "uniform": false
+    },
+    {
+     "op": "cut",
+     "keep": "above",
+     "at": "head_center+2"
+    },
+    {
+     "op": "decimate",
+     "tris": 500
+    },
+    {
+     "op": "push_out",
+     "bones": [
+      "head"
+     ],
+     "gap_cm": 2
+    },
+    {
+     "op": "solidify",
+     "cm": 1.5
+    }
+   ]
+  }
+ ],
+ "check": {
+  "anims": "pass",
+  "step": 5
+ },
+ "render": {
+  "res": 260,
+  "views": [
+   "game50",
+   "front",
+   "side"
+  ],
+  "poses": [
+   [
+    "rest",
+    0
+   ],
+   [
+    "worst",
+    "all"
+   ]
+  ]
+ }
+}

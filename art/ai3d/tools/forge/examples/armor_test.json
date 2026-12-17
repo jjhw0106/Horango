@@ -1,0 +1,289 @@
+{
+ "name": "armor_test",
+ "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+ "out": "C:/workspace/model/tools/forge/out/armor_test",
+ "game_height_m": 1.65,
+ "export": "armor_test.glb",
+ "parts": [
+  {
+   "name": "Helmet",
+   "bone": "head",
+   "color": "#9a6a3c",
+   "tris_max": 1200,
+   "ops": [
+    {
+     "op": "hull",
+     "bones": [
+      "head"
+     ]
+    },
+    {
+     "op": "remesh",
+     "cm": 1.5
+    },
+    {
+     "op": "smooth",
+     "iter": 4
+    },
+    {
+     "op": "inflate",
+     "cm": 2
+    },
+    {
+     "op": "cut",
+     "keep": "above",
+     "at": "head_center+2"
+    },
+    {
+     "op": "decimate",
+     "tris": 450
+    },
+    {
+     "op": "solidify",
+     "cm": 1.5
+    }
+   ]
+  },
+  {
+   "name": "Armor_Chest",
+   "bone": "chest",
+   "color": "#7b5a3a",
+   "tris_max": 1000,
+   "ops": [
+    {
+     "op": "hull",
+     "bones": [
+      "chest",
+      "spine"
+     ]
+    },
+    {
+     "op": "remesh",
+     "cm": 1.5
+    },
+    {
+     "op": "smooth",
+     "iter": 4
+    },
+    {
+     "op": "inflate",
+     "cm": 2
+    },
+    {
+     "op": "cut",
+     "keep": "below",
+     "at": "neck-4"
+    },
+    {
+     "op": "cut",
+     "keep": "above",
+     "at": "spine+2"
+    },
+    {
+     "op": "cut",
+     "keep": "right",
+     "at": "shoulder_x-4"
+    },
+    {
+     "op": "cut",
+     "keep": "left",
+     "at": "-shoulder_x+4"
+    },
+    {
+     "op": "decimate",
+     "tris": 450
+    },
+    {
+     "op": "solidify",
+     "cm": 1.5
+    }
+   ]
+  },
+  {
+   "name": "Armor_Shoulder.l",
+   "bone": "upperarm.l",
+   "color": "#6e4f33",
+   "tris_max": 500,
+   "ops": [
+    {
+     "op": "hull",
+     "bones": [
+      "upperarm.l"
+     ],
+     "x_max": "shoulder_x+16"
+    },
+    {
+     "op": "remesh",
+     "cm": 1.2
+    },
+    {
+     "op": "smooth",
+     "iter": 3
+    },
+    {
+     "op": "inflate",
+     "cm": 2
+    },
+    {
+     "op": "cut",
+     "keep": "above",
+     "at": "shoulder+1"
+    },
+    {
+     "op": "decimate",
+     "tris": 200
+    },
+    {
+     "op": "solidify",
+     "cm": 1.2
+    }
+   ]
+  },
+  {
+   "name": "Armor_Shoulder.r",
+   "bone": "upperarm.r",
+   "color": "#6e4f33",
+   "tris_max": 500,
+   "ops": [
+    {
+     "op": "hull",
+     "bones": [
+      "upperarm.r"
+     ],
+     "x_min": "-shoulder_x-16"
+    },
+    {
+     "op": "remesh",
+     "cm": 1.2
+    },
+    {
+     "op": "smooth",
+     "iter": 3
+    },
+    {
+     "op": "inflate",
+     "cm": 2
+    },
+    {
+     "op": "cut",
+     "keep": "above",
+     "at": "shoulder+1"
+    },
+    {
+     "op": "decimate",
+     "tris": 200
+    },
+    {
+     "op": "solidify",
+     "cm": 1.2
+    }
+   ]
+  },
+  {
+   "name": "Armor_Waist",
+   "bone": "hips",
+   "color": "#5a3f28",
+   "tris_max": 600,
+   "ops": [
+    {
+     "op": "hull",
+     "bones": [
+      "hips",
+      "spine"
+     ],
+     "z_max": "hips+14"
+    },
+    {
+     "op": "remesh",
+     "cm": 1.2
+    },
+    {
+     "op": "smooth",
+     "iter": 3
+    },
+    {
+     "op": "inflate",
+     "cm": 1.5
+    },
+    {
+     "op": "cut",
+     "keep": "above",
+     "at": "hips+3"
+    },
+    {
+     "op": "cut",
+     "keep": "below",
+     "at": "hips+9"
+    },
+    {
+     "op": "decimate",
+     "tris": 250
+    },
+    {
+     "op": "solidify",
+     "cm": 1.5
+    }
+   ]
+  },
+  {
+   "name": "Weapon_test",
+   "bone": "handslot.r",
+   "weapon": true,
+   "color": "#6b6660",
+   "tris_max": 800,
+   "ops": [
+    {
+     "op": "box",
+     "center": [
+      0,
+      0,
+      0
+     ],
+     "size_cm": [
+      4,
+      4,
+      60
+     ]
+    },
+    {
+     "op": "origin_frac",
+     "frac": [
+      0.5,
+      0.5,
+      0.2
+     ]
+    }
+   ]
+  }
+ ],
+ "check": {
+  "anims": "pass",
+  "step": 5
+ },
+ "render": {
+  "res": 300,
+  "views": [
+   "game50",
+   "front",
+   "side"
+  ],
+  "poses": [
+   [
+    "rest",
+    0
+   ],
+   [
+    "Idle",
+    "mid"
+   ],
+   [
+    "Running_B",
+    "mid"
+   ],
+   [
+    "worst",
+    "all"
+   ]
+  ]
+ }
+}
