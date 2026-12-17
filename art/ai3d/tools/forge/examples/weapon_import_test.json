@@ -1,0 +1,16 @@
+{
+ "name": "weapon_import_test",
+ "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+ "out": "C:/workspace/model/tools/forge/out/weapon_import_test",
+ "export": "weapon_import_test.glb",
+ "parts": [
+  {"name": "Weapon", "bone": "handslot.r", "weapon": true, "tris_max": 800,
+   "ops": [
+    {"op": "import", "path": "C:/workspace/model/tools/forge/out/_in/ore_flint.glb"},
+    {"op": "decimate", "tris": 700},
+    {"op": "scale_to", "axis": "z", "length_cm": 40},
+    {"op": "origin_frac", "frac": [0.5, 0.5, 0.1]}]}
+ ],
+ "check": {"anims": ["Idle", "Walking_A", "1H_Melee_Attack_Chop"], "step": 5},
+ "render": {"res": 300, "views": ["game50", "front", "side"], "poses": [["Idle", "mid"], ["1H_Melee_Attack_Chop", "mid"]]}
+}
