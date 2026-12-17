@@ -14,6 +14,14 @@ namespace Horango.Tests
         [UnityTest, Timeout(600000)]
         public IEnumerator OneFullLoop()
         {
+#if UNITY_EDITOR
+            // 에디터는 셰이더를 처음 쓸 때 뒤에서 컴파일하고 그동안 임시 셰이더(검정·하늘색)로 그린다 —
+            // 툰 셰이더가 기본으로 켜진 뒤 첫 사진의 캐릭터가 새까맣게 나와서, 시연 동안은 바로 컴파일하게 한다(빌드엔 없는 일).
+            bool wasAsync = UnityEditor.EditorSettings.asyncShaderCompilation;
+            UnityEditor.EditorSettings.asyncShaderCompilation = false;
+            try
+            {
+#endif
             var go = new GameObject("Game");
             var app = go.AddComponent<GameApp>();
             app.UseSave = false;
@@ -26,6 +34,10 @@ namespace Horango.Tests
             foreach (var line in demo.Report) Debug.Log("[demo] " + line);
             Assert.IsEmpty(demo.Failures, string.Join("\n", demo.Failures));
             Object.Destroy(go);
+#if UNITY_EDITOR
+            }
+            finally { UnityEditor.EditorSettings.asyncShaderCompilation = wasAsync; }
+#endif
         }
     }
 }

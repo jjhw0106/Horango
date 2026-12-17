@@ -4,6 +4,7 @@
 #   tools/unity.sh test          EditMode 테스트 (섬 생성·이동·채집·제작·건축·전투·저장 규칙 + 모델 목록)
 #   tools/unity.sh playtest      PlayMode 자동 시연 — 실제 게임으로 한 바퀴, 사진 unity/Build/demo/
 #   tools/unity.sh shots         에디터 화면 캡처 → unity/Build/shots/*.png
+#   tools/unity.sh look          화면 실험 비교(카메라 A·B·C × 툰 끔·캐릭터·전부, PC·휴대폰) → unity/Build/look/ + 비교 시트
 #   tools/unity.sh check-models  모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
 #                  check-models --baseline   지금 썸네일을 기준 사진으로 저장 (모델 바꾸기 전에 한 번)
 #   tools/unity.sh build-win     PC 빌드 → unity/Build/Windows/Horango.exe
@@ -33,7 +34,8 @@ case "$cmd" in
     [[ "${2:-}" == "--baseline" ]] && args+=(-horangoBaseline)
     ;;
   build-win) args=(-quit -buildTarget Win64 -executeMethod Horango.EditorTools.GameBuild.Windows) ;;
-  *) sed -n '2,11p' "$0"; exit 2 ;;
+  look) args=(-quit -executeMethod Horango.EditorTools.LookCompare.Run) ;;
+  *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
 
 log="$LOGS/$cmd.log"
@@ -67,6 +69,14 @@ if [[ "$cmd" == check-models ]]; then
   if [[ $code -eq 1 ]]; then
     echo "[unity] 모델 점검: 문제 있음 — unity/Build/model_check/report.md 의 '문제'부터 볼 것" >&2
     exit 1
+  fi
+fi
+
+if [[ "$cmd" == look && $code -eq 0 ]]; then
+  if [[ -x "$PIL_PYTHON" ]]; then
+    "$PIL_PYTHON" -I "$ROOT/tools/look_sheet.py" "$PROJECT/Build/look" || echo "[unity] 비교 시트 실패 (사진은 그대로)" >&2
+  else
+    echo "[unity] Pillow 파이썬이 없어 비교 시트는 건너뜀 (PIL_PYTHON 지정)"
   fi
 fi
 

@@ -123,6 +123,7 @@ namespace Horango.World
             shownWeapon = id;
             if (weaponGo != null) { if (Application.isPlaying) Destroy(weaponGo); else DestroyImmediate(weaponGo); }
             weaponGo = id != null ? BuildWeapon(id) : null;
+            Toon.Apply(weaponGo, true);
         }
 
         static Color ArmorColor(string id) => id == null ? Color.white

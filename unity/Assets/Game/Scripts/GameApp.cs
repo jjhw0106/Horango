@@ -113,6 +113,16 @@ namespace Horango
                 Hud.SetTouchMode(!Hud.TouchMode, true);
                 Hud.Toast(Hud.TouchMode ? "터치 모드 켬 — 화면 조이스틱·버튼 (F2로 끄기)" : "터치 모드 끔", UiKit.Gold);
             }
+            if (Input.Pressed(GameAction.ToonLook))
+            {
+                var m = Toon.Toggle();
+                Hud.Toast(m == ToonMode.Off ? "툰 화면 끔 (F3)" : "툰 화면 켬 — 캐릭터·공룡·무기 (F3)", UiKit.Gold);
+            }
+            if (Input.Pressed(GameAction.CameraView))
+            {
+                var v = Rig.NextView();
+                Hud.Toast($"카메라 {v.Name} — 내려다보는 각도 {v.Pitch:0}°·거리 {v.Distance:0}m (F4)", UiKit.Gold);
+            }
             if (Input.Pressed(GameAction.NewGame))
             {
                 if (Time.time < newGameArmed) { NewGame(); return; }

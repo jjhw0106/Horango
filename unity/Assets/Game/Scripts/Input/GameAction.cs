@@ -38,5 +38,9 @@ namespace Horango.Input
         Run,
         /// <summary>터치 모드(화면 조이스틱·버튼) 켜기·끄기 — F2 (터치 화면이 있으면 처음부터 켜짐)</summary>
         TouchMode,
+        /// <summary>화면 실험: 툰 셰이더(캐릭터·공룡·무기) 켜기·끄기 — F3</summary>
+        ToonLook,
+        /// <summary>화면 실험: 카메라 각도·거리 바꾸기(50°·40°·35°) — F4</summary>
+        CameraView,
     }
 }

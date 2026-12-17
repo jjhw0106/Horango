@@ -16,6 +16,54 @@ namespace Horango.World
 
         public Camera Camera => cam != null ? cam : cam = GetComponent<Camera>();
 
+        /// <summary>카메라 각도·거리 한 벌 (화면 실험용 — F4로 돌려 봄).</summary>
+        public readonly struct View
+        {
+            public readonly string Name;
+            public readonly float Pitch, Distance;
+            public View(string name, float pitch, float distance) { Name = name; Pitch = pitch; Distance = distance; }
+        }
+
+        /// <summary>A = 예전 기본(50°·21m), B = 40°·17m(기본, 12-15 사용자 결정), C = 35°·15m. 낮을수록 얼굴·옷이 잘 보이고 앞쪽 땅은 덜 보인다.</summary>
+        public static readonly View[] Views =
+        {
+            new View("A", 50f, 21f),
+            new View("B", 40f, 17f),
+            new View("C", 35f, 15f),
+        };
+
+        const string ViewPref = "camera_view";
+        /// <summary>F4로 고른 적이 없을 때의 각도 = B(40°·17m).</summary>
+        public const int DefaultView = 1;
+        int viewIndex;
+
+        /// <summary>처음 각도: -camview A|B|C 인자 → 저장된 선택(F4) → B(기본).</summary>
+        void UseInitialView()
+        {
+            int index = Mathf.Clamp(PlayerPrefs.GetInt(ViewPref, DefaultView), 0, Views.Length - 1);
+            var args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (args[i] == "-camview")
+                    for (int k = 0; k < Views.Length; k++)
+                        if (string.Equals(args[i + 1], Views[k].Name, System.StringComparison.OrdinalIgnoreCase)) index = k;
+            UseView(index, false);
+        }
+
+        public void UseView(int index, bool remember)
+        {
+            viewIndex = (index % Views.Length + Views.Length) % Views.Length;
+            Pitch = Views[viewIndex].Pitch;
+            Distance = Views[viewIndex].Distance;
+            if (remember) PlayerPrefs.SetInt(ViewPref, viewIndex);
+        }
+
+        /// <summary>F4: 다음 각도로 (다음 실행에도 기억).</summary>
+        public View NextView()
+        {
+            UseView(viewIndex + 1, true);
+            return Views[viewIndex];
+        }
+
         public static CameraRig Create(Transform target)
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
@@ -27,6 +75,7 @@ namespace Horango.World
             var rig = go.AddComponent<CameraRig>();
             rig.cam = cam;
             rig.Target = target;
+            rig.UseInitialView();
             rig.Snap();
             return rig;
         }
