@@ -67,14 +67,13 @@ def remove_solid_bg(
     fg_mask = (bg_mask[1:-1, 1:-1] == 0).astype(np.uint8)
 
     # Also remove enclosed interior background holes (e.g. between tree branches,
-    # ribcage bones, bowstring & arm) using a tight achromatic match to bg_color.
-    # Horango #D9D9D9 background has near-zero chroma (max-min <= 8) and brightness ~217,
-    # distinct from warm bones (#EDE3CC, chroma ~33) and darker rocks (#8E8C78).
+    # ribcage bones, bowstring & arm) using a strict flat-background match to bg_color
+    # so painted light-grey fur/stone highlights (e.g. merc_wolf_rider, stone hammer) are never punched out.
     chroma = rgb.max(axis=-1).astype(np.int16) - rgb.min(axis=-1).astype(np.int16)
-    interior_bg = ((fg_mask == 1) & (diff <= min(12, tol)) & (chroma <= 8)).astype(np.uint8)
+    interior_bg = ((fg_mask == 1) & (diff <= min(5, tol)) & (chroma <= 3)).astype(np.uint8)
     n_holes, hole_labels, hole_stats, _ = cv2.connectedComponentsWithStats(interior_bg, connectivity=8)
     for lbl_idx in range(1, n_holes):
-        if int(hole_stats[lbl_idx, cv2.CC_STAT_AREA]) >= 25:
+        if int(hole_stats[lbl_idx, cv2.CC_STAT_AREA]) >= 40:
             fg_mask[hole_labels == lbl_idx] = 0
 
     # Connected-component filter: drop small disconnected artifacts like corner watermarks
@@ -202,7 +201,7 @@ def to_glb_commercial(
     texture_size: int = 2048,
     remesh: bool = True,
     remesh_band: float = 1,
-    remesh_project: float = 0.0,
+    remesh_project: float = 0.9,
     mesh_cluster_threshold_cone_half_angle_rad: float = np.radians(90.0),
     mesh_cluster_refine_iterations: int = 0,
     mesh_cluster_global_iterations: int = 1,
@@ -263,13 +262,13 @@ def to_glb_commercial(
         mesh.simplify(decimation_target * 3, verbose=verbose)
         mesh.remove_duplicate_faces()
         mesh.repair_non_manifold_edges()
-        mesh.remove_small_connected_components(1e-5)
-        mesh.fill_holes(max_hole_perimeter=3e-2)
+        mesh.remove_small_connected_components(1e-4)
+        mesh.fill_holes(max_hole_perimeter=0.25)
         mesh.simplify(decimation_target, verbose=verbose)
         mesh.remove_duplicate_faces()
         mesh.repair_non_manifold_edges()
-        mesh.remove_small_connected_components(1e-5)
-        mesh.fill_holes(max_hole_perimeter=3e-2)
+        mesh.remove_small_connected_components(1e-4)
+        mesh.fill_holes(max_hole_perimeter=0.50)
         mesh.unify_face_orientations()
     else:
         center = aabb.mean(dim=0)
@@ -289,6 +288,11 @@ def to_glb_commercial(
             )
         )
         mesh.simplify(decimation_target, verbose=verbose)
+        mesh.remove_duplicate_faces()
+        mesh.repair_non_manifold_edges()
+        mesh.remove_small_connected_components(1e-4)
+        mesh.fill_holes(max_hole_perimeter=0.50)
+        mesh.unify_face_orientations()
 
     if verbose:
         print(f"After cleaning/simplifying: {mesh.num_vertices} vertices, {mesh.num_faces} faces")

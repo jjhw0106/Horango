@@ -178,9 +178,10 @@
       "group": "character",
       "tex_size": 1024,
       "bg_tol": 20,
-      "seed": 77,
-      "pipeline_type": "512",
-      "remesh": false
+      "seed": 777,
+      "pipeline_type": "1024_cascade",
+      "remesh": true,
+      "remesh_project": 0.9
     },
     {
       "id": "merc_bear_rider",
@@ -196,7 +197,8 @@
       "bg_tol": 20,
       "seed": 77,
       "pipeline_type": "512",
-      "remesh": false
+      "remesh": true,
+      "remesh_project": 0.0
     },
     {
       "id": "tree_palm",
@@ -240,9 +242,10 @@
       "group": "foliage",
       "tex_size": 1024,
       "bg_tol": 20,
-      "seed": 77,
+      "seed": 101,
       "pipeline_type": "512",
-      "remesh": false
+      "remesh": true,
+      "remesh_project": 0.0
     },
     {
       "id": "grass_tuft",
@@ -271,9 +274,10 @@
       "group": "rock_ore_bone",
       "tex_size": 1024,
       "bg_tol": 20,
-      "seed": 77,
+      "seed": 101,
       "pipeline_type": "512",
-      "remesh": false
+      "remesh": false,
+      "remesh_project": 0.0
     },
     {
       "id": "tree_forest_tall",
@@ -319,8 +323,10 @@
       "group": "tree",
       "tex_size": 1024,
       "bg_tol": 20,
-      "seed": 42,
-      "pipeline_type": "1024_cascade"
+      "seed": 202,
+      "pipeline_type": "1024_cascade",
+      "remesh": true,
+      "remesh_project": 0.9
     },
     {
       "id": "node_amber_tree",
@@ -335,7 +341,10 @@
       "tex_size": 1024,
       "bg_tol": 20,
       "seed": 42,
-      "pipeline_type": "1024_cascade"
+      "pipeline_type": "1024_cascade",
+      "remesh": true,
+      "remesh_project": 0.0,
+      "rot_z": 180.0
     },
     {
       "id": "cliff_rock_module",
@@ -364,9 +373,10 @@
       "group": "rock_ore_bone",
       "tex_size": 1024,
       "bg_tol": 20,
-      "seed": 77,
+      "seed": 101,
       "pipeline_type": "512",
-      "remesh": false
+      "remesh": false,
+      "remesh_project": 0.0
     },
     {
       "id": "ore_flint",
@@ -380,9 +390,10 @@
       "group": "rock_ore_bone",
       "tex_size": 1024,
       "bg_tol": 20,
-      "seed": 77,
+      "seed": 101,
       "pipeline_type": "512",
-      "remesh": false
+      "remesh": false,
+      "remesh_project": 0.0
     },
     {
       "id": "stone_cairn",
@@ -474,9 +485,10 @@
       "group": "rock_ore_bone",
       "tex_size": 1024,
       "bg_tol": 20,
-      "seed": 77,
+      "seed": 101,
       "pipeline_type": "512",
-      "remesh": false
+      "remesh": false,
+      "remesh_project": 0.0
     }
   ]
 }
