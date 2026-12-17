@@ -100,7 +100,7 @@ namespace Horango.Player
 
             if (hitAt > 0 && Time.time >= hitAt) { hitAt = -1; var h = pendingHit; pendingHit = null; h?.Invoke(); }
             combat.TickTarget();
-            Hud.SetTarget(combat.Target, combat.Target != null ? combat.Target.State.Def.Name : null);
+            Hud.SetTarget(combat.Target, combat.Target != null ? Hud.CreatureLabel(combat.Target.State.Def) : null);
             if (!build.Active) TickQuickbar();
 
             if (!build.Active && !Hud.AnyPanelOpen && Input.Pressed(GameAction.Roll)) motor.TryRoll();
@@ -148,7 +148,7 @@ namespace Horango.Player
         public CreatureView CycleTarget(bool wrapToNone = false)
         {
             var t = combat.CycleTarget(wrapToNone);
-            if (t != null) Hud.ShowBar(t, t.State.Def.Name);
+            if (t != null) Hud.ShowBar(t, Hud.CreatureLabel(t.State.Def));
             else if (wrapToNone) Hud.Toast("타겟 끔", UiKit.Dim);
             return t;
         }

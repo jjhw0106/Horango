@@ -43,6 +43,40 @@ namespace Horango.Core
             }
         }
 
+        // ───────────────────────── 장비 점수 (레벨 대신)
+
+        /// <summary>이 장비가 지금 강화 단계에서 주는 점수 (무기·방어구만, 도구·재료는 0).</summary>
+        public int ScoreOf(ItemDef d) => d == null ? 0 : ScoreAt(d, s.Upgrade.LevelOf(d.Id));
+
+        /// <summary>이 장비가 강화 <paramref name="level"/> 단계일 때의 점수.</summary>
+        public int ScoreAt(ItemDef d, int level)
+        {
+            if (d == null) return 0;
+            var w = Data.GearScore;
+            if (d.Kind == ItemKind.Weapon) return (int)Math.Round(s.Upgrade.Boost(d.Damage, level) * d.Speed * w.Weapon);
+            if (d.Kind == ItemKind.Armor) return (int)Math.Round(s.Upgrade.Boost(d.Armor, level) * w.Armor);
+            return 0;
+        }
+
+        /// <summary>캐릭터의 강함: 착용한 무기·방어구 점수의 합.</summary>
+        public int Score
+        {
+            get
+            {
+                int sum = 0;
+                foreach (var kv in s.Equipped) sum += ScoreOf(Data.Item(kv.Value));
+                return sum;
+            }
+        }
+
+        /// <summary>이 장비로 바꿔 끼면 점수가 얼마나 달라지나 (같은 칸의 지금 장비 대비).</summary>
+        public int ScoreChangeIfEquipped(ItemDef d)
+        {
+            if (d == null || d.Slot == EquipSlot.None) return 0;
+            if (s.Equipped.TryGetValue(d.Slot, out var cur) && cur == d.Id) return 0;
+            return ScoreOf(d) - ScoreOf(EquippedDef(d.Slot));
+        }
+
         // ───────────────────────── 생산도구 칸
 
         /// <summary>생산도구 칸에 낀 이 종류의 도구 (없으면 null = 맨손).</summary>

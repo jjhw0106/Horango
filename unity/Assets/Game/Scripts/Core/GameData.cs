@@ -23,6 +23,8 @@ namespace Horango.Core
         public UpgradeDef Upgrade = new UpgradeDef();
         /// <summary>기지 등급 효과 (M6): 모닥불 회복·기지 안 기력/마나 회복 배율.</summary>
         public BaseDef Base = new BaseDef();
+        /// <summary>장비 점수 (레벨 대신 강함을 나타냄): 무기 공격×속도, 방어구 방어에 곱하는 값.</summary>
+        public GearScoreDef GearScore = new GearScoreDef();
 
         [JsonIgnore] readonly Dictionary<string, ItemDef> items = new Dictionary<string, ItemDef>();
         [JsonIgnore] readonly Dictionary<string, NodeDef> nodes = new Dictionary<string, NodeDef>();
@@ -213,7 +215,16 @@ namespace Horango.Core
         public float Cooldown = 1.4f;
         public float Respawn = 120f;
         public int Tier = 1;
+        /// <summary>권장 장비 점수 — 이보다 낮으면 이름표가 빨갛게 (0 = 표시 안 함).</summary>
+        public int Recommended;
         public List<DropDef> Drops = new List<DropDef>();
+    }
+
+    /// <summary>장비 점수 = 무기(공격×속도×Weapon) + 방어구 방어 합×Armor. 강화 수치를 반영.</summary>
+    public sealed class GearScoreDef
+    {
+        public float Weapon = 10f;
+        public float Armor = 10f;
     }
 
     public sealed class BuildingDef
