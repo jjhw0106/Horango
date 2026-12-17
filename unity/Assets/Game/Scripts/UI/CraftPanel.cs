@@ -57,6 +57,7 @@ namespace Horango.UI
                 icon.Set(r.Out, r.Count, state.Data);
                 var recipe = r;
                 icon.OnHover = id => { };
+                hud.AttachTip(icon);
                 var name = UiKit.Label("Name", row, state.Data.NameOf(r.Out) + (r.Count > 1 ? $" ×{r.Count}" : ""), 17, TextAnchor.UpperLeft, true);
                 name.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -8), new Vector2(250, 24));
                 var tag = UiKit.Label("Tag", row, r.Station != null ? state.Crafting.StationName(r.Station) : "어디서나", 13, TextAnchor.UpperRight);
@@ -65,7 +66,7 @@ namespace Horango.UI
                 inputs.supportRichText = true;
                 inputs.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(70, -34), new Vector2(330, 24));
                 var btn = UiKit.Button("Make", row, "만들기", () => hud.Report(State.Crafting.Craft(recipe)), 15);
-                ((RectTransform)btn.transform).Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(88, 40));
+                ((RectTransform)btn.transform).Place(new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-8, 0), new Vector2(88, 52));
                 rows.Add((r, inputs, btn, tag));
                 i++;
             }
@@ -76,10 +77,27 @@ namespace Horango.UI
         static int StationOrder(RecipeDef r) => r.Station switch { null => 0, "campfire" => 1, "workbench" => 2, "forge" => 3, "anvil" => 4, _ => 5 };
 
         /// <summary>열기·닫기 (열 때 바로 새로 그림).</summary>
-        public void Show(bool on) { panel.SetActive(on); refreshIn = 0; }
+        public void Show(bool on) { panel.SetActive(on); refreshIn = 0; if (!on) hud.HideTip(); }
 
         /// <summary>그냥 켜고 끄기 (다른 창을 열 때 닫기용).</summary>
-        public void SetOpen(bool on) => panel.SetActive(on);
+        public void SetOpen(bool on) { panel.SetActive(on); if (!on) hud.HideTip(); }
+
+        /// <summary>PC = 화면 왼쪽 반. 터치 = 퀵슬롯 아래 가운데에 크게, 세로는 남은 높이를 다 씀(목록은 손가락으로 끌어 넘김).</summary>
+        public void Layout(bool touch)
+        {
+            var rt = (RectTransform)panel.transform;
+            if (touch)
+            {
+                float k = hud.TouchPanelScale(new Vector2(560, 300), 54);
+                rt.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, Hud.TouchCenterY), new Vector2(560, hud.TouchPanelHeight(k)));
+                rt.localScale = Vector3.one * k;
+            }
+            else
+            {
+                rt.Place(new Vector2(0.5f, 0.5f), new Vector2(0f, 0.5f), new Vector2(10, 20), new Vector2(560, 640));
+                rt.localScale = Vector3.one;
+            }
+        }
 
         public void Refresh()
         {

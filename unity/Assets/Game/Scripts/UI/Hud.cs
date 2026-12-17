@@ -59,6 +59,8 @@ namespace Horango.UI
         public TouchControls Touch => touch;
 
         public bool AnyPanelOpen => inventory.IsOpen || craft.IsOpen || chest.IsOpen;
+        public bool InventoryOpen => inventory.IsOpen;
+        public bool CraftOpen => craft.IsOpen;
         public Building OpenChest => chest.Target;
 
         /// <summary>공룡 체력 막대 위치·체력 비율·살았나 (GameApp이 정해 줌).</summary>
@@ -152,6 +154,15 @@ namespace Horango.UI
             craft = new CraftPanel(this);
             chest = new ChestPanel(this);
 
+            // 길게 눌러 보는 아이템 설명 (맨 위에 뜸)
+            tipBg = UiKit.Panel("Tip", Root, new Color(0.09f, 0.07f, 0.05f, 0.95f), null);
+            tipBg.raycastTarget = false;
+            tipText = UiKit.Label("Text", tipBg.transform, "", 17, TextAnchor.UpperLeft);
+            tipText.supportRichText = true;
+            tipText.raycastTarget = false;
+            tipText.rectTransform.Fill(12);
+            tipBg.gameObject.SetActive(false);
+
             // 쓰러짐
             var dim = UiKit.Panel("Death", Root, new Color(0.08f, 0.02f, 0.02f, 0.6f), null);
             dim.rectTransform.Fill();
@@ -164,8 +175,9 @@ namespace Horango.UI
 
         // ───────────────────────── 창 열고 닫기
 
-        public void ToggleInventory() { bool on = !inventory.IsOpen; CloseChest(); inventory.SetOpen(on); RefreshAll(); }
-        public void ToggleCraft() { bool on = !craft.IsOpen; CloseChest(); craft.Show(on); RefreshAll(); }
+        // 터치 모드에선 창이 화면 가운데에 크게 뜨므로 가방·제작은 하나씩
+        public void ToggleInventory() { bool on = !inventory.IsOpen; CloseChest(); if (on && TouchMode) craft.SetOpen(false); inventory.SetOpen(on); RefreshAll(); }
+        public void ToggleCraft() { bool on = !craft.IsOpen; CloseChest(); if (on && TouchMode) inventory.SetOpen(false); craft.Show(on); RefreshAll(); }
         public void ShowInventory(bool on) { inventory.SetOpen(on); RefreshAll(); }
         public void SetInventoryTab(ItemTab tab) => inventory.SetTab(tab);
         public void ShowCraft(bool on) { craft.Show(on); RefreshAll(); }
@@ -234,6 +246,7 @@ namespace Horango.UI
             buildBar.SetTop(on);
             toasts.SetLift(on ? 130 : 0);
             quick.Layout(on);
+            LayoutPanels();
             help.text = on ? (Application.isMobilePlatform ? "" : "터치 모드 — F2로 끄기") : HelpKeys;
             if (remember) { PlayerPrefs.SetInt(TouchPref, on ? 1 : 0); PlayerPrefs.Save(); }
         }
@@ -301,6 +314,118 @@ namespace Horango.UI
                 PlaceOnScreen(targetMark.rectTransform, cam, src.Value.pos + Vector3.up * 0.55f);
             else if (targetMark.gameObject.activeSelf) targetMark.gameObject.SetActive(false);
             craft.Tick();
+            if (Root.rect.size != lastRootSize) LayoutPanels();   // 화면 크기·비율이 바뀌면(회전·창 크기) 창 배율 다시
+        }
+
+        // ───────────────────────── 터치 모드: 창 키우기
+
+        Vector2 lastRootSize;
+
+        /// <summary>창이 쓸 수 있는 자리에서 빼는 부분: 가로 = 오른쪽 위 [닫기] 버튼 양쪽, 세로 = 위 퀵슬롯 + 아래 여백.</summary>
+        static readonly Vector2 TouchReserve = new Vector2(2 * 128, QuickBar.TouchHeight + 22);
+        /// <summary>창 가운데 높이 (퀵슬롯 아래 남은 자리의 가운데).</summary>
+        internal static float TouchCenterY => -(QuickBar.TouchHeight + 12 - 10) / 2f;
+
+        /// <summary>화면 dpi (책상 모니터·모를 때는 400dpi 휴대폰으로 셈 — PC에서 F2로 본 모양 = 휴대폰 모양).</summary>
+        static float Dpi => Screen.dpi >= 200 ? Screen.dpi : 400f;
+
+        /// <summary>UI 단위 → 실제 cm (지금 화면 기준).</summary>
+        public float UnitsToCm(float units) => units * Mathf.Max(0.01f, canvas.scaleFactor) / (Dpi / 2.54f);
+
+        /// <summary>
+        /// 터치 모드 창 배율: 칸(<paramref name="slot"/> 단위)이 약 1cm가 되게 — 단 창(<paramref name="size"/>)이 화면에 들어가는 만큼만(최소 1배).
+        /// </summary>
+        internal float TouchPanelScale(Vector2 size, float slot)
+        {
+            var r = Root.rect.size;
+            float cm = (Dpi / 2.54f) / Mathf.Max(0.01f, canvas.scaleFactor);
+            float want = cm / slot;
+            float fit = Mathf.Min((r.x - TouchReserve.x) / size.x, (r.y - TouchReserve.y) / size.y);
+            return Mathf.Max(1f, Mathf.Min(want, fit));
+        }
+
+        /// <summary>터치 모드 창 세로 길이 (배율 k일 때 퀵슬롯 아래 남은 높이를 다 씀 — 제작 목록처럼 늘어나는 창).</summary>
+        internal float TouchPanelHeight(float k) => (Root.rect.height - TouchReserve.y) / k;
+
+        void LayoutPanels()
+        {
+            if (inventory == null) return;   // 만들기 전(처음 SetTouchMode) — 다 만든 뒤 Update 가 다시 부름
+            lastRootSize = Root.rect.size;
+            inventory.Layout(TouchMode);
+            craft.Layout(TouchMode);
+            chest.Layout(TouchMode);
+            if (TipShown && tipFor != null) ShowTip(tipFor);
+        }
+
+        /// <summary>가방 창 칸 하나의 지금 크기 (UI 단위, 자동 시연 점검용).</summary>
+        public float SlotUnits(SlotView sv) => sv.Rect.rect.width * sv.Rect.lossyScale.x / Root.lossyScale.x;
+
+        // ───────────────────────── 길게 눌러 아이템 설명
+
+        Image tipBg;
+        Text tipText;
+        SlotView tipFor;
+        public bool TipShown => tipBg != null && tipBg.gameObject.activeSelf;
+        public string TipText => tipText != null ? tipText.text : "";
+
+        /// <summary>이 칸을 길게 누르면 설명이 뜨고, 떼면 사라진다.</summary>
+        public void AttachTip(SlotView sv)
+        {
+            sv.OnLongPress = ShowTip;
+            sv.OnLongRelease = HideTip;
+        }
+
+        public void ShowTip(SlotView sv)
+        {
+            var text = DescribeItem(sv.ItemId);
+            if (text == null || tipBg == null) return;
+            tipText.text = text;
+            tipFor = sv;
+            var rt = tipBg.rectTransform;
+            // 글 양에 맞춘 높이 (너비 480 고정, 안쪽 여백 12)
+            var gen = tipText.GetGenerationSettings(new Vector2(480 - 24, 0));
+            float h = tipText.cachedTextGeneratorForLayout.GetPreferredHeight(text, gen) / tipText.pixelsPerUnit;
+            var size = new Vector2(480, Mathf.Max(64, h + 26));
+            var c = new Vector3[4];
+            sv.Rect.GetWorldCorners(c);
+            Vector2 top = Root.InverseTransformPoint((c[1] + c[2]) * 0.5f), bottom = Root.InverseTransformPoint((c[0] + c[3]) * 0.5f);
+            var half = Root.rect.size * 0.5f;
+            bool above = top.y + 10 + size.y < half.y - 4;   // 위에 자리가 없으면 칸 아래에
+            float x = Mathf.Clamp(top.x, -half.x + size.x / 2 + 8, half.x - size.x / 2 - 8);
+            rt.Place(new Vector2(0.5f, 0.5f), new Vector2(0.5f, above ? 0 : 1), new Vector2(x, above ? top.y + 10 : bottom.y - 10), size);
+            tipBg.transform.SetAsLastSibling();
+            tipBg.gameObject.SetActive(true);
+        }
+
+        public void HideTip() { if (tipBg != null) tipBg.gameObject.SetActive(false); }
+
+        /// <summary>아이템 설명 (가방 아래 설명 줄·길게 누르기 공용). 없는 칸이면 null.</summary>
+        public string DescribeItem(string id)
+        {
+            var d = State.Data.Item(id);
+            if (d == null) return null;
+            var parts = new System.Collections.Generic.List<string>();
+            if (d.Kind == ItemKind.Tool)
+            {
+                parts.Add($"공격 {d.Damage}");
+                string what = d.Tool == ToolType.Axe ? "나무" : d.Tool == ToolType.Pick ? "바위" : State.Data.ToolName(d.Tool) + " 대상";
+                parts.Add($"{what}에 {State.Gear.ToolDamage(d)} (×{State.Data.Player.ToolBonus:0.#})");
+            }
+            else if (d.Damage > 0) parts.Add($"공격 {d.Damage}");
+            if (d.Range > 0) parts.Add($"사거리 {d.Range:0.0}m");
+            if (d.Armor > 0) parts.Add($"방어 {d.Armor}");
+            if (d.Heal > 0) parts.Add($"회복 {d.Heal}");
+            if (d.Speed != 1f) parts.Add($"속도 ×{d.Speed:0.##}");
+            if (!string.IsNullOrEmpty(d.Ammo)) parts.Add($"{State.Data.NameOf(d.Ammo)} 1개/발");
+            if (d.Mana > 0) parts.Add($"마나 {d.Mana}/발");
+            if (d.Cooldown > 0) parts.Add($"쿨타임 {d.Cooldown:0.0#}초");
+            string action = d.Heal > 0 ? "누르면 먹기"
+                : d.Kind == ItemKind.Tool ? "누르면 생산도구 칸에 끼우기"
+                : d.Slot != EquipSlot.None ? "누르면 장착"
+                : d.Kind == ItemKind.Building ? (TouchMode ? "[건축] 버튼으로 짓기" : "B 키로 짓기") : "";
+            if (QuickbarSystem.CanHold(d)) action += (action.Length > 0 ? " · " : "") + (TouchMode ? "퀵슬롯: 위 칸으로 끌어다 놓기" : "퀵슬롯: 끌어다 놓기 / 숫자 키");
+            var stats = parts.Count > 0 ? "\n" + string.Join(" · ", parts) : "";
+            return $"<b>{d.Name}</b>  <color=#C8BBA0>{d.Tier}단계</color>{stats}\n<color=#C8BBA0>{d.Desc}</color>  <color=#FFD27A>{action}</color>";
         }
 
         /// <summary>세상 위치를 화면 UI 위치로 (카메라 뒤면 숨김).</summary>
