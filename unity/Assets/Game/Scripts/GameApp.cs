@@ -31,10 +31,36 @@ namespace Horango
 
         public static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
-        public static GameData LoadData()
+        /// <summary>보드 '데이터' 탭이 쓰는 수치 덮어쓰기 (바꾼 칸만). 없으면 원본 그대로.</summary>
+        public static string OverridesPath => Path.Combine(Application.persistentDataPath, "data_overrides.json");
+        /// <summary>이번 판에 적용된 보드 수치 칸 수 (0 = 원본 그대로).</summary>
+        public static int OverrideCells { get; private set; }
+
+        /// <param name="overridesPath">시험용 (기본: <see cref="OverridesPath"/>)</param>
+        public static GameData LoadData(bool useOverrides = false, string overridesPath = null)
         {
-            var json = Resources.Load<TextAsset>("Data/game_data");
-            var data = GameData.Parse(json.text);
+            var json = Resources.Load<TextAsset>("Data/game_data").text;
+            OverrideCells = 0;
+            overridesPath ??= OverridesPath;
+            if (useOverrides && File.Exists(overridesPath))
+            {
+                try
+                {
+                    var notes = new List<string>();
+                    var merged = GameData.ParseSafe(GameData.ApplyOverrides(json, File.ReadAllText(overridesPath), out int cells, notes));
+                    foreach (var n in notes) Debug.LogWarning("[horango] 보드 수치: " + n);
+                    var errors = merged?.Validate() ?? new List<string> { "읽지 못함" };
+                    if (errors.Count == 0)
+                    {
+                        OverrideCells = cells;
+                        if (cells > 0) Debug.Log($"[horango] 보드에서 고친 수치 {cells}칸 적용: {overridesPath}");
+                        return merged;
+                    }
+                    foreach (var e in errors) Debug.LogWarning("[horango] 보드 수치에 문제가 있어 원래 값으로 시작: " + e);
+                }
+                catch (System.Exception e) { Debug.LogWarning("[horango] 보드 수치 파일을 못 읽어 원래 값으로 시작: " + e.Message); }
+            }
+            var data = GameData.Parse(json);
             foreach (var e in data.Validate()) Debug.LogError("[horango] 데이터 오류: " + e);
             return data;
         }
@@ -43,7 +69,7 @@ namespace Horango
         {
             Application.targetFrameRate = 60;
             if (System.Environment.GetCommandLineArgs() is var args && (System.Array.IndexOf(args, "-demo") >= 0 || System.Array.IndexOf(args, "-highlight") >= 0)) UseSave = false;
-            var data = LoadData();
+            var data = LoadData(UseSave);  // 자동 시연·하이라이트는 보드 수치 없이 원본으로
             var island = IslandGenerator.Generate(Seed);
             State = UseSave ? TryLoad(data, island) : null;
             if (State == null) State = GameState.NewGame(data, island);
@@ -95,6 +121,7 @@ namespace Horango
             Hud.QuickHidden = () => Player.Building;
             Rig = CameraRig.Create(Player.transform);
             Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "원시 섬에 도착했어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
+            if (OverrideCells > 0) Hud.Toast($"보드에서 고친 수치 {OverrideCells}칸으로 시작해요", UiKit.Gold);
         }
 
         void Update()
