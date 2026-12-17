@@ -131,6 +131,7 @@ def main():
     parser.add_argument("--decimation-target", type=int, default=100000)
     parser.add_argument("--remesh", action="store_true", default=True)
     parser.add_argument("--no-remesh", action="store_false", dest="remesh")
+    parser.add_argument("--remesh-project", type=float, default=0.0)
     parser.add_argument("--remove-bg", action="store_true", default=True)
     parser.add_argument("--no-remove-bg", action="store_false", dest="remove_bg")
     parser.add_argument("--bg-tol", type=int, default=20)
@@ -182,7 +183,7 @@ def main():
         texture_size=args.texture_size,
         remesh=args.remesh,
         remesh_band=1,
-        remesh_project=0.9,
+        remesh_project=args.remesh_project,
         verbose=True,
     )
     os.makedirs(os.path.dirname(os.path.abspath(args.output_glb)), exist_ok=True)

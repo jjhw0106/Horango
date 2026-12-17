@@ -37,6 +37,8 @@ def parse_args():
     p.add_argument("--ids", default="", help="Comma-separated subset of asset IDs (empty = all)")
     p.add_argument("--skip-ids", default="", help="Comma-separated IDs to skip")
     p.add_argument("--no-color-fix", action="store_true", help="Disable gentle shadow-lift / color calibration")
+    p.add_argument("--color-thresh", type=float, default=22.0, help="dRGB threshold to trigger color alignment")
+    p.add_argument("--rot-z-map", default="", help="Optional comma-separated id:deg Z rotations before cleanup")
     p.add_argument("--report-json", required=True)
     return p.parse_args(argv)
 
@@ -425,9 +427,22 @@ def fill_all_holes_preserve_uv(bm):
     if degen:
         bmesh.ops.delete(bm, geom=degen, context="FACES")
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    # Second safety check: if any newly created cap faces have inward-pointing normals on a closed solid,
+    # ensure consistent outward winding via mesh-center heuristic only for isolated flipped triangles.
+    bm.faces.ensure_lookup_table()
+    bm.normal_update()
+    for f in bm.faces:
+        if not f.is_valid:
+            continue
+        adj_normals = [nf.normal for e in f.edges for nf in e.link_faces if nf != f and nf.is_valid]
+        if len(adj_normals) >= 2:
+            avg_n = sum(adj_normals, Vector((0.0, 0.0, 0.0)))
+            if avg_n.length > 1e-6 and f.normal.dot(avg_n.normalized()) < -0.5:
+                f.normal_flip()
+    bm.normal_update()
 
 
-def calibrate_texture_for_toon(obj, img, concept_rgb: np.ndarray, tmp_png_path: str):
+def calibrate_texture_for_toon(obj, img, concept_rgb: np.ndarray, tmp_png_path: str, color_thresh: float = 22.0):
     """
     Soften crushed baked shadows for Unity toon shader and nudge overall exposure/tint gently
     toward the concept art foreground average when clearly darkened or shifted.
@@ -438,8 +453,8 @@ def calibrate_texture_for_toon(obj, img, concept_rgb: np.ndarray, tmp_png_path: 
     luma_t = float(0.299 * tex_rgb[0] + 0.587 * tex_rgb[1] + 0.114 * tex_rgb[2])
     d_before = float(np.linalg.norm(concept_rgb - tex_rgb))
 
-    # Only adjust if clearly darkened (luma_t < 0.88 * luma_c) or clearly shifted (dRGB > 22)
-    if luma_t >= 0.88 * luma_c and d_before <= 22.0:
+    # Only adjust if clearly darkened (luma_t < 0.88 * luma_c) or clearly shifted (dRGB > color_thresh)
+    if luma_t >= 0.88 * luma_c and d_before <= color_thresh:
         return tex_rgb, tex_rgb, "none"
 
     work = np.clip(arr / 255.0, 0.0, 1.0)
@@ -529,7 +544,7 @@ def check_glb_uv_seam_normals(glb_path: str):
     return splits, round(min_dot, 5)
 
 
-def process_one(item, repo_root: str, no_color_fix: bool):
+def process_one(item, repo_root: str, no_color_fix: bool, rot_z_deg: float = 0.0, color_thresh: float = 22.0):
     aid = item["id"]
     cat = item["category"].replace("/", os.sep)
     glb_path = os.path.join(repo_root, "art", "ai3d", cat, aid, f"{aid}.glb")
@@ -553,6 +568,11 @@ def process_one(item, repo_root: str, no_color_fix: bool):
         if o != obj:
             bpy.data.objects.remove(o, do_unlink=True)
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+
+    if abs(rot_z_deg) > 1e-5:
+        obj.rotation_mode = "XYZ"
+        obj.rotation_euler[2] += math.radians(rot_z_deg)
+        bpy.ops.object.transform_apply(location=False, rotation=True, scale=False)
 
     # Normalize scale early so floater distance thresholds are always in exact meters
     pts0 = [v.co for v in obj.data.vertices]
@@ -625,7 +645,9 @@ def process_one(item, repo_root: str, no_color_fix: bool):
     if img is not None:
         if not no_color_fix:
             tmp_png = os.path.join(r"C:\Windows\Temp", f"horango_cal_{aid}.png")
-            tex_before, tex_after, color_note = calibrate_texture_for_toon(obj, img, concept_rgb, tmp_png)
+            tex_before, tex_after, color_note = calibrate_texture_for_toon(
+                obj, img, concept_rgb, tmp_png, color_thresh=color_thresh
+            )
             try:
                 os.remove(tmp_png)
             except OSError:
@@ -722,6 +744,11 @@ def main():
 
     only_ids = {s.strip() for s in args.ids.split(",") if s.strip()}
     skip_ids = {s.strip() for s in args.skip_ids.split(",") if s.strip()}
+    rot_map = {}
+    for pair in args.rot_z_map.split(","):
+        if ":" in pair:
+            k, v = pair.split(":", 1)
+            rot_map[k.strip()] = float(v.strip())
 
     results = []
     for item in cfg["assets"]:
@@ -730,7 +757,15 @@ def main():
             continue
         if aid in skip_ids:
             continue
-        results.append(process_one(item, args.repo_root, args.no_color_fix))
+        results.append(
+            process_one(
+                item,
+                args.repo_root,
+                args.no_color_fix,
+                rot_z_deg=rot_map.get(aid, 0.0),
+                color_thresh=args.color_thresh,
+            )
+        )
 
     os.makedirs(os.path.dirname(os.path.abspath(args.report_json)), exist_ok=True)
     with open(args.report_json, "w", encoding="utf-8") as f:
