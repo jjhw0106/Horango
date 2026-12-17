@@ -33,7 +33,8 @@ namespace Horango.Core
         public string DisplayName(string itemId)
         {
             int l = LevelOf(itemId);
-            return Data.NameOf(itemId) + (l > 0 ? $" +{l}" : "");
+            var rune = s.Rune.RuneOn(itemId);
+            return Data.NameOf(itemId) + (l > 0 ? $" +{l}" : "") + (rune != null ? $" [{Data.NameOf(rune.Id).Replace(" 룬", "")}]" : "");
         }
 
         /// <summary>다음 단계 비용 (이미 최고 단계면 null).</summary>

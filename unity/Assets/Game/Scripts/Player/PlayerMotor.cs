@@ -81,7 +81,7 @@ namespace Horango.Player
             Running = Moving && runHeld && !blocking;
             if (Moving)
             {
-                float speed = Movement.PlayerSpeed * (Running ? s.Data.Player.RunSpeed : 1f) * (blocking ? s.Data.Combat.BlockSpeed : 1f);
+                float speed = Movement.PlayerSpeed * (1 + s.Rune.Sum(RuneEffect.Haste)) * (Running ? s.Data.Player.RunSpeed : 1f) * (blocking ? s.Data.Combat.BlockSpeed : 1f);
                 var before = p.Pos;
                 p.Pos = Movement.Move(s.Map, p.Pos, d.X * speed * dt, d.Z * speed * dt);
                 // 발소리: 걸은 거리 1.5m(달리면 2m)마다

@@ -124,7 +124,8 @@ namespace Horango.Core
             {
                 if (d.Chance < 1f && s.Rng.NextDouble() > d.Chance) continue;
                 int n = d.Min + s.Rng.Next(Math.Max(1, d.Max - d.Min + 1));
-                if (n > 0) chest.Storage.Add(d.Item, n);
+                var item = s.Resolve(d.Item);
+                if (n > 0 && item != null) chest.Storage.Add(item, n);
             }
         }
 

@@ -567,6 +567,19 @@ namespace Horango
                 yield return WalkTo(exitFire.Center + new Vec2(1.4f, -1.2f), 0.5f, 6f);
                 yield return TravelTo(GameData.VillageId);
                 Check(S.InVillage, "던전에서 마을로 돌아옴");
+
+                // 룬 (M10b): 보상 상자 룬을 챙겨 마을 룬 제단에서 무기에 새김
+                foreach (var rn in S.Data.Runes) { int k = rchest.Storage.Count(rn.Id); if (k > 0) S.Inventory.Add(rn.Id, k); }
+                S.Inventory.Add("rune_stone", rchest.Storage.Count("rune_stone"));
+                S.Inventory.Add("rune_might", 1);
+                var (ax, az) = S.Map.NearestFree((int)S.PlayerPos.X + 2, (int)S.PlayerPos.Z + 1);
+                S.Construction.AddBuilding(RuneSystem.Altar, ax, az, 0);
+                yield return Wait(0.5f);
+                int rscore0 = S.Gear.Score;
+                string wpn = S.Equipped.TryGetValue(EquipSlot.Weapon, out var ww) ? ww : null;
+                var rr = S.Gear.Use("rune_might");
+                Check(rr.Ok && S.Gear.Score > rscore0, $"룬 제단에서 {S.Data.NameOf(wpn)}에 힘 룬 새김: {rr.Message} · 챙긴 룬 {string.Join("·", S.Data.Runes.Where(x => S.Inventory.Count(x.Id) > 0).Select(x => S.Data.NameOf(x.Id)))}");
+                yield return Shot("30_rune_altar", 12f, 50f);
             }
 
             // 9z) 효과음 (M8 일부): 실제 게임 동작이 소리를 냈는지 (배치 모드라 귀로는 못 듣고 횟수만)

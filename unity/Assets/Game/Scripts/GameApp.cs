@@ -166,13 +166,14 @@ namespace Horango
             State.CreatureStatus += (cs, e) =>
             {
                 if (!World.ByState.TryGetValue(cs, out var v) || v == null) return;
-                var (txt, col) = e == StatusEffect.Bleed ? ("출혈", new Color(0.95f, 0.3f, 0.3f)) : e == StatusEffect.Burn ? ("화상", new Color(1f, 0.6f, 0.2f)) : ("기절", new Color(1f, 0.92f, 0.4f));
+                var (txt, col) = e == StatusEffect.Bleed ? ("출혈", new Color(0.95f, 0.3f, 0.3f)) : e == StatusEffect.Burn ? ("화상", new Color(1f, 0.6f, 0.2f))
+                    : e == StatusEffect.Slow ? ("둔화", new Color(0.55f, 0.85f, 1f)) : ("기절", new Color(1f, 0.92f, 0.4f));
                 Hud.Float(v.transform.position + Vector3.up * (v.Radius * 1.6f + 1.6f), txt, col, 24);
             };
             State.CreatureDot += (cs, dmg, e) =>
             {
                 if (!World.ByState.TryGetValue(cs, out var v) || v == null) return;
-                Hud.Float(v.transform.position + Vector3.up * (v.Radius * 1.4f + 0.9f), dmg.ToString(), e == StatusEffect.Burn ? new Color(1f, 0.6f, 0.25f) : new Color(0.9f, 0.35f, 0.35f), 18);
+                Hud.Float(v.transform.position + Vector3.up * (v.Radius * 1.4f + 0.9f), dmg.ToString(), e == StatusEffect.Burn ? new Color(1f, 0.6f, 0.25f) : e == StatusEffect.None ? new Color(0.75f, 0.9f, 0.55f) : new Color(0.9f, 0.35f, 0.35f), 18);
             };
             Mercs = MercsView.Create(gameObject, State, World.Terrain, Hud, Player, World.ByState);
             Hud.BarSource = key => key is CreatureView c && c != null

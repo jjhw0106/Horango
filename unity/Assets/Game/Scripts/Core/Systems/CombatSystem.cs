@@ -10,6 +10,11 @@ namespace Horango.Core
         public float Knock;
         public StatusEffect Status;
         public float Chance;
+        /// <summary>무기 룬이 거는 상태 이상 (계열 효과와 따로 굴림).</summary>
+        public StatusEffect RuneStatus;
+        public float RuneChance;
+        /// <summary>주인공이 친 것 (흡혈 룬은 이때만).</summary>
+        public bool Player;
     }
 
     /// <summary>전투: 공룡 때리기(피해 흔들림·치명타)·물리기(구르기 무적), 방어력 공식, 쓰러진 뒤 부활.</summary>
@@ -60,7 +65,17 @@ namespace Horango.Core
                     Apply(c, st, dmg);
                     r.Status = st;
                 }
+                if (info.RuneStatus != StatusEffect.None && info.RuneStatus != r.Status && s.CombatRng.NextDouble() < info.RuneChance)
+                {
+                    Apply(c, info.RuneStatus, dmg);
+                    if (r.Status == StatusEffect.None) r.Status = info.RuneStatus;
+                }
                 if (info.Knock > 0) Knock(c, info.Knock);
+            }
+            if (info.Player && !s.Dead)
+            {
+                float leech = s.Rune.Sum(RuneEffect.Leech);
+                if (leech > 0) s.Hp = Math.Min(s.MaxHp, s.Hp + dmg * leech);
             }
             s.RaiseCreatureChanged(c);
             return r;
@@ -73,7 +88,7 @@ namespace Horango.Core
             c.RespawnAt = s.Region.Dungeon ? double.MaxValue : s.Time + c.Def.Respawn;   // 던전 적은 다시 안 나옴
             c.Focus = null;
             c.FocusLeft = 0;
-            c.StunLeft = c.BleedLeft = c.BurnLeft = 0;
+            c.StunLeft = c.BleedLeft = c.BurnLeft = c.SlowLeft = 0;
             r.Finished = true;
             r.Gained = s.Grant(c.Def.Drops);
             s.Regions.OnKilled(c.Def);
@@ -99,6 +114,13 @@ namespace Horango.Core
                 info.Chance = cd.BurnChance;
                 if (!fin) info.Finisher = false;
             }
+            info.Player = true;
+            var rune = weapon != null ? s.Rune.RuneOn(weapon.Id) : null;
+            if (rune != null)
+            {
+                var st = RuneSystem.StatusOf(rune.Effect);
+                if (st != StatusEffect.None) { info.RuneStatus = st; info.RuneChance = rune.Value; }
+            }
             return info;
         }
 
@@ -118,6 +140,9 @@ namespace Horango.Core
                     break;
                 case StatusEffect.Stun:
                     c.StunLeft = Math.Max(c.StunLeft, cd.StunTime * StunScale(c));
+                    break;
+                case StatusEffect.Slow:
+                    c.SlowLeft = cd.SlowTime;
                     break;
                 default: return;
             }
@@ -151,6 +176,7 @@ namespace Horango.Core
             {
                 if (c.Dead) continue;
                 if (c.StunLeft > 0) c.StunLeft = Math.Max(0, c.StunLeft - dt);
+                if (c.SlowLeft > 0) c.SlowLeft = Math.Max(0, c.SlowLeft - dt);
                 float dps = 0;
                 var kind = StatusEffect.None;
                 if (c.BleedLeft > 0) { c.BleedLeft -= dt; dps += c.BleedDps; kind = StatusEffect.Bleed; if (c.BleedLeft <= 0) c.BleedDps = 0; }
@@ -251,6 +277,16 @@ namespace Horango.Core
             }
             s.Hp -= dmg;
             s.RaisePlayerHurt(dmg);
+            float thorns = s.Rune.Sum(RuneEffect.Thorns);
+            if (thorns > 0 && !c.Dead)
+            {
+                int back = Math.Max(1, (int)Math.Round(dmg * thorns));
+                c.Hp -= back;
+                c.Angry = true;
+                s.RaiseCreatureDot(c, back, StatusEffect.None);
+                if (c.Hp <= 0) { var r = new ActionResult { Ok = true }; Kill(c, ref r); }
+                s.RaiseCreatureChanged(c);
+            }
             if (s.Hp <= 0)
             {
                 s.Hp = 0;
