@@ -94,6 +94,44 @@ namespace Horango.World
             }
         }
 
+        /// <summary>
+        /// 모델 색에 tint를 곱한다 (변종 몬스터 — 같은 모델을 다른 색으로). 원래 재질·툰 재질 둘 다 바꿔서 F3로 바꿔도 유지.
+        /// </summary>
+        public static void Tint(GameObject go, Color tint)
+        {
+            if (go == null) return;
+            var made = new Dictionary<Material, Material>();
+            Material One(Material m)
+            {
+                if (m == null) return null;
+                if (made.TryGetValue(m, out var t)) return t;
+                t = new Material(m) { name = m.name + "_tint" };
+                foreach (var p in ColorProps)
+                    if (t.HasProperty(p)) t.SetColor(p, t.GetColor(p) * tint);
+                made[m] = t;
+                return t;
+            }
+            Material[] All(Material[] a)
+            {
+                var r = new Material[a.Length];
+                for (int i = 0; i < a.Length; i++) r[i] = One(a[i]);
+                return r;
+            }
+            var rends = go.GetComponentsInChildren<Renderer>(true);
+            var mine = new HashSet<Renderer>(rends);
+            var done = new HashSet<Renderer>();
+            foreach (var sw in actors)
+            {
+                if (sw.Renderer == null || !mine.Contains(sw.Renderer)) continue;
+                sw.Original = All(sw.Original);
+                sw.Toon = All(sw.Toon);
+                sw.Renderer.sharedMaterials = Mode == ToonMode.Off ? sw.Original : sw.Toon;
+                done.Add(sw.Renderer);
+            }
+            foreach (var r in rends)
+                if (!done.Contains(r) && !(r is ParticleSystemRenderer)) r.sharedMaterials = All(r.sharedMaterials);
+        }
+
         /// <summary>단계를 바꾼다. 캐릭터·공룡·무기는 바로 바뀌고, 배경은 다음 시작부터. remember 면 다음 실행에도(Off/Actors만).</summary>
         public static void SetMode(ToonMode m, bool remember)
         {

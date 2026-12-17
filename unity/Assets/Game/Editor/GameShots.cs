@@ -1,3 +1,4 @@
+using System.Linq;
 using System.IO;
 using System.Text;
 using Horango.Core;
@@ -59,6 +60,13 @@ namespace Horango.EditorTools
                 if (!shotSpecies.Add(c.SpeciesName)) continue;
                 string file = $"{Dir}/dino_{c.SpeciesName}.png";
                 ShootAt(cam, rig, file, ctx, c.State.Pos, Mathf.Max(10f, c.Length * 2.2f), 40f, 800, 600);
+            }
+            // 패턴 바닥 경고 (C2): 폭군 티라노 땅 찍기 원, 화산 트리케 돌진 길
+            foreach (var (sp, type) in new[] { ("TyrantKing", SkillType.Slam), ("VolcanicTrike", SkillType.Charge) })
+            {
+                var cv = ctx.Creatures.FirstOrDefault(x => x.SpeciesName == sp);
+                if (cv == null || !cv.ShowSkillWarning(type, cv.State.Pos + new Vec2(6f, 0))) continue;
+                ShootAt(cam, rig, $"{Dir}/warn_{sp}_{type}.png", ctx, cv.State.Pos, Mathf.Max(14f, cv.Length * 3f), 55f, 800, 600);
             }
             WriteModelSizes($"{Dir}/model_sizes.txt");
             Debug.Log("[horango] 사진 저장: " + Path.GetFullPath(Dir));

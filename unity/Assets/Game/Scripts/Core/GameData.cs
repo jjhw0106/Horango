@@ -103,6 +103,13 @@ namespace Horango.Core
             void Check(string id, string where) { if (Item(id) == null) errors.Add($"{where}: 없는 아이템 '{id}'"); }
             foreach (var n in Nodes) foreach (var dr in n.Drops) Check(dr.Item, "캘 것 " + n.Kind);
             foreach (var c in Creatures) foreach (var dr in c.Drops) Check(dr.Item, "짐승 " + c.Species);
+            foreach (var c in Creatures)
+            {
+                if (!string.IsNullOrEmpty(c.Model) && Creature(c.Model) == null) errors.Add($"짐승 {c.Species}: 모델을 빌려 올 종 '{c.Model}'이 없음");
+                if (c.Scale <= 0) errors.Add($"짐승 {c.Species}: 크기 배율이 0 이하");
+                foreach (var sk in c.Skills)
+                    if (sk.Type == SkillType.Charge && sk.Range <= sk.MinRange) errors.Add($"짐승 {c.Species}: 돌진 거리(Range)가 MinRange보다 작음");
+            }
             foreach (var r in Recipes)
             {
                 Check(r.Out, "레시피");
@@ -218,6 +225,54 @@ namespace Horango.Core
         /// <summary>권장 장비 점수 — 이보다 낮으면 이름표가 빨갛게 (0 = 표시 안 함).</summary>
         public int Recommended;
         public List<DropDef> Drops = new List<DropDef>();
+
+        // ── 변종 (C2): 같은 모델에 색·크기·능력치·패턴만 바꿔 종류를 늘린다
+        /// <summary>모델을 빌려 올 종 (비우면 자기 Species). 예: 우두머리 랩터 → "Velociraptor".</summary>
+        public string Model;
+        /// <summary>크기 배율 (모델·몸 반지름).</summary>
+        public float Scale = 1f;
+        /// <summary>몸 색에 곱할 색 "#RRGGBB" (비우면 그대로).</summary>
+        public string Tint;
+        public CreatureRank Rank;
+        /// <summary>행동 패턴 부품 (돌진·땅 찍기·포효·격노) — 보스는 여러 개를 조합.</summary>
+        public List<SkillDef> Skills = new List<SkillDef>();
+
+        [JsonIgnore] public string ModelSpecies => string.IsNullOrEmpty(Model) ? Species : Model;
+    }
+
+    public enum CreatureRank { Normal, Elite, Boss }
+
+    /// <summary>몬스터 행동 패턴 종류.</summary>
+    public enum SkillType
+    {
+        /// <summary>돌진: 거리를 두고 노려보다(Windup) 정한 방향으로 빠르게 달려 부딪힘.</summary>
+        Charge,
+        /// <summary>땅 찍기: 제자리에서 준비(Windup) 후 둘레 Radius 안 모두에게 피해.</summary>
+        Slam,
+        /// <summary>포효: 싸움이 시작되면(또는 체력이 HpBelow 아래로) Radius 안 동료를 불러 같이 덤비게 함.</summary>
+        Roar,
+        /// <summary>격노: 체력이 HpBelow 아래로 떨어지면 빨라지고 공격 간격이 짧아짐(한 번).</summary>
+        Enrage,
+    }
+
+    public sealed class SkillDef
+    {
+        public SkillType Type;
+        /// <summary>다시 쓰기까지(초).</summary>
+        public float Cooldown = 8f;
+        /// <summary>준비 시간(초) — 바닥에 경고가 보이는 동안. 이때 구르거나 벗어나면 피함.</summary>
+        public float Windup = 0.8f;
+        /// <summary>피해 = 기본 공격 피해 × 이 값.</summary>
+        public float Damage = 1.5f;
+        /// <summary>땅 찍기·포효 반경, 돌진의 부딪히는 폭(m).</summary>
+        public float Radius = 4f;
+        /// <summary>돌진: 이 거리 안에서 쓰고(최소 MinRange), 이만큼 달린다(m).</summary>
+        public float Range = 10f;
+        public float MinRange = 4f;
+        /// <summary>돌진 속도 = 달리기 속도 × 이 값. 격노 속도 배율로도 씀.</summary>
+        public float Speed = 2.5f;
+        /// <summary>체력 비율이 이 아래로 떨어지면 발동 (격노·포효, 0 = 싸움 시작 때).</summary>
+        public float HpBelow;
     }
 
     /// <summary>장비 점수 = 무기(공격×속도×Weapon) + 방어구 방어 합×Armor. 강화 수치를 반영.</summary>

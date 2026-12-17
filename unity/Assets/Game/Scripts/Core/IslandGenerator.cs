@@ -94,6 +94,10 @@ namespace Horango.Core
             AddHerd(island, "Stegosaurus", field.Rocks + new Vec2(-3, 6), 2, 5f, seed + 204);
             AddHerd(island, "Triceratops", field.Rocks + new Vec2(2, -6), 2, 5f, seed + 205);
             AddHerd(island, "Trex", field.Badlands, 1, 4f, seed + 206);
+            // 정예·우두머리 (C2 변종) — 목록 끝에 붙여야 저장된 공룡 번호가 안 밀림
+            AddHerd(island, "AlphaRaptor", field.Forest + new Vec2(4, 0), 1, 4f, seed + 207);
+            AddHerd(island, "VolcanicTrike", field.Rocks + new Vec2(7, 1), 1, 4f, seed + 208);
+            AddHerd(island, "TyrantKing", field.Badlands + new Vec2(0, 8), 1, 4f, seed + 209);
 
             island.PlayerSpawn = field.Camp + new Vec2(1.8f, -1.6f);
             return island;

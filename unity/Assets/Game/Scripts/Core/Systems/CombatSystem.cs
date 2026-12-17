@@ -55,11 +55,14 @@ namespace Horango.Core
         }
 
         /// <summary>짐승이 나를 문다. 방어력이 피해를 줄인다: 피해 × 25/(25+방어력). 구르는 중(무적)이면 피함.</summary>
-        public int CreatureHitsPlayer(CreatureState c)
+        public int CreatureHitsPlayer(CreatureState c) => CreatureHitsPlayer(c, 1f);
+
+        /// <summary>패턴 공격(돌진·땅 찍기)처럼 기본 피해에 배율을 곱해 문다.</summary>
+        public int CreatureHitsPlayer(CreatureState c, float multiplier)
         {
             if (s.Dead || c.Dead) return 0;
             if (s.Stamina.Invulnerable) { s.RaisePlayerDodged(); return 0; }
-            int dmg = ReduceByArmor(c.Def.Damage, s.Gear.Armor);
+            int dmg = ReduceByArmor((int)Math.Round(c.Def.Damage * multiplier), s.Gear.Armor);
             if (dmg <= 0) return 0;
             s.Hp -= dmg;
             s.RaisePlayerHurt(dmg);

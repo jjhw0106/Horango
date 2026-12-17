@@ -10,7 +10,7 @@ namespace Horango.Core
     /// </summary>
     public sealed class CreatureBrain
     {
-        public enum Mode { Wander, Flee, Chase, Dead }
+        public enum Mode { Wander, Flee, Chase, Cast, Dead }
 
         public readonly CreatureState State;
         public Mode Current { get; private set; } = Mode.Wander;
@@ -24,12 +24,32 @@ namespace Horango.Core
         public float AttackHitAt => attackHitAt;
         public Vec2 Pos { get => State.Pos; private set => State.Pos = value; }
 
+        // ── 행동 패턴 (C2: 돌진·땅 찍기·포효·격노) — 화면은 이걸 보고 바닥 경고를 그린다
+        /// <summary>지금 쓰는 패턴 (없으면 null).</summary>
+        public SkillDef Casting { get; private set; }
+        /// <summary>준비 중(바닥 경고가 보일 때)이면 true, 돌진이 달리는 중이면 false.</summary>
+        public bool Winding { get; private set; }
+        /// <summary>준비 시작·판정 시각 (화면이 넘겨 준 now 기준).</summary>
+        public float CastStartedAt { get; private set; }
+        public float CastHitAt { get; private set; }
+        /// <summary>돌진 출발점·방향(길이 1).</summary>
+        public Vec2 CastOrigin { get; private set; }
+        public Vec2 CastDir { get; private set; }
+        /// <summary>격노했나 (빨라지고 공격 간격이 짧아짐).</summary>
+        public bool Enraged { get; private set; }
+        float SpeedMul => Enraged ? enrageSpeed : 1f;
+        float CdMul => Enraged ? 0.7f : 1f;
+
         readonly GameState game;
         readonly WorldMap map;
         readonly float walkSpeed, walkAnim;
         readonly Random rng;
         Vec2 target;
         float wait, attackCd, attackHitAt = -1, calmAt;
+        readonly float[] skillReady;
+        float dashLeft, enrageSpeed = 1.3f;
+        bool dashHit;
+        string evt;
 
         // 이번 프레임에 틀 동작 (호출 한 번에 많아야 하나)
         string anim;
@@ -50,6 +70,15 @@ namespace Horango.Core
             target = state.Pos;
             wait = (float)rng.NextDouble() * 4f;
             if (state.Dead) { Current = Mode.Dead; DeadFor = 99f; }
+            skillReady = new float[state.Def?.Skills?.Count ?? 0];
+        }
+
+        /// <summary>이번 프레임에 일어난 일 ("roar"·"slam"·"charge"·"enrage") — 화면이 흔들림·소리에 쓴다.</summary>
+        public bool TakeEvent(out string e)
+        {
+            e = evt;
+            evt = null;
+            return e != null;
         }
 
         /// <summary>이번 프레임에 틀 동작을 꺼낸다 (없으면 false).</summary>
@@ -74,12 +103,21 @@ namespace Horango.Core
         {
             if (State.Dead) { Die(); return; }
             calmAt = now + 12f;
+            if (Current == Mode.Cast) return;   // 패턴 쓰는 중엔 맞아도 끊기지 않음
+            if (Current != Mode.Chase && State.Def.Behavior != Behavior.Flee) Engage(now);
             Current = State.Def.Behavior == Behavior.Flee ? Mode.Flee : Mode.Chase;
             if (Current == Mode.Flee) PickFleeTarget(player);
         }
 
+        /// <summary>싸움이 시작됨: 패턴은 조금 뒤부터 (곧장 돌진하지 않게).</summary>
+        void Engage(float now)
+        {
+            for (int i = 0; i < skillReady.Length; i++) skillReady[i] = UMath.Max(skillReady[i], now + 1.2f + i * 0.7f);
+        }
+
         void Die()
         {
+            Casting = null;
             Current = Mode.Dead;
             DeadFor = 0;
             Play("death", 1f, true);
@@ -113,11 +151,29 @@ namespace Horango.Core
             var def = State.Def;
             var home = new Vec2(State.Spawn.X, State.Spawn.Z);
 
-            // 공격형: 가까이 오면 먼저 덤빈다
-            if (Current == Mode.Wander && def.Behavior == Behavior.Aggressive && playerAlive && toPlayer < def.AggroRange + Radius)
+            // 격노: 체력이 줄면 한 번
+            if (!Enraged)
+                foreach (var sk in def.Skills)
+                    if (sk.Type == SkillType.Enrage && sk.HpBelow > 0 && State.Hp < def.Hp * sk.HpBelow)
+                    {
+                        Enraged = true;
+                        enrageSpeed = sk.Speed > 0 ? sk.Speed : 1.3f;
+                        evt = "enrage";
+                        break;
+                    }
+
+            // 공격형: 가까이 오면 먼저 덤빈다 / 동료의 포효를 들었으면(Angry) 같이 덤빈다
+            if (Current == Mode.Wander && playerAlive &&
+                ((def.Behavior == Behavior.Aggressive && toPlayer < def.AggroRange + Radius) || (State.Angry && def.Behavior != Behavior.Flee)))
             {
                 Current = Mode.Chase;
                 calmAt = now + 8f;
+                Engage(now);
+            }
+            if (Current == Mode.Cast)
+            {
+                if (!playerAlive) EndCast(now);
+                else return dealt + UpdateCast(dt, now, player, toPlayer);
             }
             if (Current == Mode.Chase && (!playerAlive || Vec2.Distance(Pos, home) > 22f || (now > calmAt && toPlayer > def.AggroRange + 4)))
             {
@@ -141,12 +197,13 @@ namespace Horango.Core
                 {
                     var to = player - Pos;
                     float want = UMath.Atan2(to.X, to.Z) * UMath.Rad2Deg;
+                    if (attackHitAt < 0 && TryStartSkill(now, toPlayer, to)) break;
                     if (toPlayer <= def.AttackRange + Radius)
                     {
                         Yaw = UMath.MoveTowardsAngle(Yaw, want, 360f * dt);
                         if (attackCd <= 0)
                         {
-                            attackCd = def.Cooldown;
+                            attackCd = def.Cooldown * CdMul;
                             attackHitAt = now + 0.4f;
                             Play("attack", 1.2f, true);
                         }
@@ -154,8 +211,8 @@ namespace Horango.Core
                     }
                     else if (attackHitAt < 0)
                     {
-                        MoveToward(player, def.Speed, dt);
-                        Play("run", 1f);
+                        MoveToward(player, def.Speed * SpeedMul, dt);
+                        Play("run", SpeedMul);
                     }
                     break;
                 }
@@ -171,6 +228,128 @@ namespace Horango.Core
                     break;
             }
             return dealt;
+        }
+
+        // ───────────────────────── 행동 패턴
+
+        /// <summary>사진·시험용: 이 종류 패턴을 바로 준비시킨다 (조건 무시). 없으면 false.</summary>
+        public bool ForceSkill(SkillType type, float now, Vec2 player)
+        {
+            var skills = State.Def.Skills;
+            for (int i = 0; i < skills.Count; i++)
+                if (skills[i].Type == type) { skillReady[i] = 0; return StartSkill(i, now, player - Pos); }
+            return false;
+        }
+
+        /// <summary>쓸 수 있는 패턴이 있으면 준비를 시작한다.</summary>
+        bool TryStartSkill(float now, float toPlayer, Vec2 to)
+        {
+            var skills = State.Def.Skills;
+            for (int i = 0; i < skills.Count; i++)
+            {
+                var sk = skills[i];
+                if (now < skillReady[i]) continue;
+                bool ok = sk.Type switch
+                {
+                    SkillType.Charge => toPlayer >= sk.MinRange && toPlayer <= sk.Range * 0.9f,
+                    SkillType.Slam => toPlayer <= sk.Radius * 0.85f,
+                    SkillType.Roar => sk.HpBelow <= 0 || State.Hp < State.Def.Hp * sk.HpBelow,
+                    _ => false,
+                };
+                if (!ok) continue;
+                return StartSkill(i, now, to);
+            }
+            return false;
+        }
+
+        bool StartSkill(int i, float now, Vec2 to)
+        {
+            {
+                var sk = State.Def.Skills[i];
+                skillReady[i] = now + sk.Cooldown * CdMul;
+                Casting = sk;
+                Winding = true;
+                CastStartedAt = now;
+                CastHitAt = now + sk.Windup;
+                CastOrigin = Pos;
+                float len = UMath.Max(0.01f, to.Length);
+                CastDir = new Vec2(to.X / len, to.Z / len);
+                Yaw = UMath.Atan2(to.X, to.Z) * UMath.Rad2Deg;
+                Current = Mode.Cast;
+                attackHitAt = -1;
+                dashHit = false;
+                if (sk.Type == SkillType.Charge) Play("idle", 1.6f, true);
+                else Play("attack", 0.55f, true);
+                return true;
+            }
+        }
+
+        int UpdateCast(float dt, float now, Vec2 player, float toPlayer)
+        {
+            var sk = Casting;
+            int dealt = 0;
+            if (Winding)
+            {
+                if (sk.Type == SkillType.Slam)   // 땅 찍기는 준비 중에도 나를 바라봄
+                {
+                    var to = player - Pos;
+                    Yaw = UMath.MoveTowardsAngle(Yaw, UMath.Atan2(to.X, to.Z) * UMath.Rad2Deg, 120f * dt);
+                }
+                if (now < CastHitAt) return 0;
+                Winding = false;
+                switch (sk.Type)
+                {
+                    case SkillType.Charge:
+                        dashLeft = sk.Range;
+                        evt = "charge";
+                        Play("run", 1.7f, true);
+                        return 0;
+                    case SkillType.Slam:
+                        evt = "slam";
+                        if (toPlayer <= sk.Radius + 0.3f) dealt = game.Combat.CreatureHitsPlayer(State, sk.Damage);
+                        break;
+                    case SkillType.Roar:
+                        evt = "roar";
+                        CallAllies(sk.Radius > 0 ? sk.Radius : 15f);
+                        break;
+                }
+                EndCast(now);
+                return dealt;
+            }
+
+            // 돌진: 정한 방향으로 곧게 달림
+            float step = UMath.Min(dashLeft, State.Def.Speed * sk.Speed * SpeedMul * dt);
+            var next = Movement.Move(map, Pos, CastDir.X * step, CastDir.Z * step, 0.4f);
+            bool blocked = (next - Pos).Length < step * 0.3f;
+            Pos = next;
+            dashLeft -= step;
+            if (!dashHit && Vec2.Distance(player, Pos) <= Radius + sk.Radius)
+            {
+                dashHit = true;
+                dealt = game.Combat.CreatureHitsPlayer(State, sk.Damage);
+            }
+            if (blocked || dashLeft <= 0.01f) EndCast(now);
+            return dealt;
+        }
+
+        void EndCast(float now)
+        {
+            Casting = null;
+            Winding = false;
+            Current = Mode.Chase;
+            attackCd = UMath.Max(attackCd, 0.6f);
+            Play("idle", 1f);
+        }
+
+        /// <summary>포효: 반경 안의 살아 있는 동료(도망형 빼고)를 화나게 해서 같이 덤비게 한다.</summary>
+        void CallAllies(float radius)
+        {
+            if (game == null) return;
+            foreach (var c in game.Creatures)
+            {
+                if (c == State || c.Dead || c.Def.Behavior == Behavior.Flee) continue;
+                if (Vec2.Distance(c.Pos, Pos) <= radius) c.Angry = true;
+            }
         }
 
         void Wander(float dt)
