@@ -47,15 +47,23 @@ namespace Horango.World
 
         public System.Func<Vec2> PlayerPos;
         public System.Action<CreatureView, int> OnHitPlayer;
+        /// <summary>패턴 사건 ("roar"·"slam"·"charge"·"enrage") — 알림용.</summary>
+        public System.Action<CreatureView, string> OnEvent;
+
+        Transform warnDisc, warnLane;   // 패턴 준비 중 바닥 경고 (원·길)
+        Material warnMat;
 
         public static CreatureView Create(CreatureState cs, GameState game, TerrainView terrain, Transform parent)
         {
             var spawn = cs.Spawn;
-            if (!Table.TryGetValue(spawn.Species, out var sp))
+            var def = cs.Def;
+            string modelSpecies = def != null ? def.ModelSpecies : spawn.Species;
+            if (!Table.TryGetValue(modelSpecies, out var sp))
             {
-                Debug.LogWarning($"[horango] 공룡 화면 정보 없음(CreatureView.Table): {spawn.Species}");
+                Debug.LogWarning($"[horango] 공룡 화면 정보 없음(CreatureView.Table): {modelSpecies}");
                 return null;
             }
+            float scale = def != null && def.Scale > 0 ? def.Scale : 1f;
             var brain = new CreatureBrain(cs, game, sp.WalkSpeed, sp.WalkAnim);
             var pos = new Vector3(cs.Pos.X, terrain.HeightAt(cs.Pos.X, cs.Pos.Z), cs.Pos.Z);
             var holder = Models.Place(sp.Model, parent, pos, brain.Yaw, pose: "idle");
@@ -63,7 +71,9 @@ namespace Horango.World
             var c = holder.AddComponent<CreatureView>();
             float length = Models.Entry(sp.Model)?.Width ?? 0;
             if (length <= 0 && Models.MeasureBounds(holder, out var b)) length = Mathf.Max(b.size.x, b.size.z);
-            c.Length = length > 0 ? length : 3f;
+            c.Length = (length > 0 ? length : 3f) * scale;
+            if (scale != 1f) holder.transform.localScale *= scale;
+            if (def != null && !string.IsNullOrEmpty(def.Tint) && ColorUtility.TryParseHtmlString(def.Tint, out var tint)) Toon.Tint(holder, tint);
             brain.Radius = c.Radius;
             c.SpeciesName = spawn.Species;
             c.State = cs;
@@ -99,6 +109,91 @@ namespace Horango.World
         void ApplyAnim()
         {
             if (Brain.TakeAnim(out var key, out var speed, out var restart)) Play(key, speed, restart);
+        }
+
+        void OnSkillEvent(string e)
+        {
+            float big = Mathf.Clamp(Length / 4f, 0.6f, 2f);
+            switch (e)
+            {
+                case "slam": CameraShake.Kick(0.35f * big); Sfx.Play("mine"); break;
+                case "roar": CameraShake.Kick(0.25f * big); Shaker.Shake(model.gameObject, 5f, 0.5f); break;
+                case "charge": Sfx.Play("roll"); break;
+                case "enrage": HitFlash.Flash(model.gameObject, 0.3f, 0.9f); break;
+            }
+            OnEvent?.Invoke(this, e);
+        }
+
+        /// <summary>사진용: 패턴을 준비시키고 경고가 다 찬 모습으로 그린다.</summary>
+        public bool ShowSkillWarning(SkillType type, Vec2 player)
+        {
+            if (!Brain.ForceSkill(type, Time.time - 5f, player)) return false;
+            UpdateWarning();
+            return true;
+        }
+
+        /// <summary>패턴 준비 중이면 바닥에 빨간 경고 (땅 찍기 = 원, 돌진 = 가는 길). 준비 시간 동안 차오른다.</summary>
+        void UpdateWarning()
+        {
+            var sk = Brain.Casting;
+            bool show = sk != null && Brain.Winding;
+            bool slam = show && sk.Type == SkillType.Slam;
+            bool lane = show && sk.Type == SkillType.Charge;
+            if (warnDisc != null && warnDisc.gameObject.activeSelf != slam) warnDisc.gameObject.SetActive(slam);
+            if (warnLane != null && warnLane.gameObject.activeSelf != lane) warnLane.gameObject.SetActive(lane);
+            if (!slam && !lane) return;
+
+            float k = Mathf.Clamp01((Time.time - Brain.CastStartedAt) / Mathf.Max(0.05f, sk.Windup));
+            float grow = 0.35f + 0.65f * k;
+            if (slam)
+            {
+                warnDisc ??= MakeWarning(PrimitiveType.Cylinder);
+                float d = sk.Radius * 2f * grow;
+                warnDisc.position = new Vector3(Pos.X, terrain.HeightAt(Pos.X, Pos.Z) + 0.06f, Pos.Z);
+                warnDisc.localScale = new Vector3(d, 0.01f, d);
+            }
+            else
+            {
+                warnLane ??= MakeWarning(PrimitiveType.Cube);
+                var o = Brain.CastOrigin;
+                var dir = Brain.CastDir;
+                float len = sk.Range * grow;
+                var mid = new Vector3(o.X + dir.X * len * 0.5f, 0, o.Z + dir.Z * len * 0.5f);
+                mid.y = terrain.HeightAt(mid.x, mid.z) + 0.06f;
+                warnLane.position = mid;
+                warnLane.rotation = Quaternion.Euler(0, Mathf.Atan2(dir.X, dir.Z) * Mathf.Rad2Deg, 0);
+                warnLane.localScale = new Vector3((Radius + sk.Radius) * 2f, 0.02f, len);
+            }
+        }
+
+        Transform MakeWarning(PrimitiveType shape)
+        {
+            var go = GameObject.CreatePrimitive(shape);
+            Destroy(go.GetComponent<Collider>());
+            go.name = "SkillWarning";
+            var r = go.GetComponent<Renderer>();
+            if (warnMat == null)
+            {
+                var baseMat = Resources.Load<Material>("Materials/Ghost");
+                if (baseMat != null)
+                {
+                    warnMat = new Material(baseMat) { name = "SkillWarning" };
+                    var col = new Color(1f, 0.22f, 0.12f, 0.38f);
+                    if (warnMat.HasProperty("_BaseColor")) warnMat.SetColor("_BaseColor", col);
+                    if (warnMat.HasProperty("_Color")) warnMat.SetColor("_Color", col);
+                }
+            }
+            if (warnMat != null) r.sharedMaterial = warnMat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            return go.transform;
+        }
+
+        void OnDestroy()
+        {
+            if (warnDisc != null) Destroy(warnDisc.gameObject);
+            if (warnLane != null) Destroy(warnLane.gameObject);
+            if (warnMat != null) Destroy(warnMat);
         }
 
         /// <summary>에디터 사진용: 특정 동작의 한 순간으로 멈춤.</summary>
@@ -141,6 +236,8 @@ namespace Horango.World
             int dmg = Brain.Update(dt, Time.time, player);
             if (dmg > 0) OnHitPlayer?.Invoke(this, dmg);
             ApplyAnim();
+            if (Brain.TakeEvent(out var e)) OnSkillEvent(e);
+            UpdateWarning();
 
             if (Brain.Current == CreatureBrain.Mode.Dead)
             {

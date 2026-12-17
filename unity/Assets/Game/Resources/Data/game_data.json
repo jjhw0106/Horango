@@ -68,13 +68,26 @@
     { "Species": "Velociraptor", "Name": "벨로키랍토르", "Tier": 2, "Recommended": 200, "Hp": 42, "Damage": 9, "Behavior": "Aggressive", "Speed": 4.4, "AggroRange": 7, "AttackRange": 1.7, "Cooldown": 1.3, "Respawn": 100,
       "Drops": [ { "Item": "meat_raw", "Min": 1, "Max": 2 }, { "Item": "hide", "Min": 1, "Max": 1 }, { "Item": "raptor_fang", "Min": 1, "Max": 2 } ] },
     { "Species": "Stegosaurus", "Name": "스테고사우루스", "Tier": 2, "Recommended": 350, "Hp": 130, "Damage": 15, "Behavior": "Defensive", "Speed": 3.0, "AttackRange": 3.0, "Cooldown": 1.8, "Respawn": 150,
+      "Skills": [ { "Type": "Slam", "Cooldown": 7, "Windup": 0.8, "Damage": 1.3, "Radius": 3.8 } ],
       "Drops": [ { "Item": "meat_raw", "Min": 3, "Max": 4 }, { "Item": "hide", "Min": 2, "Max": 3 }, { "Item": "stego_plate", "Min": 1, "Max": 2 }, { "Item": "bone", "Min": 2, "Max": 3 } ] },
     { "Species": "Triceratops", "Name": "트리케라톱스", "Tier": 2, "Recommended": 350, "Hp": 150, "Damage": 17, "Behavior": "Defensive", "Speed": 3.4, "AttackRange": 3.0, "Cooldown": 1.7, "Respawn": 150,
+      "Skills": [ { "Type": "Charge", "Cooldown": 9, "Windup": 0.9, "Damage": 1.4, "Radius": 1.0, "Range": 11, "MinRange": 4, "Speed": 2.6 } ],
       "Drops": [ { "Item": "meat_raw", "Min": 3, "Max": 4 }, { "Item": "hide", "Min": 2, "Max": 3 }, { "Item": "trike_horn", "Min": 1, "Max": 1 }, { "Item": "bone", "Min": 2, "Max": 3 } ] },
     { "Species": "Apatosaurus", "Name": "아파토사우루스", "Tier": 2, "Recommended": 450, "Hp": 420, "Damage": 22, "Behavior": "Defensive", "Speed": 2.4, "AttackRange": 4.5, "Cooldown": 2.4, "Respawn": 240,
+      "Skills": [ { "Type": "Slam", "Cooldown": 10, "Windup": 1.1, "Damage": 1.4, "Radius": 5.5 } ],
       "Drops": [ { "Item": "meat_raw", "Min": 7, "Max": 9 }, { "Item": "hide", "Min": 4, "Max": 5 }, { "Item": "bone", "Min": 5, "Max": 6 } ] },
     { "Species": "Trex", "Name": "티라노사우루스", "Tier": 3, "Recommended": 650, "Hp": 380, "Damage": 30, "Behavior": "Aggressive", "Speed": 4.0, "AggroRange": 9, "AttackRange": 3.8, "Cooldown": 1.9, "Respawn": 300,
-      "Drops": [ { "Item": "meat_raw", "Min": 5, "Max": 6 }, { "Item": "trex_tooth", "Min": 1, "Max": 1 }, { "Item": "lava_core", "Min": 1, "Max": 1 }, { "Item": "bone", "Min": 3, "Max": 4 } ] }
+      "Skills": [ { "Type": "Charge", "Cooldown": 10, "Windup": 0.8, "Damage": 1.3, "Radius": 1.2, "Range": 12, "MinRange": 5, "Speed": 2.2 } ],
+      "Drops": [ { "Item": "meat_raw", "Min": 5, "Max": 6 }, { "Item": "trex_tooth", "Min": 1, "Max": 1 }, { "Item": "lava_core", "Min": 1, "Max": 1 }, { "Item": "bone", "Min": 3, "Max": 4 } ] },
+    { "Species": "AlphaRaptor", "Name": "우두머리 랩터", "Model": "Velociraptor", "Rank": "Elite", "Scale": 1.35, "Tint": "#E8826A", "Tier": 2, "Recommended": 300, "Hp": 140, "Damage": 14, "Behavior": "Aggressive", "Speed": 4.8, "AggroRange": 9, "AttackRange": 2.0, "Cooldown": 1.1, "Respawn": 240,
+      "Skills": [ { "Type": "Roar", "Cooldown": 25, "Windup": 0.6, "Radius": 16 }, { "Type": "Charge", "Cooldown": 7, "Windup": 0.6, "Damage": 1.4, "Radius": 0.9, "Range": 9, "MinRange": 3.5, "Speed": 2.4 } ],
+      "Drops": [ { "Item": "meat_raw", "Min": 2, "Max": 3 }, { "Item": "hide", "Min": 2, "Max": 2 }, { "Item": "raptor_fang", "Min": 3, "Max": 4 } ] },
+    { "Species": "VolcanicTrike", "Name": "화산 트리케라톱스", "Model": "Triceratops", "Rank": "Elite", "Scale": 1.25, "Tint": "#9A5A48", "Tier": 3, "Recommended": 550, "Hp": 380, "Damage": 24, "Behavior": "Aggressive", "Speed": 3.8, "AggroRange": 8, "AttackRange": 3.4, "Cooldown": 1.6, "Respawn": 360,
+      "Skills": [ { "Type": "Charge", "Cooldown": 7, "Windup": 0.8, "Damage": 1.6, "Radius": 1.3, "Range": 13, "MinRange": 4, "Speed": 2.8 }, { "Type": "Enrage", "HpBelow": 0.4, "Speed": 1.3 } ],
+      "Drops": [ { "Item": "meat_raw", "Min": 4, "Max": 5 }, { "Item": "trike_horn", "Min": 2, "Max": 3 }, { "Item": "obsidian", "Min": 2, "Max": 3 }, { "Item": "bone", "Min": 3, "Max": 4 } ] },
+    { "Species": "TyrantKing", "Name": "폭군 티라노", "Model": "Trex", "Rank": "Boss", "Scale": 1.4, "Tint": "#7A7A8C", "Tier": 3, "Recommended": 850, "Hp": 1100, "Damage": 36, "Behavior": "Aggressive", "Speed": 4.2, "AggroRange": 11, "AttackRange": 4.8, "Cooldown": 1.8, "Respawn": 900,
+      "Skills": [ { "Type": "Roar", "Cooldown": 30, "Windup": 1.0, "Radius": 20 }, { "Type": "Charge", "Cooldown": 9, "Windup": 1.0, "Damage": 1.5, "Radius": 1.6, "Range": 14, "MinRange": 5, "Speed": 2.4 }, { "Type": "Slam", "Cooldown": 8, "Windup": 1.2, "Damage": 1.6, "Radius": 6 }, { "Type": "Enrage", "HpBelow": 0.35, "Speed": 1.35 } ],
+      "Drops": [ { "Item": "meat_raw", "Min": 8, "Max": 10 }, { "Item": "trex_tooth", "Min": 3, "Max": 4 }, { "Item": "lava_core", "Min": 2, "Max": 3 }, { "Item": "amber", "Min": 2, "Max": 3 }, { "Item": "bone", "Min": 6, "Max": 8 } ] }
   ],
 
   "Buildings": [

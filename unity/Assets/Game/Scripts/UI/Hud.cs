@@ -272,9 +272,11 @@ namespace Horango.UI
         public string CreatureLabel(CreatureDef d)
         {
             if (d == null) return null;
-            if (d.Recommended <= 0) return d.Name;
+            string name = d.Rank == CreatureRank.Boss ? $"<color=#FF9A5A>[우두머리] {d.Name}</color>"
+                : d.Rank == CreatureRank.Elite ? $"<color=#FFD27A>[정예] {d.Name}</color>" : d.Name;
+            if (d.Recommended <= 0) return name;
             string c = State.Gear.Score >= d.Recommended ? "#C8BBA0" : "#F08A7A";
-            return $"{d.Name} <size=11><color={c}>권장 {d.Recommended}</color></size>";
+            return $"{name} <size=11><color={c}>권장 {d.Recommended}</color></size>";
         }
 
         public void SetTarget(object key, string name)

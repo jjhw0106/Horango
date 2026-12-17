@@ -112,6 +112,12 @@ namespace Horango
             {
                 c.PlayerPos = () => State.PlayerPos;
                 c.OnHitPlayer = (cv, dmg) => { };
+                c.OnEvent = (cv, e) =>
+                {
+                    var d = cv.State.Def;
+                    if (e == "roar" && d.Rank != CreatureRank.Normal) Hud.Toast($"{d.Name}의 포효! 주변 무리가 몰려와요", UiKit.Bad);
+                    else if (e == "enrage") Hud.Toast($"{d.Name}이(가) 격노했어요!", UiKit.Bad);
+                };
             }
             Hud.BarSource = key => key is CreatureView c && c != null
                 ? (c.transform.position + Vector3.up * (c.Radius * 1.6f + 1.2f), (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
