@@ -212,7 +212,8 @@ namespace Horango.UI
                     continue;
                 }
                 int next = state.Upgrade.Boost(armor ? d.Armor : d.Damage, step.Level);
-                name.text = $"{label}: {state.Upgrade.DisplayName(id)} → +{step.Level}  <size=13><color=#A8E890>{(armor ? "방어" : "공격")} {now}→{next}</color></size>";
+                int scoreUp = state.Gear.ScoreAt(d, step.Level) - state.Gear.ScoreOf(d);
+                name.text = $"{label}: {state.Upgrade.DisplayName(id)} → +{step.Level}  <size=13><color=#A8E890>{(armor ? "방어" : "공격")} {now}→{next}{(scoreUp > 0 ? $" · 점수 +{scoreUp}" : "")}</color></size>";
                 name.supportRichText = true;
                 inputs.text = Costs(step.In);
                 tag.text = step.Station != null ? state.Crafting.StationName(step.Station) : "어디서나";

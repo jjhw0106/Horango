@@ -186,7 +186,7 @@ namespace Horango.Player
             Hits++;
             if (r.Crit) Crits++;
             target.OnHit(r.Crit);
-            p.Hud.ShowBar(target, target.State.Def.Name);
+            p.Hud.ShowBar(target, p.Hud.CreatureLabel(target.State.Def));
             var at = target.transform.position + Vector3.up * (target.Radius * 1.4f + 0.8f);
             if (r.Crit) p.Hud.Float(at, $"치명타 {r.Damage}!", UiKit.Gold, 36);
             else p.Hud.Float(at, r.Damage.ToString(), r.Finished ? UiKit.Gold : Color.white, r.Finished ? 30 : 26);

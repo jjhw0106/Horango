@@ -203,7 +203,7 @@ namespace Horango.UI
             }
             foreach (var kv in equipSlots) kv.Value.Set(state.Equipped.TryGetValue(kv.Key, out var id) ? id : null, 1, state.Data);
             foreach (var kv in toolSlots) kv.Value.Set(state.Tools.TryGetValue(kv.Key, out var id) ? id : null, 1, state.Data);
-            stats.text = $"공격 {state.Gear.AttackDamage}  ·  방어 {state.Gear.Armor}  ·  체력 {Mathf.CeilToInt(state.Hp)}/{state.MaxHp}";
+            stats.text = $"<color=#FFD27A>점수 {state.Gear.Score}</color>  ·  공격 {state.Gear.AttackDamage}  ·  방어 {state.Gear.Armor}  ·  체력 {Mathf.CeilToInt(state.Hp)}/{state.MaxHp}";
         }
     }
 }

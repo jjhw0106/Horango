@@ -268,6 +268,15 @@ namespace Horango.UI
         public bool TargetMarkShown => targetMark.gameObject.activeSelf;
 
         /// <summary>고른 적(타겟) 표시 — key 가 null 이면 끔. 고른 동안 체력 막대도 계속 보인다.</summary>
+        /// <summary>공룡 이름 + 권장 장비 점수 (내 점수가 모자라면 빨갛게).</summary>
+        public string CreatureLabel(CreatureDef d)
+        {
+            if (d == null) return null;
+            if (d.Recommended <= 0) return d.Name;
+            string c = State.Gear.Score >= d.Recommended ? "#C8BBA0" : "#F08A7A";
+            return $"{d.Name} <size=11><color={c}>권장 {d.Recommended}</color></size>";
+        }
+
         public void SetTarget(object key, string name)
         {
             target = key;
@@ -307,7 +316,7 @@ namespace Horango.UI
             string extra = w == null || !w.IsRanged ? ""
                 : w.IsMagic ? $" · 마나 {w.Mana}/발"
                 : $" · {State.Data.NameOf(w.Ammo)} {rg.AmmoLeft}";
-            statText.text = $"공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor} · {(w != null ? State.Upgrade.DisplayName(w.Id) : "맨손")}{extra}";
+            statText.text = $"<b><color=#FFD27A>장비 점수 {State.Gear.Score}</color></b> · 공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor} · {(w != null ? State.Upgrade.DisplayName(w.Id) : "맨손")}{extra}";
             baseText.text = State.Base.Summary;
             quick.Tick();
 
@@ -424,6 +433,16 @@ namespace Horango.UI
             if (d.Armor > 0) parts.Add($"방어 {State.Upgrade.ArmorOf(d)}");
             if (d.Heal > 0) parts.Add($"회복 {d.Heal}");
             if (d.Speed != 1f) parts.Add($"속도 ×{d.Speed:0.##}");
+            int score = State.Gear.ScoreOf(d);
+            if (score > 0)
+            {
+                int diff = State.Gear.ScoreChangeIfEquipped(d);
+                bool worn = State.Equipped.TryGetValue(d.Slot, out var cur) && cur == d.Id;
+                string cmp = worn ? " <color=#C8BBA0>(착용 중)</color>"
+                    : diff > 0 ? $" <color=#A8E890>(바꾸면 +{diff})</color>"
+                    : diff < 0 ? $" <color=#F08A7A>(바꾸면 {diff})</color>" : "";
+                parts.Insert(0, $"<color=#FFD27A>점수 {score}</color>{cmp}");
+            }
             if (!string.IsNullOrEmpty(d.Ammo)) parts.Add($"{State.Data.NameOf(d.Ammo)} 1개/발");
             if (d.Mana > 0) parts.Add($"마나 {d.Mana}/발");
             if (d.Cooldown > 0) parts.Add($"쿨타임 {d.Cooldown:0.0#}초");
