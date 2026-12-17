@@ -110,6 +110,9 @@ namespace Horango.World
         Texture2D BuildColorMap(Island island, float span)
         {
             var field = island.Field;
+            var region = island.Region;
+            float tintAmount = !string.IsNullOrEmpty(region?.Tint) ? region.TintAmount : 0;
+            var tint = tintAmount > 0 ? Hex(region.Tint) : Color.white;
             int size = Mathf.RoundToInt(span * TexPerMeter);
             var px = new Color32[size * size];
             float k = span / size;
@@ -146,6 +149,7 @@ namespace Horango.World
                     c = Color.Lerp(c, Color.Lerp(WetSand, Sand, Smooth(0.04f, 0.4f, s.Height)), sand);
                     // 물가 바로 위는 젖은 띠
                     c = Color.Lerp(c, WetSand * 0.92f, (1f - Smooth(0.04f, 0.12f, s.Height)) * 0.6f);
+                    if (tintAmount > 0) c = Color.Lerp(c, tint, tintAmount * (1f - dirt * 0.5f));
                 }
                 float shade = 1f + fine * 0.07f + Noise.Perlin(x * 4.3f, z * 4.3f, seed + 53) * 0.04f;
                 c = new Color(c.r * shade, c.g * shade, c.b * shade, 1);
@@ -197,6 +201,14 @@ namespace Horango.World
             water.AddComponent<MeshFilter>().sharedMesh = Quad(800f);
             var wr = water.AddComponent<MeshRenderer>();
             wr.sharedMaterial = Resources.Load<Material>("Materials/Water");
+            if (!string.IsNullOrEmpty(island.Region?.Water) && wr.sharedMaterial != null)
+            {
+                var wm = new Material(wr.sharedMaterial);   // 지역 물빛 (원본 재질은 그대로)
+                var wc = Hex(island.Region.Water);
+                if (wm.HasProperty("_BaseColor")) wc.a = wm.GetColor("_BaseColor").a;
+                if (wm.HasProperty("_BaseColor")) wm.SetColor("_BaseColor", wc);
+                wr.sharedMaterial = wm;
+            }
             wr.shadowCastingMode = ShadowCastingMode.Off;
             water.transform.position = new Vector3(island.Field.Size / 2f, 0f, island.Field.Size / 2f);
         }

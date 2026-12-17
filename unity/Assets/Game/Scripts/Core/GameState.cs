@@ -98,6 +98,12 @@ namespace Horango.Core
         public readonly Dictionary<string, int> Upgrades = new Dictionary<string, int>();
         /// <summary>용병 (데이터의 용병 종류마다 하나, 고용 전엔 Hired = false).</summary>
         public readonly List<MercState> Mercs = new List<MercState>();
+        /// <summary>잡은 정예·우두머리 종 (다음 지역을 연다, M8).</summary>
+        public readonly HashSet<string> Bosses = new HashSet<string>();
+        /// <summary>사냥터에 나와 있을 때 마을 등급 (마을 건물이 메모리에 없으니 떠날 때 값을 들고 옴).</summary>
+        public int VillageLevel;
+        public RegionDef Region => Island.Region;
+        public bool InVillage => Island.Region.IsVillage;
 
         public float Hp;
         public bool Dead;
@@ -124,6 +130,7 @@ namespace Horango.Core
         public readonly UpgradeSystem Upgrade;
         public readonly BaseSystem Base;
         public readonly MercSystem Merc;
+        public readonly RegionSystem Regions;
 
         // ───────────────────────── 알림
 
@@ -174,6 +181,7 @@ namespace Horango.Core
             Upgrade = new UpgradeSystem(this);
             Base = new BaseSystem(this);
             Merc = new MercSystem(this);
+            Regions = new RegionSystem(this);
             foreach (var md in data.Mercs) Mercs.Add(new MercState { Def = md });
             Inventory = new Inventory(data, data.Player.InventorySlots);
             foreach (var n in island.Nodes)
@@ -199,6 +207,7 @@ namespace Horango.Core
             var s = new GameState(data, island);
             var c = island.Field.Camp;
             s.Construction.AddBuilding("campfire", (int)Math.Floor(c.X), (int)Math.Floor(c.Z), 0);
+            s.Regions.EnsureGate();
             return s;
         }
 

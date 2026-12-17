@@ -35,6 +35,7 @@ namespace Horango.UI
         InventoryPanel inventory;
         CraftPanel craft;
         MercPanel mercs;
+        RegionPanel regions;
         ChestPanel chest;
         TouchControls touch;
         QuickBar quick;
@@ -59,7 +60,10 @@ namespace Horango.UI
         public bool TouchMode { get; private set; }
         public TouchControls Touch => touch;
 
-        public bool AnyPanelOpen => inventory.IsOpen || craft.IsOpen || chest.IsOpen || mercs.IsOpen;
+        public bool AnyPanelOpen => inventory.IsOpen || craft.IsOpen || chest.IsOpen || mercs.IsOpen || regions.IsOpen;
+        public bool RegionsOpen => regions.IsOpen;
+        /// <summary>지역 창 [떠나기] → GameApp.Travel (M8).</summary>
+        public System.Action<string> Travel;
         public bool MercsOpen => mercs.IsOpen;
         public bool InventoryOpen => inventory.IsOpen;
         public bool CraftOpen => craft.IsOpen;
@@ -160,6 +164,7 @@ namespace Horango.UI
             craft = new CraftPanel(this);
             chest = new ChestPanel(this);
             mercs = new MercPanel(this);
+            regions = new RegionPanel(this);
 
             // 길게 눌러 보는 아이템 설명 (맨 위에 뜸)
             tipBg = UiKit.Panel("Tip", Root, new Color(0.09f, 0.07f, 0.05f, 0.95f), null);
@@ -194,6 +199,13 @@ namespace Horango.UI
             mercs.Show(on);
             RefreshAll();
         }
+        /// <summary>지역 창 (출정 문·화톳불 앞 E) — 다른 창은 닫음.</summary>
+        public void ShowRegions(bool on)
+        {
+            Fx.Sfx.Play(on ? "open" : "close");
+            if (on) { inventory.SetOpen(false); craft.SetOpen(false); mercs.SetOpen(false); CloseChest(); }
+            regions.Show(on);
+        }
         public void ShowMercs(bool on) { if (on) { inventory.SetOpen(false); craft.SetOpen(false); } mercs.Show(on); }
 
         public void ShowInventory(bool on) { inventory.SetOpen(on); RefreshAll(); }
@@ -218,6 +230,7 @@ namespace Horango.UI
             inventory.SetOpen(false);
             craft.SetOpen(false);
             mercs.SetOpen(false);
+            regions.SetOpen(false);
             CloseChest();
         }
 
@@ -336,7 +349,7 @@ namespace Horango.UI
                 : w.IsMagic ? $" · 마나 {w.Mana}/발"
                 : $" · {State.Data.NameOf(w.Ammo)} {rg.AmmoLeft}";
             statText.text = $"<b><color=#FFD27A>장비 점수 {State.Gear.Score}</color></b> · 공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor} · {(w != null ? State.Upgrade.DisplayName(w.Id) : "맨손")}{extra}";
-            baseText.text = State.Base.Summary;
+            baseText.text = State.InVillage ? $"{State.Region.Name} · {State.Base.Summary}" : $"{State.Region.Name} · 마을 {State.Base.Level}단계";
             quick.Tick();
 
             toasts.Tick();
@@ -390,6 +403,7 @@ namespace Horango.UI
             craft.Layout(TouchMode);
             chest.Layout(TouchMode);
             mercs.Layout(TouchMode);
+            regions.Layout(TouchMode);
             if (TipShown && tipFor != null) ShowTip(tipFor);
         }
 

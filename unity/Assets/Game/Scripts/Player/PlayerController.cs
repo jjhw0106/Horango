@@ -124,6 +124,7 @@ namespace Horango.Player
                 if (Input.Held(GameAction.Interact) && !uiBlocks)
                 {
                     if (chest != null && Input.Pressed(GameAction.Interact)) Hud.OpenChestPanel(chest);
+                    else if (interaction.Departure != null) { if (Input.Pressed(GameAction.Interact)) Hud.ShowRegions(true); }
                     else if (node != null) interaction.StartGather(node);
                 }
                 else if (Input.Held(GameAction.Attack) && !uiBlocks) combat.StartAttack(foe, Input.Pressed(GameAction.Attack));

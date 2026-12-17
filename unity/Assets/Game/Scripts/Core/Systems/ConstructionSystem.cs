@@ -15,6 +15,7 @@ namespace Horango.Core
         {
             reason = null;
             if (Data.Building(type) == null) { reason = "건물이 아니에요"; return false; }
+            if (!s.InVillage) { reason = "건물은 마을에서만 지어요"; return false; }
             if (s.Inventory.Count(type) <= 0) { reason = Data.NameOf(type) + "이(가) 없어요"; return false; }
             if (!Map.InBounds(x, z) || Map.GroundAt(x, z) == Ground.Water) { reason = "물 위엔 못 지어요"; return false; }
             if (Map.OccupantAt(x, z) != 0) { reason = "이미 무언가 있어요"; return false; }
@@ -50,6 +51,7 @@ namespace Horango.Core
         public ActionResult Demolish(int buildingId)
         {
             if (!s.Buildings.TryGetValue(buildingId, out var b)) return ActionResult.Fail("없어요");
+            if (b.Type == RegionSystem.Gate) return ActionResult.Fail("출정 문은 옮길 수 없어요");
             if (b.Storage != null && HasAny(b.Storage)) return ActionResult.Fail("보관함을 먼저 비워 주세요");
             if (!s.Inventory.CanAdd(b.Type, 1)) return ActionResult.Fail("가방이 가득 찼어요");
             s.Inventory.Add(b.Type, 1);

@@ -18,6 +18,7 @@ namespace Horango.Core
         {
             get
             {
+                if (!s.InVillage) return s.VillageLevel;
                 int lv = 0;
                 foreach (var b in s.Buildings.Values) lv = Math.Max(lv, s.Data.Building(b.Type)?.BaseLevel ?? 0);
                 return lv;

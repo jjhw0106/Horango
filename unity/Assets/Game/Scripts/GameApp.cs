@@ -29,6 +29,10 @@ namespace Horango
         public MercsView Mercs { get; private set; }
 
         float autosave = 30f, newGameArmed;
+        /// <summary>사냥터에 나와 있는 동안 떠나 온 마을 (M8 — 메모리에는 한 지역만, 마을은 저장 형태로 들고 있음).</summary>
+        SaveData village;
+        bool traveling;
+        public bool Traveling => traveling;
 
         public static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
 
@@ -71,9 +75,12 @@ namespace Horango
             Application.targetFrameRate = 60;
             if (System.Environment.GetCommandLineArgs() is var args && (System.Array.IndexOf(args, "-demo") >= 0 || System.Array.IndexOf(args, "-highlight") >= 0)) UseSave = false;
             var data = LoadData(UseSave);  // 자동 시연·하이라이트는 보드 수치 없이 원본으로
-            var island = IslandGenerator.Generate(Seed);
+            var island = IslandGenerator.Generate(data);
             State = UseSave ? TryLoad(data, island) : null;
             if (State == null) State = GameState.NewGame(data, island);
+            // 하이라이트 영상(티라노)은 잿불 산에서 바로
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-highlight") >= 0)
+                State = Expedition.Move(State, IslandGenerator.Generate(data, "emberpeak"), ref village);
             BuildScene();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-demo") >= 0)
                 gameObject.AddComponent<DemoDirector>().OutDir = DemoDirector.ArgDir();
@@ -99,7 +106,41 @@ namespace Horango
             }
         }
 
-        void BuildScene()
+        /// <summary>
+        /// 지역 옮기기 (M8): 갈 수 있는지 보고, 새 맵 상태를 만든 뒤 화면을 통째로 다시 짓는다 (장면을 다시 불러오지 않음 — 자동 시연이 끊기지 않게).
+        /// </summary>
+        public bool Travel(string regionId)
+        {
+            if (traveling || State == null) return false;
+            if (!State.Regions.CanTravel(regionId, out var why)) { Hud.Toast(why, UiKit.Bad); return false; }
+            StartCoroutine(TravelRoutine(regionId));
+            return true;
+        }
+
+        System.Collections.IEnumerator TravelRoutine(string regionId)
+        {
+            traveling = true;
+            Fx.Sfx.Play("open");
+            var data = State.Data;
+            var next = Expedition.Move(State, IslandGenerator.Generate(data, regionId), ref village);
+            Teardown();
+            yield return null;   // 지운 것이 실제로 사라진 다음 프레임에 새로 짓기 (카메라·HUD 이름이 겹치지 않게)
+            State = next;
+            BuildScene(arrived: true);
+            traveling = false;
+            Save();
+        }
+
+        void Teardown()
+        {
+            if (Hud != null) Destroy(Hud.gameObject);
+            if (Rig != null) Destroy(Rig.gameObject);
+            if (Mercs != null) Destroy(Mercs);
+            for (int i = transform.childCount - 1; i >= 0; i--) Destroy(transform.GetChild(i).gameObject);
+            Hud = null; Rig = null; Mercs = null; Player = null; World = null;
+        }
+
+        void BuildScene(bool arrived = false)
         {
             World = WorldContext.Build(State, transform);
             Input = new InputReader();
@@ -130,13 +171,18 @@ namespace Horango
             Hud.QuickUse = i => Player.UseQuick(i);
             Hud.QuickHidden = () => Player.Building;
             Rig = CameraRig.Create(Player.transform);
-            Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "변경 땅의 화톳불 곁에서 눈을 떴어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
+            Hud.Travel = id => Travel(id);
+            var rg = State.Region;
+            if (arrived)
+                Hud.Toast(rg.IsVillage ? $"{rg.Name}로 돌아왔어요" : $"{rg.Name} — 권장 점수 {rg.Score} · 화톳불에서 마을로 돌아가요", UiKit.Gold);
+            else
+                Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "변경 땅의 화톳불 곁에서 눈을 떴어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
             if (OverrideCells > 0) Hud.Toast($"보드에서 고친 수치 {OverrideCells}칸으로 시작해요", UiKit.Gold);
         }
 
         void Update()
         {
-            if (State == null) return;
+            if (State == null || traveling || Hud == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             Input.Tick();
             State.Clock.Tick(dt);
@@ -193,7 +239,7 @@ namespace Horango
             try
             {
                 var tmp = SavePath + ".tmp";
-                File.WriteAllText(tmp, SaveData.From(State).ToJson());
+                File.WriteAllText(tmp, SaveData.From(State).WithWorld(State.InVillage ? null : village).ToJson());
                 if (File.Exists(SavePath)) File.Delete(SavePath);
                 File.Move(tmp, SavePath);
                 Hud?.SetSaveNote("저장됨 " + System.DateTime.Now.ToString("HH:mm:ss"));
@@ -207,7 +253,7 @@ namespace Horango
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
         }
 
-        void OnApplicationQuit() => Save();
+        void OnApplicationQuit() { if (!traveling) Save(); }
     }
 
     /// <summary>섬 하나를 이루는 화면들. 게임(GameApp)과 에디터 사진 도구가 같이 쓴다.</summary>
@@ -226,7 +272,7 @@ namespace Horango
         {
             var ctx = new WorldContext { State = state };
             var t0 = Time.realtimeSinceStartup;
-            ctx.Sun = Look.Setup(parent);
+            ctx.Sun = Look.Setup(parent, state.Region);
             ctx.Terrain = TerrainView.Build(state.Island, parent);
             ctx.View = WorldView.Build(state.Island, ctx.Terrain, parent);
             ctx.View.Bind(state);

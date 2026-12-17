@@ -10,10 +10,13 @@ namespace Horango.World
     /// </summary>
     public static class Look
     {
-        public static readonly Color FogColor = TerrainView.Hex("C7DCE3");
+        public static readonly Color DefaultFog = TerrainView.Hex("C7DCE3");
+        /// <summary>지금 지역의 안개·하늘색 (Setup 이 지역마다 바꿈).</summary>
+        public static Color FogColor { get; private set; } = DefaultFog;
 
-        public static Light Setup(Transform parent)
+        public static Light Setup(Transform parent, Horango.Core.RegionDef region = null)
         {
+            FogColor = !string.IsNullOrEmpty(region?.Fog) ? TerrainView.Hex(region.Fog) : DefaultFog;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             RenderSettings.ambientSkyColor = TerrainView.Hex("A9C3D6") * 1.05f;
             RenderSettings.ambientEquatorColor = TerrainView.Hex("9DAA8C");
