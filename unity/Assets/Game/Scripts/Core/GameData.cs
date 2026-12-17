@@ -33,6 +33,8 @@ namespace Horango.Core
         public Dictionary<string, string> Renamed = new Dictionary<string, string>();
         /// <summary>지역 (M8): 마을과 사냥터. 첫 줄이 마을. 출정 문에서 골라 따로 불러온다.</summary>
         public List<RegionDef> Regions = new List<RegionDef>();
+        /// <summary>전투 손맛 (M9): 계열별 이어 치기·마무리 일격, 방패 막기·받아치기, 상태 이상.</summary>
+        public CombatDef Combat = new CombatDef();
 
         public const string VillageId = "village";
         public RegionDef Region(string id) => Regions.Find(r => r.Id == id);
@@ -187,6 +189,40 @@ namespace Horango.Core
 
     /// <summary>가방 탭. 장비 = 무기·방어구·도구·화살, 재료 = 재료·건물, 식량 = 먹을 것.</summary>
     public enum ItemTab { All, Gear, Material, Food }
+
+    public enum StatusEffect { None, Bleed, Stun, Burn }
+
+    /// <summary>
+    /// 전투 규칙 (M9). 마무리 일격 = 계열의 마지막 이어 치기(검 3타째·창/망치/도끼 2타째) — 배율·밀쳐내기·상태 이상.
+    /// 막기: 방패를 들고 막기 키를 누르는 동안 앞에서 오는 피해를 줄이고 기력을 씀. 막기 시작 직후(ParryWindow)에 맞으면 받아치기 — 피해 0, 상대 기절, 다음 한 방 배율.
+    /// 상태 이상: 출혈·화상 = 그 한 방 피해의 Share 만큼을 Time 초 동안 나눠 깎음, 기절 = Time 초 동안 아무것도 못 함(우두머리는 BossStunScale 배).
+    /// </summary>
+    public sealed class CombatDef
+    {
+        public float ComboWindow = 0.6f;
+        public List<FamilyCombatDef> Families = new List<FamilyCombatDef>();
+        public float BlockReduce = 0.6f, BlockPerArmor = 0.02f, BlockMax = 0.9f, BlockStamina = 10f, BlockSpeed = 0.45f;
+        public float ParryWindow = 0.25f, ParryStun = 1.6f, CounterTime = 1.5f, CounterBonus = 1.8f;
+        public float BleedTime = 4f, BleedShare = 0.45f;
+        public float BurnTime = 3f, BurnShare = 0.4f, BurnChance = 0.3f;
+        public float StunTime = 1.2f, BossStunScale = 0.4f;
+
+        static readonly FamilyCombatDef Plain = new FamilyCombatDef();
+        public FamilyCombatDef For(WeaponFamily f) => Families.Find(x => x.Family == f) ?? Plain;
+    }
+
+    public sealed class FamilyCombatDef
+    {
+        public WeaponFamily Family;
+        /// <summary>이어 치기 몇 타 (1 = 이어 치기 없음).</summary>
+        public int Hits = 1;
+        public float Finisher = 1;
+        /// <summary>마무리 일격이 밀쳐내는 거리 (m, 우두머리는 안 밀림).</summary>
+        public float Knock;
+        /// <summary>이 계열의 상태 이상: 마무리 일격이면 반드시, 다른 타는 Chance 확률.</summary>
+        public StatusEffect Status;
+        public float Chance;
+    }
 
     /// <summary>
     /// 지역 하나 (M8). 같은 섬 생성기에 지역 규칙(크기·지형 비중·짐승 표)을 넣어 만든다. 시드 고정 → 늘 같은 맵.

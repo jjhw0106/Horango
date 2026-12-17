@@ -68,6 +68,21 @@ namespace Horango.Player
                 Sfx.Play("hurt");
             };
             State.PlayerDodged += () => Sfx.Play("dodge");
+            State.Blocked += dmg =>
+            {
+                Hud.Float(transform.position + Vector3.up * 2.1f, dmg > 0 ? $"막음 -{dmg}" : "막음!", new Color(0.75f, 0.85f, 1f), 24);
+                View.OneShot("Block_Hit", 1.4f);
+                CameraShake.Kick(0.08f);
+                Sfx.Play("hit", 0.7f);
+            };
+            State.Parried += c =>
+            {
+                Hud.Float(transform.position + Vector3.up * 2.3f, "받아치기!", UiKit.Gold, 32);
+                View.OneShot("Block_Attack", 1.5f);
+                CameraShake.Kick(0.22f);
+                HitStop.Freeze(0.14f);
+                Sfx.Play("crit");
+            };
             State.PlayerDodged += () => Hud.Float(transform.position + Vector3.up * 2.1f, "회피!", new Color(0.55f, 0.85f, 1f), 26);
             State.PlayerDied += () =>
             {
@@ -113,6 +128,10 @@ namespace Horango.Player
             if (Hud.OpenChest != null && Vec2.Distance(Pos, Hud.OpenChest.Center) > 2.6f) Hud.CloseChest();
 
             bool uiBlocks = Hud.AnyPanelOpen;
+            // 막기 (M9): 방패를 들고 막기 키를 누르는 동안. 휘두르는 중엔 안 됨
+            State.PlayerFacing = new Vec2(Mathf.Sin(Yaw * Mathf.Deg2Rad), Mathf.Cos(Yaw * Mathf.Deg2Rad));
+            bool wantBlock = Input.Held(GameAction.Block) && !uiBlocks && State.Combat.CanBlock && hitAt < 0;
+            if (wantBlock != State.Blocking) State.Combat.SetBlocking(wantBlock);
             if (Input.Pressed(GameAction.Target) && !uiBlocks) CycleTarget(Hud.TouchMode);
 
             var prompt = interaction.Find(out var node, out var chest);
@@ -127,7 +146,7 @@ namespace Horango.Player
                     else if (interaction.Departure != null) { if (Input.Pressed(GameAction.Interact)) Hud.ShowRegions(true); }
                     else if (node != null) interaction.StartGather(node);
                 }
-                else if (Input.Held(GameAction.Attack) && !uiBlocks) combat.StartAttack(foe, Input.Pressed(GameAction.Attack));
+                else if (Input.Held(GameAction.Attack) && !uiBlocks && !State.Blocking) combat.StartAttack(foe, Input.Pressed(GameAction.Attack));
             }
         }
 

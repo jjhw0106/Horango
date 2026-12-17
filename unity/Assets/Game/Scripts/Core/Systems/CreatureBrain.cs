@@ -147,6 +147,16 @@ namespace Horango.Core
                 return 0;
             }
 
+            // 기절 (M9: 망치 마무리·받아치기): 패턴·공격이 끊기고 제자리에서 휘청
+            if (State.StunLeft > 0)
+            {
+                attackHitAt = -1;
+                if (Current == Mode.Cast) EndCast(now);
+                if (Current != Mode.Flee) Current = Mode.Chase;
+                Play("idle", 0.35f);
+                return 0;
+            }
+
             float toPlayer = Vec2.Distance(player, Pos);
             bool playerAlive = !game.Dead;
             var def = State.Def;

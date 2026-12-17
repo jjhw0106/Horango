@@ -38,6 +38,10 @@ namespace Horango.Core
         /// <summary>나 대신 노리는 용병 (용병에게 맞았거나 도발) — FocusLeft 초 동안.</summary>
         public MercState Focus;
         public float FocusLeft;
+        /// <summary>상태 이상 (M9): 남은 시간·초당 피해.</summary>
+        public float StunLeft, BleedLeft, BleedDps, BurnLeft, BurnDps;
+        internal float DotAcc;
+        public bool Stunned => StunLeft > 0 && !Dead;
     }
 
     /// <summary>용병 한 명의 상태 (C3). 규칙은 <see cref="MercSystem"/>, 행동은 <see cref="MercBrain"/>.</summary>
@@ -66,6 +70,9 @@ namespace Horango.Core
         public bool Finished;               // 다 캤음 / 쓰러뜨림
         public bool Bonus;                  // 생산도구로 맞는 자원을 쳤음 (×4)
         public bool Crit;                   // 치명타
+        public bool Finisher;               // 이어 치기 마무리 일격 (M9)
+        public bool Counter;                // 받아치기 뒤 한 방 (M9)
+        public StatusEffect Status;         // 이번에 건 상태 이상
         public List<ItemStack> Gained;
 
         public static ActionResult Fail(string msg) => new ActionResult { Ok = false, Message = msg };
@@ -108,6 +115,13 @@ namespace Horango.Core
         public float Hp;
         public bool Dead;
         public Vec2 PlayerPos;
+        /// <summary>내가 보는 방향 (막기는 앞에서 오는 공격만, M9). 화면이 매 프레임 넣는다.</summary>
+        public Vec2 PlayerFacing = new Vec2(0, 1);
+        /// <summary>막기 시작한 시각 (-1 = 안 막음).</summary>
+        public double BlockSince = -1;
+        public bool Blocking => BlockSince >= 0;
+        /// <summary>받아치기 뒤 이 시각까지 다음 한 방이 세짐.</summary>
+        public double CounterUntil = -1;
         public double Time;
         internal int NextBuildingId = BuildingIdBase;
         internal readonly Random Rng;
@@ -147,6 +161,14 @@ namespace Horango.Core
         public event Action QuickbarChanged;
         /// <summary>용병 고용·동행·등급·쓰러짐·복귀.</summary>
         public event Action<MercState> MercChanged;
+        public event Action<CreatureState, StatusEffect> CreatureStatus;
+        public event Action<CreatureState, int, StatusEffect> CreatureDot;
+        public event Action<CreatureState> Parried;
+        public event Action<int> Blocked;
+        internal void RaiseCreatureStatus(CreatureState c, StatusEffect e) => CreatureStatus?.Invoke(c, e);
+        internal void RaiseCreatureDot(CreatureState c, int dmg, StatusEffect e) => CreatureDot?.Invoke(c, dmg, e);
+        internal void RaiseParried(CreatureState c) => Parried?.Invoke(c);
+        internal void RaiseBlocked(int dmg) => Blocked?.Invoke(dmg);
         /// <summary>용병이 맞음 (피해).</summary>
         public event Action<MercState, int> MercHurt;
         internal void RaiseMercChanged(MercState m) => MercChanged?.Invoke(m);

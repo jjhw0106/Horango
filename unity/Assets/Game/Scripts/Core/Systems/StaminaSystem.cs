@@ -46,5 +46,14 @@ namespace Horango.Core
         }
 
         public void Refill() => Value = Max;
+
+        /// <summary>기력을 씀 (막기 등). 모자라면 false 이고 안 씀.</summary>
+        public bool Spend(float amount)
+        {
+            if (Value < amount) return false;
+            Value -= amount;
+            lastUse = s.Time;
+            return true;
+        }
     }
 }
