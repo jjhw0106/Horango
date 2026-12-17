@@ -75,6 +75,7 @@ namespace Horango.World
             if (scale != 1f) holder.transform.localScale *= scale;
             if (def != null && !string.IsNullOrEmpty(def.Tint) && ColorUtility.TryParseHtmlString(def.Tint, out var tint)) Toon.Tint(holder, tint);
             brain.Radius = c.Radius;
+            cs.Radius = c.Radius;
             c.SpeciesName = spawn.Species;
             c.State = cs;
             c.Brain = brain;

@@ -37,6 +37,8 @@ namespace Horango.Core
                 c.Hp = 0;
                 c.Dead = true;
                 c.RespawnAt = s.Time + c.Def.Respawn;
+                c.Focus = null;
+                c.FocusLeft = 0;
                 r.Finished = true;
                 r.Gained = s.Grant(c.Def.Drops);
             }
@@ -73,6 +75,30 @@ namespace Horango.Core
                 s.RaisePlayerDied();
             }
             return dmg;
+        }
+
+        /// <summary>짐승이 용병을 문다 (패턴 배율 포함).</summary>
+        public int CreatureHitsMerc(CreatureState c, MercState m, float multiplier = 1f)
+        {
+            if (c.Dead || m == null) return 0;
+            return s.Merc.Hurt(m, (int)Math.Round(c.Def.Damage * multiplier));
+        }
+
+        /// <summary>
+        /// 용병이 짐승을 친다 (공격력 × 배율, 흔들림·치명타는 주인공과 같은 규칙, 전리품은 내 가방으로).
+        /// 맞은 짐승은 가끔(전사는 자주) 그 용병을 노린다.
+        /// </summary>
+        public ActionResult MercHitsCreature(MercState m, CreatureState c, float multiplier = 1f)
+        {
+            if (m == null || !m.Active || c == null || c.Dead) return ActionResult.Fail("");
+            int dmg = Math.Max(1, (int)Math.Round(s.Merc.Damage(m) * multiplier));
+            var r = HitCreature(c, dmg);
+            if (r.Ok && !c.Dead && c.Def.Behavior != Behavior.Flee)
+            {
+                double chance = m.Def.Role == MercRole.Melee ? 0.6 : 0.25;
+                if (c.Focus == null && s.CombatRng.NextDouble() < chance) { c.Focus = m; c.FocusLeft = 6f; }
+            }
+            return r;
         }
 
         public static int ReduceByArmor(int damage, int armor) => damage <= 0 ? 0 : Math.Max(1, (int)Math.Round(damage * 25.0 / (25.0 + armor)));

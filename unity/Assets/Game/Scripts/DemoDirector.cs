@@ -187,6 +187,7 @@ namespace Horango
             Report.Add($"  (타격 {Horango.Player.PlayerCombat.Hits}번 중 치명타 {Horango.Player.PlayerCombat.Crits}번)");
             S.Stamina.Refill();
             var open = OpenDir();
+            Report.Add($"  (구르기 전: 창 {app.Hud.AnyPanelOpen} · 건축 {app.Player.Building} · 쓰러짐 {S.Dead} · 동작 중 {app.Player.View.Busy} · 위치 {S.PlayerPos.X:0.0},{S.PlayerPos.Z:0.0} · 방향 {open.x:0.0},{open.y:0.0} · timeScale {Time.timeScale})");
             var r0 = S.PlayerPos;
             float st0 = S.Stamina.Value;
             app.Input.Scripted.MoveOverride = open * 0.2f;   // 그 쪽을 보고
@@ -391,6 +392,38 @@ namespace Horango
             settings.editorInputBehaviorInPlayMode = oldEditor;
             app.Player.ClearTarget();
             S.Hp = S.MaxHp;
+
+            // 9y) 용병 (C3): 숙소 짓기 → 전사 고용(같이 다님)·궁수 고용(자리 없어 숙소) → 용병 창 → 같이 사냥
+            TopUp(("merc_lodge", 1));
+            foreach (var off in new[] { new Vec2(-3f, 2.5f), new Vec2(4f, 3f), new Vec2(-4f, -3f), new Vec2(0f, 5f), new Vec2(5f, -4f) })
+            {
+                yield return GoToCamp(off);
+                yield return PlaceWithBuildMode("merc_lodge");
+                if (S.Merc.HasLodge) break;
+            }
+            Check(S.Merc.HasLodge && S.Merc.LodgeNear, "용병 숙소 지음 (옆에 섬)");
+            foreach (var kv in S.Data.Mercs.First(m => m.Id == "warrior").Hire) TopUp((kv.Key, kv.Value));
+            var hw = S.Merc.Hire("warrior");
+            foreach (var kv in S.Data.Mercs.First(m => m.Id == "archer").Hire) TopUp((kv.Key, kv.Value));
+            var ha = S.Merc.Hire("archer");
+            Check(hw.Ok && S.Merc.Get("warrior").Active && ha.Ok && !S.Merc.Get("archer").Following,
+                  $"전사 고용({hw.Message}) · 궁수 고용({ha.Message}) — 기지 {S.Base.Level}단계 동행 {S.Merc.Slots}명");
+            yield return Wait(1.0f);
+            Check(app.Mercs.Live.Count() == 1, $"전사가 곁에 나타남 (화면 용병 {app.Mercs.Live.Count()}명)");
+            app.Hud.ShowMercs(true);
+            yield return Wait(0.5f);
+            yield return Shot("19b_merc_panel");
+            app.Hud.ShowMercs(false);
+            var mfoe = S.Creatures.Where(c => !c.Dead && c.Def.Species == "Velociraptor").OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).FirstOrDefault();
+            if (mfoe != null)
+            {
+                int mh0 = Horango.Player.MercsView.Hits;
+                S.Hp = S.MaxHp;
+                yield return Hunt(mfoe, "19_merc_fight");
+                var wv = app.Mercs.Live.FirstOrDefault();
+                float gap = wv != null ? Vec2.Distance(wv.State.Pos, S.PlayerPos) : 99f;
+                Check(Horango.Player.MercsView.Hits > mh0, $"전사가 같이 싸움: 용병 타격 {Horango.Player.MercsView.Hits - mh0}번, {mfoe.Def.Name} {(mfoe.Dead ? "사냥" : "체력 " + mfoe.Hp)} · 곁까지 {gap:0.0}m");
+            }
 
             // 9z) 효과음 (M8 일부): 실제 게임 동작이 소리를 냈는지 (배치 모드라 귀로는 못 듣고 횟수만)
             {

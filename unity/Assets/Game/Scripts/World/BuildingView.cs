@@ -63,6 +63,7 @@ namespace Horango.World
                     if (go != null) Tint(go, new Color(0.95f, 0.9f, 0.8f));
                     return go;
                 }
+                case "merc_lodge": return Lodge(parent, pos, yaw);
                 default:
                 {
                     var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -73,6 +74,50 @@ namespace Horango.World
                     return go;
                 }
             }
+        }
+
+        /// <summary>
+        /// 용병 숙소 (임시 모습 — 모델이 생기면 model_catalog 로): 천막(A자 지붕 두 장 + 뒷판) + 깃대와 붉은 깃발.
+        /// </summary>
+        static GameObject Lodge(Transform parent, Vector3 pos, float yaw)
+        {
+            var root = new GameObject("merc_lodge");
+            root.transform.SetParent(parent, false);
+            root.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            var baseMat = Resources.Load<Material>("Materials/Ground");
+            Material M(Color c)
+            {
+                var m = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+                if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+                return m;
+            }
+            var cloth = M(new Color(0.74f, 0.62f, 0.45f));
+            var dark = M(new Color(0.42f, 0.32f, 0.24f));
+            var wood = M(new Color(0.45f, 0.3f, 0.2f));
+            var flag = M(new Color(0.75f, 0.2f, 0.16f));
+            void Part(PrimitiveType t, Vector3 p, Vector3 euler, Vector3 scale, Material m)
+            {
+                var go = GameObject.CreatePrimitive(t);
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = p;
+                go.transform.localRotation = Quaternion.Euler(euler);
+                go.transform.localScale = scale;
+                go.GetComponent<Renderer>().sharedMaterial = m;
+            }
+            // 지붕 두 장 (기울여서 A자)
+            Part(PrimitiveType.Cube, new Vector3(-0.42f, 0.62f, 0), new Vector3(0, 0, -38f), new Vector3(0.05f, 1.45f, 1.7f), cloth);
+            Part(PrimitiveType.Cube, new Vector3(0.42f, 0.62f, 0), new Vector3(0, 0, 38f), new Vector3(0.05f, 1.45f, 1.7f), cloth);
+            // 뒷판·입구 그늘
+            Part(PrimitiveType.Cube, new Vector3(0, 0.45f, 0.8f), Vector3.zero, new Vector3(1.0f, 0.9f, 0.04f), dark);
+            Part(PrimitiveType.Cube, new Vector3(0, 0.3f, -0.78f), Vector3.zero, new Vector3(0.45f, 0.6f, 0.02f), dark);
+            // 용마루 나무
+            Part(PrimitiveType.Cylinder, new Vector3(0, 1.18f, 0), new Vector3(90, 0, 0), new Vector3(0.07f, 0.92f, 0.07f), wood);
+            // 깃대·깃발
+            Part(PrimitiveType.Cylinder, new Vector3(0.95f, 1.0f, -0.6f), Vector3.zero, new Vector3(0.05f, 1.0f, 0.05f), wood);
+            Part(PrimitiveType.Cube, new Vector3(1.2f, 1.75f, -0.6f), Vector3.zero, new Vector3(0.45f, 0.3f, 0.02f), flag);
+            return root;
         }
 
         /// <summary>Kenney 모델의 쨍한 주황 나무색을 섬 화풍(차분한 갈색)에 맞춘다.</summary>

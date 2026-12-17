@@ -49,6 +49,7 @@
     { "Id": "storage_chest", "Name": "보관 상자", "Kind": "Building", "Tier": 1, "Stack": 5, "Desc": "물건 12칸 보관" },
     { "Id": "wood_wall", "Name": "통나무 울타리", "Kind": "Building", "Tier": 1, "Stack": 20, "Desc": "짐승이 못 지나간다" },
     { "Id": "stone_forge", "Name": "돌 화로", "Kind": "Building", "Tier": 2, "Stack": 5, "Desc": "2단계 장비를 만든다" },
+    { "Id": "merc_lodge", "Name": "용병 숙소", "Kind": "Building", "Tier": 1, "Stack": 5, "Desc": "용병을 고용하고 무기·갑옷 등급을 올린다. 쓰러진 용병이 쉬는 곳" },
     { "Id": "bone_anvil", "Name": "뼈 모루", "Kind": "Building", "Tier": 3, "Stack": 5, "Desc": "3단계 장비를 만든다" }
   ],
 
@@ -96,7 +97,8 @@
     { "Id": "storage_chest", "Storage": 12 },
     { "Id": "wood_wall" },
     { "Id": "stone_forge", "Station": "forge", "BaseLevel": 2 },
-    { "Id": "bone_anvil", "Station": "anvil", "BaseLevel": 3 }
+    { "Id": "bone_anvil", "Station": "anvil", "BaseLevel": 3 },
+    { "Id": "merc_lodge", "Station": "lodge" }
   ],
 
   "Recipes": [
@@ -118,6 +120,7 @@
     { "Out": "bone_spear", "In": { "bone": 3, "raptor_fang": 2, "fiber": 2 }, "Station": "workbench" },
     { "Out": "fang_dagger", "In": { "raptor_fang": 3, "hide": 1 }, "Station": "workbench" },
     { "Out": "stone_forge", "In": { "stone": 15, "wood": 6, "flint": 2 }, "Station": "workbench" },
+    { "Out": "merc_lodge", "In": { "wood": 16, "hide": 4, "fiber": 4 }, "Station": "workbench" },
 
     { "Out": "bone_helmet", "In": { "bone": 4, "raptor_fang": 2, "hide": 2 }, "Station": "forge" },
     { "Out": "bone_armor", "In": { "bone": 8, "hide": 3 }, "Station": "forge" },
@@ -145,5 +148,24 @@
   ] },
 
   "Base": { "Radius": 8, "HealPerLevel": 0.5, "RegenPerLevel": 0.5 },
-  "GearScore": { "Weapon": 10, "Armor": 10 }
+  "GearScore": { "Weapon": 10, "Armor": 10 },
+  "Mercs": [
+    { "Id": "warrior", "Name": "전사", "Model": "characters.knight", "Role": "Melee", "Hp": 130, "Damage": 9, "Armor": 6, "AttackRange": 1.8, "Cooldown": 1.2, "Speed": 4.8,
+      "Hire": { "meat_cooked": 3, "hide": 4, "stone": 6 }, "Desc": "앞에 서서 맞아 주는 용병. 때린 적이 전사를 노리기 쉽다",
+      "Skills": [ { "Type": "Taunt", "Name": "도발", "Tier": 2, "Cooldown": 12, "Radius": 6, "Duration": 5 },
+                  { "Type": "Whirl", "Name": "회전베기", "Tier": 3, "Cooldown": 9, "Radius": 3, "Damage": 1.8 } ] },
+    { "Id": "archer", "Name": "궁수", "Model": "characters.barbarian_kaykit", "Weapon": "wood_bow", "Tint": "#9FD08A", "Role": "Ranged", "Hp": 85, "Damage": 8, "Armor": 3, "AttackRange": 11, "Cooldown": 1.4, "Speed": 4.8,
+      "Hire": { "meat_cooked": 3, "hide": 2, "wood": 10, "flint": 2 }, "Desc": "멀리서 쏘는 용병. 화살은 쓰지 않는다",
+      "Skills": [ { "Type": "Pierce", "Name": "관통 사격", "Tier": 2, "Cooldown": 8, "Damage": 2.5 },
+                  { "Type": "Volley", "Name": "화살비", "Tier": 3, "Cooldown": 12, "Radius": 3.5, "Damage": 1.4 } ] },
+    { "Id": "healer", "Name": "치유사", "Model": "characters.barbarian", "Weapon": "amber_staff", "Tint": "#C8D8FF", "Role": "Healer", "Hp": 75, "Damage": 5, "Armor": 2, "AttackRange": 9, "Cooldown": 1.6, "Speed": 4.8, "Heal": 10,
+      "Hire": { "meat_cooked": 4, "berry": 10, "amber": 1 }, "Desc": "나와 용병의 체력이 줄면 치유한다. 평소엔 약하게 공격",
+      "Skills": [ { "Type": "GroupHeal", "Name": "함께 치유", "Tier": 2, "Cooldown": 12, "Radius": 9, "Heal": 18 },
+                  { "Type": "BigHeal", "Name": "큰 치유", "Tier": 3, "Cooldown": 20, "Radius": 12, "Heal": 40 } ] }
+  ],
+  "MercRules": { "SlotsByBase": [ 1, 1, 2, 3 ], "Rest": 45, "WeaponBonus": 0.5, "ArmorHpBonus": 0.4, "ArmorPerTier": 4, "Regen": 1,
+    "Weapon": [ { "Tier": 2, "BaseLevel": 2, "In": { "bone": 8, "raptor_fang": 3, "flint": 3 } },
+                { "Tier": 3, "BaseLevel": 3, "In": { "obsidian": 4, "trex_tooth": 1, "amber": 2 } } ],
+    "Armor":  [ { "Tier": 2, "BaseLevel": 2, "In": { "hide": 8, "bone": 6, "stego_plate": 1 } },
+                { "Tier": 3, "BaseLevel": 3, "In": { "hide": 10, "trike_horn": 2, "obsidian": 2 } } ] }
 }

@@ -25,6 +25,10 @@ namespace Horango.Core
         public BaseDef Base = new BaseDef();
         /// <summary>장비 점수 (레벨 대신 강함을 나타냄): 무기 공격×속도, 방어구 방어에 곱하는 값.</summary>
         public GearScoreDef GearScore = new GearScoreDef();
+        /// <summary>용병 (C3): 종류별 능력치·고용 비용·스킬.</summary>
+        public List<MercDef> Mercs = new List<MercDef>();
+        /// <summary>용병 규칙: 기지 등급별 동행 인원, 쓰러진 뒤 쉬는 시간, 무기·갑옷 등급 비용.</summary>
+        public MercRulesDef MercRules = new MercRulesDef();
 
         [JsonIgnore] readonly Dictionary<string, ItemDef> items = new Dictionary<string, ItemDef>();
         [JsonIgnore] readonly Dictionary<string, NodeDef> nodes = new Dictionary<string, NodeDef>();
@@ -103,6 +107,14 @@ namespace Horango.Core
             void Check(string id, string where) { if (Item(id) == null) errors.Add($"{where}: 없는 아이템 '{id}'"); }
             foreach (var n in Nodes) foreach (var dr in n.Drops) Check(dr.Item, "캘 것 " + n.Kind);
             foreach (var c in Creatures) foreach (var dr in c.Drops) Check(dr.Item, "짐승 " + c.Species);
+            foreach (var m in Mercs)
+            {
+                foreach (var kv in m.Hire) Check(kv.Key, "용병 고용 " + m.Id);
+                if (!string.IsNullOrEmpty(m.Weapon)) Check(m.Weapon, "용병 무기 " + m.Id);
+            }
+            foreach (var t in MercRules.Weapon) foreach (var kv in t.In) Check(kv.Key, "용병 무기 등급 " + t.Tier);
+            foreach (var t in MercRules.Armor) foreach (var kv in t.In) Check(kv.Key, "용병 갑옷 등급 " + t.Tier);
+            if (MercRules.SlotsByBase.Count == 0) errors.Add("용병 동행 인원 표가 비어 있음");
             foreach (var c in Creatures)
             {
                 if (!string.IsNullOrEmpty(c.Model) && Creature(c.Model) == null) errors.Add($"짐승 {c.Species}: 모델을 빌려 올 종 '{c.Model}'이 없음");
@@ -241,6 +253,90 @@ namespace Horango.Core
     }
 
     public enum CreatureRank { Normal, Elite, Boss }
+
+    public enum MercRole { Melee, Ranged, Healer }
+
+    /// <summary>용병 스킬 — 무기 등급(Tier)이 되면 열린다.</summary>
+    public enum MercSkillType
+    {
+        /// <summary>도발: Radius 안 화난 적이 Duration 초 동안 나를 노림 (전사).</summary>
+        Taunt,
+        /// <summary>회전베기: 둘레 Radius 안 적 모두에게 공격 × Damage (전사).</summary>
+        Whirl,
+        /// <summary>관통 사격: 대상에게 공격 × Damage (궁수).</summary>
+        Pierce,
+        /// <summary>화살비: 대상 둘레 Radius 안 적 모두에게 공격 × Damage (궁수).</summary>
+        Volley,
+        /// <summary>함께 치유: 누군가 체력 60% 아래면 Radius 안 나·용병 모두 Heal 회복 (치유사).</summary>
+        GroupHeal,
+        /// <summary>큰 치유: 누군가 체력 40% 아래면 Radius 안 모두 Heal 회복 (치유사).</summary>
+        BigHeal,
+    }
+
+    public sealed class MercDef
+    {
+        public string Id;
+        public string Name;
+        /// <summary>모델 목록 id (캐릭터).</summary>
+        public string Model;
+        /// <summary>손에 보일 무기 아이템 id (모습만, 비우면 모델 그대로).</summary>
+        public string Weapon;
+        /// <summary>몸 색에 곱할 색 "#RRGGBB".</summary>
+        public string Tint;
+        public MercRole Role;
+        public int Hp = 100;
+        public int Damage = 8;
+        public int Armor = 2;
+        public float AttackRange = 2f;
+        public float Cooldown = 1.2f;
+        public float Speed = 4.6f;
+        /// <summary>치유사: 한 번에 회복 (무기 등급이 오르면 같이 오름).</summary>
+        public int Heal;
+        public Dictionary<string, int> Hire = new Dictionary<string, int>();
+        public List<MercSkillDef> Skills = new List<MercSkillDef>();
+        public string Desc;
+    }
+
+    public sealed class MercSkillDef
+    {
+        public MercSkillType Type;
+        public string Name;
+        /// <summary>이 무기 등급부터 씀.</summary>
+        public int Tier = 2;
+        public float Cooldown = 10f;
+        public float Radius = 4f;
+        public float Damage = 1.5f;
+        public int Heal;
+        public float Duration = 5f;
+    }
+
+    public sealed class MercRulesDef
+    {
+        /// <summary>기지 등급(0~3)별 같이 다닐 수 있는 인원.</summary>
+        public List<int> SlotsByBase = new List<int> { 1, 1, 2, 3 };
+        /// <summary>쓰러지면 숙소에서 쉬는 시간(초) — 지나면 다시 합류.</summary>
+        public float Rest = 45f;
+        /// <summary>무기 등급 하나마다 공격·치유 +비율.</summary>
+        public float WeaponBonus = 0.5f;
+        /// <summary>갑옷 등급 하나마다 최대 체력 +비율, 방어 +값.</summary>
+        public float ArmorHpBonus = 0.4f;
+        public int ArmorPerTier = 4;
+        /// <summary>같이 다니는 동안 초당 체력 회복.</summary>
+        public float Regen = 1f;
+        public List<MercTierDef> Weapon = new List<MercTierDef>();
+        public List<MercTierDef> Armor = new List<MercTierDef>();
+
+        public MercTierDef WeaponStep(int tier) => Weapon.Find(t => t.Tier == tier);
+        public MercTierDef ArmorStep(int tier) => Armor.Find(t => t.Tier == tier);
+    }
+
+    /// <summary>용병 무기·갑옷 등급 하나 (용병 숙소 옆에서, 기지 등급 BaseLevel 이상).</summary>
+    public sealed class MercTierDef
+    {
+        public int Tier;
+        public int BaseLevel;
+        public Dictionary<string, int> In = new Dictionary<string, int>();
+    }
 
     /// <summary>몬스터 행동 패턴 종류.</summary>
     public enum SkillType
