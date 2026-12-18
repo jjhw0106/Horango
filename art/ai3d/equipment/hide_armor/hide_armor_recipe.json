@@ -6,8 +6,13 @@
   "parts": [
     {
       "name": "Armor_Chest",
-      "bone": "chest",
-      "tris_max": 1400,
+      "bone": "spine",
+      "skin_from_body": {
+        "source": "Body",
+        "only_bones": ["hips", "spine", "chest", "neck"],
+        "fallback_bone": "spine"
+      },
+      "tris_max": 1500,
       "gap_min_cm": 1.5,
       "ops": [
         {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/hull_work/chest_tex.glb", "drop_floaters": false}
@@ -16,6 +21,11 @@
     {
       "name": "Armor_Shoulder.l",
       "bone": "upperarm.l",
+      "skin_from_body": {
+        "source": "Body",
+        "only_bones": ["upperarm.l"],
+        "fallback_bone": "upperarm.l"
+      },
       "tris_max": 550,
       "gap_min_cm": 1.5,
       "ops": [
@@ -25,6 +35,11 @@
     {
       "name": "Armor_Shoulder.r",
       "bone": "upperarm.r",
+      "skin_from_body": {
+        "source": "Body",
+        "only_bones": ["upperarm.r"],
+        "fallback_bone": "upperarm.r"
+      },
       "tris_max": 550,
       "gap_min_cm": 1.5,
       "ops": [

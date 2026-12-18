@@ -27,20 +27,26 @@
  "rig_units_per_game_cm": 0.013547,
  "parts": {
   "Armor_Chest": {
-   "bone": "chest",
-   "tris": 1250,
+   "bone": "spine",
+   "tris": 1350,
+   "skinned": true,
    "size_cm": [
-    40.0,
-    38.4,
-    35.3
+    29.9,
+    34.8,
+    44.3
    ],
    "rest_inside": 0,
    "rest_where": null,
    "gap_cm": {
-    "min": 3.05,
-    "p10": 3.36,
-    "near_body_verts": 64
+    "min": 2.12,
+    "p10": 2.45,
+    "near_body_verts": 288
    },
+   "skin_bones_used": [
+    "chest",
+    "hips",
+    "spine"
+   ],
    "clip": {
     "Idle": {
      "max": 0,
@@ -95,19 +101,23 @@
   },
   "Armor_Shoulder.l": {
    "bone": "upperarm.l",
-   "tris": 420,
+   "tris": 460,
+   "skinned": true,
    "size_cm": [
-    14.8,
-    25.3,
-    13.4
+    15.0,
+    21.7,
+    11.3
    ],
    "rest_inside": 0,
    "rest_where": null,
    "gap_cm": {
-    "min": 2.67,
-    "p10": 3.33,
-    "near_body_verts": 25
+    "min": 2.98,
+    "p10": 3.01,
+    "near_body_verts": 17
    },
+   "skin_bones_used": [
+    "upperarm.l"
+   ],
    "clip": {
     "Idle": {
      "max": 0,
@@ -162,19 +172,23 @@
   },
   "Armor_Shoulder.r": {
    "bone": "upperarm.r",
-   "tris": 420,
+   "tris": 460,
+   "skinned": true,
    "size_cm": [
-    15.0,
-    25.4,
-    13.2
+    16.5,
+    24.0,
+    12.8
    ],
    "rest_inside": 0,
    "rest_where": null,
    "gap_cm": {
-    "min": 2.08,
-    "p10": 2.46,
+    "min": 2.98,
+    "p10": 3.03,
     "near_body_verts": 28
    },
+   "skin_bones_used": [
+    "upperarm.r"
+   ],
    "clip": {
     "Idle": {
      "max": 0,
@@ -245,5 +259,7 @@
   },
   "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_armor\\hide_armor.glb"
  },
- "seconds": 6.7
+ "export_skinned": true,
+ "armature_bones": 41,
+ "seconds": 6.4
 }
