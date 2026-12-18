@@ -18,14 +18,14 @@
         {
           "op": "scale_to",
           "axis": "z",
-          "length_cm": 135.0
+          "length_cm": 112.0
         },
         {
           "op": "origin_frac",
           "frac": [
             0.8,
             0.5,
-            0.5
+            0.46
           ]
         }
       ]

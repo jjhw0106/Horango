@@ -31,9 +31,9 @@
    "tris": 713,
    "skinned": false,
    "size_cm": [
-    39.0,
-    8.2,
-    135.0
+    32.3,
+    6.8,
+    112.0
    ],
    "rest_inside": 0,
    "rest_where": null,
@@ -52,11 +52,11 @@
      "frame": 0
     },
     "Running_A": {
-     "max": 13,
+     "max": 3,
      "frame": 10
     },
     "Running_B": {
-     "max": 14,
+     "max": 6,
      "frame": 5
     },
     "1H_Melee_Attack_Chop": {
@@ -76,8 +76,8 @@
      "frame": 0
     },
     "PickUp": {
-     "max": 18,
-     "frame": 15
+     "max": 4,
+     "frame": 10
     },
     "Hit_A": {
      "max": 0,
@@ -93,34 +93,33 @@
     }
    },
    "worst": {
-    "anim": "PickUp",
-    "frame": 15,
-    "count": 18,
+    "anim": "Running_B",
+    "frame": 5,
+    "count": 6,
     "where": {
      "bones": {
-      "toes.r": 17,
-      "foot.r": 1
+      "upperleg.r": 6
      },
      "center_cm_from_origin": [
-      -18.1,
-      1.0,
-      -30.9
+      -7.1,
+      1.1,
+      -19.7
      ],
      "z_range_cm_from_origin": [
-      -34.4,
-      -25.4
+      -20.3,
+      -19.1
      ]
     }
    },
    "clip_pass_fail": [
-    "PickUp",
     "Running_B",
+    "PickUp",
     "Running_A"
    ]
   }
  },
  "warnings": [
-  "Weapon: 통과 기준 동작 3개에서 뚫림 (최악 PickUp 18점, 프레임 15)"
+  "Weapon: 통과 기준 동작 3개에서 뚫림 (최악 Running_B 6점, 프레임 5)"
  ],
  "files": {
   "sheet": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/bone_bow\\bone_bow_sheet.png",
@@ -128,7 +127,7 @@
    "rows": [
     "Idle mid",
     "1H_Ranged_Shoot mid",
-    "PickUp 15 (최악: Weapon)"
+    "Running_B 5 (최악: Weapon)"
    ],
    "cols": [
     "game50",
@@ -138,5 +137,5 @@
   },
   "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/bone_bow\\bone_bow.glb"
  },
- "seconds": 11.0
+ "seconds": 7.0
 }
