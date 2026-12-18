@@ -51,7 +51,7 @@ namespace Horango.Tests
             foreach (var r in Data.Recipes)
                 foreach (var id in r.In.Keys) Assert.IsNotNull(Data.Item(id), $"{r.Out} 재료 {id} 없음");
             foreach (var c in Data.Creatures)
-                foreach (var drop in c.Drops) Assert.IsNotNull(Data.Item(drop.Item), $"{c.Species} 드랍 {drop.Item} 없음");
+                foreach (var drop in c.Drops) Assert.IsTrue(drop.Item == GameData.AnySkill || Data.Item(drop.Item) != null, $"{c.Species} 드랍 {drop.Item} 없음");
         }
 
         [Test]

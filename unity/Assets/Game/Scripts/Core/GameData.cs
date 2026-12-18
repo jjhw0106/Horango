@@ -40,6 +40,10 @@ namespace Horango.Core
         public Dictionary<string, int> RuneCost = new Dictionary<string, int>();
         /// <summary>드랍·상자에서 이 id 는 "룬 아무거나 하나".</summary>
         public const string AnyRune = "rune_any";
+        /// <summary>장비 스킬 (M11a): 스킬석 아이템 id = 스킬 id. 무기 1~2칸·방패 1칸에 새겨 쓴다.</summary>
+        public List<GearSkillDef> GearSkills = new List<GearSkillDef>();
+        public const string AnySkill = "skill_any";
+        public GearSkillDef GearSkill(string id) => id != null ? GearSkills.Find(k => k.Id == id) : null;
         public RuneDef Rune(string id) => id != null ? Runes.Find(r => r.Id == id) : null;
 
         public const string VillageId = "village";
@@ -128,8 +132,15 @@ namespace Horango.Core
         public List<string> Validate()
         {
             var errors = new List<string>();
-            void Check(string id, string where) { if (id != AnyRune && Item(id) == null) errors.Add($"{where}: 없는 아이템 '{id}'"); }
+            void Check(string id, string where) { if (id != AnyRune && id != AnySkill && Item(id) == null) errors.Add($"{where}: 없는 아이템 '{id}'"); }
             foreach (var r in Runes) if (Item(r.Id)?.Kind != ItemKind.Rune) errors.Add($"룬 {r.Id}: 룬 아이템이 없음");
+            foreach (var k in GearSkills)
+            {
+                if (Item(k.Id)?.Kind != ItemKind.SkillStone) errors.Add($"스킬 {k.Id}: 스킬석 아이템이 없음");
+                if (k.Families.Count == 0) errors.Add($"스킬 {k.Id}: 쓸 수 있는 무기 계열(Families)이 없음");
+                if (k.Shape == SkillShape.Buff ? k.Duration <= 0 || k.Value <= 0 : k.Damage <= 0) errors.Add($"스킬 {k.Id}: 피해·지속 값이 없음");
+            }
+            foreach (var it in Items) if (it.Kind == ItemKind.SkillStone && GearSkill(it.Id) == null) errors.Add($"스킬석 {it.Id}: 스킬 정의가 없음");
             foreach (var kv in RuneCost) Check(kv.Key, "룬 새기기 비용");
             foreach (var n in Nodes) foreach (var dr in n.Drops) Check(dr.Item, "캘 것 " + n.Kind);
             foreach (var c in Creatures) foreach (var dr in c.Drops) Check(dr.Item, "짐승 " + c.Species);
@@ -191,7 +202,7 @@ namespace Horango.Core
     }
 
     /// <summary>Ammo = 화살 같은 소모품(원거리 무기가 한 발에 하나씩 씀).</summary>
-    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo, Rune }
+    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo, Rune, SkillStone }
     /// <summary>생산도구 종류 (생산도구 칸 하나씩). 삽·낚싯대는 칸만 먼저 — 쓰는 곳(흙·물고기)은 나중.</summary>
     public enum ToolType { None, Axe, Pick, Shovel, Rod }
     public enum EquipSlot { None, Weapon, Head, Body, Offhand }
@@ -405,6 +416,44 @@ namespace Horango.Core
 
     /// <summary>룬 효과. 무기: 불꽃(화상 확률)·서리(둔화 확률)·천둥(기절 확률)·핏빛(출혈 확률)·흡혈(준 피해 비율 회복)·힘(공격 +비율). 방어구: 가시(받은 피해 비율 되돌림)·질주(이동 +비율)·수호(방어 +값)·활력(최대 체력 +값)·숨결(기력 회복 +비율)·재생(초당 체력).</summary>
     public enum RuneEffect { Burn, Slow, Stun, Bleed, Leech, Might, Thorns, Haste, Ward, Vigor, Breath, Mend }
+
+    /// <summary>장비 스킬 판정 모양: 앞 부채꼴 · 내 둘레 · 앞 직선 · 노린 곳 폭발 · 가까운 적 여럿 · 내 몸 강화.</summary>
+    public enum SkillShape { Arc, Circle, Line, Blast, Volley, Buff }
+    public enum SkillBuff { Attack, Guard }
+
+    /// <summary>장비 스킬 (M11a). Id = 스킬석 아이템 id.</summary>
+    public sealed class GearSkillDef
+    {
+        public string Id;
+        public string Name;
+        /// <summary>이 계열 장비에만 새긴다 (검·창·망치·활·지팡이·도끼·곡괭이·방패).</summary>
+        public List<WeaponFamily> Families = new List<WeaponFamily>();
+        public SkillShape Shape;
+        /// <summary>피해 = 공격력 × 이 값 (맞은 적마다).</summary>
+        public float Damage = 1f;
+        /// <summary>부채꼴·직선 길이, 폭발·여러 적 쏘기가 닿는 거리(m).</summary>
+        public float Range = 3f;
+        /// <summary>둘레·폭발 반경, 직선의 반 폭(m).</summary>
+        public float Radius = 3f;
+        /// <summary>부채꼴 각도(도).</summary>
+        public float Angle = 120f;
+        /// <summary>여러 적 쏘기: 몇 마리까지.</summary>
+        public int Count = 3;
+        public float Knock;
+        /// <summary>맞은 적에게 반드시 거는 상태 이상.</summary>
+        public StatusEffect Status;
+        public SkillBuff Buff;
+        /// <summary>강화 세기(비율)와 지속(초).</summary>
+        public float Value, Duration;
+        public float Cooldown = 8f;
+        public float Stamina = 25f;
+        /// <summary>새긴 장비를 끼면 더해지는 장비 점수.</summary>
+        public int Score = 15;
+        /// <summary>동작(클립 이름)과 이펙트 id (화면용 — 이펙트는 model_catalog 의 effects.&lt;Fx&gt;, 없으면 임시 모양).</summary>
+        public string Anim, Fx;
+        /// <summary>이펙트 색 (#RRGGBB).</summary>
+        public string Color;
+    }
 
     public sealed class RuneDef
     {

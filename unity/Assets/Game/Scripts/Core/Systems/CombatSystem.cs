@@ -249,7 +249,7 @@ namespace Horango.Core
         {
             if (s.Dead || c.Dead) return 0;
             if (s.Stamina.Invulnerable) { s.RaisePlayerDodged(); return 0; }
-            int dmg = ReduceByArmor((int)Math.Round(c.Def.Damage * multiplier), s.Gear.Armor);
+            int dmg = ReduceByArmor((int)Math.Round(c.Def.Damage * multiplier * (1 - s.Skill.GuardBuff)), s.Gear.Armor);
             if (dmg <= 0) return 0;
             if (s.Blocking && Facing(c))
             {

@@ -45,12 +45,15 @@ namespace Horango.Tests
                 }
                 // 사냥은 1단계 무기(돌창)를 만들 수 있으면 다 가능하다고 본다 (난이도는 밸런스 문제)
                 if (have.Contains("stone_spear") || have.Contains("stone_axe"))
-                    foreach (var c in Data.Creatures) foreach (var d in c.Drops) Add(d.Item);
+                    foreach (var c in Data.Creatures) foreach (var d in c.Drops)
+                            if (d.Item == GameData.AnySkill) foreach (var k in Data.GearSkills) Add(k.Id); else Add(d.Item);
                 // 던전 상자 (사냥이 되면 들어갈 수 있다고 봄) — rune_any 는 룬 전부
                 if (have.Contains("stone_spear") || have.Contains("stone_axe"))
                     foreach (var rg in Data.Regions)
                         foreach (var d in rg.Treasure.Concat(rg.BossReward))
-                            if (d.Item == GameData.AnyRune) foreach (var rn in Data.Runes) Add(rn.Id); else Add(d.Item);
+                            if (d.Item == GameData.AnyRune) foreach (var rn in Data.Runes) Add(rn.Id);
+                            else if (d.Item == GameData.AnySkill) foreach (var k in Data.GearSkills) Add(k.Id);
+                            else Add(d.Item);
                 foreach (var r in Data.Recipes)
                 {
                     bool stationOk = r.Station == null || Data.Buildings.Any(b => b.Station == r.Station && have.Contains(b.Id));
