@@ -106,7 +106,7 @@ namespace Horango.Core
                     {
                         int z = room.DoorZ + dz;
                         if (s.Map.GroundAt(room.DoorX, z) == Ground.Water || s.Map.OccupantAt(room.DoorX, z) != 0) continue;
-                        s.Construction.AddBuilding(Door, room.DoorX, z, 0);
+                        s.Construction.AddBuilding(Door, room.DoorX, z, dz == 0 ? 1 : 0);   // 방향 1 = 문 모델이 서는 가운데 칸, 0 = 옆 돌벽
                     }
             }
         }

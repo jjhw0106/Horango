@@ -17,6 +17,8 @@ namespace Horango.World
             public float WalkSpeed, WalkAnim;
             /// <summary>사람형 (M10 드라우그): 캐릭터 몸(같은 뼈대) + 손에 든 무기, 동작 이름은 Anims 로 바꿔 부름.</summary>
             public bool Humanoid;
+            /// <summary>어두운 던전에서도 보이게 몸 색을 밝히는 배수(0 = 그대로)와 손에 든 무기 크기 배수(0 = 그대로).</summary>
+            public float Lift, WeaponScale;
             public string Weapon;
             public float Length;
             public Dictionary<string, string> Anims;
@@ -38,9 +40,10 @@ namespace Horango.World
             ["Triceratops"] = new Species { Model = "creatures.triceratops", WalkSpeed = 1.1f, WalkAnim = 0.9f },
             ["Apatosaurus"] = new Species { Model = "creatures.apatosaurus", WalkSpeed = 1.1f, WalkAnim = 0.7f },
             ["Trex"] = new Species { Model = "creatures.trex", WalkSpeed = 1.6f, WalkAnim = 0.9f },
-            // 사람형 임시 몸 (몬스터 모델이 오면 model_catalog 로 바꿈): 기사 모델을 회녹색으로
-            ["Draugr"] = new Species { Model = "characters.knight", WalkSpeed = 1.2f, WalkAnim = 1f, Humanoid = true, Weapon = "stone_sword", Length = 1.6f, Anims = HumanAnims },
-            ["GraveKing"] = new Species { Model = "characters.knight", WalkSpeed = 1.1f, WalkAnim = 0.9f, Humanoid = true, Weapon = "bone_obsidian_hammer", Length = 1.8f,
+            // 사람형 몬스터 (원화 3D, 주인공과 같은 뼈대·동작) — 크기는 game_data 의 Scale
+            ["Draugr"] = new Species { Model = "creatures.draugr", WalkSpeed = 1.2f, WalkAnim = 1f, Humanoid = true, Weapon = "stone_sword", Length = 1.6f, Lift = 1.55f, Anims = HumanAnims },
+            ["DraugrBrute"] = new Species { Model = "creatures.draugr_brute", WalkSpeed = 1.2f, WalkAnim = 1f, Humanoid = true, Weapon = "stone_axe", Length = 1.6f, Lift = 1.55f, Anims = HumanAnims },
+            ["GraveKing"] = new Species { Model = "creatures.barrow_king", WalkSpeed = 1.1f, WalkAnim = 0.9f, Humanoid = true, Weapon = "barrow_king_sword", WeaponScale = 0.85f, Length = 1.8f, Lift = 1.6f,
                 Anims = new Dictionary<string, string>(HumanAnims) { ["attack"] = "2H_Melee_Attack_Chop" } },
         };
 
@@ -85,6 +88,7 @@ namespace Horango.World
             {
                 var body = CharacterView.Create(parent, pos, brain.Yaw, sp.Model);
                 if (body == null) return null;
+                if (sp.WeaponScale > 0) body.WeaponScale = sp.WeaponScale;
                 if (!string.IsNullOrEmpty(sp.Weapon)) body.ShowWeapon(sp.Weapon);
                 holder = body.gameObject;
             }
@@ -97,6 +101,7 @@ namespace Horango.World
             c.Length = (length > 0 ? length : 3f) * scale;
             if (scale != 1f) holder.transform.localScale *= scale;
             if (def != null && !string.IsNullOrEmpty(def.Tint) && ColorUtility.TryParseHtmlString(def.Tint, out var tint)) Toon.Tint(holder, tint);
+            else if (sp.Lift > 0) Toon.Tint(holder, new Color(sp.Lift, sp.Lift, sp.Lift * 1.04f));
             brain.Radius = c.Radius;
             cs.Radius = c.Radius;
             c.SpeciesName = spawn.Species;
