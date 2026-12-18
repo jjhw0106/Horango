@@ -20,8 +20,12 @@ namespace Horango.World
 
         public GameObject Root { get; private set; }
 
+        readonly RegionLook look;            // 이 지역의 화면 값 (던전·표에 없는 지역은 null)
+
         TerrainView(Island island)
         {
+            look = RegionLook.For(island.Region);
+            if (look != null) P = look.Ground;
             x0 = -Margin;
             z0 = -Margin;
             float span = island.Field.Size + Margin * 2;
@@ -97,21 +101,15 @@ namespace Horango.World
             mr.receiveShadows = true;
         }
 
-        // 바닥 색 (밝고 따뜻한 저채도 톤 — 화면 전체가 쨍한 초록이 되지 않게)
-        static readonly Color Grass = Hex("7C9C4A"), GrassLight = Hex("94AD57"), GrassDark = Hex("688A43");
-        static readonly Color DryGrass = Hex("A5A35C");
-        static readonly Color ForestFloor = Hex("5D7F3B"), Moss = Hex("4E7034");
-        static readonly Color RockGround = Hex("8E8C78"), RockGrass = Hex("7F9055");
-        static readonly Color Ash = Hex("8A7B6A"), AshDark = Hex("6E6258");
-        static readonly Color Dirt = Hex("B39367"), DirtDark = Hex("957650");
-        static readonly Color Sand = Hex("E6D3A0"), WetSand = Hex("CDB884");
-        static readonly Color Shallow = Hex("7CCDBD"), Deep = Hex("2F6E8C");
+        // 바닥 색은 GroundPalette(기본 = 마을의 밝고 따뜻한 저채도 톤), 지역마다 다른 색은 RegionLook 표에서.
+        GroundPalette P = GroundPalette.Default;
 
         Texture2D BuildColorMap(Island island, float span)
         {
             var field = island.Field;
             var region = island.Region;
-            float tintAmount = !string.IsNullOrEmpty(region?.Tint) ? region.TintAmount : 0;
+            // 표에 있는 지역은 색 한 벌(P)을 통째로 쓰고, 없는 지역(던전 등)만 예전처럼 Tint 를 섞는다
+            float tintAmount = look == null && !string.IsNullOrEmpty(region?.Tint) ? region.TintAmount : 0;
             var tint = tintAmount > 0 ? Hex(region.Tint) : Color.white;
             int size = Mathf.RoundToInt(span * TexPerMeter);
             var px = new Color32[size * size];
@@ -130,25 +128,25 @@ namespace Horango.World
                 {
                     // 물속 바닥: 얕은 곳은 청록 모래, 깊은 곳은 짙은 파랑
                     float depth = Mathf.Clamp01(-s.Height / 2.2f);
-                    c = Color.Lerp(Shallow, Deep, Mathf.SmoothStep(0, 1, depth));
-                    c = Color.Lerp(c, WetSand, Mathf.Clamp01((s.Height + 0.15f) / 0.19f) * 0.7f);
+                    c = Color.Lerp(P.Shallow, P.Deep, Mathf.SmoothStep(0, 1, depth));
+                    c = Color.Lerp(c, P.WetSand, Mathf.Clamp01((s.Height + 0.15f) / 0.19f) * 0.7f);
                 }
                 else
                 {
-                    c = Color.Lerp(Grass, mid > 0 ? GrassLight : GrassDark, Mathf.Clamp01(Mathf.Abs(mid) * 1.8f));
+                    c = Color.Lerp(P.Grass, mid > 0 ? P.GrassLight : P.GrassDark, Mathf.Clamp01(Mathf.Abs(mid) * 1.8f));
                     float patch = Noise.Fbm(x * 0.06f, z * 0.06f, seed + 52, 3);
-                    c = Color.Lerp(c, DryGrass, Smooth(0.15f, 0.55f, patch) * 0.45f);     // 군데군데 마른 풀빛
-                    c = Color.Lerp(c, GrassDark * 0.9f, Smooth(0.2f, 0.55f, -patch) * 0.4f); // 군데군데 짙은 풀빛
-                    c = Color.Lerp(c, Color.Lerp(ForestFloor, Moss, Mathf.Clamp01(mid + 0.5f)), Smooth(0.25f, 0.75f, s.Forest));
-                    c = Color.Lerp(c, Color.Lerp(RockGround, RockGrass, Mathf.Clamp01(-mid * 1.5f)), Smooth(0.3f, 0.7f, s.Rock));
-                    c = Color.Lerp(c, Color.Lerp(Ash, AshDark, Mathf.Clamp01(mid + 0.5f)), Smooth(0.3f, 0.7f, s.Bad));
+                    c = Color.Lerp(c, P.DryGrass, Smooth(0.15f, 0.55f, patch) * 0.45f);     // 군데군데 마른 풀빛
+                    c = Color.Lerp(c, P.GrassDark * 0.9f, Smooth(0.2f, 0.55f, -patch) * 0.4f); // 군데군데 짙은 풀빛
+                    c = Color.Lerp(c, Color.Lerp(P.ForestFloor, P.Moss, Mathf.Clamp01(mid + 0.5f)), Smooth(0.25f, 0.75f, s.Forest));
+                    c = Color.Lerp(c, Color.Lerp(P.RockGround, P.RockGrass, Mathf.Clamp01(-mid * 1.5f)), Smooth(0.3f, 0.7f, s.Rock));
+                    c = Color.Lerp(c, Color.Lerp(P.Ash, P.AshDark, Mathf.Clamp01(mid + 0.5f)), Smooth(0.3f, 0.7f, s.Bad));
                     float dirt = Mathf.Max(Smooth(0.3f, 0.75f, s.Path), Smooth(0.25f, 0.7f, s.Camp));
-                    c = Color.Lerp(c, Color.Lerp(Dirt, DirtDark, Mathf.Clamp01(fine * 0.8f + 0.3f)), dirt);
+                    c = Color.Lerp(c, Color.Lerp(P.Dirt, P.DirtDark, Mathf.Clamp01(fine * 0.8f + 0.3f)), dirt);
                     float sand = 1f - Smooth(0.04f, 0.11f, s.Land + fine * 0.01f);
                     if (s.Pond > 0.02f) sand = Mathf.Max(sand * 0.3f, 0);
-                    c = Color.Lerp(c, Color.Lerp(WetSand, Sand, Smooth(0.04f, 0.4f, s.Height)), sand);
+                    c = Color.Lerp(c, Color.Lerp(P.WetSand, P.Sand, Smooth(0.04f, 0.4f, s.Height)), sand);
                     // 물가 바로 위는 젖은 띠
-                    c = Color.Lerp(c, WetSand * 0.92f, (1f - Smooth(0.04f, 0.12f, s.Height)) * 0.6f);
+                    c = Color.Lerp(c, P.WetSand * 0.92f, (1f - Smooth(0.04f, 0.12f, s.Height)) * 0.6f);
                     if (tintAmount > 0) c = Color.Lerp(c, tint, tintAmount * (1f - dirt * 0.5f));
                 }
                 float shade = 1f + fine * 0.07f + Noise.Perlin(x * 4.3f, z * 4.3f, seed + 53) * 0.04f;
@@ -192,7 +190,7 @@ namespace Horango.World
             floor.transform.SetParent(Root.transform, false);
             floor.AddComponent<MeshFilter>().sharedMesh = Quad(800f);
             var fm = new Material(Resources.Load<Material>("Materials/Ground")) { name = "SeaFloor" };
-            fm.SetColor("_BaseColor", Deep);
+            fm.SetColor("_BaseColor", P.Deep);
             floor.AddComponent<MeshRenderer>().sharedMaterial = fm;
             floor.transform.position = new Vector3(island.Field.Size / 2f, -3.02f, island.Field.Size / 2f);
 
@@ -201,7 +199,13 @@ namespace Horango.World
             water.AddComponent<MeshFilter>().sharedMesh = Quad(800f);
             var wr = water.AddComponent<MeshRenderer>();
             wr.sharedMaterial = Resources.Load<Material>("Materials/Water");
-            if (!string.IsNullOrEmpty(island.Region?.Water) && wr.sharedMaterial != null)
+            if (look != null && wr.sharedMaterial != null)
+            {
+                var wm = new Material(wr.sharedMaterial);   // 지역 물빛·탁한 정도 (원본 재질은 그대로)
+                if (wm.HasProperty("_BaseColor")) wm.SetColor("_BaseColor", look.Water);
+                wr.sharedMaterial = wm;
+            }
+            else if (!string.IsNullOrEmpty(island.Region?.Water) && wr.sharedMaterial != null)
             {
                 var wm = new Material(wr.sharedMaterial);   // 지역 물빛 (원본 재질은 그대로)
                 var wc = Hex(island.Region.Water);

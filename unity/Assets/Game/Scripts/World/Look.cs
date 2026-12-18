@@ -14,9 +14,14 @@ namespace Horango.World
         /// <summary>지금 지역의 안개·하늘색 (Setup 이 지역마다 바꿈).</summary>
         public static Color FogColor { get; private set; } = DefaultFog;
 
+        // 지금 지역의 화면 값(RegionLook 표)과 떠다니는 입자. 던전·표에 없는 지역은 null → 아래 기본값 그대로.
+        static RegionLook current;
+        static RegionAmbience ambience;
+
         public static Light Setup(Transform parent, Horango.Core.RegionDef region = null)
         {
-            FogColor = !string.IsNullOrEmpty(region?.Fog) ? TerrainView.Hex(region.Fog) : DefaultFog;
+            current = RegionLook.For(region);
+            FogColor = current != null ? current.Fog : !string.IsNullOrEmpty(region?.Fog) ? TerrainView.Hex(region.Fog) : DefaultFog;
             RenderSettings.ambientMode = AmbientMode.Trilight;
             float amb = region != null && region.Light > 0 ? Mathf.Lerp(region.Light, 1f, 0.3f) : 1f;
             RenderSettings.ambientSkyColor = TerrainView.Hex("A9C3D6") * 1.05f * amb;
@@ -48,7 +53,23 @@ namespace Horango.World
             volume.isGlobal = true;
             volume.priority = 10;
             volume.sharedProfile = BuildProfile();
+
+            // 야외 지역: 해·주변광·안개색·색 보정을 지역 표 값으로 덮어쓰고, 입자를 띄운다
+            current?.Apply(sun, volume.sharedProfile);
+            ambience = RegionAmbience.Create(parent, current);
             return sun;
+        }
+
+        /// <summary>
+        /// 카메라가 매 프레임 부른다: 안개를 주인공(초점) 뒤쪽부터 끼게 맞추고(카메라 각도·거리를 바꿔도 같은 느낌), 입자 상자를 주인공에게 옮긴다.
+        /// 던전·표에 없는 지역에선 아무것도 하지 않는다.
+        /// </summary>
+        public static void Follow(Vector3 focus, float distance)
+        {
+            if (current == null) return;
+            RenderSettings.fogStartDistance = distance + current.FogNear;
+            RenderSettings.fogEndDistance = distance + current.FogFar;
+            if (ambience != null) ambience.Follow(focus);
         }
 
         static VolumeProfile BuildProfile()
