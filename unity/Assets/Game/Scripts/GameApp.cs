@@ -27,6 +27,14 @@ namespace Horango
         public Hud Hud { get; private set; }
         public InputReader Input { get; private set; }
         public MercsView Mercs { get; private set; }
+        /// <summary>타이틀 화면·일시정지 메뉴·설정 (HUD와 따로, 지역을 옮겨도 남음).</summary>
+        public GameMenus Menus { get; private set; }
+        /// <summary>저장 파일에서 이어서 시작했나 (타이틀의 [이어하기]·새 게임 확인).</summary>
+        public bool LoadedSave { get; private set; }
+        /// <summary>시험용: 배치 실행·저장을 안 쓰는 실행에서도 타이틀 화면부터 (TitlePlayTest).</summary>
+        public bool ForceTitle;
+        /// <summary>장면을 다시 불러올 때 한 번 타이틀을 건너뜀 (새 게임).</summary>
+        static bool skipTitleOnce;
 
         float autosave = 30f, newGameArmed;
         /// <summary>사냥터에 나와 있는 동안 떠나 온 마을 (M8 — 메모리에는 한 지역만, 마을은 저장 형태로 들고 있음).</summary>
@@ -75,13 +83,20 @@ namespace Horango
             Application.targetFrameRate = 60;
             if (System.Environment.GetCommandLineArgs() is var args && (System.Array.IndexOf(args, "-demo") >= 0 || System.Array.IndexOf(args, "-highlight") >= 0)) UseSave = false;
             var data = LoadData(UseSave);  // 자동 시연·하이라이트는 보드 수치 없이 원본으로
+            GameOptions.Load(UseSave);     // 설정(음량·품질·화면) — 자동 시연은 저장된 값 대신 기본값으로
             var island = IslandGenerator.Generate(data);
             State = UseSave ? TryLoad(data, island) : null;
+            LoadedSave = State != null;
             if (State == null) State = GameState.NewGame(data, island);
             // 하이라이트 영상(티라노)은 잿불 산에서 바로
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-highlight") >= 0)
                 State = Expedition.Move(State, IslandGenerator.Generate(data, "emberpeak"), ref village);
             BuildScene();
+            Menus = GameMenus.Create(this);
+            // 타이틀 화면부터 — 자동 시연·하이라이트·배치 실행·새 게임 직후는 건너뛰고 바로 게임으로
+            bool title = ForceTitle || (!skipTitleOnce && StartRules.ShowTitle(System.Environment.GetCommandLineArgs(), Application.isBatchMode, UseSave));
+            skipTitleOnce = false;
+            if (title) Menus.ShowTitle();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-demo") >= 0)
                 gameObject.AddComponent<DemoDirector>().OutDir = DemoDirector.ArgDir();
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-highlight") >= 0)
@@ -194,12 +209,16 @@ namespace Horango
             else
                 Hud.Toast(File.Exists(SavePath) && UseSave ? "이어서 시작해요" : "변경 땅의 화톳불 곁에서 눈을 떴어요 — 나무와 돌을 모아 보세요 (E)", UiKit.Gold);
             if (OverrideCells > 0) Hud.Toast($"보드에서 고친 수치 {OverrideCells}칸으로 시작해요", UiKit.Gold);
+            GameOptions.ApplyScene(World.Sun, Rig.Camera);   // 화면 품질 (해·카메라가 새로 생길 때마다)
         }
 
         void Update()
         {
             if (State == null || traveling || Hud == null) return;
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            // 타이틀·일시정지 메뉴가 떠 있으면 게임 입력·게임 시계를 건너뛴다 (시간 배율도 0)
+            Input.Blocked = Menus != null && Menus.Tick();
+            if (Input.Blocked) return;
             Input.Tick();
             State.Clock.Tick(dt);
 
@@ -208,11 +227,20 @@ namespace Horango
             if (Input.Pressed(GameAction.Mercs)) Hud.ToggleMercs();
             if (Input.Pressed(GameAction.Build)) Player.ToggleBuild();
             if (Input.Pressed(GameAction.DepositAll) && !Player.Building) Hud.DepositAllToChest();
+            // Esc 는 닫을 것(창·건축·타겟)이 있으면 그걸 닫고, 없으면 일시정지 메뉴. 패드 Start 는 언제나 일시정지
+            bool escBusy = Input.Pressed(GameAction.Cancel) && (Hud.AnyPanelOpen || Player.Building || Player.Target != null);
             if (Input.Pressed(GameAction.Cancel))
             {
                 // Esc: 창·건축 모드가 있으면 그걸 닫고, 없으면 타겟 취소
                 if (Hud.AnyPanelOpen || Player.Building) { Hud.CloseAll(); Player.ExitBuild(); }
                 else Player.ClearTarget();
+            }
+            if (Input.Pressed(GameAction.Pause) && !escBusy && Menus != null)
+            {
+                Hud.CloseAll();
+                Player.ExitBuild();
+                Menus.OpenPause();
+                return;
             }
             if (Input.Pressed(GameAction.Save)) { Save(); Hud.Toast("저장했어요", UiKit.Good); }
             if (Input.Pressed(GameAction.TouchMode))
@@ -265,11 +293,38 @@ namespace Horango
 
         void NewGame()
         {
-            if (File.Exists(SavePath)) File.Delete(SavePath);
-            UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+            if (UseSave && File.Exists(SavePath)) File.Delete(SavePath);
+            skipTitleOnce = true;   // 새 게임은 타이틀을 다시 거치지 않고 바로 시작
+            Reload();
         }
 
-        void OnApplicationQuit() { if (!traveling) Save(); }
+        static void Reload() => UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+
+        /// <summary>타이틀 [새 게임] (저장이 있으면 확인을 거친 뒤): 저장을 지우고 처음부터.</summary>
+        public void StartNewGame() => NewGame();
+
+        /// <summary>일시정지 [타이틀로]: 저장하고 타이틀 화면으로.</summary>
+        public void ReturnToTitle()
+        {
+            Save();
+            Reload();
+        }
+
+        /// <summary>[끝내기]: 저장하고 게임을 끈다 (에디터에선 플레이를 멈춤).</summary>
+        public void Quit()
+        {
+            if (!FreshOnTitle) Save();
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        /// <summary>저장 없이 켜서 아직 타이틀 화면인가 — 이때 끄면 저장을 만들지 않는다 (시작도 안 한 판에 [이어하기]가 생기지 않게).</summary>
+        bool FreshOnTitle => !LoadedSave && Menus != null && Menus.TitleOpen;
+
+        void OnApplicationQuit() { if (!traveling && !FreshOnTitle) Save(); }
     }
 
     /// <summary>섬 하나를 이루는 화면들. 게임(GameApp)과 에디터 사진 도구가 같이 쓴다.</summary>

@@ -47,6 +47,7 @@ namespace Horango.Input
             GameAction.Craft => Pad.selectButton.wasPressedThisFrame,
             GameAction.Build => Pad.rightShoulder.wasPressedThisFrame,
             GameAction.Cancel => Pad.buttonEast.wasPressedThisFrame,
+            GameAction.Pause => Pad.startButton.wasPressedThisFrame,
             GameAction.DepositAll => Pad.leftShoulder.wasPressedThisFrame,
             GameAction.Roll => Pad.rightTrigger.wasPressedThisFrame,
             GameAction.Target => Pad.rightStickButton.wasPressedThisFrame,
