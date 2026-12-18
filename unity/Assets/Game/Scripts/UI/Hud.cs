@@ -24,6 +24,8 @@ namespace Horango.UI
         InputReader input;
 
         Image hpFill, staminaFill, manaFill;
+        Image helpBg;
+        bool helpShown = true;
         Text hpText, statText, baseText, prompt, deathText, saveText, help, targetMark;
         object target;
         GameObject deathOverlay;
@@ -108,7 +110,7 @@ namespace Horango.UI
         void Build()
         {
             // 체력·능력치 (왼쪽 위)
-            var top = UiKit.Panel("Status", Root, new Color(0, 0, 0, 0.45f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(390, 116));
+            var top = UiKit.Panel("Status", Root, new Color(0, 0, 0, 0.45f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(16, -16), new Vector2(390, 136));
             var hpBg = UiKit.Panel("HpBg", top, new Color(0.15f, 0.05f, 0.05f, 0.9f), null).rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(12, -12), new Vector2(316, 24));
             hpFill = UiKit.Panel("HpFill", hpBg, new Color(0.85f, 0.28f, 0.22f), null);
             hpFill.rectTransform.Fill(2);
@@ -129,16 +131,22 @@ namespace Horango.UI
             manaFill.type = Image.Type.Filled;
             manaFill.fillMethod = Image.FillMethod.Horizontal;
             statText = UiKit.Label("Stats", top, "", 15);
-            statText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -64), new Vector2(370, 24));
+            statText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -66), new Vector2(370, 40));
+            statText.alignment = TextAnchor.UpperLeft;
+            statText.horizontalOverflow = HorizontalWrapMode.Overflow;   // 두 줄로 나눠 적는다 — 저절로 줄이 바뀌면 아래 줄과 겹침
             // 기지 등급·다음 목표 (M6)
             baseText = UiKit.Label("Base", top, "", 13);
-            baseText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -88), new Vector2(370, 20));
+            baseText.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(14, -110), new Vector2(370, 20));
             baseText.color = UiKit.Gold;
 
             // 조작 안내 (오른쪽 위)
-            help = UiKit.Label("Help", Root, HelpKeys, 14, TextAnchor.UpperRight);
-            help.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -14), new Vector2(1180, 42));
-            help.color = new Color(1, 1, 1, 0.8f);
+            // 밝은 풀밭 위에서도 읽히게 어두운 바탕을 깐다
+            helpBg = UiKit.Panel("HelpBg", Root, new Color(0, 0, 0, 0.45f), null);
+            help = UiKit.Label("Help", helpBg.transform, HelpKeys, 14, TextAnchor.MiddleRight);
+            help.rectTransform.Fill(8);
+            help.horizontalOverflow = HorizontalWrapMode.Overflow;
+            help.color = new Color(1, 1, 1, 0.95f);
+            FitHelp();
             saveText = UiKit.Label("Save", Root, "", 13, TextAnchor.UpperRight);
             saveText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -58), new Vector2(400, 20));
             saveText.color = UiKit.Dim;
@@ -247,10 +255,18 @@ namespace Horango.UI
             CloseChest();
         }
 
+        /// <summary>조작 안내 바탕을 글 크기에 맞추고, 글이 없거나 숨길 때는 바탕도 끈다.</summary>
+        void FitHelp()
+        {
+            helpBg.gameObject.SetActive(helpShown && !string.IsNullOrEmpty(help.text));
+            helpBg.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -16), new Vector2(help.preferredWidth + 20, help.preferredHeight + 12));
+        }
+
         /// <summary>영상 찍기용: 조작 안내 글(오른쪽 위)·아래 안내 문구를 숨김.</summary>
         public void SetCinematic(bool on)
         {
-            help.enabled = !on;
+            helpShown = !on;
+            FitHelp();
             prompt.enabled = !on;
             saveText.enabled = !on;
         }
@@ -293,6 +309,7 @@ namespace Horango.UI
             quick.Layout(on);
             LayoutPanels();
             help.text = on ? (Application.isMobilePlatform ? "" : "터치 모드 — F2로 끄기") : HelpKeys;
+            FitHelp();
             if (remember) { PlayerPrefs.SetInt(TouchPref, on ? 1 : 0); PlayerPrefs.Save(); }
         }
         public void SetSaveNote(string text) => saveText.text = text ?? "";
@@ -361,7 +378,7 @@ namespace Horango.UI
             string extra = w == null || !w.IsRanged ? ""
                 : w.IsMagic ? $" · 마나 {w.Mana}/발"
                 : $" · {State.Data.NameOf(w.Ammo)} {rg.AmmoLeft}";
-            statText.text = $"<b><color=#FFD27A>장비 점수 {State.Gear.Score}</color></b> · 공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor} · {(w != null ? State.Upgrade.DisplayName(w.Id) : "맨손")}{extra}";
+            statText.text = $"<b><color=#FFD27A>장비 점수 {State.Gear.Score}</color></b> · {(w != null ? State.Upgrade.DisplayName(w.Id) : "맨손")}{extra}\n공격 {State.Gear.AttackDamage} · 사거리 {State.Gear.AttackRange:0.#}m · 방어 {State.Gear.Armor}";
             baseText.text = State.InVillage ? $"{State.Region.Name} · {State.Base.Summary}"
                 : State.Region.Dungeon ? $"{State.Region.Name} · {DungeonProgress()}"
                 : $"{State.Region.Name} · 마을 {State.Base.Level}단계";

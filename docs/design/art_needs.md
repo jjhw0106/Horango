@@ -21,8 +21,8 @@
 | 🟡 | 투구·갑옷 6종 **착용 3면** | equipment/<id> | 3면 | 지금은 정면 1장만 있다. 몸에 입히려면 옆·뒤가 필요하다. 가죽 투구, 가죽 갑옷, 뼈비늘 투구, 뼈비늘 갑옷, 용암 투구, 용암 갑옷 — "worn on a standard human body, front/side/back, body shown as plain gray mannequin" |
 | ⬜ | 지팡이 3단계 | equipment/wood_staff, bone_staff, lava_staff | 정면 | 나무 지팡이(호박 보석), 뼈 지팡이(룬 새긴 흑요석), 용암 지팡이(불씨 심장이 박힌) |
 | ⬜ | 화살 묶음 | props/arrow_bundle | 정면 | 깃털 달린 돌촉 화살 다발 |
-| ⬜ | 출정 문 | buildings/expedition_gate | 3면 | 통나무 기둥 두 개와 룬 새긴 가로대, 지역 그림이 걸린 나무 표지판이 있는 마을 출입문 |
-| ⬜ | 지역 화톳불 | props/waystone_bonfire | 정면 | 룬석으로 둘러싼 작은 화톳불(다시 시작하는 곳), 푸른 룬 빛 |
+| ✅ | 출정 문 | buildings/expedition_gate | 3면 | 통나무 기둥 두 개와 룬 새긴 가로대, 지역 그림이 걸린 나무 표지판이 있는 마을 출입문 |
+| ✅ | 지역 화톳불 | props/waystone_bonfire | 정면 | 룬석으로 둘러싼 작은 화톳불(다시 시작하는 곳), 푸른 룬 빛 |
 
 ## 2순위 — M10~M11 (던전·새 몬스터)
 
@@ -30,16 +30,16 @@
 |---|---|---|---|---|
 | ⬜ | 늑대 / 회색 갈기(우두머리) | creatures/wolf, wolf_alpha | 3면 | 회색 털 늑대, 우두머리는 더 크고 흉터와 서리 낀 갈기. *CC0 팩으로 되면 생략* |
 | ⬜ | 멧돼지 | creatures/boar | 3면 | 큰 엄니에 뻣뻣한 갈색 털. *CC0 검토* |
-| ⬜ | 드라우그 | creatures/draugr | 3면 | 썩은 바이킹 전사 시체, 녹슨 갑옷 조각, 푸른 눈빛 |
+| ✅ | 드라우그 | creatures/draugr | 3면 | 썩은 바이킹 전사 시체, 녹슨 갑옷 조각, 푸른 눈빛 |
 | ⬜ | 해골 전사 / 해골 궁수 | creatures/skeleton_warrior, skeleton_archer | 3면 | 낡은 둥근 방패와 녹슨 도끼 / 낡은 활. *CC0 검토* |
-| ⬜ | 무덤왕 (던전 보스) | creatures/barrow_king | 3면 | 왕관 쓴 거대한 드라우그, 찢어진 망토, 큰 양손검 |
-| ⬜ | 늪 드라우그 · 비늘 도마뱀 | creatures/bog_draugr, scale_lizard | 3면 | 이끼와 물풀이 엉킨 드라우그 / 등에 단단한 비늘판이 있는 큰 도마뱀 |
-| ⬜ | 늪 트롤 (R2 보스) | creatures/bog_troll | 3면 | 이끼 덮인 거대 트롤, 통나무 몽둥이 |
-| ⬜ | 불꽃 도깨비 · 불 사냥개 · 용암 트롤 | creatures/ember_imp, fire_hound, lava_troll | 3면 | 작은 불 정령 / 등에서 불이 이는 개 / 몸에 용암 금이 간 트롤 |
-| ⬜ | 불의 거인 (R3 보스) | creatures/fire_giant | 3면 | 불타는 수염의 거인, 녹은 쇠 검 |
+| ✅ | 무덤왕 (던전 보스) | creatures/barrow_king | 3면 | 왕관 쓴 거대한 드라우그, 찢어진 망토, 큰 양손검 |
+| ✅ | 늪 드라우그 · 비늘 도마뱀 | creatures/bog_draugr, scale_lizard | 3면 | 이끼와 물풀이 엉킨 드라우그 / 등에 단단한 비늘판이 있는 큰 도마뱀 |
+| ✅ | 늪 트롤 (R2 보스) | creatures/bog_troll | 3면 | 이끼 덮인 거대 트롤, 통나무 몽둥이 |
+| ✅ | 불꽃 도깨비 · 불 사냥개 · 용암 트롤 | creatures/ember_imp, fire_hound, lava_troll | 3면 | 작은 불 정령 / 등에서 불이 이는 개 / 몸에 용암 금이 간 트롤 |
+| ✅ | 불의 거인 (R3 보스) | creatures/fire_giant | 3면 | 불타는 수염의 거인, 녹은 쇠 검 |
 | ⬜ | 불 정령 · 용암 골렘 · 대장장이 거인 (D2) | creatures/fire_spirit, lava_golem, forge_giant | 3면 | — |
 | ⬜ | 무덤 던전 조각 | environment/dungeon_barrow_* | 정면 | 돌벽, 바닥 타일, 아치문, 관, 벽 횃불, 바닥 가시 함정 |
-| ⬜ | 룬 제단 | buildings/rune_altar | 3면 | 룬이 새겨진 둥근 돌 제단, 빛나는 홈 |
+| ✅ | 룬 제단 | buildings/rune_altar | 3면 | 룬이 새겨진 둥근 돌 제단, 빛나는 홈 |
 | ⬜ | 룬 아이콘 12종 | ui/icons/rune_* | 아이콘 | `art/gemini_아이콘_작업규칙.md` — 불꽃·서리·흡혈·가시·질주 등 |
 
 ## 3순위 — M12~M14 (마을·용병·다듬기)
@@ -47,13 +47,14 @@
 | 상태 | 대상 | 폴더 | 방향 | 한 줄 설명 |
 |---|---|---|---|---|
 | ✅ | 용병 7종 | characters/mercenaries | 3면 | 이미 있음 (전사·궁수·치유사·방패수·마법사·늑대 기수·곰 기수) |
-| ⬜ | 북유럽풍 화로 · 모루 · 보관 상자 · 울타리 · 용병 숙소 · 훈제대 | buildings/* | 3면 | 지금 모델은 임시(KayKit·Kenney) |
+| 🟡 | 북유럽풍 화로 · 모루 · 보관 상자 · 울타리 · 용병 숙소 · 훈제대 | buildings/* | 3면 | 화로·모루·보관 상자·용병 숙소 ✅(12-18), 울타리·훈제대 남음 |
 | ⬜ | R2 늪 환경 | environment/* | 정면 | 늪 나무, 물풀, 거인 갈비뼈, 흑요석 바위(✅ 있음), 안개 낀 웅덩이 |
 | ⬜ | R3 화산 환경 | environment/* | 정면 | 타다 남은 나무(✅ 있음), 용암 바위, 재 더미, 불꽃 틈(✅ 있음) |
 | ⬜ | 타이틀 키 아트 · 로고 | ui/title | 가로 16:9 | 화톳불 앞에 선 주인공과 용병들, 뒤로 꺾인 세계수 |
 | ⬜ | 새 재료 아이콘 | ui/icons/* | 아이콘 | 송곳니, 단단한 비늘, 굽은 뿔, 거인 이빨, 룬석, 무덤 은, 불씨 심장 |
 
 ## 이미 있는 원화 (참고)
+- 12-18 받음(묶음 A~D, 21종 53장): 드라우그·드라우그 장수·무덤왕·늪 드라우그·늪 트롤·비늘 도마뱀·불꽃 도깨비·불 사냥개·용암 트롤·불의 거인, 보스 무기 3(무덤왕 검·늪 트롤 몽둥이·불의 거인 검), 무덤 문·룬 제단·모루·출정 문·용병 숙소·돌 화로·보관 상자·지역 화톳불 — 묶음 설명서는 `conceptArt/references/bundle_readme/`
 - 장비 27종(정면), 모닥불, 작업대, 가죽 배낭, 나무 횃불 — `conceptArt/equipment|buildings|props`
 - 생존자 6종, 용병 7종 — `conceptArt/characters`
 - 환경 23종 — `conceptArt/environment`
