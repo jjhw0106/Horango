@@ -1,0 +1,16 @@
+{
+ "bone_scale_shield": {
+  "tris": 801,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.141,
+  "L_mean": 54.6,
+  "chroma": 19.1,
+  "iou": 0.9,
+  "pal_de": 7.7,
+  "dL": 1.0,
+  "dChroma": 0.4,
+  "sharp_ratio": 1.0,
+  "tri_target": 800
+ }
+}

@@ -31,81 +31,68 @@
    "tris": 801,
    "skinned": false,
    "size_cm": [
-    76.0,
-    27.8,
-    74.3
+    70.0,
+    32.0,
+    68.4
    ],
-   "rest_inside": 5,
-   "rest_where": {
-    "bones": {
-     "lowerarm.l": 5
-    },
-    "center_cm_from_origin": [
-     15.3,
-     2.8,
-     -6.7
-    ],
-    "z_range_cm_from_origin": [
-     -7.1,
-     -5.2
-    ]
-   },
+   "rest_inside": 0,
+   "rest_where": null,
    "gap_cm": {
-    "min": 0.24,
-    "p10": 0.47,
-    "near_body_verts": 72
+    "min": 1.33,
+    "p10": 1.39,
+    "near_body_verts": 13
    },
    "clip": {
     "Idle": {
-     "max": 2,
+     "max": 0,
      "frame": 0
     },
     "Walking_A": {
-     "max": 2,
-     "frame": 10
+     "max": 0,
+     "frame": 0
     },
     "Running_A": {
-     "max": 13,
-     "frame": 10
+     "max": 0,
+     "frame": 0
     },
     "Running_B": {
-     "max": 6,
-     "frame": 10
+     "max": 0,
+     "frame": 0
     },
     "1H_Melee_Attack_Chop": {
-     "max": 2,
+     "max": 0,
      "frame": 0
     },
     "1H_Melee_Attack_Slice_Horizontal": {
-     "max": 14,
-     "frame": 5
+     "max": 0,
+     "frame": 0
     },
     "1H_Melee_Attack_Stab": {
-     "max": 5,
-     "frame": 10
+     "max": 0,
+     "frame": 0
     },
     "1H_Ranged_Shoot": {
-     "max": 9,
-     "frame": 5
+     "max": 0,
+     "frame": 0
     },
     "PickUp": {
-     "max": 8,
-     "frame": 5
+     "max": 0,
+     "frame": 0
     },
     "Hit_A": {
-     "max": 14,
-     "frame": 5
+     "max": 0,
+     "frame": 0
     },
     "Death_A": {
-     "max": 10,
-     "frame": 5
+     "max": 0,
+     "frame": 0
     },
     "Jump_Idle": {
-     "max": 4,
+     "max": 0,
      "frame": 0
     },
     "Block": {
-     "max": 2,
+     "max": 0,
      "frame": 0
     },
     "Blocking": {
@@ -117,52 +104,16 @@
      "frame": 0
     }
    },
-   "worst": {
-    "anim": "1H_Melee_Attack_Slice_Horizontal",
-    "frame": 5,
-    "count": 14,
-    "where": {
-     "bones": {
-      "lowerarm.l": 14
-     },
-     "center_cm_from_origin": [
-      14.9,
-      2.6,
-      -5.8
-     ],
-     "z_range_cm_from_origin": [
-      -8.8,
-      -0.7
-     ]
-    }
-   },
-   "clip_pass_fail": [
-    "1H_Melee_Attack_Slice_Horizontal",
-    "Hit_A",
-    "Running_A",
-    "Death_A",
-    "1H_Ranged_Shoot",
-    "PickUp",
-    "Running_B",
-    "1H_Melee_Attack_Stab",
-    "Jump_Idle",
-    "Idle",
-    "Walking_A",
-    "1H_Melee_Attack_Chop",
-    "Block"
-   ]
+   "clip_pass_fail": []
   }
  },
- "warnings": [
-  "Shield: 통과 기준 동작 13개에서 뚫림 (최악 1H_Melee_Attack_Slice_Horizontal 14점, 프레임 5)"
- ],
+ "warnings": [],
  "files": {
   "sheet": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/bone_scale_shield\\bone_scale_shield_sheet.png",
   "sheet_layout": {
    "rows": [
     "Idle mid",
-    "Blocking mid",
-    "1H_Melee_Attack_Slice_Horizontal 5 (최악: Shield)"
+    "Blocking mid"
    ],
    "cols": [
     "game50",
@@ -172,5 +123,5 @@
   },
   "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/bone_scale_shield\\bone_scale_shield.glb"
  },
- "seconds": 11.1
+ "seconds": 5.4
 }
