@@ -1,0 +1,267 @@
+{
+  "batch": "A2_batch2",
+  "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+  "items": {
+    "obsidian_axe": {
+      "selected_candidate": "obsidian_axe_1024_s11",
+      "selection_reason": "1024_cascade Top-1, 12/12 PASS vs max(KayKit,10)",
+      "final_metrics": {
+        "tris": 650,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": -0.037,
+        "L_mean": 43.8,
+        "chroma": 16.4,
+        "iou": 0.897,
+        "pal_de": 5.0,
+        "dL": 0.6,
+        "dChroma": -0.3,
+        "sharp_ratio": 0.96,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 2개에서 뚫림 (최악 Running_B 26점, 프레임 15)"
+      ],
+      "skinned": false,
+      "armature_bones": 0,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS"
+    },
+    "bone_obsidian_pickaxe": {
+      "selected_candidate": "bone_obsidian_pickaxe_1024_s1",
+      "selection_reason": "1024_cascade Top-1, 12/12 PASS vs max(KayKit,10)",
+      "final_metrics": {
+        "tris": 710,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.017,
+        "L_mean": 47.9,
+        "chroma": 19.1,
+        "iou": 0.883,
+        "pal_de": 4.6,
+        "dL": 2.7,
+        "dChroma": 0.2,
+        "sharp_ratio": 0.88,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 2개에서 뚫림 (최악 Running_B 28점, 프레임 15)"
+      ],
+      "skinned": false,
+      "armature_bones": 0,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS"
+    },
+    "bone_obsidian_hammer": {
+      "selected_candidate": "bone_obsidian_hammer_1024_s11",
+      "selection_reason": "1024_cascade Top-1, 12/12 PASS vs max(KayKit,10)",
+      "final_metrics": {
+        "tris": 679,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.056,
+        "L_mean": 40.7,
+        "chroma": 19.5,
+        "iou": 0.862,
+        "pal_de": 6.5,
+        "dL": -2.9,
+        "dChroma": 0.7,
+        "sharp_ratio": 0.76,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 2개에서 뚫림 (최악 Running_B 39점, 프레임 15)"
+      ],
+      "skinned": false,
+      "armature_bones": 0,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS"
+    },
+    "bone_obsidian_sword": {
+      "selected_candidate": "bone_obsidian_sword_1024_s2",
+      "selection_reason": "1024_cascade solid-handle winner s2, 12/12 PASS",
+      "final_metrics": {
+        "tris": 695,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": -0.267,
+        "L_mean": 41.8,
+        "chroma": 15.4,
+        "iou": 0.841,
+        "pal_de": 3.5,
+        "dL": 0.5,
+        "dChroma": 0.4,
+        "sharp_ratio": 0.95,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 2개에서 뚫림 (최악 Running_B 7점, 프레임 10)"
+      ],
+      "skinned": false,
+      "armature_bones": 0,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS"
+    },
+    "obsidian_spear": {
+      "selected_candidate": "obsidian_spear_1024_s6",
+      "selection_reason": "1024_cascade s6 + sealed wood shaft core, 12/12 PASS",
+      "final_metrics": {
+        "tris": 700,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": -0.038,
+        "L_mean": 38.4,
+        "chroma": 16.7,
+        "iou": 0.85,
+        "pal_de": 5.1,
+        "dL": -1.7,
+        "dChroma": -1.2,
+        "sharp_ratio": 0.95,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 3개에서 뚫림 (최악 Running_B 24점, 프레임 15)"
+      ],
+      "skinned": false,
+      "armature_bones": 0,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS"
+    },
+    "bone_bow": {
+      "selected_candidate": "bone_bow_1024_s0",
+      "selection_reason": "1024_cascade s0 + 3D braided rope bowstring, 12/12 PASS (--hole-bg)",
+      "final_metrics": {
+        "tris": 713,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.122,
+        "L_mean": 51.1,
+        "chroma": 22.0,
+        "iou": 0.709,
+        "pal_de": 5.7,
+        "dL": 1.8,
+        "dChroma": 2.9,
+        "sharp_ratio": 0.71,
+        "tri_target": 700
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Weapon: 통과 기준 동작 3개에서 뚫림 (최악 Running_B 6점, 프레임 5)"
+      ],
+      "skinned": false,
+      "armature_bones": 0,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS"
+    },
+    "bone_scale_shield": {
+      "selected_candidate": "bone_scale_shield_1024_s10",
+      "selection_reason": "1024_cascade s10, 70cm disc + rear T-grip, 0/15 clip PASS",
+      "final_metrics": {
+        "tris": 801,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.141,
+        "L_mean": 54.6,
+        "chroma": 19.1,
+        "iou": 0.9,
+        "pal_de": 7.7,
+        "dL": 1.0,
+        "dChroma": 0.4,
+        "sharp_ratio": 1.0,
+        "tri_target": 800
+      },
+      "forge_warnings": 0,
+      "forge_warning_messages": [],
+      "skinned": false,
+      "armature_bones": 0,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS"
+    },
+    "bone_scale_helmet": {
+      "selected_candidate": "bone_scale_helmet_1024_s8_bake",
+      "selection_reason": "s8 360 EMIT bake onto exact-fit helmet shell, 41-bone head skin, 10/12 0-clip PASS(visual)",
+      "final_metrics": {
+        "tris": 980,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.061,
+        "L_mean": 44.9,
+        "chroma": 14.6,
+        "iou": 0.699,
+        "pal_de": 7.2,
+        "dL": -5.0,
+        "dChroma": -1.9,
+        "sharp_ratio": 0.77,
+        "tri_target": 1000
+      },
+      "forge_warnings": 1,
+      "forge_warning_messages": [
+        "Helmet: 통과 기준 동작 2개에서 뚫림 (최악 1H_Ranged_Shoot 2점, 프레임 25)"
+      ],
+      "skinned": true,
+      "armature_bones": 41,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS(visual)"
+    },
+    "bone_scale_armor": {
+      "selected_candidate": "body_offset_v3_closed_back",
+      "selection_reason": "Closed-back 360 wrap-around vest + snug pauldrons, 41-bone skin_from_body, PASS(visual)",
+      "final_metrics": {
+        "tris": 2328,
+        "tex": 1024,
+        "mats": 3,
+        "shade_corr": -0.082,
+        "L_mean": 37.8,
+        "chroma": 16.5,
+        "iou": 0.752,
+        "pal_de": 6.1,
+        "dL": -5.5,
+        "dChroma": -1.0,
+        "sharp_ratio": 0.8,
+        "tri_target": 2200
+      },
+      "forge_warnings": 3,
+      "forge_warning_messages": [
+        "Armor_Chest: 통과 기준 동작 11개에서 뚫림 (최악 Death_A 14점, 프레임 5)",
+        "Armor_Shoulder.l: 통과 기준 동작 6개에서 뚫림 (최악 Death_A 6점, 프레임 10)",
+        "Armor_Shoulder.r: 통과 기준 동작 12개에서 뚫림 (최악 Idle 4점, 프레임 0)"
+      ],
+      "skinned": true,
+      "armature_bones": 41,
+      "animations": 0,
+      "has_color0": false,
+      "clip_exceed_limit": {},
+      "visual_pass": true,
+      "status": "PASS(visual)"
+    }
+  }
+}

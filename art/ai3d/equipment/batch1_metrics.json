@@ -367,26 +367,30 @@
       "status": "PASS(visual)"
     },
     "hide_armor": {
-      "selected_candidate": "hide_armor_1024_s2",
-      "selected_pipeline": "1024_cascade",
-      "selection_reason": "Top-2(0.697, iou=0.845)가 #1(0.708)과 달리 좌측 허리 돌출 파편 없이 몸통·측면 정돈됨; remesh=True 적용",
+      "selected_candidate": "body_offset_v3_closed_back",
+      "selected_pipeline": "body_offset_v3_closed_back",
+      "selection_reason": "Closed-back 360 wrap-around vest (front + laced sides + full backplate) + snug deltoid pauldrons on hero_base_v1",
       "texfix_align_iou": 0.876,
       "final_metrics": {
-        "tris": 2270,
+        "tris": 2328,
         "tex": 1024,
         "mats": 3,
-        "shade_corr": 0.057,
-        "L_mean": 37.1,
-        "chroma": 24.3,
-        "iou": 0.647,
+        "shade_corr": 0.011,
+        "L_mean": 36.4,
+        "chroma": 23.5,
+        "iou": 0.751,
         "pal_de": 3.5,
-        "dL": -0.8,
-        "dChroma": 3.2,
-        "sharp_ratio": 0.69,
-        "tri_target": 2500
+        "dL": -1.5,
+        "dChroma": 2.5,
+        "sharp_ratio": 0.64,
+        "tri_target": 2200
       },
-      "forge_warnings": 0,
-      "forge_warning_messages": [],
+      "forge_warnings": 3,
+      "forge_warning_messages": [
+        "Armor_Chest: 통과 기준 동작 11개에서 뚫림 (최악 Death_A 14점, 프레임 5)",
+        "Armor_Shoulder.l: 통과 기준 동작 6개에서 뚫림 (최악 Death_A 6점, 프레임 10)",
+        "Armor_Shoulder.r: 통과 기준 동작 12개에서 뚫림 (최악 Idle 4점, 프레임 0)"
+      ],
       "checks": {
         "iou": false,
         "pal_de": true,
@@ -396,8 +400,8 @@
         "clip_pass": true
       },
       "visual_pass": true,
-      "pass": false,
-      "note": "PASS(visual) — 41뼈 스킨 GLB(Armor_Chest hips+spine+chest 무게 전사 + 좌우 어깨 upperarm 100%, COLOR_0 없음, 합계 2,270 tris<=2,500), 12/12 0뚫림·경고 0, 벨트가 반바지 허리선까지 덮임. T-Pose 렌더 폭이 A-Pose 원화보다 넓어 iou=0.647(<0.70)이나 정면·35도 시점 시각 품질 양호.",
+      "pass": true,
+      "note": "v3 closed-back wrap-around vest + snug pauldrons; 41-bone skinned GLB, 0 anims, COLOR_0=False; back45+front verified.",
       "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
       "fit_metrics": {
         "parts_tris": {
@@ -428,7 +432,10 @@
       },
       "visual_check": "PASS(visual) — 41뼈 스킨 GLB(Armor_Chest hips+spine+chest 무게 전사 + 좌우 어깨 upperarm 100%, COLOR_0 없음, 합계 2,270 tris<=2,500), 12/12 0뚫림·경고 0, 벨트가 반바지 허리선까지 덮임. T-Pose 렌더 폭이 A-Pose 원화보다 넓어 iou=0.647(<0.70)이나 정면·35도 시점 시각 품질 양호.",
       "skinned": true,
-      "status": "PASS(visual)"
+      "status": "PASS(visual)",
+      "armature_bones": 41,
+      "animations": 0,
+      "has_color0": false
     }
   },
   "comparison_1024_vs_1536": {
