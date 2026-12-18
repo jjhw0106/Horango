@@ -155,6 +155,9 @@ namespace Horango.World
         }
 
         /// <summary>손에 무기 하나를 보이게 한다 (용병 — 가방·장비 칸과 상관없이 모습만).</summary>
+        /// <summary>손에 든 무기 크기 배수 (몸이 큰 보스가 든 무기가 지나치게 커지지 않게).</summary>
+        public float WeaponScale = 1f;
+
         public void ShowWeapon(string itemId)
         {
             equippedWeapon = itemId;
@@ -252,7 +255,7 @@ namespace Horango.World
                 made.name = "Weapon_" + id;
                 made.transform.localPosition = Vector3.zero;
                 made.transform.localRotation = Quaternion.Euler(0, 180, 0);
-                made.transform.localScale = Vector3.one;
+                made.transform.localScale = Vector3.one * WeaponScale;
                 return made;
             }
             var root = new GameObject("Weapon_" + id);

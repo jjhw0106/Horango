@@ -92,12 +92,12 @@
   ],
 
   "Creatures": [
-    { "Species": "Draugr", "Name": "드라우그", "Tint": "#8FA39A", "Tier": 2, "Recommended": 380, "Hp": 95, "Damage": 15, "Behavior": "Aggressive", "Speed": 3.3, "AggroRange": 9, "AttackRange": 1.5, "Cooldown": 1.5, "Respawn": 99999,
+    { "Species": "Draugr", "Name": "드라우그", "Tier": 2, "Recommended": 380, "Hp": 95, "Damage": 15, "Behavior": "Aggressive", "Speed": 3.3, "AggroRange": 9, "AttackRange": 1.5, "Cooldown": 1.5, "Respawn": 99999,
       "Drops": [ { "Item": "bone", "Min": 1, "Max": 2 }, { "Item": "grave_silver", "Min": 1, "Max": 2, "Chance": 0.5 }, { "Item": "rune_stone", "Min": 1, "Max": 1, "Chance": 0.12 } ] },
-    { "Species": "DraugrBrute", "Name": "드라우그 장수", "Model": "Draugr", "Rank": "Elite", "Scale": 1.3, "Tint": "#6F8A80", "Tier": 2, "Recommended": 450, "Hp": 260, "Damage": 24, "Behavior": "Aggressive", "Speed": 3.0, "AggroRange": 10, "AttackRange": 1.9, "Cooldown": 1.7, "Respawn": 99999,
+    { "Species": "DraugrBrute", "Name": "드라우그 장수", "Rank": "Elite", "Scale": 1.25, "Tier": 2, "Recommended": 450, "Hp": 260, "Damage": 24, "Behavior": "Aggressive", "Speed": 3.0, "AggroRange": 10, "AttackRange": 1.9, "Cooldown": 1.7, "Respawn": 99999,
       "Skills": [ { "Type": "Slam", "Cooldown": 8, "Windup": 1.1, "Damage": 1.4, "Radius": 3.5 } ],
       "Drops": [ { "Item": "bone", "Min": 2, "Max": 4 }, { "Item": "grave_silver", "Min": 2, "Max": 3 }, { "Item": "rune_stone", "Min": 1, "Max": 1, "Chance": 0.5 } ] },
-    { "Species": "GraveKing", "Name": "무덤왕", "Rank": "Boss", "Scale": 1.75, "Tint": "#7E9A8E", "Tier": 2, "Recommended": 500, "Hp": 1300, "Damage": 30, "Behavior": "Aggressive", "Speed": 3.4, "AggroRange": 14, "AttackRange": 2.4, "Cooldown": 1.6, "Respawn": 99999,
+    { "Species": "GraveKing", "Name": "무덤왕", "Rank": "Boss", "Scale": 1.75, "Tier": 2, "Recommended": 500, "Hp": 1300, "Damage": 30, "Behavior": "Aggressive", "Speed": 3.4, "AggroRange": 14, "AttackRange": 2.4, "Cooldown": 1.6, "Respawn": 99999,
       "Skills": [ { "Type": "Roar", "Cooldown": 28, "Windup": 1.0, "Radius": 22 }, { "Type": "Slam", "Cooldown": 7, "Windup": 1.2, "Damage": 1.6, "Radius": 5 }, { "Type": "Charge", "Cooldown": 10, "Windup": 1.0, "Damage": 1.4, "Radius": 1.2, "Range": 12, "MinRange": 4, "Speed": 2.2 }, { "Type": "Enrage", "HpBelow": 0.4, "Speed": 1.3 } ],
       "Drops": [ { "Item": "grave_silver", "Min": 6, "Max": 8 }, { "Item": "rune_stone", "Min": 3, "Max": 4 }, { "Item": "bone", "Min": 5, "Max": 7 } ] },
     { "Species": "Parasaurolophus", "Name": "파라사우롤로푸스", "Tier": 1, "Hp": 36, "Damage": 0, "Behavior": "Flee", "Speed": 4.6, "Respawn": 90,
