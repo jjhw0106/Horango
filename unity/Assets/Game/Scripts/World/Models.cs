@@ -193,7 +193,7 @@ namespace Horango.World
                                 if (m.HasProperty(c)) m.SetColor(c, green);
                         }
                         // 새 기본 몸(A3) 머리카락은 꼭짓점 색으로 칠해져 툰 셰이더에선 흰색 → 재질 색으로 갈색을 줌
-                        if (src.name.StartsWith("HairMat") && m.HasProperty("baseColorFactor") && (!m.HasProperty("baseColorTexture") || m.GetTexture("baseColorTexture") == null))
+                        if (src.name.StartsWith("HairMat") && m.HasProperty("baseColorFactor") && m.GetColor("baseColorFactor").r > 0.9f && (!m.HasProperty("baseColorTexture") || m.GetTexture("baseColorTexture") == null))
                             m.SetColor("baseColorFactor", new Color(0.29f, 0.19f, 0.13f));
                         if (kit == "creatures" && m.HasProperty("baseColorFactor"))
                         {
