@@ -1,9 +1,15 @@
-import json, os, sys, numpy as np
+import argparse, json, os, sys, numpy as np
 from PIL import Image
 from collections import deque
 H = os.environ.get("HORANGO", "/mnt/c/workspace/02. programming/00. my-project/Horango/")
 R = os.environ.get("QA_RENDERS", "/mnt/c/Users/Public/qa_r/")
-cfg = json.load(open(sys.argv[1])); meta = json.load(open(R + "meta.json"))
+ap = argparse.ArgumentParser()
+ap.add_argument("cfg")
+ap.add_argument("out")
+ap.add_argument("--hole-bg", action="store_true", help="Remove enclosed background holes (Lab dE < hole-de from border bg)")
+ap.add_argument("--hole-de", type=float, default=6.0, help="Lab dE threshold for --hole-bg (default 6.0)")
+args = ap.parse_args()
+cfg = json.load(open(args.cfg)); meta = json.load(open(R + "meta.json"))
 def srgb2lab(rgb):
     c = rgb / 255.0
     c = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
@@ -11,26 +17,36 @@ def srgb2lab(rgb):
     xyz = c @ M.T / np.array([0.95047, 1.0, 1.08883])
     f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
     return np.stack([116 * f[:, 1] - 16, 500 * (f[:, 0] - f[:, 1]), 200 * (f[:, 1] - f[:, 2])], 1)
-def concept_mask(im, tol=24):
+def concept_mask(im, tol=24, hole_bg=False, hole_de=6.0):
     a = np.asarray(im.convert("RGBA")).astype(int)
-    if (a[..., 3] < 250).mean() > 0.05:
-        return a[..., 3] > 128, a[..., :3]
     rgb = a[..., :3]; h, w = rgb.shape[:2]
     bg = np.median(np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]), 0)
-    near = np.abs(rgb - bg).max(-1) <= tol
-    seen = np.zeros((h, w), bool); dq = deque()
-    for y in range(h):
-        for x in (0, w - 1):
-            if near[y, x] and not seen[y, x]: seen[y, x] = True; dq.append((y, x))
-    for x in range(w):
-        for y in (0, h - 1):
-            if near[y, x] and not seen[y, x]: seen[y, x] = True; dq.append((y, x))
-    while dq:
-        y, x = dq.popleft()
-        for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
-            if 0 <= yy < h and 0 <= xx < w and near[yy, xx] and not seen[yy, xx]:
-                seen[yy, xx] = True; dq.append((yy, xx))
-    return ~seen, rgb
+    if (a[..., 3] < 250).mean() > 0.05:
+        fg = a[..., 3] > 128
+    else:
+        near = np.abs(rgb - bg).max(-1) <= tol
+        seen = np.zeros((h, w), bool); dq = deque()
+        for y in range(h):
+            for x in (0, w - 1):
+                if near[y, x] and not seen[y, x]: seen[y, x] = True; dq.append((y, x))
+        for x in range(w):
+            for y in (0, h - 1):
+                if near[y, x] and not seen[y, x]: seen[y, x] = True; dq.append((y, x))
+        while dq:
+            y, x = dq.popleft()
+            for yy, xx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):
+                if 0 <= yy < h and 0 <= xx < w and near[yy, xx] and not seen[yy, xx]:
+                    seen[yy, xx] = True; dq.append((yy, xx))
+        fg = ~seen
+    if hole_bg and fg.any():
+        bg_lab = srgb2lab(bg[None, :].astype(float))[0]
+        fg_lab = srgb2lab(rgb[fg].astype(float))
+        de = np.sqrt(((fg_lab - bg_lab) ** 2).sum(1))
+        fg_idx = np.flatnonzero(fg)
+        fg_flat = fg.ravel()
+        fg_flat[fg_idx[de < hole_de]] = False
+        fg = fg_flat.reshape(h, w)
+    return fg, rgb
 def norm_mask(m, S=256):
     ys, xs = np.nonzero(m); m = m[ys.min():ys.max() + 1, xs.min():xs.max() + 1]
     h, w = m.shape; k = S / max(h, w)
@@ -76,7 +92,9 @@ for base, mt in meta.items():
     if rid in cfg:
         fi = cfg[rid]["front_image"]
         cim = Image.open(fi if os.path.isabs(fi) else H + fi)
-        m_c, rgb_c = concept_mask(cim, cfg[rid].get("bg_tol", 20) + 4)
+        use_hole = args.hole_bg or bool(cfg[rid].get("hole_bg", False))
+        hole_de = float(cfg[rid].get("hole_de", args.hole_de))
+        m_c, rgb_c = concept_mask(cim, cfg[rid].get("bg_tol", 20) + 4, hole_bg=use_hole, hole_de=hole_de)
         r["iou"] = round(float((norm_mask(m_c) & norm_mask(m_r)).sum() / (norm_mask(m_c) | norm_mask(m_r)).sum()), 3)
         lab_c = srgb2lab(rgb_c[m_c].astype(float))
         r["pal_de"] = round(pal_de(lab_c, lab_r), 1)
@@ -92,5 +110,5 @@ for base, mt in meta.items():
         r["sharp_ratio"] = round(grad_energy(gr, mr) / max(grad_energy(gc, mc), 1e-6), 2)
         r["tri_target"] = cfg[rid]["target_tris"]
     rows[base] = r
-json.dump(rows, open(sys.argv[2], "w"), ensure_ascii=False, indent=1)
+json.dump(rows, open(args.out, "w"), ensure_ascii=False, indent=1)
 for k, v in rows.items(): print(k, v)
