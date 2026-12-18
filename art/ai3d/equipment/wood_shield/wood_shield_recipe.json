@@ -1,6 +1,6 @@
 {
   "name": "wood_shield",
-  "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+  "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
   "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/wood_shield",
   "export": "wood_shield.glb",
   "parts": [
@@ -10,18 +10,13 @@
       "shield": true,
       "tris_max": 900,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/wood_shield/fixed_with_grip.glb", "drop_floaters": false},
-        {"op": "scale_to", "axis": "z", "length_cm": 78},
-        {"op": "scale", "xyz": [1.0, 0.85, 1.0]},
-        {"op": "origin_frac", "frac": [0.5, 0.92, 0.5]},
-        {"op": "move", "cm": [0, -3.5, 3.0]},
-        {"op": "decimate", "tris": 820}
+        {"op": "import", "path": "C:/workspace/00. tools/work/a2/wood_shield/wood_shield_extended_grip.glb", "drop_floaters": false}
       ]
     }
   ],
   "check": {"anims": "pass", "step": 5},
   "render": {
-    "res": 300,
+    "res": 320,
     "views": ["game50", "front", "side"],
     "poses": [["Idle", "mid"], ["Blocking", "mid"], ["worst", "all"]]
   }

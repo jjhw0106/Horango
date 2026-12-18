@@ -1,8 +1,8 @@
 {
-  "tris": 820,
+  "tris": 844,
   "tex": 1024,
   "mats": 1,
-  "shade_corr": 0.086,
+  "shade_corr": 0.087,
   "L_mean": 40.6,
   "chroma": 22.6,
   "iou": 0.984,
@@ -10,5 +10,5 @@
   "dL": 1.6,
   "dChroma": -0.1,
   "sharp_ratio": 0.96,
-  "tri_target": 800
+  "tri_target": 1000
 }
