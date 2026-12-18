@@ -1,106 +1,98 @@
 {
- "input": "/mnt/c/workspace/00. tools/work/a2/hide_helmet/candidates/hide_helmet_1024_s0.glb",
+ "input": "/mnt/c/workspace/00. tools/work/a2/hide_helmet/rebuilt_helmet_raw.glb",
  "concept": "/mnt/c/workspace/02. programming/00. my-project/Horango/conceptArt/equipment/hide_helmet/hide_helmet_front.png",
  "texture": [
   1024,
   1024
  ],
- "texels": 682108,
- "project": {
-  "align_iou": 0.939,
-  "texels_changed": 111235,
-  "texels_total": 682108,
-  "mean_weight": 0.089
- },
+ "texels": 541898,
  "delight": {
   "slopes_removed_L_per_up": [
-   4.2,
-   1.6,
-   1.2,
-   3.2
+   0.7,
+   2.8
   ]
  },
  "palette": {
   "cluster_shifts": [
    {
     "from": [
-     37.1,
-     7.3,
-     14.4
+     37.3,
+     5.1,
+     9.4
     ],
     "to": [
      36.8,
      5.6,
      9.1
     ],
-    "dE": 5.6
+    "dE": 0.8
    },
    {
     "from": [
-     51.9,
-     11.3,
-     25.5
-    ],
-    "to": [
-     59.6,
-     11.3,
-     25.2
-    ],
-    "dE": 7.7
-   },
-   {
-    "from": [
-     32.3,
-     9.7,
-     17.2
+     33.3,
+     12.6,
+     19.8
     ],
     "to": [
      32.7,
      12.4,
      19.2
     ],
-    "dE": 3.3
+    "dE": 0.8
    },
    {
     "from": [
-     38.8,
-     10.9,
-     21.3
-    ],
-    "to": [
-     32.7,
-     12.4,
-     19.2
-    ],
-    "dE": 6.6
-   },
-   {
-    "from": [
-     33.2,
-     7.6,
-     14.1
-    ],
-    "to": [
-     36.8,
-     5.6,
-     9.1
-    ],
-    "dE": 6.4
-   },
-   {
-    "from": [
-     25.8,
-     7.8,
-     13.2
+     24.9,
+     9.0,
+     13.1
     ],
     "to": [
      24.7,
      9.0,
      13.3
     ],
-    "dE": 1.6
+    "dE": 0.3
+   },
+   {
+    "from": [
+     31.8,
+     8.8,
+     14.0
+    ],
+    "to": [
+     32.7,
+     12.4,
+     19.2
+    ],
+    "dE": 6.4
+   },
+   {
+    "from": [
+     54.8,
+     11.8,
+     23.6
+    ],
+    "to": [
+     59.6,
+     11.3,
+     25.2
+    ],
+    "dE": 5.1
+   },
+   {
+    "from": [
+     35.9,
+     6.6,
+     11.0
+    ],
+    "to": [
+     36.8,
+     5.6,
+     9.1
+    ],
+    "dE": 2.3
    }
   ]
  },
- "output": "/mnt/c/workspace/00. tools/work/a2/hide_helmet/fixed.glb"
+ "output": "/mnt/c/workspace/00. tools/work/a2/hide_helmet/rebuilt_helmet_tex.glb"
 }

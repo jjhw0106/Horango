@@ -1,25 +1,24 @@
 {
   "name": "hide_helmet",
-  "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+  "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
   "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_helmet",
   "export": "hide_helmet.glb",
   "parts": [
     {
       "name": "Helmet",
       "bone": "head",
+      "skip_meshes": ["Hair"],
       "tris_max": 1200,
       "gap_min_cm": 1.5,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_helmet/fixed_clean.glb", "drop_floaters": false},
-        {"op": "fit_around", "bones": ["head"], "z_min": "head_bottom+7", "gap_cm": 2.5},
-        {"op": "scale", "xyz": [1.46, 1.50, 1.36]},
-        {"op": "move", "cm": [0, -1.0, 11.0]}
+        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_helmet/rebuilt_helmet_tex.glb", "drop_floaters": false}
       ]
     }
   ],
   "check": {"anims": "pass", "step": 5},
   "render": {
-    "res": 300,
+    "res": 320,
+    "hide_meshes": ["Hair"],
     "views": ["game50", "front", "side"],
     "poses": [["rest", 0], ["Idle", "mid"], ["worst", "all"]]
   }

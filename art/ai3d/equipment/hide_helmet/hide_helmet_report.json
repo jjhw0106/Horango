@@ -1,45 +1,45 @@
 {
  "recipe": "hide_helmet_recipe.json",
- "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+ "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
  "landmarks": {
-  "head_top": 2.1969,
-  "head_bottom": 1.381,
-  "head_center": 1.789,
-  "head_front": -0.3173,
-  "head_back": 0.3326,
-  "head_half_width": 0.3138,
-  "neck": 1.42,
-  "chest_top": 1.4462,
-  "shoulder": 1.3451,
-  "shoulder_x": 0.25,
-  "arm_half_thick": 0.1098,
-  "spine": 1.02,
-  "chest_bone": 1.2104,
-  "hips": 0.86,
-  "torso_front": -0.2221,
-  "torso_back": 0.1721,
-  "torso_half_width": 0.2046,
-  "crotch": 0.9536,
-  "hips_bottom": 0.8305,
-  "height": 2.1969
+  "head_top": 2.2353,
+  "head_bottom": 1.6214,
+  "head_center": 1.9283,
+  "head_front": -0.248,
+  "head_back": 0.2584,
+  "head_half_width": 0.2611,
+  "neck": 1.6626,
+  "chest_top": 1.6161,
+  "shoulder": 1.4277,
+  "shoulder_x": 0.2397,
+  "arm_half_thick": 0.1371,
+  "spine": 1.0434,
+  "chest_bone": 1.3358,
+  "hips": 0.8026,
+  "torso_front": -0.1574,
+  "torso_back": 0.2106,
+  "torso_half_width": 0.2109,
+  "crotch": 0.9616,
+  "hips_bottom": 0.8152,
+  "height": 2.2353
  },
  "game_height_m": 1.65,
- "rig_units_per_game_cm": 0.013315,
+ "rig_units_per_game_cm": 0.013547,
  "parts": {
   "Helmet": {
    "bone": "head",
-   "tris": 1050,
+   "tris": 980,
    "size_cm": [
-    76.9,
-    80.7,
-    87.7
+    43.0,
+    42.1,
+    28.7
    ],
    "rest_inside": 0,
    "rest_where": null,
    "gap_cm": {
-    "min": 2.81,
-    "p10": 2.81,
-    "near_body_verts": 3
+    "min": 1.56,
+    "p10": 1.62,
+    "near_body_verts": 327
    },
    "clip": {
     "Idle": {
@@ -110,5 +110,5 @@
   },
   "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_helmet\\hide_helmet.glb"
  },
- "seconds": 6.4
+ "seconds": 6.6
 }

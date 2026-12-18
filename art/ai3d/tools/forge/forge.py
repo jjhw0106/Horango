@@ -52,6 +52,7 @@ class Body:
             key = a.name.split('|')[-1]
             self.actions.setdefault(key, a)
         self.dom = []
+        self.vmesh = []
         for bo in self.bodies:
             vgn = [g.name for g in bo.vertex_groups]
             for v in bo.data.vertices:
@@ -60,7 +61,9 @@ class Body:
                     if g.weight > bw:
                         bw, best = g.weight, vgn[g.group]
                 self.dom.append(best)
+                self.vmesh.append(bo.name)
         self.dom = np.array(self.dom, dtype=object)
+        self.vmesh = np.array(self.vmesh, dtype=object)
         # 기준 자세 = 'T-Pose' 동작의 첫 프레임. 이 리그는 바인드 자세(아마추어 rest)에서 메시가
         # 2.2m로 커 있고 동작이 1.65m로 맞추므로, rest 대신 실제 동작 자세를 기준으로 삼는다.
         self.ref_action = next((n for n in ('T-Pose', 'Unarmed_Pose', 'Idle') if n in self.actions), None)
@@ -141,8 +144,10 @@ class Body:
         self._bvh[key] = t
         return t
 
-    def verts_of(self, bones):
+    def verts_of(self, bones, skip_meshes=None):
         mask = np.isin(self.dom, list(bones))
+        if skip_meshes:
+            mask &= ~np.isin(self.vmesh, list(skip_meshes))
         return self.rest[mask]
 
     def _landmarks(self):
@@ -239,7 +244,7 @@ def tri_count(ob):
 # ---------------------------------------------------------------- ops (part 만들기)
 def op_hull(part, a, B, L):
     bones = a['bones']
-    pts = B.verts_of(bones)
+    pts = B.verts_of(bones, skip_meshes=a.get('skip_meshes'))
     if 'z_min' in a: pts = pts[pts[:, 2] >= val(a['z_min'], L)]
     if 'z_max' in a: pts = pts[pts[:, 2] <= val(a['z_max'], L)]
     if 'x_min' in a: pts = pts[pts[:, 0] >= val(a['x_min'], L)]
@@ -347,12 +352,23 @@ AX = {'above': ((0, 0, 1), 2), 'below': ((0, 0, -1), 2), 'front': ((0, -1, 0), 1
 
 
 def op_cut(ob, a, B, L):
-    """keep: above|below|front|back|left|right 쪽만 남김. at: 그 축의 값."""
+    """keep: above|below|front|back|left|right 쪽만 남김. at: 그 축의 값.
+    keep_zone(선택): {x_abs_cm: float, y_max: val} — 이 영역 정점/면은 자르지 않고 보존(예: 투구 코 보호대)."""
     no, axis = AX[a['keep']]
     co = [0.0, 0.0, 0.0]
     co[axis] = val(a['at'], L)
+    kz = a.get('keep_zone')
     def f(bm):
-        geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
+        if kz:
+            x_abs = kz.get('x_abs_cm', 0.0) * CM
+            y_max = val(kz['y_max'], L) if 'y_max' in kz else 1e9
+            def protected(v):
+                return abs(v.co.x) <= x_abs and v.co.y <= y_max
+            geom = [v for v in bm.verts if not protected(v)]
+            geom += [e for e in bm.edges if not all(protected(v) for v in e.verts)]
+            geom += [fa for fa in bm.faces if not all(protected(v) for v in fa.verts)]
+        else:
+            geom = bm.verts[:] + bm.edges[:] + bm.faces[:]
         bmesh.ops.bisect_plane(bm, geom=geom, plane_co=co, plane_no=no, clear_inner=True)
     edit_bm(ob, f)
 
@@ -428,7 +444,7 @@ def op_fit_around(ob, a, B, L):
     """들여온 메쉬(TRELLIS 투구 등)를 고른 몸 부위의 경계상자 + 간격에 맞춰 놓는다.
     bones, z_min/z_max(선택), gap_cm(기본 2), uniform(기본 true: 비율 유지, 가장 큰 배율 사용),
     anchor: center | bottom | top (기본 center) — 어느 면을 맞출지."""
-    pts = B.verts_of(a['bones'])
+    pts = B.verts_of(a['bones'], skip_meshes=a.get('skip_meshes'))
     if 'z_min' in a: pts = pts[pts[:, 2] >= val(a['z_min'], L)]
     if 'z_max' in a: pts = pts[pts[:, 2] <= val(a['z_max'], L)]
     g = a.get('gap_cm', 2.0) * CM
@@ -456,7 +472,7 @@ def op_push_out(ob, a, B, L):
     g = a.get('gap_cm', 2.0) * CM
     if a.get('against', 'hull') == 'hull':
         # 고른 부위 정점의 볼록 껍질(삐죽 머리·손가락 사이까지 덮음, 법선 방향이 확실함)
-        bm0 = bm_from_points([Vector(p) for p in B.verts_of(a.get('bones') or [ob.get('forge_bone')])])
+        bm0 = bm_from_points([Vector(p) for p in B.verts_of(a.get('bones') or [ob.get('forge_bone')], skip_meshes=a.get('skip_meshes'))])
         bvh = BVHTree.FromBMesh(bm0); bm0.free()
     else:
         bvh = B.body_bvh(a.get('bones'))
@@ -672,9 +688,12 @@ def run(recipe_path):
         tris = tri_count(ob)
         B.set_rest(True)
         sk = part.get('skip_bones') or (SHIELD_SKIP if part.get('shield') else WEAPON_SKIP if part.get('weapon') else None)
-        skip_masks[name] = np.isin(B.dom, list(sk)) if sk else None
+        sm = np.isin(B.dom, list(sk)) if sk else np.zeros(len(B.dom), dtype=bool)
+        if part.get('skip_meshes'):
+            sm |= np.isin(B.vmesh, list(part['skip_meshes']))
+        skip_masks[name] = sm if sm.any() else None
         hits0 = placed[name].inside_count(B.rest, placed[name].rest_world, skip_masks[name])
-        g = placed[name].gaps(B.rest)
+        g = placed[name].gaps(B.rest[~skip_masks[name]] if skip_masks[name] is not None else B.rest)
         info = {'bone': bone, 'tris': tris,
                 'size_cm': [round(float(x) / CM, 1) for x in (placed[name].hi - placed[name].lo)],
                 'rest_inside': len(hits0),
@@ -734,6 +753,9 @@ def run(recipe_path):
     if rd is not None:
         cam = setup_render(rd.get('res', 360))
         if B.axe: B.axe.hide_render = not rd.get('show_axe', False)
+        for hm in rd.get('hide_meshes', []):
+            ho = bpy.data.objects.get(hm)
+            if ho: ho.hide_render = True
         target = Vector((0, 0, L['height'] * 0.55))
         poses = rd.get('poses', [['Idle', 1], ['Jump_Idle', 'mid'], ['1H_Melee_Attack_Chop', 'mid']])
         views = rd.get('views', ['game50', 'front', 'side'])
