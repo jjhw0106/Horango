@@ -1,0 +1,16 @@
+{
+ "rune_altar": {
+  "tris": 1460,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.088,
+  "L_mean": 40.4,
+  "chroma": 4.5,
+  "iou": 0.805,
+  "pal_de": 2.7,
+  "dL": -6.0,
+  "dChroma": -0.4,
+  "sharp_ratio": 0.72,
+  "tri_target": 1500
+ }
+}
