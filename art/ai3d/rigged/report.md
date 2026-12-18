@@ -219,5 +219,13 @@
 3. **방패 왼손 거리**: `SHIELD_LOCAL`(KayKit 방패 행렬) 기준이라 `Blocking` 시 왼주먹과 방패 손잡이 사이에 수 cm 여유가 보임(뚫림 0). 향후 새 몸 기준 `SHIELD_LOCAL` 미세 조정 검토 가능.
 4. **뼈 관절 위치 안내**: `rig_character.py`(V1 공정)의 `fit_barbarian_rig_to_tpose`로 41뼈 이름·부모·순서·방향·롤을 보존한 채 4.5등신 관절 위치에 맞춤(KayKit 원본 0.40m 골반 위치 그대로 두면 4.5등신 76동작이 깨지므로 V1과 동일한 `h_ref`+관절 맞춤 방식 유지).
 
+### 10-6. `v1.1` 개선 — 측면 외곽선 제거(`texfix --deline`) 및 목 경계 법선 정합 (2026-12-18)
+- **`texfix.py` `--deline` 옵션 추가**: 정면(`N.z > 0.5`, 눈·눈썹·입·반바지 허리선 등 의도한 선)은 보호하고, 측면 실루엣 윤곽선 리본(`|N.z| < 0.42`)·턱/목 밑 접힘선(`N.y < -0.35 & N.z < 0.45`) 및 가는 어두운 선(주변 대비 `L` 강하)을 검출해 같은 UV 섬 안의 깨끗한 이웃 색으로 보간(`texels_detected=279,971`, `texels_filled=279,921`).
+- **목 경계 법선 정합 (`rig_hero_base.py`)**: `Body`/`Head` 분리 직후 절단선(`z_cut ± 3.5cm`) 정점 법선을 분리 전 단일 메시의 매끄러운 정점 법선으로 고정(`normals_split_custom_set_from_vertices`)해 목 안쪽 숨김 턱으로 인한 어두운 음영선 제거.
+- **검증 및 전후 비교**:
+  - `art/ai3d/rigged/hero_base_v1.glb` 덮어쓰기 (`4,531,768 bytes`, 뼈 41/41·동작 76/76·`Body:3126 + Head:1014 + Hair:520 = 4,660 tris`·텍스처 1장 1024×1024 — `verify_rig.py` 6/6 **PASS**).
+  - 전후 비교 시트 [hero_base_deline_compare.png](../characters/hero_base/hero_base_deline_compare.png) (`1678×820`) 및 갱신된 `hero_base_compare.png`·`hero_base_poses.png` 직접 열람: 측면 갈색 세로줄(머리·목·팔·반바지·다리)·뒤통수 목선·목 경계 어두운 선 해소 확인, 정면 이목구비·허리선 유지 확인.
+
+
 
 

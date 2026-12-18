@@ -378,6 +378,118 @@ def op_palette(m, tex, ras, concept, strength=0.7, k=6, max_shift=25.0, report=N
     return tex
 
 
+# ------------------------------------------------------------------ 4) 외곽선 자국 제거 (--deline)
+def op_deline(m, tex, ras, l_drop=15.0, radius=5, max_width=3, report=None):
+    """
+    주변보다 L이 낮고 폭이 좁은 어두운 선(2D 원화 외곽선에서 온 측면 세로줄 및 목/턱 밑 얇은 선 등)을
+    찾아 같은 UV 섬 안의 깨끗한 이웃 색(중간값/보간)으로 채운다.
+    정면을 보는 면(N.z > 0.5: 눈·눈썹·입·반바지 허리선 등 의도한 선)은 보호한다.
+    """
+    from scipy import ndimage
+    ys, xs, P, N = ras
+    H, W = tex.shape[:2]
+    sc = max(1, int(round(H / 1024.0)))
+    r = max(2, int(round(radius * sc)))
+    mw = max(2, int(round(max_width * sc)))
+
+    valid = np.zeros((H, W), bool)
+    valid[ys, xs] = True
+    nz = np.zeros((H, W), float)
+    nz[ys, xs] = N[:, 2]
+    ny = np.zeros((H, W), float)
+    ny[ys, xs] = N[:, 1]
+
+    lab_all = srgb2lab(tex[ys, xs, :3])
+    L = np.zeros((H, W), float)
+    L[ys, xs] = lab_all[:, 0]
+
+    # UV 섬 번호 부여 (섬 밖으로 색이 번지지 않도록)
+    isl_map, _ = ndimage.label(valid)
+
+    # 유효 텍셀 밖을 가장 가까운 유효 텍셀 L로 채워 경계 왜곡 방지
+    idx_v = ndimage.distance_transform_edt(~valid, return_distances=False, return_indices=True)
+    L_pad = L[idx_v[0], idx_v[1]]
+
+    # 정면을 보는 면(N.z > 0.5)은 눈·눈썹·입·반바지 허리선 보호를 위해 제외
+    protect_front = nz > 0.5
+
+    # (A) 일반 가는 선 검출 (반경 r, 폭 <= mw, L 강하 >= l_drop)
+    L_close = ndimage.grey_closing(L_pad, size=2 * r + 1)
+    dark_a = valid & (~protect_front) & ((L_close - L) >= l_drop)
+    core_a = ndimage.binary_erosion(dark_a, iterations=max(1, (mw + 1) // 2 + 1))
+    wide_a = ndimage.binary_dilation(core_a, iterations=max(1, (mw + 1) // 2 + 2))
+    thin_a = dark_a & (~wide_a)
+
+    # (B) 측면 실루엣 윤곽선 리본(|N.z| < 0.42) 및 턱/목 밑 접힘선(N.y < -0.35 & N.z < 0.45):
+    #     2D 정면 원화의 외곽선이 3D 측면 둘레에 띠 형태로 투영된 경우 폭이 UV상 ~8~12px(1024 기준)에 달함
+    r_rim = max(r * 2, 13 * sc)
+    L_close_rim = ndimage.grey_closing(L_pad, size=2 * r_rim + 1)
+    rim_zone = (np.abs(nz) < 0.42) | ((ny < -0.35) & (nz < 0.45))
+    dark_b = valid & (~protect_front) & rim_zone & ((L_close_rim - L) >= max(10.0, l_drop * 0.72))
+    # 반폭 13*sc 초과인 큰 어두운 영역(바지 그림자 등) 제외
+    core_b = ndimage.binary_erosion(dark_b, iterations=12 * sc)
+    wide_b = ndimage.binary_dilation(core_b, iterations=14 * sc)
+    thin_b = dark_b & (~wide_b)
+
+    mask = thin_a | thin_b
+    # 안티앨리어싱 번짐 테두리(2*sc px)까지 깨끗이 포함 (단, 정면 보호 유지)
+    if mask.any():
+        mask = ndimage.binary_dilation(mask, iterations=2 * sc) & valid & (~protect_front) & (
+            ((L_close_rim - L) >= max(6.0, l_drop * 0.40)) | mask
+        )
+
+    # 같은 UV 섬 안의 깨끗한(clean) 화소로 채우기 (거리변환 기반 이웃 + 섬 내 반경 중간값 정돈)
+    clean = valid & (~mask)
+    ty, tx = np.nonzero(mask)
+    filled = 0
+    if len(ty):
+        rgb = tex[..., :3].copy()
+        # 1차: 가장 가까운 clean 화소로 즉시 채우고, 같은 섬이 아니면 섬 내 검색
+        _, (ny_i, nx_i) = ndimage.distance_transform_edt(~clean, return_distances=True, return_indices=True)
+        same_isl = isl_map[ny_i[ty, tx], nx_i[ty, tx]] == isl_map[ty, tx]
+        # 같은 섬인 픽셀은 nearest clean 주변 반경 내 clean 중간값으로 부드럽게 보정
+        # 빠른 처리를 위해 먼저 nearest clean을 채워 둔 뒤, clean 마스크 위에서 Gaussian 평활 혼합
+        pad_c = np.zeros_like(rgb)
+        pad_c[clean] = rgb[clean]
+        # clean 영역만 가중 평균 (정규화 합성곱: 선 바깥 깨끗한 피부/옷 색을 양쪽에서 매끄럽게 보간)
+        w_clean = clean.astype(np.float64)
+        sig = max(2.5, 4.5 * sc)
+        # 섬 단위 경계 유출 방지를 위해 nearest-same-island와 정규화 합성곱을 결합
+        num = np.stack([ndimage.gaussian_filter(pad_c[..., c], sigma=sig) for c in range(3)], axis=-1)
+        den = ndimage.gaussian_filter(w_clean, sigma=sig)[..., None]
+        for y, x, ok_same in zip(ty, tx, same_isl):
+            if ok_same:
+                if den[y, x, 0] > 0.08:
+                    # 양쪽 clean 색의 매끄러운 보간(75%) + 가장 가까운 clean 색(25%)
+                    rgb[y, x] = 0.75 * (num[y, x] / den[y, x, 0]) + 0.25 * tex[ny_i[y, x], nx_i[y, x], :3]
+                else:
+                    rgb[y, x] = tex[ny_i[y, x], nx_i[y, x], :3]
+                filled += 1
+            else:
+                # 드물게 가장 가까운 clean이 다른 UV 섬일 경우 같은 섬 내에서 직접 중간값 검색
+                isl = isl_map[y, x]
+                pr = r_rim + 6 * sc
+                y0, y1 = max(0, y - pr), min(H, y + pr + 1)
+                x0, x1 = max(0, x - pr), min(W, x + pr + 1)
+                mk = clean[y0:y1, x0:x1] & (isl_map[y0:y1, x0:x1] == isl)
+                if mk.any():
+                    rgb[y, x] = np.median(tex[y0:y1, x0:x1, :3][mk], axis=0)
+                    filled += 1
+        tex[..., :3] = rgb
+
+    if report is not None:
+        report['deline'] = {
+            'scale': sc,
+            'radius_px': r,
+            'rim_radius_px': r_rim,
+            'max_width_px': mw,
+            'l_drop': l_drop,
+            'texels_detected': int(len(ty)),
+            'texels_filled': int(filled),
+        }
+    return tex
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('inp'); ap.add_argument('out')
@@ -385,6 +497,10 @@ def main():
     ap.add_argument('--project', type=float, default=0.0)
     ap.add_argument('--delight', type=float, default=0.0)
     ap.add_argument('--palette', type=float, default=0.0)
+    ap.add_argument('--deline', action='store_true', default=False)
+    ap.add_argument('--deline-l', type=float, default=15.0)
+    ap.add_argument('--deline-radius', type=int, default=5)
+    ap.add_argument('--deline-width', type=int, default=3)
     ap.add_argument('--report')
     a = ap.parse_args()
     m = load(a.inp)
@@ -397,6 +513,8 @@ def main():
         tex = op_delight(m, tex, ras, a.delight, report=rep)
     if a.palette > 0:
         tex = op_palette(m, tex, ras, a.concept, a.palette, report=rep)
+    if a.deline:
+        tex = op_deline(m, tex, ras, l_drop=a.deline_l, radius=a.deline_radius, max_width=a.deline_width, report=rep)
     save(m, tex, a.out)
     rep['output'] = a.out
     print(json.dumps(rep, ensure_ascii=False))

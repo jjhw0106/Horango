@@ -335,8 +335,35 @@ def split_body_and_head(src_obj, z_cut: float, y_neck_hint: float):
         set_shade_smooth(dup)
         return dup
 
+    set_shade_smooth(src_obj)
     body_obj = make_half("Body", keep_above=False)
     head_obj = make_half("Head", keep_above=True)
+
+    # Match vertex normals seamlessly across the z_cut neck seam from unsplit smooth src_obj
+    # so the hidden inner tuck never creates a dark shading crease along the neck!
+    bm_src = bmesh.new()
+    bm_src.from_mesh(src_obj.data)
+    bm_src.normal_update()
+    src_bvh = BVHTree.FromBMesh(bm_src)
+    src_v_co = np.array([v.co[:] for v in src_obj.data.vertices])
+    src_v_no = np.array([v.normal[:] for v in src_obj.data.vertices])
+    bm_src.free()
+
+    for half_obj in (body_obj, head_obj):
+        me = half_obj.data
+        me.calc_normals() if hasattr(me, "calc_normals") else None
+        # Compute per-vertex smooth normal, overriding neck seam ring with exact unsplit smooth normal
+        v_norms = [v.normal.copy() for v in me.vertices]
+        for v in me.vertices:
+            if abs(v.co.z - z_cut) <= 0.035:
+                d2 = ((src_v_co - np.array(v.co[:])) ** 2).sum(axis=1)
+                ni = int(np.argmin(d2))
+                n_vec = Vector(src_v_no[ni])
+                if n_vec.length > 1e-6:
+                    v_norms[v.index] = n_vec.normalized()
+        me.normals_split_custom_set_from_vertices(v_norms)
+        me.update()
+
     return body_obj, head_obj
 
 
