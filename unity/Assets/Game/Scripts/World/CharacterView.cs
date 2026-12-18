@@ -153,6 +153,21 @@ namespace Horango.World
             shieldGo = null;
             var hand = Find(transform, "handslot.l");
             if (id == null || hand == null) return;
+            // 원화 3D 방패 (A2): KayKit Barbarian_Round_Shield 와 같은 틀(원판 가운데, 앞면 −Y)로 만들어짐 → 그 자리에 그대로
+            // 몸에 KayKit 방패 오브젝트가 없으면(원화 생존자 몸) KayKit Barbarian.glb 의 handslot.l 기준 값을 그대로 씀
+            var kit = Find(transform, "Barbarian_Round_Shield");
+            var kr = kit != null ? kit.GetComponentInChildren<Renderer>(true) : null;
+            var made = Models.Spawn("equipment." + id, kr != null ? kr.transform.parent : hand);
+            if (made != null)
+            {
+                made.name = "Shield_" + id;
+                made.transform.localPosition = kr != null ? kr.transform.localPosition : new Vector3(0, 0.017f, 0.156f);
+                made.transform.localRotation = kr != null ? kr.transform.localRotation : Quaternion.identity;
+                made.transform.localScale = kr != null ? kr.transform.localScale : Vector3.one;
+                shieldGo = made;
+                Toon.Apply(shieldGo, true);
+                return;
+            }
             shieldGo = new GameObject("Shield_" + id);
             shieldGo.transform.SetParent(hand, false);
             bool lava = id.StartsWith("lava"), bone = id.StartsWith("bone");
@@ -187,6 +202,16 @@ namespace Horango.World
         GameObject BuildWeapon(string id)
         {
             if (mount == null) return null;
+            // 원화 3D 장비 (A2): 손잡이 원점·자루 +Y·날 +X 로 만들어져 KayKit 도끼(날 −X)와 같은 틀 → Y축 180° 돌려 그대로
+            var made = Models.Spawn("equipment." + id, mount);
+            if (made != null)
+            {
+                made.name = "Weapon_" + id;
+                made.transform.localPosition = Vector3.zero;
+                made.transform.localRotation = Quaternion.Euler(0, 180, 0);
+                made.transform.localScale = Vector3.one;
+                return made;
+            }
             var root = new GameObject("Weapon_" + id);
             root.transform.SetParent(mount, false);
             float L = handleLen;
