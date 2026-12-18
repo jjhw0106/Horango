@@ -24,6 +24,7 @@ namespace Horango.Core
         /// <summary>장비 강화 단계 (아이템 id → 1~3). 예전 저장엔 없음 → 강화 없음.</summary>
         public Dictionary<string, int> Upgrades = new Dictionary<string, int>();
         public Dictionary<string, string> Runes = new Dictionary<string, string>();
+        public Dictionary<string, List<string>> Skills = new Dictionary<string, List<string>>();
         /// <summary>용병 (C3) — 고용한 것만.</summary>
         public List<MercSave> Mercs = new List<MercSave>();
         public List<string> Bosses = new List<string>();
@@ -72,6 +73,7 @@ namespace Horango.Core
             s.Bosses.AddRange(g.Bosses);
             foreach (var kv in g.Upgrades) s.Upgrades[kv.Key] = kv.Value;
             foreach (var kv in g.Runes) s.Runes[kv.Key] = kv.Value;
+            foreach (var kv in g.Skills) s.Skills[kv.Key] = new List<string>(kv.Value);
             foreach (var m in g.Mercs)
                 if (m.Hired) s.Mercs.Add(new MercSave { Id = m.Def.Id, Following = m.Following, WeaponTier = m.WeaponTier, ArmorTier = m.ArmorTier, Hp = m.Hp, DownLeft = m.DownLeft });
             foreach (var kv in g.Equipped) s.Equipped[kv.Key.ToString()] = kv.Value;
@@ -182,6 +184,15 @@ namespace Horango.Core
             {
                 var it = data.CurrentId(kv.Key);
                 if (UpgradeSystem.CanUpgradeKind(data.Item(it)) && data.Rune(kv.Value) != null) g.Runes[it] = kv.Value;
+            }
+            foreach (var kv in Skills ?? new Dictionary<string, List<string>>())
+            {
+                var it = data.CurrentId(kv.Key);
+                int max = GearSkillSystem.SlotsOf(data.Item(it));
+                var l = new List<string>();
+                foreach (var k in kv.Value ?? new List<string>())
+                    if (l.Count < max && !l.Contains(k) && GearSkillSystem.Fits(data.GearSkill(k), data.Item(it))) l.Add(k);
+                if (l.Count > 0) g.Skills[it] = l;
             }
             foreach (var kv in Upgrades ?? new Dictionary<string, int>())
             {

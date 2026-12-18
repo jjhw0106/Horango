@@ -109,6 +109,8 @@ namespace Horango.Core
         public readonly HashSet<string> Bosses = new HashSet<string>();
         /// <summary>장비 id → 새긴 룬 id (M10b, 장비마다 1칸).</summary>
         public readonly Dictionary<string, string> Runes = new Dictionary<string, string>();
+        /// <summary>장비 id → 새긴 스킬 id들 (칸 순서, M11a).</summary>
+        public readonly Dictionary<string, List<string>> Skills = new Dictionary<string, List<string>>();
         /// <summary>사냥터에 나와 있을 때 마을 등급 (마을 건물이 메모리에 없으니 떠날 때 값을 들고 옴).</summary>
         public int VillageLevel;
         public RegionDef Region => Island.Region;
@@ -148,6 +150,7 @@ namespace Horango.Core
         public readonly MercSystem Merc;
         public readonly RegionSystem Regions;
         public readonly RuneSystem Rune;
+        public readonly GearSkillSystem Skill;
 
         // ───────────────────────── 알림
 
@@ -208,6 +211,7 @@ namespace Horango.Core
             Merc = new MercSystem(this);
             Regions = new RegionSystem(this);
             Rune = new RuneSystem(this);
+            Skill = new GearSkillSystem(this);
             foreach (var md in data.Mercs) Mercs.Add(new MercState { Def = md });
             Inventory = new Inventory(data, data.Player.InventorySlots);
             foreach (var n in island.Nodes)
@@ -238,9 +242,10 @@ namespace Horango.Core
             return s;
         }
 
-        /// <summary>드랍 id 풀기: "rune_any" 는 룬 하나를 무작위로.</summary>
-        internal string Resolve(string item)
+        /// <summary>드랍 id 풀기: "rune_any" 는 룬 하나를, "skill_any" 는 스킬석 하나를 무작위로.</summary>
+        public string Resolve(string item)
         {
+            if (item == GameData.AnySkill) return Data.GearSkills.Count == 0 ? null : Data.GearSkills[Rng.Next(Data.GearSkills.Count)].Id;
             if (item != GameData.AnyRune) return item;
             return Data.Runes.Count == 0 ? null : Data.Runes[Rng.Next(Data.Runes.Count)].Id;
         }

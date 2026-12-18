@@ -74,6 +74,17 @@
     { "Id": "rune_breath", "Name": "숨결 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "맑은 숨결 룬. 룬 제단에서 방어구에 새긴다" },
     { "Id": "rune_mend", "Name": "재생 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "초록 싹 룬. 룬 제단에서 방어구에 새긴다" },
     { "Id": "rune_altar", "Name": "룬 제단", "Kind": "Building", "Tier": 3, "Stack": 1, "Desc": "룬이 새겨진 돌 제단. 가까이에서 룬과 룬석으로 장비에 룬을 새긴다" },
+    { "Id": "skill_crescent", "Name": "스킬석: 반월 베기", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "앞을 크게 베어 넓게 맞히고 피를 흘리게 한다. 룬 제단에서 검·도끼에 새긴다" },
+    { "Id": "skill_whirl", "Name": "스킬석: 회전 베기", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "한 바퀴 돌며 둘레의 적을 모두 베고 밀어낸다. 룬 제단에서 검·도끼·망치·창에 새긴다" },
+    { "Id": "skill_quake", "Name": "스킬석: 대지 강타", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "땅을 내리쳐 둘레의 적을 기절시킨다. 룬 제단에서 망치·곡괭이에 새긴다" },
+    { "Id": "skill_pierce", "Name": "스킬석: 꿰뚫기", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "앞으로 길게 찔러 한 줄의 적을 꿰뚫는다. 룬 제단에서 창·검에 새긴다" },
+    { "Id": "skill_volley", "Name": "스킬석: 연속 사격", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "가까운 적 셋에게 화살을 한꺼번에 쏜다. 룬 제단에서 활에 새긴다" },
+    { "Id": "skill_piercing_shot", "Name": "스킬석: 관통 사격", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "한 줄의 적을 모두 뚫는 강한 화살. 룬 제단에서 활에 새긴다" },
+    { "Id": "skill_fire_burst", "Name": "스킬석: 화염 폭발", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "겨눈 곳에서 불이 터져 둘레를 태운다. 룬 제단에서 지팡이에 새긴다" },
+    { "Id": "skill_frost_ring", "Name": "스킬석: 서리 고리", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "둘레로 서리가 퍼져 적을 느리게 만든다. 룬 제단에서 지팡이에 새긴다" },
+    { "Id": "skill_shield_bash", "Name": "스킬석: 방패 강타", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "방패로 밀쳐 앞의 적을 기절시킨다. 룬 제단에서 방패에 새긴다" },
+    { "Id": "skill_iron_wall", "Name": "스킬석: 철벽", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "잠깐 동안 받는 피해를 크게 줄인다. 룬 제단에서 방패에 새긴다" },
+    { "Id": "skill_war_cry", "Name": "스킬석: 전투 함성", "Kind": "SkillStone", "Tier": 3, "Stack": 5, "Desc": "함성을 질러 잠깐 동안 공격력을 올린다. 룬 제단에서 모든 무기에 새긴다" },
     { "Id": "rune_stone", "Name": "룬석", "Kind": "Resource", "Tier": 3, "Stack": 20, "Desc": "던전에서만 나는 룬이 새겨진 돌. 강화 +4·+5와 룬 새기기에 쓴다" },
     { "Id": "grave_silver", "Name": "무덤 은", "Kind": "Resource", "Tier": 3, "Stack": 30, "Desc": "드라우그 무덤에 묻힌 오래된 은. 강화 +4·+5에 쓴다" },
     { "Id": "grave_door", "Name": "무덤 문", "Kind": "Building", "Tier": 1, "Stack": 1, "Desc": "던전 전투방의 돌문. 방의 적을 모두 쓰러뜨리면 열린다" },
@@ -96,7 +107,7 @@
       "Drops": [ { "Item": "bone", "Min": 1, "Max": 2 }, { "Item": "grave_silver", "Min": 1, "Max": 2, "Chance": 0.5 }, { "Item": "rune_stone", "Min": 1, "Max": 1, "Chance": 0.12 } ] },
     { "Species": "DraugrBrute", "Name": "드라우그 장수", "Rank": "Elite", "Scale": 1.25, "Tier": 2, "Recommended": 450, "Hp": 260, "Damage": 24, "Behavior": "Aggressive", "Speed": 3.0, "AggroRange": 10, "AttackRange": 1.9, "Cooldown": 1.7, "Respawn": 99999,
       "Skills": [ { "Type": "Slam", "Cooldown": 8, "Windup": 1.1, "Damage": 1.4, "Radius": 3.5 } ],
-      "Drops": [ { "Item": "bone", "Min": 2, "Max": 4 }, { "Item": "grave_silver", "Min": 2, "Max": 3 }, { "Item": "rune_stone", "Min": 1, "Max": 1, "Chance": 0.5 } ] },
+      "Drops": [ { "Item": "bone", "Min": 2, "Max": 4 }, { "Item": "grave_silver", "Min": 2, "Max": 3 }, { "Item": "rune_stone", "Min": 1, "Max": 1, "Chance": 0.5 }, { "Item": "skill_any", "Min": 1, "Max": 1, "Chance": 0.2 } ] },
     { "Species": "GraveKing", "Name": "무덤왕", "Rank": "Boss", "Scale": 1.75, "Tier": 2, "Recommended": 500, "Hp": 1300, "Damage": 30, "Behavior": "Aggressive", "Speed": 3.4, "AggroRange": 14, "AttackRange": 2.4, "Cooldown": 1.6, "Respawn": 99999,
       "Skills": [ { "Type": "Roar", "Cooldown": 28, "Windup": 1.0, "Radius": 22 }, { "Type": "Slam", "Cooldown": 7, "Windup": 1.2, "Damage": 1.6, "Radius": 5 }, { "Type": "Charge", "Cooldown": 10, "Windup": 1.0, "Damage": 1.4, "Radius": 1.2, "Range": 12, "MinRange": 4, "Speed": 2.2 }, { "Type": "Enrage", "HpBelow": 0.4, "Speed": 1.3 } ],
       "Drops": [ { "Item": "grave_silver", "Min": 6, "Max": 8 }, { "Item": "rune_stone", "Min": 3, "Max": 4 }, { "Item": "bone", "Min": 5, "Max": 7 } ] },
@@ -118,13 +129,13 @@
       "Drops": [ { "Item": "meat_raw", "Min": 5, "Max": 6 }, { "Item": "giant_tooth", "Min": 1, "Max": 1 }, { "Item": "lava_core", "Min": 1, "Max": 1 }, { "Item": "bone", "Min": 3, "Max": 4 } ] },
     { "Species": "AlphaRaptor", "Name": "우두머리 랩터", "Model": "Velociraptor", "Rank": "Elite", "Scale": 1.35, "Tint": "#E8826A", "Tier": 2, "Recommended": 300, "Hp": 140, "Damage": 14, "Behavior": "Aggressive", "Speed": 4.8, "AggroRange": 9, "AttackRange": 2.0, "Cooldown": 1.1, "Respawn": 240,
       "Skills": [ { "Type": "Roar", "Cooldown": 25, "Windup": 0.6, "Radius": 16 }, { "Type": "Charge", "Cooldown": 7, "Windup": 0.6, "Damage": 1.4, "Radius": 0.9, "Range": 9, "MinRange": 3.5, "Speed": 2.4 } ],
-      "Drops": [ { "Item": "meat_raw", "Min": 2, "Max": 3 }, { "Item": "hide", "Min": 2, "Max": 2 }, { "Item": "fang", "Min": 3, "Max": 4 } ] },
+      "Drops": [ { "Item": "meat_raw", "Min": 2, "Max": 3 }, { "Item": "hide", "Min": 2, "Max": 2 }, { "Item": "fang", "Min": 3, "Max": 4 }, { "Item": "skill_war_cry", "Min": 1, "Max": 1 } ] },
     { "Species": "VolcanicTrike", "Name": "화산 트리케라톱스", "Model": "Triceratops", "Rank": "Elite", "Scale": 1.25, "Tint": "#9A5A48", "Tier": 3, "Recommended": 550, "Hp": 380, "Damage": 24, "Behavior": "Aggressive", "Speed": 3.8, "AggroRange": 8, "AttackRange": 3.4, "Cooldown": 1.6, "Respawn": 360,
       "Skills": [ { "Type": "Charge", "Cooldown": 7, "Windup": 0.8, "Damage": 1.6, "Radius": 1.3, "Range": 13, "MinRange": 4, "Speed": 2.8 }, { "Type": "Enrage", "HpBelow": 0.4, "Speed": 1.3 } ],
-      "Drops": [ { "Item": "meat_raw", "Min": 4, "Max": 5 }, { "Item": "curved_horn", "Min": 2, "Max": 3 }, { "Item": "obsidian", "Min": 2, "Max": 3 }, { "Item": "bone", "Min": 3, "Max": 4 } ] },
+      "Drops": [ { "Item": "meat_raw", "Min": 4, "Max": 5 }, { "Item": "curved_horn", "Min": 2, "Max": 3 }, { "Item": "obsidian", "Min": 2, "Max": 3 }, { "Item": "bone", "Min": 3, "Max": 4 }, { "Item": "skill_any", "Min": 1, "Max": 1 } ] },
     { "Species": "TyrantKing", "Name": "폭군 티라노", "Model": "Trex", "Rank": "Boss", "Scale": 1.4, "Tint": "#7A7A8C", "Tier": 3, "Recommended": 850, "Hp": 1100, "Damage": 36, "Behavior": "Aggressive", "Speed": 4.2, "AggroRange": 11, "AttackRange": 4.8, "Cooldown": 1.8, "Respawn": 900,
       "Skills": [ { "Type": "Roar", "Cooldown": 30, "Windup": 1.0, "Radius": 20 }, { "Type": "Charge", "Cooldown": 9, "Windup": 1.0, "Damage": 1.5, "Radius": 1.6, "Range": 14, "MinRange": 5, "Speed": 2.4 }, { "Type": "Slam", "Cooldown": 8, "Windup": 1.2, "Damage": 1.6, "Radius": 6 }, { "Type": "Enrage", "HpBelow": 0.35, "Speed": 1.35 } ],
-      "Drops": [ { "Item": "meat_raw", "Min": 8, "Max": 10 }, { "Item": "giant_tooth", "Min": 3, "Max": 4 }, { "Item": "lava_core", "Min": 2, "Max": 3 }, { "Item": "amber", "Min": 2, "Max": 3 }, { "Item": "bone", "Min": 6, "Max": 8 } ] }
+      "Drops": [ { "Item": "meat_raw", "Min": 8, "Max": 10 }, { "Item": "giant_tooth", "Min": 3, "Max": 4 }, { "Item": "lava_core", "Min": 2, "Max": 3 }, { "Item": "amber", "Min": 2, "Max": 3 }, { "Item": "bone", "Min": 6, "Max": 8 }, { "Item": "skill_any", "Min": 2, "Max": 2 } ] }
   ],
 
   "Buildings": [
@@ -238,6 +249,20 @@
     { "Id": "rune_breath", "Slot": "Armor", "Effect": "Breath", "Value": 0.35, "Score": 30 },
     { "Id": "rune_mend", "Slot": "Armor", "Effect": "Mend", "Value": 0.6, "Score": 30 }
   ],
+  // 장비 스킬 (M11a): 스킬석을 룬 제단에서 낀 무기·방패에 새기면 Q·R·G 로 쓴다. Damage = 공격력 배수, Fx = 이펙트 모델 id(effects.<Fx>, 없으면 임시 모양)
+  "GearSkills": [
+    { "Id": "skill_crescent", "Name": "반월 베기", "Families": ["Sword", "Axe"], "Shape": "Arc", "Damage": 1.6, "Range": 2.8, "Angle": 140, "Status": "Bleed", "Cooldown": 6, "Stamina": 22, "Fx": "crescent_slash", "Color": "FFD27A" },
+    { "Id": "skill_whirl", "Name": "회전 베기", "Families": ["Sword", "Axe", "Hammer", "Spear"], "Shape": "Circle", "Damage": 1.3, "Radius": 3.0, "Knock": 1.5, "Cooldown": 8, "Stamina": 28, "Fx": "whirl_ring", "Color": "F2E6C8" },
+    { "Id": "skill_quake", "Name": "대지 강타", "Families": ["Hammer", "Pick"], "Shape": "Circle", "Damage": 1.5, "Radius": 3.6, "Status": "Stun", "Cooldown": 10, "Stamina": 32, "Fx": "ground_crack", "Color": "D9A066" },
+    { "Id": "skill_pierce", "Name": "꿰뚫기", "Families": ["Spear", "Sword"], "Shape": "Line", "Damage": 1.9, "Range": 5.0, "Radius": 0.7, "Cooldown": 7, "Stamina": 24, "Fx": "pierce_streak", "Color": "BFE3FF" },
+    { "Id": "skill_volley", "Name": "연속 사격", "Families": ["Bow"], "Shape": "Volley", "Damage": 0.9, "Range": 11, "Count": 3, "Cooldown": 7, "Stamina": 22, "Fx": "arrow_volley", "Color": "E8D9A8" },
+    { "Id": "skill_piercing_shot", "Name": "관통 사격", "Families": ["Bow"], "Shape": "Line", "Damage": 1.8, "Range": 12, "Radius": 0.6, "Cooldown": 9, "Stamina": 26, "Fx": "arrow_streak", "Color": "9FD8C8" },
+    { "Id": "skill_fire_burst", "Name": "화염 폭발", "Families": ["Staff"], "Shape": "Blast", "Damage": 1.6, "Range": 9, "Radius": 3.0, "Status": "Burn", "Cooldown": 9, "Stamina": 28, "Fx": "flame_burst", "Color": "FF8A4A" },
+    { "Id": "skill_frost_ring", "Name": "서리 고리", "Families": ["Staff"], "Shape": "Circle", "Damage": 0.8, "Radius": 4.0, "Status": "Slow", "Cooldown": 10, "Stamina": 26, "Fx": "frost_ring", "Color": "9AD4FF" },
+    { "Id": "skill_shield_bash", "Name": "방패 강타", "Families": ["Shield"], "Shape": "Arc", "Damage": 0.8, "Range": 2.2, "Angle": 100, "Knock": 2.0, "Status": "Stun", "Cooldown": 8, "Stamina": 22, "Fx": "shield_flash", "Color": "E6EEF5" },
+    { "Id": "skill_iron_wall", "Name": "철벽", "Families": ["Shield"], "Shape": "Buff", "Buff": "Guard", "Value": 0.4, "Duration": 6, "Cooldown": 18, "Stamina": 20, "Fx": "guard_aura", "Color": "8FB8E8" },
+    { "Id": "skill_war_cry", "Name": "전투 함성", "Families": ["Sword", "Spear", "Hammer", "Bow", "Staff", "Axe", "Pick"], "Shape": "Buff", "Buff": "Attack", "Value": 0.25, "Duration": 8, "Cooldown": 20, "Stamina": 20, "Fx": "war_cry", "Color": "FF6A5A" }
+  ],
   "Regions": [
     { "Id": "village", "Name": "화톳불 마을", "Desc": "마을과 둘레의 서리풀 들판. 나무·돌·가죽을 모으고 숲의 우두머리 랩터를 잡으면 다음 지역이 열린다", "Score": 0, "Size": 112, "Seed": 20261201, "Forest": 1, "Rock": 1, "Bad": 0, "Pond": 1, "DarkRock": 0, "Loot": [ "wood", "stone", "flint", "hide", "fang", "bone" ],
       "Herds": [ { "Species": "Parasaurolophus", "At": "Camp", "Dx": 14, "Dz": 10, "Count": 3, "R": 6 }, { "Species": "Apatosaurus", "At": "Pond", "Dx": 8, "Dz": 6, "Count": 1, "R": 5 }, { "Species": "Velociraptor", "At": "Forest", "Dx": 2, "Dz": 2, "Count": 3, "R": 5 }, { "Species": "AlphaRaptor", "At": "Forest", "Dx": 4, "Dz": 0, "Count": 1, "R": 4 } ] },
@@ -246,8 +271,8 @@
     { "Id": "emberpeak", "Name": "잿불 산", "Desc": "재가 내려앉은 화산 비탈. 거인 이빨·용암 핵·흑요석이 나고 폭군이 산다", "Score": 650, "Size": 150, "Seed": 20261203, "Forest": 0.35, "Rock": 1.3, "Bad": 1.9, "Pond": 0, "DarkRock": 0.5, "Tint": "8C6B58", "TintAmount": 0.34, "Fog": "D9BCA4", "Unlock": "VolcanicTrike", "Loot": [ "obsidian", "giant_tooth", "lava_core", "amber", "curved_horn" ],
       "Herds": [ { "Species": "Trex", "At": "Badlands", "Dx": 0, "Dz": -5, "Count": 2, "R": 6 }, { "Species": "Triceratops", "At": "Rocks", "Dx": 2, "Dz": -6, "Count": 3, "R": 5 }, { "Species": "Stegosaurus", "At": "Rocks", "Dx": -4, "Dz": 6, "Count": 2, "R": 5 }, { "Species": "Velociraptor", "At": "Forest", "Dx": 2, "Dz": 2, "Count": 3, "R": 5 }, { "Species": "TyrantKing", "At": "Badlands", "Dx": 0, "Dz": 9, "Count": 1, "R": 4 } ] },
     { "Id": "barrow", "Name": "드라우그 무덤", "Desc": "들어갈 때마다 모양이 바뀌는 무덤. 방의 드라우그를 모두 쓰러뜨려야 다음 문이 열리고, 끝에 무덤왕이 있다", "Score": 350, "Dungeon": true, "Rooms": 4, "Seed": 7301, "Unlock": "AlphaRaptor", "Pool": [ "Draugr", "DraugrBrute" ], "Boss": "GraveKing", "Light": 0.55, "Tint": "4A4F55", "TintAmount": 0.55, "Fog": "1E2329", "Water": "0B0E12", "Loot": [ "rune_stone", "grave_silver", "bone" ],
-      "Treasure": [ { "Item": "grave_silver", "Min": 2, "Max": 4 }, { "Item": "rune_stone", "Min": 1, "Max": 1 }, { "Item": "obsidian", "Min": 2, "Max": 3 }, { "Item": "meat_cooked", "Min": 2, "Max": 3 }, { "Item": "rune_any", "Min": 1, "Max": 1, "Chance": 0.6 } ],
-      "BossReward": [ { "Item": "rune_any", "Min": 1, "Max": 1 }, { "Item": "rune_any", "Min": 1, "Max": 1, "Chance": 0.5 }, { "Item": "rune_stone", "Min": 3, "Max": 4 }, { "Item": "grave_silver", "Min": 5, "Max": 7 }, { "Item": "amber", "Min": 2, "Max": 3 } ] }
+      "Treasure": [ { "Item": "grave_silver", "Min": 2, "Max": 4 }, { "Item": "rune_stone", "Min": 1, "Max": 1 }, { "Item": "obsidian", "Min": 2, "Max": 3 }, { "Item": "meat_cooked", "Min": 2, "Max": 3 }, { "Item": "rune_any", "Min": 1, "Max": 1, "Chance": 0.6 }, { "Item": "skill_any", "Min": 1, "Max": 1, "Chance": 0.5 } ],
+      "BossReward": [ { "Item": "skill_any", "Min": 1, "Max": 1 }, { "Item": "rune_any", "Min": 1, "Max": 1 }, { "Item": "rune_any", "Min": 1, "Max": 1, "Chance": 0.5 }, { "Item": "rune_stone", "Min": 3, "Max": 4 }, { "Item": "grave_silver", "Min": 5, "Max": 7 }, { "Item": "amber", "Min": 2, "Max": 3 } ] }
   ],
   "Combat": { "ComboWindow": 0.6, "BlockReduce": 0.6, "BlockPerArmor": 0.02, "BlockMax": 0.9, "BlockStamina": 10, "BlockSpeed": 0.45,
     "ParryWindow": 0.25, "ParryStun": 1.6, "CounterTime": 1.5, "CounterBonus": 1.8,
