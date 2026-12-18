@@ -481,7 +481,6 @@ namespace Horango
                     yield return WalkTo(bfoe.Pos, 2.4f, 10f);
                     bfoe.Angry = true;
                     float bend = Time.time + 8f;
-                    bool bshot = false;
                     while (guards == 0 && Time.time < bend && !S.Dead)
                     {
                         var near = S.Creatures.Where(c => !c.Dead && c.Def.Damage > 0).OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).FirstOrDefault() ?? bfoe;
@@ -489,17 +488,14 @@ namespace Horango
                         app.Player.Yaw = Mathf.Atan2(to.X, to.Z) * Mathf.Rad2Deg;
                         app.Player.Apply();
                         app.Input.Scripted.Hold(GameAction.Block, true);
-                        if (!bshot && Time.time > bend - 6.5f)
-                        {
-                            bshot = true;
-                            yield return Shot("18c_block", 13f, 45f);
-                            // 원화 3D 장비(A2)가 손에 들렸나: 무기·방패 오브젝트 아래 메시 이름
-                            string MeshOf(string prefix) { var go = app.Player.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith(prefix)); var mf = go != null ? go.GetComponentInChildren<MeshFilter>(true) : null; return go == null ? "없음" : mf != null ? mf.sharedMesh.name : "메시 없음"; }
-                            string wm = MeshOf("Weapon_"), sm = MeshOf("Shield_");
-                            Check(wm != "없음" && sm != "없음", $"손에 든 모델 — 무기 {wm} · 방패 {sm}");
-                        }
                         yield return null;
                     }
+                    // 사진은 막은 뒤에 찍는다 — 막는 도중에 찍으면 그 몇 프레임 동안 적 쪽으로 못 돌아 옆에서 맞는다
+                    yield return Shot("18c_block", 13f, 45f);
+                    // 원화 3D 장비(A2)가 손에 들렸나: 무기·방패 오브젝트 아래 메시 이름
+                    string MeshOf(string prefix) { var go = app.Player.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith(prefix)); var mf = go != null ? go.GetComponentInChildren<MeshFilter>(true) : null; return go == null ? "없음" : mf != null ? mf.sharedMesh.name : "메시 없음"; }
+                    string wm = MeshOf("Weapon_"), sm = MeshOf("Shield_");
+                    Check(wm != "없음" && sm != "없음", $"손에 든 모델 — 무기 {wm} · 방패 {sm}");
                     yield return Wait(0.3f);
                     app.Input.Scripted.Hold(GameAction.Block, false);
                     Check(guards > 0, $"방패로 막음 {guards}번 (막는 비율 {S.Combat.BlockReduce:P0}) · 체력 {S.Hp:0} · 막는 중 {S.Blocking} · 방패 {S.Combat.CanBlock}");
