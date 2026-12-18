@@ -1,0 +1,16 @@
+{
+ "bone_obsidian_sword": {
+  "tris": 695,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": -0.267,
+  "L_mean": 41.8,
+  "chroma": 15.4,
+  "iou": 0.841,
+  "pal_de": 3.5,
+  "dL": 0.5,
+  "dChroma": 0.4,
+  "sharp_ratio": 0.95,
+  "tri_target": 700
+ }
+}
