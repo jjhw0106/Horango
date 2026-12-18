@@ -7,9 +7,9 @@
     {
       "name": "Helmet",
       "bone": "head",
+      "skin_bone": "head",
       "skip_meshes": ["Hair"],
-      "tris_max": 1200,
-      "gap_min_cm": 1.5,
+      "tris_max": 1000,
       "ops": [
         {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_helmet/rebuilt_helmet_tex.glb", "drop_floaters": false}
       ]
@@ -17,7 +17,7 @@
   ],
   "check": {"anims": "pass", "step": 5},
   "render": {
-    "res": 320,
+    "res": 300,
     "hide_meshes": ["Hair"],
     "views": ["game50", "front", "side"],
     "poses": [["rest", 0], ["Idle", "mid"], ["worst", "all"]]

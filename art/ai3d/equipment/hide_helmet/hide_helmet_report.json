@@ -29,18 +29,22 @@
   "Helmet": {
    "bone": "head",
    "tris": 980,
+   "skinned": true,
    "size_cm": [
-    43.0,
-    42.1,
-    28.7
+    43.9,
+    41.4,
+    47.4
    ],
    "rest_inside": 0,
    "rest_where": null,
    "gap_cm": {
-    "min": 1.56,
-    "p10": 1.62,
-    "near_body_verts": 327
+    "min": 1.37,
+    "p10": 2.03,
+    "near_body_verts": 569
    },
+   "skin_bones_used": [
+    "head"
+   ],
    "clip": {
     "Idle": {
      "max": 0,
@@ -94,7 +98,9 @@
    "clip_pass_fail": []
   }
  },
- "warnings": [],
+ "warnings": [
+  "Helmet: 몸과 가장 가까운 간격 1.37cm < 1.5cm"
+ ],
  "files": {
   "sheet": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_helmet\\hide_helmet_sheet.png",
   "sheet_layout": {
@@ -110,5 +116,7 @@
   },
   "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_helmet\\hide_helmet.glb"
  },
- "seconds": 6.6
+ "export_skinned": true,
+ "armature_bones": 41,
+ "seconds": 6.7
 }
