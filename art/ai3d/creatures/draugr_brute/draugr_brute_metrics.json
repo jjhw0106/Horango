@@ -1,0 +1,16 @@
+{
+ "draugr_brute": {
+  "tris": 4511,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.032,
+  "L_mean": 32.9,
+  "chroma": 7.6,
+  "iou": 0.852,
+  "pal_de": 4.9,
+  "dL": -0.9,
+  "dChroma": -0.8,
+  "sharp_ratio": 0.72,
+  "tri_target": 4500
+ }
+}
