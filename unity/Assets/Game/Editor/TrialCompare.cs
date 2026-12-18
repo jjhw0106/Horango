@@ -39,6 +39,31 @@ namespace Horango.EditorTools
             var idsFile = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Build", "trial_ids.txt");
             var ids = File.Exists(idsFile) ? File.ReadAllLines(idsFile).Select(l => l.Trim()).Where(l => l.Length > 0).ToArray() : null;
             var gos = new List<GameObject>();
+            if (ids != null && ids.Length > 0 && ids[0] == "#grid")
+            {
+                // 격자 모드: 아무 모델이나 같은 크기(가장 긴 쪽 1m)로 맞춰 6칸씩 늘어놓고 비스듬히 위에서 찍는다
+                var list = ids.Skip(1).ToArray(); int cols = 6, rows = (list.Length + cols - 1) / cols;
+                for (int k = 0; k < list.Length; k++)
+                {
+                    var go = Models.Place(list[k], null, Vector3.zero, 205f);
+                    if (go == null) { Debug.LogWarning("[trial] 없음 " + list[k]); continue; }
+                    Toon.Apply(go, list[k].StartsWith("characters") || list[k].StartsWith("creatures"));
+                    var rs = go.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled).ToArray();
+                    var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                    float sc = 1.0f / Mathf.Max(b.size.x, b.size.y, b.size.z);
+                    go.transform.localScale *= sc;
+                    b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
+                    var cell = new Vector3((k % cols - (cols - 1) / 2f) * 1.45f, 0, ((rows - 1) / 2f - k / cols) * 1.7f);
+                    go.transform.position += cell - new Vector3(b.center.x, b.min.y, b.center.z);
+                }
+                Shot(outDir, "_warmup", new Vector3(0, 6f, -7f), Vector3.zero, 30f, 320, 180);
+                Shot(outDir, "_warmup", new Vector3(0, 6f, -7f), Vector3.zero, 30f, 320, 180);
+                float dist = 4.2f + rows * 1.5f;
+                Shot(outDir, "grid_a", new Vector3(0, dist * 0.75f, -dist), new Vector3(0, 0.35f, 0), 34f, 2000, 1250);
+                Shot(outDir, "grid_b", new Vector3(dist * 0.55f, dist * 0.55f, dist * 0.8f), new Vector3(0, 0.35f, 0), 34f, 2000, 1250);
+                EditorApplication.Exit(0);
+                return;
+            }
             if (ids == null)
             {
                 gos.Add(Models.Place("characters.barbarian", null, new Vector3(-0.9f, 0, 0), 180f, pose: "Idle"));
