@@ -1,14 +1,16 @@
 {
-  "tris": 2270,
+ "hide_armor": {
+  "tris": 2328,
   "tex": 1024,
   "mats": 3,
-  "shade_corr": 0.057,
-  "L_mean": 37.1,
-  "chroma": 24.3,
-  "iou": 0.647,
+  "shade_corr": 0.011,
+  "L_mean": 36.4,
+  "chroma": 23.5,
+  "iou": 0.751,
   "pal_de": 3.5,
-  "dL": -0.8,
-  "dChroma": 3.2,
-  "sharp_ratio": 0.69,
-  "tri_target": 2500
+  "dL": -1.5,
+  "dChroma": 2.5,
+  "sharp_ratio": 0.64,
+  "tri_target": 2200
+ }
 }

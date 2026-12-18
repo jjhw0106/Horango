@@ -9,13 +9,22 @@
       "bone": "spine",
       "skin_from_body": {
         "source": "Body",
-        "only_bones": ["hips", "spine", "chest", "neck"],
+        "only_bones": [
+          "hips",
+          "spine",
+          "chest",
+          "neck"
+        ],
         "fallback_bone": "spine"
       },
-      "tris_max": 1500,
+      "tris_max": 1550,
       "gap_min_cm": 1.5,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/hull_work/chest_tex.glb", "drop_floaters": false}
+        {
+          "op": "import",
+          "path": "C:/workspace/00. tools/work/a2_batch2/hide_armor_v3/chest_tex.glb",
+          "drop_floaters": false
+        }
       ]
     },
     {
@@ -23,13 +32,20 @@
       "bone": "upperarm.l",
       "skin_from_body": {
         "source": "Body",
-        "only_bones": ["upperarm.l"],
+        "only_bones": [
+          "chest",
+          "upperarm.l"
+        ],
         "fallback_bone": "upperarm.l"
       },
-      "tris_max": 550,
+      "tris_max": 500,
       "gap_min_cm": 1.5,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/hull_work/shoulder_l_tex.glb", "drop_floaters": false}
+        {
+          "op": "import",
+          "path": "C:/workspace/00. tools/work/a2_batch2/hide_armor_v3/shoulder_l_tex.glb",
+          "drop_floaters": false
+        }
       ]
     },
     {
@@ -37,20 +53,52 @@
       "bone": "upperarm.r",
       "skin_from_body": {
         "source": "Body",
-        "only_bones": ["upperarm.r"],
+        "only_bones": [
+          "chest",
+          "upperarm.r"
+        ],
         "fallback_bone": "upperarm.r"
       },
-      "tris_max": 550,
+      "tris_max": 500,
       "gap_min_cm": 1.5,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/hull_work/shoulder_r_tex.glb", "drop_floaters": false}
+        {
+          "op": "import",
+          "path": "C:/workspace/00. tools/work/a2_batch2/hide_armor_v3/shoulder_r_tex.glb",
+          "drop_floaters": false
+        }
       ]
     }
   ],
-  "check": {"anims": "pass", "step": 5},
+  "check": {
+    "anims": "pass",
+    "step": 5
+  },
   "render": {
     "res": 320,
-    "views": ["game50", "front", "side"],
-    "poses": [["rest", 0], ["Idle", "mid"], ["Running_B", "mid"], ["worst", "all"]]
+    "views": [
+      "back45",
+      "front",
+      "side",
+      "game50"
+    ],
+    "poses": [
+      [
+        "rest",
+        0
+      ],
+      [
+        "Idle",
+        "mid"
+      ],
+      [
+        "Running_B",
+        "mid"
+      ],
+      [
+        "worst",
+        "all"
+      ]
+    ]
   }
 }

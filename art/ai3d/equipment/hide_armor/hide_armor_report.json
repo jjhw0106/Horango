@@ -28,19 +28,32 @@
  "parts": {
   "Armor_Chest": {
    "bone": "spine",
-   "tris": 1350,
+   "tris": 1448,
    "skinned": true,
    "size_cm": [
-    29.9,
-    34.8,
-    44.3
+    40.4,
+    33.8,
+    44.5
    ],
-   "rest_inside": 0,
-   "rest_where": null,
+   "rest_inside": 2,
+   "rest_where": {
+    "bones": {
+     "hips": 2
+    },
+    "center_cm_from_origin": [
+     9.2,
+     13.3,
+     75.6
+    ],
+    "z_range_cm_from_origin": [
+     75.6,
+     75.6
+    ]
+   },
    "gap_cm": {
-    "min": 2.12,
-    "p10": 2.45,
-    "near_body_verts": 288
+    "min": 1.07,
+    "p10": 1.48,
+    "near_body_verts": 576
    },
    "skin_bones_used": [
     "chest",
@@ -49,73 +62,118 @@
    ],
    "clip": {
     "Idle": {
-     "max": 0,
-     "frame": 0
+     "max": 2,
+     "frame": 10
     },
     "Walking_A": {
-     "max": 0,
+     "max": 2,
      "frame": 0
     },
     "Running_A": {
-     "max": 0,
+     "max": 12,
      "frame": 0
     },
     "Running_B": {
-     "max": 0,
+     "max": 8,
      "frame": 0
     },
     "1H_Melee_Attack_Chop": {
-     "max": 0,
-     "frame": 0
+     "max": 5,
+     "frame": 15
     },
     "1H_Melee_Attack_Slice_Horizontal": {
-     "max": 0,
-     "frame": 0
+     "max": 5,
+     "frame": 5
     },
     "1H_Melee_Attack_Stab": {
-     "max": 0,
-     "frame": 0
+     "max": 8,
+     "frame": 25
     },
     "1H_Ranged_Shoot": {
      "max": 0,
      "frame": 0
     },
     "PickUp": {
-     "max": 0,
-     "frame": 0
+     "max": 5,
+     "frame": 25
     },
     "Hit_A": {
-     "max": 0,
-     "frame": 0
+     "max": 3,
+     "frame": 5
     },
     "Death_A": {
-     "max": 0,
-     "frame": 0
+     "max": 14,
+     "frame": 5
     },
     "Jump_Idle": {
-     "max": 0,
-     "frame": 0
+     "max": 7,
+     "frame": 5
     }
    },
-   "clip_pass_fail": []
+   "worst": {
+    "anim": "Death_A",
+    "frame": 5,
+    "count": 14,
+    "where": {
+     "bones": {
+      "chest": 14
+     },
+     "center_cm_from_origin": [
+      5.3,
+      44.2,
+      116.3
+     ],
+     "z_range_cm_from_origin": [
+      108.7,
+      117.9
+     ]
+    }
+   },
+   "clip_pass_fail": [
+    "Death_A",
+    "Running_A",
+    "Running_B",
+    "1H_Melee_Attack_Stab",
+    "Jump_Idle",
+    "1H_Melee_Attack_Chop",
+    "1H_Melee_Attack_Slice_Horizontal",
+    "PickUp",
+    "Hit_A",
+    "Idle",
+    "Walking_A"
+   ]
   },
   "Armor_Shoulder.l": {
    "bone": "upperarm.l",
-   "tris": 460,
+   "tris": 440,
    "skinned": true,
    "size_cm": [
-    15.0,
-    21.7,
-    11.3
+    15.1,
+    23.9,
+    16.9
    ],
-   "rest_inside": 0,
-   "rest_where": null,
+   "rest_inside": 4,
+   "rest_where": {
+    "bones": {
+     "upperarm.l": 4
+    },
+    "center_cm_from_origin": [
+     28.2,
+     8.3,
+     111.3
+    ],
+    "z_range_cm_from_origin": [
+     110.0,
+     112.6
+    ]
+   },
    "gap_cm": {
-    "min": 2.98,
-    "p10": 3.01,
-    "near_body_verts": 17
+    "min": 0.17,
+    "p10": 0.93,
+    "near_body_verts": 45
    },
    "skin_bones_used": [
+    "chest",
     "upperarm.l"
    ],
    "clip": {
@@ -136,130 +194,210 @@
      "frame": 0
     },
     "1H_Melee_Attack_Chop": {
-     "max": 0,
-     "frame": 0
+     "max": 4,
+     "frame": 15
     },
     "1H_Melee_Attack_Slice_Horizontal": {
-     "max": 0,
-     "frame": 0
+     "max": 4,
+     "frame": 10
     },
     "1H_Melee_Attack_Stab": {
-     "max": 0,
-     "frame": 0
+     "max": 4,
+     "frame": 5
     },
     "1H_Ranged_Shoot": {
-     "max": 0,
-     "frame": 0
+     "max": 2,
+     "frame": 5
     },
     "PickUp": {
-     "max": 0,
-     "frame": 0
+     "max": 4,
+     "frame": 10
     },
     "Hit_A": {
      "max": 0,
      "frame": 0
     },
     "Death_A": {
-     "max": 0,
-     "frame": 0
+     "max": 6,
+     "frame": 10
     },
     "Jump_Idle": {
      "max": 0,
      "frame": 0
     }
    },
-   "clip_pass_fail": []
+   "worst": {
+    "anim": "Death_A",
+    "frame": 10,
+    "count": 6,
+    "where": {
+     "bones": {
+      "upperarm.l": 6
+     },
+     "center_cm_from_origin": [
+      25.8,
+      78.6,
+      65.5
+     ],
+     "z_range_cm_from_origin": [
+      62.8,
+      68.0
+     ]
+    }
+   },
+   "clip_pass_fail": [
+    "Death_A",
+    "1H_Melee_Attack_Chop",
+    "1H_Melee_Attack_Slice_Horizontal",
+    "1H_Melee_Attack_Stab",
+    "PickUp",
+    "1H_Ranged_Shoot"
+   ]
   },
   "Armor_Shoulder.r": {
    "bone": "upperarm.r",
-   "tris": 460,
+   "tris": 440,
    "skinned": true,
    "size_cm": [
-    16.5,
-    24.0,
-    12.8
+    15.3,
+    22.2,
+    13.3
    ],
-   "rest_inside": 0,
-   "rest_where": null,
+   "rest_inside": 2,
+   "rest_where": {
+    "bones": {
+     "upperarm.r": 2
+    },
+    "center_cm_from_origin": [
+     -28.3,
+     5.9,
+     112.5
+    ],
+    "z_range_cm_from_origin": [
+     112.3,
+     112.7
+    ]
+   },
    "gap_cm": {
-    "min": 2.98,
-    "p10": 3.03,
-    "near_body_verts": 28
+    "min": 0.03,
+    "p10": 1.44,
+    "near_body_verts": 54
    },
    "skin_bones_used": [
+    "chest",
     "upperarm.r"
    ],
    "clip": {
     "Idle": {
-     "max": 0,
+     "max": 4,
      "frame": 0
     },
     "Walking_A": {
-     "max": 0,
-     "frame": 0
+     "max": 4,
+     "frame": 5
     },
     "Running_A": {
-     "max": 0,
+     "max": 2,
      "frame": 0
     },
     "Running_B": {
-     "max": 0,
+     "max": 2,
      "frame": 0
     },
     "1H_Melee_Attack_Chop": {
-     "max": 0,
+     "max": 4,
      "frame": 0
     },
     "1H_Melee_Attack_Slice_Horizontal": {
-     "max": 0,
+     "max": 4,
      "frame": 0
     },
     "1H_Melee_Attack_Stab": {
-     "max": 0,
+     "max": 4,
      "frame": 0
     },
     "1H_Ranged_Shoot": {
-     "max": 0,
+     "max": 4,
      "frame": 0
     },
     "PickUp": {
-     "max": 0,
+     "max": 4,
      "frame": 0
     },
     "Hit_A": {
-     "max": 0,
+     "max": 4,
      "frame": 0
     },
     "Death_A": {
-     "max": 0,
+     "max": 4,
      "frame": 0
     },
     "Jump_Idle": {
-     "max": 0,
-     "frame": 0
+     "max": 4,
+     "frame": 20
     }
    },
-   "clip_pass_fail": []
+   "worst": {
+    "anim": "Idle",
+    "frame": 0,
+    "count": 4,
+    "where": {
+     "bones": {
+      "upperarm.r": 4
+     },
+     "center_cm_from_origin": [
+      -29.1,
+      8.9,
+      105.3
+     ],
+     "z_range_cm_from_origin": [
+      105.1,
+      105.5
+     ]
+    }
+   },
+   "clip_pass_fail": [
+    "Idle",
+    "Walking_A",
+    "1H_Melee_Attack_Chop",
+    "1H_Melee_Attack_Slice_Horizontal",
+    "1H_Melee_Attack_Stab",
+    "1H_Ranged_Shoot",
+    "PickUp",
+    "Hit_A",
+    "Death_A",
+    "Jump_Idle",
+    "Running_A",
+    "Running_B"
+   ]
   }
  },
- "warnings": [],
+ "warnings": [
+  "Armor_Chest: 통과 기준 동작 11개에서 뚫림 (최악 Death_A 14점, 프레임 5)",
+  "Armor_Shoulder.l: 통과 기준 동작 6개에서 뚫림 (최악 Death_A 6점, 프레임 10)",
+  "Armor_Shoulder.r: 통과 기준 동작 12개에서 뚫림 (최악 Idle 4점, 프레임 0)"
+ ],
  "files": {
   "sheet": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_armor\\hide_armor_sheet.png",
   "sheet_layout": {
    "rows": [
     "rest 0",
     "Idle mid",
-    "Running_B mid"
+    "Running_B mid",
+    "Death_A 5 (최악: Armor_Chest)",
+    "Death_A 10 (최악: Armor_Shoulder.l)",
+    "Idle 0 (최악: Armor_Shoulder.r)"
    ],
    "cols": [
-    "game50",
+    "back45",
     "front",
-    "side"
+    "side",
+    "game50"
    ]
   },
   "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_armor\\hide_armor.glb"
  },
  "export_skinned": true,
  "armature_bones": 41,
- "seconds": 6.4
+ "seconds": 20.2
 }
