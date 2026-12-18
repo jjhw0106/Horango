@@ -527,8 +527,10 @@ def finish(ob, part):
         me.materials.append(mat)
 
 
-# ---------------------------------------------------------------- placement / rigid follow
+# ---------------------------------------------------------------- placement / rigid follow / skinned follow
 class Placed:
+    is_skinned = False
+
     def __init__(self, ob, bone, B, rest_world=None):
         self.ob, self.bone, self.B = ob, bone, B
         B.set_rest(True)
@@ -573,6 +575,151 @@ class Placed:
         near = np.all((loc >= self.lo - 0.06) & (loc <= self.hi + 0.06), axis=1)
         d = []
         for p in loc[near]:
+            r = self.bvh.find_nearest(Vector(p), 0.06)
+            if r[0] is not None:
+                d.append(r[3])
+        return np.array(d)
+
+
+def apply_skin_to_armature(ob, B, part):
+    """Bind equipment mesh to B.arm (41-bone armature) via either rigid skin_bone or skin_from_body Data Transfer."""
+    prev_pose_pos = B.arm.data.pose_position
+    B.arm.data.pose_position = 'REST'
+    bpy.context.view_layer.update()
+
+    # Keep mesh in world rest coords matching B.arm (Identity)
+    bpy.ops.object.select_all(action='DESELECT')
+    ob.select_set(True)
+    bpy.context.view_layer.objects.active = ob
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    ob.vertex_groups.clear()
+
+    skin_bone = part.get('skin_bone')
+    sfb = part.get('skin_from_body')
+
+    if skin_bone:
+        vg = ob.vertex_groups.new(name=skin_bone)
+        vg.add(list(range(len(ob.data.vertices))), 1.0, 'REPLACE')
+    else:
+        cfg = sfb if isinstance(sfb, dict) else {}
+        src_name = cfg.get('source', 'Body')
+        src_ob = bpy.data.objects.get(src_name) or B.body
+        dt = ob.modifiers.new('SkinTransfer', 'DATA_TRANSFER')
+        dt.object = src_ob
+        dt.use_vert_data = True
+        dt.data_types_verts = {'VGROUP_WEIGHTS'}
+        dt.vert_mapping = cfg.get('mapping', 'POLYINTERP_NEAREST')
+        bpy.ops.object.select_all(action='DESELECT')
+        ob.select_set(True)
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.datalayout_transfer(modifier=dt.name)
+        bpy.ops.object.modifier_apply(modifier=dt.name)
+
+        only_bones = set(cfg['only_bones']) if cfg.get('only_bones') else None
+        excl_bones = set(cfg['exclude_bones']) if cfg.get('exclude_bones') else set()
+        fallback = cfg.get('fallback_bone') or part.get('bone') or (next(iter(only_bones)) if only_bones else 'chest')
+        if fallback not in ob.vertex_groups:
+            ob.vertex_groups.new(name=fallback)
+        vgn = [g.name for g in ob.vertex_groups]
+        fb_idx = ob.vertex_groups[fallback].index
+
+        # Filter, limit to top-4 influences, and normalize every vertex
+        n_verts = len(ob.data.vertices)
+        per_g = {g.name: [] for g in ob.vertex_groups}
+        for v in ob.data.vertices:
+            pairs = []
+            for g in v.groups:
+                gn = vgn[g.group]
+                if only_bones is not None and gn not in only_bones:
+                    continue
+                if gn in excl_bones:
+                    continue
+                if g.weight > 1e-5:
+                    pairs.append((gn, float(g.weight)))
+            if not pairs:
+                pairs = [(fallback, 1.0)]
+            else:
+                pairs.sort(key=lambda t: -t[1])
+                pairs = pairs[:4]
+                s = sum(w for _, w in pairs)
+                pairs = [(gn, w / s) for gn, w in pairs]
+            for gn, w in pairs:
+                per_g[gn].append((v.index, w))
+
+        # Rewrite clean normalized weights
+        ob.vertex_groups.clear()
+        for gn, items in per_g.items():
+            if not items:
+                continue
+            vg = ob.vertex_groups.new(name=gn)
+            for vi, w in items:
+                vg.add([vi], w, 'REPLACE')
+
+    # Parent to B.arm and attach Armature modifier
+    ob.parent = B.arm
+    ob.matrix_parent_inverse = Matrix.Identity(4)
+    ob.matrix_world = Matrix.Identity(4)
+    for m in list(ob.modifiers):
+        if m.type == 'ARMATURE':
+            ob.modifiers.remove(m)
+    am = ob.modifiers.new('Armature', 'ARMATURE')
+    am.object = B.arm
+
+    B.arm.data.pose_position = prev_pose_pos
+    bpy.context.view_layer.update()
+    used = sorted({g.name for g in ob.vertex_groups})
+    log(f'  skin({ob.name}): bones={used}')
+    return used
+
+
+class SkinnedPlaced:
+    is_skinned = True
+
+    def __init__(self, ob, bone, B, part):
+        self.ob, self.bone, self.B = ob, bone, B
+        self.skin_bones_used = apply_skin_to_armature(ob, B, part)
+        B.set_rest(True)
+        self.rest_world = Matrix.Identity(4)
+        self.bvh, self.lo, self.hi = self._eval_bvh()
+
+    def _eval_bvh(self):
+        dg = bpy.context.evaluated_depsgraph_get()
+        ev = self.ob.evaluated_get(dg)
+        me = ev.to_mesh()
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        ev.to_mesh_clear()
+        bmesh.ops.transform(bm, matrix=self.ob.matrix_world, verts=bm.verts)
+        bvh = BVHTree.FromBMesh(bm)
+        co = np.array([v.co[:] for v in bm.verts])
+        lo, hi = co.min(0) - 1e-4, co.max(0) + 1e-4
+        bm.free()
+        return bvh, lo, hi
+
+    def matrix_at_pose(self):
+        return Matrix.Identity(4)
+
+    def inside_count(self, world, M, skip_mask=None):
+        bvh, lo, hi = self._eval_bvh()
+        cand = np.all((world >= lo) & (world <= hi), axis=1)
+        if skip_mask is not None:
+            cand &= ~skip_mask
+        idx = np.nonzero(cand)[0]
+        hits = []
+        for i in idx:
+            o = Vector(world[i]); n = 0; guard = 0
+            while guard < 64:
+                h = bvh.ray_cast(o, RAY_DIR)
+                if h[0] is None: break
+                n += 1; o = h[0] + RAY_DIR * 1e-5; guard += 1
+            if n % 2 == 1:
+                hits.append(i)
+        return hits
+
+    def gaps(self, world):
+        near = np.all((world >= self.lo - 0.06) & (world <= self.hi + 0.06), axis=1)
+        d = []
+        for p in world[near]:
             r = self.bvh.find_nearest(Vector(p), 0.06)
             if r[0] is not None:
                 d.append(r[3])
@@ -683,6 +830,9 @@ def run(recipe_path):
             # 무기: 원래 1H_Axe 자리(handslot.r 아래)에 원점·방향을 맞춘다
             rest_world = B.axe.matrix_world.copy() if B.axe else B.bone_rest(bone)
             placed[name] = Placed(ob, bone, B, rest_world)
+        elif part.get('skin_from_body') or part.get('skin_bone'):
+            # 스킨된 방어구/투구: 41뼈 armature에 skin
+            placed[name] = SkinnedPlaced(ob, bone, B, part)
         else:
             placed[name] = Placed(ob, bone, B)
         tris = tri_count(ob)
@@ -695,12 +845,15 @@ def run(recipe_path):
         hits0 = placed[name].inside_count(B.rest, placed[name].rest_world, skip_masks[name])
         g = placed[name].gaps(B.rest[~skip_masks[name]] if skip_masks[name] is not None else B.rest)
         info = {'bone': bone, 'tris': tris,
+                'skinned': bool(placed[name].is_skinned),
                 'size_cm': [round(float(x) / CM, 1) for x in (placed[name].hi - placed[name].lo)],
                 'rest_inside': len(hits0),
                 'rest_where': where(B, hits0, placed[name], placed[name].rest_world),
                 'gap_cm': {'min': round(float(g.min()) / CM, 2) if len(g) else None,
                            'p10': round(float(np.percentile(g, 10)) / CM, 2) if len(g) else None,
                            'near_body_verts': int(len(g))}}
+        if placed[name].is_skinned:
+            info['skin_bones_used'] = placed[name].skin_bones_used
         report['parts'][name] = info
         log(f'{name}: 삼각형 {tris}, 크기 {info["size_cm"]}cm, 쉰자세 뚫림 {info["rest_inside"]}, 간격 {info["gap_cm"]}')
         budget = part.get('tris_max')
@@ -785,7 +938,8 @@ def run(recipe_path):
                 # 검사에서 최악 프레임을 렌더하고 싶으면 'worst'
                 B.set_anim(an, fr)
             for P in placed.values():
-                P.ob.matrix_world = P.matrix_at_pose() if an != 'rest' else P.rest_world
+                if not P.is_skinned:
+                    P.ob.matrix_world = P.matrix_at_pose() if an != 'rest' else P.rest_world
             for v in views:
                 place_cam(cam, v, target)
                 p = os.path.join(out, f'_r_{an}_{fr}_{v}.png')
@@ -801,22 +955,46 @@ def run(recipe_path):
         report['files']['sheet_layout'] = {'rows': [f'{a} {f}' + (f' (최악: {w})' if w else '') for a, f, w in poses], 'cols': views}
         B.set_rest(True)
         for P in placed.values():
-            P.ob.matrix_world = P.rest_world
+            if not P.is_skinned:
+                P.ob.matrix_world = P.rest_world
 
-    # ---- 내보내기 (파츠만, 원점 = 뼈 위치; 무기/방패는 정규 로컬 축·원점 (0,0,0)으로 내보냄)
+    # ---- 내보내기 (스킨 파츠가 있으면 41뼈 armature 포함 스킨 glb, 아니면 강체 파츠만)
     ex = R.get('export')
     if ex:
+        any_skinned = any(P.is_skinned for P in placed.values())
         bpy.ops.object.select_all(action='DESELECT')
         part_by_name = {pt['name']: pt for pt in R['parts']}
-        for n, P in placed.items():
-            pt = part_by_name.get(n, {})
-            if pt.get('weapon') or pt.get('shield'):
-                P.ob.matrix_world = Matrix.Identity(4)
-            P.ob.select_set(True)
-        p = os.path.join(out, ex)
-        bpy.ops.export_scene.gltf(filepath=p, use_selection=True, export_format='GLB',
-                                  export_animations=False, export_skins=False)
-        report['files']['glb'] = p
+        if any_skinned:
+            B.arm.data.pose_position = 'REST'
+            if B.arm.animation_data:
+                B.arm.animation_data.action = None
+            keep_obs = {P.ob for P in placed.values()}
+            for o in list(bpy.data.objects):
+                if o.type == 'MESH' and o not in keep_obs:
+                    bpy.data.objects.remove(o, do_unlink=True)
+            bpy.context.view_layer.update()
+            B.arm.select_set(True)
+            bpy.context.view_layer.objects.active = B.arm
+            for n, P in placed.items():
+                P.ob.select_set(True)
+            p = os.path.join(out, ex)
+            bpy.ops.export_scene.gltf(filepath=p, use_selection=True, export_format='GLB',
+                                      export_animations=False, export_skins=True,
+                                      export_def_bones=False)
+            report['files']['glb'] = p
+            report['export_skinned'] = True
+            report['armature_bones'] = len(B.arm.data.bones)
+            log(f'스킨 GLB 내보내기 완료: {p} (뼈 {len(B.arm.data.bones)}개, 메시 {sorted(o.name for o in keep_obs)})')
+        else:
+            for n, P in placed.items():
+                pt = part_by_name.get(n, {})
+                if pt.get('weapon') or pt.get('shield'):
+                    P.ob.matrix_world = Matrix.Identity(4)
+                P.ob.select_set(True)
+            p = os.path.join(out, ex)
+            bpy.ops.export_scene.gltf(filepath=p, use_selection=True, export_format='GLB',
+                                      export_animations=False, export_skins=False)
+            report['files']['glb'] = p
     report['seconds'] = round(time.time() - t0, 1)
     rp = os.path.join(out, R.get('name', 'forge') + '_report.json')
     json.dump(report, open(rp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
