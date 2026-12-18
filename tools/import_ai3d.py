@@ -12,7 +12,7 @@
 import argparse, json, os, re, subprocess, sys, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KINDS = ("equipment", "creatures", "buildings", "props")
+KINDS = ("equipment", "creatures", "buildings", "props", "effects")
 MODELS = "unity/Assets/Game/Resources/Models"
 CAT = "unity/Assets/Game/Resources/Data/model_catalog.json"
 DATA = "unity/Assets/Game/Resources/Data/game_data.json"

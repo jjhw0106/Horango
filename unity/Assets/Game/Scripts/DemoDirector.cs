@@ -635,6 +635,12 @@ namespace Horango
                         $"스킬 '{skill.Name}' 사용: 맞힌 적 {Horango.Player.PlayerSkills.Landed - landed0} · {skillPrey.Def.Name} 체력 {hp0} → {(skillPrey.Dead ? 0 : skillPrey.Hp)} · 기력 {skillSt0:0} → {S.Stamina.Value:0} · 쿨타임 {S.Skill.CooldownLeft(skill):0.0}초");
                     bool again = app.Player.UseSkill(0);
                     Check(!again, "쿨타임 중에는 다시 못 씀");
+                    // 터치 모드에서 스킬 버튼 자리 (다른 버튼과 겹치지 않는지 사진으로)
+                    app.Hud.SetTouchMode(true, false);
+                    yield return Wait(0.3f);
+                    yield return Shot("31b_touch_skill", 21f, 50f, 1600, 720);
+                    app.Hud.SetTouchMode(false, false);
+                    yield return Wait(0.2f);
                 }
 
                 // 뼈비늘 방어구 세트를 실제로 입은 모습 (원화 모델 — 머리·몸·방패가 몸에 맞는지 사진으로 확인)

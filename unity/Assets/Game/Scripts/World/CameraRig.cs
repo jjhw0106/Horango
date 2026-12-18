@@ -106,6 +106,7 @@ namespace Horango.World
             c.fieldOfView = aspect < 1f ? FieldOfView * 1.35f : FieldOfView;
             var rot = Quaternion.Euler(Pitch, Yaw, 0);
             transform.SetPositionAndRotation(focus + Vector3.up * 1.0f + rot * (Vector3.back * Distance), rot);
+            Look.Follow(focus, Distance);
         }
     }
 }
