@@ -424,6 +424,8 @@ namespace Horango
             {
                 int mh0 = Horango.Player.MercsView.Hits;
                 S.Hp = S.MaxHp;
+                var wm = S.Merc.Get("warrior");
+                if (wm != null) wm.Pos = mfoe.Pos + new Vec2(1.5f, -1f);   // 시연은 빨리 걸어서 전사가 뒤처짐 — 싸움 자리에 세움
                 yield return Hunt(mfoe, "19_merc_fight");
                 var wv = app.Mercs.Live.FirstOrDefault();
                 float gap = wv != null ? Vec2.Distance(wv.State.Pos, S.PlayerPos) : 99f;
@@ -507,7 +509,8 @@ namespace Horango
                 app.Input.Scripted.Hold(GameAction.Interact, false);
                 yield return Wait(0.3f);
                 Check(app.Hud.RegionsOpen, "출정 문 앞에서 E → 지역 창");
-                Check(!S.Regions.CanTravel("bonevale", out var rwhy0), "뼈 골짜기 늪은 처음엔 잠김: " + rwhy0);
+                bool alphaEarly = S.Bosses.Contains("AlphaRaptor");   // 앞 사냥에서 우두머리가 끼어 쓰러졌으면 이미 열려 있음
+                Check(alphaEarly || !S.Regions.CanTravel("bonevale", out var rwhy0), "뼈 골짜기 늪은 처음엔 잠김" + (alphaEarly ? " (앞 사냥에서 우두머리를 이미 잡아 열려 있음)" : ""));
                 yield return Shot("20_regions_locked");
                 var alpha = S.Creatures.First(c => c.Def.Species == "AlphaRaptor");
                 while (!alpha.Dead) S.Combat.HitCreature(alpha, 9999);   // 우두머리 처치는 시연에서 힘으로 바로

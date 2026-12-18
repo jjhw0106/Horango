@@ -105,8 +105,9 @@ namespace Horango.World
             ShowShield(shield);
             state.Equipped.TryGetValue(EquipSlot.Head, out var head);
             state.Equipped.TryGetValue(EquipSlot.Body, out var body);
-            Show("Barbarian_Hat", head != null);
-            Show("Barbarian_Cape", body != null);
+            // 방어구 겉모습: 새 기본 몸(A3)의 Hat·Cape 는 빈 자리 표시(흰 공)라 숨김 — 투구·갑옷 3D(뼈에 묶는 glb)가 오면 그걸로 입힘
+            Show("Barbarian_Hat", false);
+            Show("Barbarian_Cape", false);
             TintPart("Barbarian_Hat", ArmorColor(head));
             TintPart("Barbarian_Cape", ArmorColor(body));
         }
