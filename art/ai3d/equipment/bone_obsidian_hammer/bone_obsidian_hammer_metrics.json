@@ -1,0 +1,16 @@
+{
+ "bone_obsidian_hammer": {
+  "tris": 679,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.056,
+  "L_mean": 40.7,
+  "chroma": 19.5,
+  "iou": 0.862,
+  "pal_de": 6.5,
+  "dL": -2.9,
+  "dChroma": 0.7,
+  "sharp_ratio": 0.76,
+  "tri_target": 700
+ }
+}
