@@ -41,6 +41,12 @@ case "$cmd" in
   *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
 
+if [[ "$cmd" == build-win ]]; then
+  # glb 안에 든 텍스처는 압축 없이 빌드에 들어간다(한 장 5.6MB) — 처리 안 된 모델이 있으면 알려 준다
+  python3 "$ROOT/tools/shrink_textures.py" --check >/dev/null 2>&1 \
+    || echo "[unity] 경고: 텍스처 처리가 안 된 모델이 있음(빌드가 커진다) — python3 tools/shrink_textures.py 를 돌린 뒤 다시 빌드" >&2
+fi
+
 log="$LOGS/$cmd.log"
 echo "[unity] $cmd 실행 중… (로그: $log)"
 set +e
