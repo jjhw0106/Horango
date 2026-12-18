@@ -34,12 +34,22 @@ namespace Horango.EditorTools
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(0.55f, 0.58f, 0.62f);
 
-            // 모델 목록의 주인공 하나를 같은 방식으로 세워 찍는다 — glb를 바꿔 가며 두 번 돌려 전·후를 견준다
-            string tag = System.Environment.GetEnvironmentVariable("TRIAL_TAG") ?? "shot";
-            var idle = Models.Place("characters.barbarian", null, new Vector3(-0.9f, 0, 0), 180f, pose: "Idle");
-            var run = Models.Place("characters.barbarian", null, new Vector3(0.9f, 0, 0), 150f, pose: "Running_A");
-            var chop = Models.Place("characters.barbarian", null, new Vector3(2.7f, 0, 0), 200f, pose: "1H_Melee_Attack_Chop");
-            foreach (var go in new[] { idle, run, chop })
+            // 모델 목록의 캐릭터를 같은 방식으로 세워 찍는다 — glb를 바꿔 가며 두 번 돌려 전·후를 견준다.
+            // 찍을 id는 Build/trial_ids.txt(한 줄에 하나), 없으면 주인공을 세 자세로.
+            var idsFile = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "Build", "trial_ids.txt");
+            var ids = File.Exists(idsFile) ? File.ReadAllLines(idsFile).Select(l => l.Trim()).Where(l => l.Length > 0).ToArray() : null;
+            var gos = new List<GameObject>();
+            if (ids == null)
+            {
+                gos.Add(Models.Place("characters.barbarian", null, new Vector3(-0.9f, 0, 0), 180f, pose: "Idle"));
+                gos.Add(Models.Place("characters.barbarian", null, new Vector3(0.9f, 0, 0), 150f, pose: "Running_A"));
+                gos.Add(Models.Place("characters.barbarian", null, new Vector3(2.7f, 0, 0), 200f, pose: "1H_Melee_Attack_Chop"));
+            }
+            else
+                for (int k = 0; k < ids.Length; k++)
+                    gos.Add(Models.Place(ids[k], null, new Vector3(-0.9f + 1.8f * (k - (ids.Length - 3) / 2f), 0, 0), 180f, pose: k % 2 == 0 ? "Idle" : "Running_A"));
+            float wide = ids == null ? 1f : Mathf.Max(1f, ids.Length / 3f);
+            foreach (var go in gos)
             {
                 Toon.Apply(go, true);
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
@@ -47,10 +57,10 @@ namespace Horango.EditorTools
             }
             Shot(outDir, "_warmup", new Vector3(0, 1.0f, -5.2f), new Vector3(0, 0.9f, 0), 30f, 320, 180);
             Shot(outDir, "_warmup", new Vector3(0, 1.0f, -5.2f), new Vector3(0, 0.9f, 0), 30f, 320, 180);
-            Shot(outDir, tag + "_front", new Vector3(0.9f, 1.0f, -6.2f), new Vector3(0.9f, 0.95f, 0), 30f, 1600, 800);
-            Shot(outDir, tag + "_back", new Vector3(0.9f, 1.3f, 6.2f), new Vector3(0.9f, 0.95f, 0), 30f, 1600, 800);
-            Shot(outDir, tag + "_game", new Vector3(0.9f, 5.6f, -4.7f), new Vector3(0.9f, 0.8f, 0), 30f, 1600, 800);
-            Shot(outDir, tag + "_close", new Vector3(-0.9f, 1.25f, -2.4f), new Vector3(-0.9f, 1.15f, 0), 30f, 1600, 800);
+            Shot(outDir, "shot_front", new Vector3(0.9f, 1.0f, -6.2f * wide), new Vector3(0.9f, 0.95f, 0), 30f, 1600, 800);
+            Shot(outDir, "shot_back", new Vector3(0.9f, 1.3f, 6.2f * wide), new Vector3(0.9f, 0.95f, 0), 30f, 1600, 800);
+            Shot(outDir, "shot_game", new Vector3(0.9f, 5.6f * wide, -4.7f * wide), new Vector3(0.9f, 0.8f, 0), 30f, 1600, 800);
+            Shot(outDir, "shot_close", new Vector3(-0.9f, 1.25f, -2.4f), new Vector3(-0.9f, 1.15f, 0), 30f, 1600, 800);
             EditorApplication.Exit(0);
         }
 
