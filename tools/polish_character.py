@@ -130,13 +130,38 @@ def polish_texture(g, preview=None):
         print(f"옷으로 본 높이 띠 {y0:.2f}~{y1:.2f}m")
     cloth = np.asarray(cloth.filter(ImageFilter.MaxFilter(5))) > 0
 
+    # 살갗 면 고르기(3D): 또렷한 살색이 찍힌 면에서 출발해 이웃 면으로 번지게 — 살 한가운데의 어두운 얼룩은 살로,
+    # 가죽옷처럼 색만 비슷한 곳은 옷으로 남는다. 옷 입은 캐릭터에서 옷이 살색으로 바뀌는 사고를 막는다.
+    sh = np.degrees(np.arctan2(np.sqrt(3) * (src[..., 1] - src[..., 2]), 2 * src[..., 0] - src[..., 1] - src[..., 2]))
+    smx = src.max(2); ssat = (smx - src.min(2)) / np.maximum(smx, 1e-6)
+    clear = (smx > 0.7) & (sh > 4) & (sh < 31.5) & (ssat > 0.2) & (ssat < 0.6) & (src[..., 0] > src[..., 1]) & (src[..., 1] > src[..., 2])
+    region = Image.new("L", (Wd, Ht), 0); dr = ImageDraw.Draw(region); nskin = ntri = 0
+    for p in prims:
+        P = g.read(p["attributes"]["POSITION"]); uv = g.read(p["attributes"]["TEXCOORD_0"]); idx = g.read(p["indices"]).reshape(-1, 3).astype(int)
+        bary = np.array([[1/3, 1/3, 1/3], [0.6, 0.2, 0.2], [0.2, 0.6, 0.2], [0.2, 0.2, 0.6]])
+        pts = np.einsum("sk,tkc->tsc", bary, uv[idx]); px = np.clip((pts * [Wd, Ht]).astype(int), 0, [Wd - 1, Ht - 1])
+        tv = clear[px[..., 1], px[..., 0]].mean(1)
+        _, wid = np.unique(np.round(P, 3), axis=0, return_inverse=True); wid = wid.ravel(); WT = wid[idx]; nw = wid.max() + 1
+        for _ in range(4):                                   # 면 → 점 → 면으로 번갈아 평균
+            vs = np.zeros(nw); vc = np.zeros(nw)
+            for k in range(3): np.add.at(vs, WT[:, k], tv); np.add.at(vc, WT[:, k], 1)
+            tv = 0.5 * tv + 0.5 * (vs / np.maximum(vc, 1))[WT].mean(1)
+        ok = tv > 0.5
+        nskin += int(ok.sum()); ntri += len(idx)
+        for t in idx[ok]:
+            dr.polygon([(uv[k][0] * Wd, uv[k][1] * Ht) for k in t], fill=255, outline=255)
+    region = np.asarray(region) > 0
+    print(f"살갗으로 본 면 {nskin}/{ntri}")
+
     a = np.asarray(img).astype(np.float64); rgb = a[..., :3] / 255.0
     mx = rgb.max(2); mn = rgb.min(2); sat = (mx - mn) / np.maximum(mx, 1e-6)
     R, G, B = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     hue = np.degrees(np.arctan2(np.sqrt(3) * (G - B), 2 * R - G - B))
     # 살색은 색상 20~30도, 베이지색 옷은 33도 이상 — 옷은 건드리지 않는다
-    skin = (R > G) & (G > B) & (sat > 0.24) & (mx > 0.25) & (hue < 31.5) & ~head & ~cloth
+    skin = (R > G) & (G > B) & (sat > 0.2) & (mx > 0.25) & (hue < 31.5) & ~head & ~cloth & region
     L = mx
+    if skin.sum() < 2000:
+        print('텍스처: 살갗이 거의 없어 건드리지 않음'); return
     base = np.median(rgb[skin & (L > np.percentile(L[skin], 85))], axis=0)     # 밝은 쪽 살색
     # 가는 어두운 선만 남기기: 선을 메운 값(닫기)과 견준 비율
     def filt(arr, f): return np.asarray(Image.fromarray((np.clip(arr, 0, 1) * 255).astype(np.uint8)).filter(f)).astype(np.float64) / 255.0
@@ -163,7 +188,7 @@ def polish_texture(g, preview=None):
 
 
 # ───────── 면 ─────────
-def polish_mesh(g, iters=2):
+def polish_mesh(g, iters=2, border_strength=0.0):
     for p in skin_prims(g):
         at = p["attributes"]
         P = g.read(at["POSITION"]); UV = g.read(at["TEXCOORD_0"]); J = g.read(at["JOINTS_0"]).astype(int); Wt = g.read(at["WEIGHTS_0"])
@@ -194,7 +219,8 @@ def polish_mesh(g, iters=2):
         ue, ec = np.unique(e, axis=0, return_counts=True)
         border = np.zeros(nw, bool); border[ue[ec == 1].ravel()] = True          # 열린 가장자리는 고정
         deg = np.zeros(nw); np.add.at(deg, ue[:, 0], 1); np.add.at(deg, ue[:, 1], 1)
-        strength = np.where(border, 0.0, np.where(Hw > 0.35, 0.25, 1.0))[:, None]
+        strength = np.where(Hw > 0.35, 0.25, 1.0) * np.where(border, border_strength, 1.0)
+        strength = strength[:, None]
         def lap(X):
             S = np.zeros_like(X); np.add.at(S, ue[:, 0], X[ue[:, 1]]); np.add.at(S, ue[:, 1], X[ue[:, 0]])
             return S / np.maximum(deg, 1)[:, None] - X
@@ -221,16 +247,17 @@ def polish_mesh(g, iters=2):
         for extra_attr in [k for k in at if k not in ("POSITION", "NORMAL", "TEXCOORD_0", "JOINTS_0", "WEIGHTS_0")]:
             del at[extra_attr]
         p.pop("targets", None)
-        print(f"면: 삼각형 {len(T)} → {len(T2)}, 점 {len(P)} → {len(P3)}, 고정한 가장자리 점 {int(border.sum())}")
+        print(f"면: 삼각형 {len(T)} → {len(T2)}, 점 {len(P)} → {len(P3)}, 가장자리 점 {int(border.sum())}")
 
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("src"); ap.add_argument("dst")
     ap.add_argument("--no-mesh", action="store_true"); ap.add_argument("--no-tex", action="store_true"); ap.add_argument("--preview")
+    ap.add_argument("--border", type=float, default=0.0, help="열린 가장자리 점을 다듬는 세기(0=고정). 조각난 메시는 0.5쯤")
     a = ap.parse_args()
     g = Glb(a.src)
     if not a.no_tex: polish_texture(g, a.preview)
-    if not a.no_mesh: polish_mesh(g)
+    if not a.no_mesh: polish_mesh(g, border_strength=a.border)
     g.save(a.dst)
 
 
