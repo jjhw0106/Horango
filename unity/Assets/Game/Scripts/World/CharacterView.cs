@@ -24,12 +24,47 @@ namespace Horango.World
             if (holder == null) holder = new GameObject("Character (모델 없음)");
             var view = holder.AddComponent<CharacterView>();
             view.Init();
+            if (model == PlayerModel) view.ArmRelax = HeroArmRelax;
             return view;
+        }
+
+        // ───────────────────────── 팔 내리기 (서 있기·걷기·달리기)
+        // 동작은 어깨가 넓은 KayKit 몸에 맞춰 팔을 옆으로 벌리고 있다. 몸이 가는 주인공은 그대로면 "팔 들고 서 있는" 모습이라,
+        // 이동 동작일 때만 위팔을 아래로 ArmRelax 도까지 내린다(공격·구르기 같은 한 번 동작에선 0으로 풀림).
+
+        /// <summary>주인공 몸에 쓰는 값(도).</summary>
+        public const float HeroArmRelax = 30f;
+        /// <summary>이동 동작에서 위팔을 아래로 내리는 최대 각도(도). 0 = 끔.</summary>
+        public float ArmRelax;
+        Transform armL, armR, foreL, foreR;
+        float armWeight;
+
+        void LateUpdate()
+        {
+            if (ArmRelax <= 0 || anim == null || armL == null) return;
+            bool loco = Time.time >= oneShotUntil && rollStart < 0 && loop != null && (loop.Contains("Idle") || loop.Contains("Walking") || loop.Contains("Running"));
+            armWeight = Mathf.MoveTowards(armWeight, loco ? 1f : 0f, Time.deltaTime * 7f);
+            if (armWeight <= 0.001f) return;
+            Lower(armL, foreL, -transform.right);
+            Lower(armR, foreR, transform.right);
+        }
+
+        void Lower(Transform upper, Transform fore, Vector3 outward)
+        {
+            var dir = fore.position - upper.position;
+            if (dir.sqrMagnitude < 1e-6f) return;
+            // 목표: 거의 아래, 몸을 파고들지 않게 살짝 바깥
+            var goal = (-transform.up + outward * 0.22f).normalized;
+            var to = Vector3.RotateTowards(dir.normalized, goal, ArmRelax * Mathf.Deg2Rad * armWeight, 0f);
+            upper.rotation = Quaternion.FromToRotation(dir, to) * upper.rotation;
         }
 
         void Init()
         {
             anim = GetComponentInChildren<Animation>();
+            armL = Find(transform, "upperarm.l"); foreL = Find(transform, "lowerarm.l");
+            armR = Find(transform, "upperarm.r"); foreR = Find(transform, "lowerarm.r");
+            if (foreL == null || foreR == null) armL = null;
             // 원래 붙어 있는 방패·술잔·도끼는 숨기고, 장비는 ApplyEquipment 가 따로 붙인다
             foreach (var part in new[] { "Barbarian_Round_Shield", "Mug", "2H_Axe", "1H_Axe_Offhand" }) Show(part, false);
             BuildMount();
