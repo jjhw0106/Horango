@@ -1,8 +1,8 @@
 {
   "name": "stone_pickaxe",
-  "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+  "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
   "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_pickaxe",
-  "export": "stone_pickaxe.glb",
+  "export": null,
   "parts": [
     {
       "name": "Weapon",
@@ -10,17 +10,38 @@
       "weapon": true,
       "tris_max": 800,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/stone_pickaxe/fixed.glb"},
-        {"op": "scale_to", "axis": "z", "length_cm": 85},
-        {"op": "origin_frac", "frac": [0.36, 0.5, 0.22]},
-        {"op": "decimate", "tris": 700}
+        {
+          "op": "import",
+          "path": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_pickaxe/stone_pickaxe.glb",
+          "drop_floaters": false
+        }
       ]
     }
   ],
-  "check": {"anims": "pass", "step": 5},
+  "check": {
+    "anims": "pass",
+    "step": 5
+  },
   "render": {
     "res": 300,
-    "views": ["game50", "front", "side"],
-    "poses": [["Idle", "mid"], ["1H_Melee_Attack_Chop", "mid"], ["worst", "all"]]
+    "views": [
+      "game50",
+      "front",
+      "side"
+    ],
+    "poses": [
+      [
+        "Idle",
+        "mid"
+      ],
+      [
+        "1H_Melee_Attack_Chop",
+        "mid"
+      ],
+      [
+        "worst",
+        "all"
+      ]
+    ]
   }
 }

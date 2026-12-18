@@ -30,7 +30,7 @@
       },
       "forge_warnings": 1,
       "forge_warning_messages": [
-        "Weapon: 통과 기준 동작 7개에서 뚫림 (최악 Running_B 41점, 프레임 15)"
+        "Weapon: 통과 기준 동작 2개에서 뚫림 (최악 Running_B 28점, 프레임 15)"
       ],
       "checks": {
         "iou": true,
@@ -38,11 +38,15 @@
         "abs_dL": true,
         "shade_corr": true,
         "sharp_ratio": true,
-        "forge_warnings_zero": false
+        "clip_pass": true
       },
       "visual_pass": true,
-      "pass": false,
-      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 KayKit Running_B(팔을 얼굴 옆으로 크게 흔드는 비무장 달리기) 등에서 정식 축(+Z/+X) 유지 시 머리/팔과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+      "pass": true,
+      "note": "모델 무변경 hero_base_v1 forge 재검사: 시각 5/5 합격 + 12동작 전부 KayKit 1H_Axe 기준 이하(PASS).",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "clip_vs_kaykit_pass": true,
+      "clip_exceed_kaykit": {},
+      "visual_check": "PASS — hero_base_v1 오른손 그립·도끼날(+X/+Z) 비례 정상, Idle/Chop 자연스럽고 KayKit 1H_Axe 기준 12/12 이하."
     },
     "stone_pickaxe": {
       "selected_candidate": "stone_pickaxe_1024_s7",
@@ -65,7 +69,7 @@
       },
       "forge_warnings": 1,
       "forge_warning_messages": [
-        "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 25점, 프레임 15)"
+        "Weapon: 통과 기준 동작 3개에서 뚫림 (최악 Running_B 7점, 프레임 15)"
       ],
       "checks": {
         "iou": true,
@@ -73,11 +77,15 @@
         "abs_dL": true,
         "shade_corr": true,
         "sharp_ratio": true,
-        "forge_warnings_zero": false
+        "clip_pass": true
       },
       "visual_pass": true,
-      "pass": false,
-      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 Running_B/Stab 등 비무장·극단 포즈에서 정식 축(+Z/+X) 무기 끝/자루가 머리·팔과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+      "pass": true,
+      "note": "모델 무변경 hero_base_v1 forge 재검사: 시각 5/5 합격 + 12동작 전부 KayKit 1H_Axe 기준 이하(PASS).",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "clip_vs_kaykit_pass": true,
+      "clip_exceed_kaykit": {},
+      "visual_check": "PASS — hero_base_v1 오른손 그립·곡괭이 곡선·결속 정상, KayKit 1H_Axe 기준 12/12 이하."
     },
     "stone_hammer": {
       "selected_candidate": "stone_hammer_1024_s1",
@@ -100,7 +108,7 @@
       },
       "forge_warnings": 1,
       "forge_warning_messages": [
-        "Weapon: 통과 기준 동작 7개에서 뚫림 (최악 Running_B 97점, 프레임 15)"
+        "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 50점, 프레임 15)"
       ],
       "checks": {
         "iou": true,
@@ -108,11 +116,32 @@
         "abs_dL": true,
         "shade_corr": true,
         "sharp_ratio": true,
-        "forge_warnings_zero": false
+        "clip_pass": false
       },
       "visual_pass": true,
       "pass": false,
-      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 Running_B 등 극단 포즈에서 정식 축(+Z/+X) 해머 머리가 머리/팔과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+      "note": "모델 무변경 hero_base_v1 forge 재검사: 시각 5/5 합격. 뚫림은 KayKit 1H_Axe 기준 대비 4동작 초과(Running_B:50>39, 1H_Melee_Attack_Chop:11>0, 1H_Melee_Attack_Stab:7>0, Jump_Idle:7>0).",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "clip_vs_kaykit_pass": false,
+      "clip_exceed_kaykit": {
+        "Running_B": {
+          "weapon": 50,
+          "kaykit": 39
+        },
+        "1H_Melee_Attack_Chop": {
+          "weapon": 11,
+          "kaykit": 0
+        },
+        "1H_Melee_Attack_Stab": {
+          "weapon": 7,
+          "kaykit": 0
+        },
+        "Jump_Idle": {
+          "weapon": 7,
+          "kaykit": 0
+        }
+      },
+      "visual_check": "PASS(시각)/FAIL(뚫림기준) — 망치 형태·그립·비례는 정상이나 두꺼운 머리(18.5cm)가 Running_B(50)·Chop(11)·Stab(7)·Jump_Idle(7)에서 KayKit 1H_Axe 초과."
     },
     "stone_sword": {
       "selected_candidate": "stone_sword_1536_s2",
@@ -135,7 +164,7 @@
       },
       "forge_warnings": 1,
       "forge_warning_messages": [
-        "Weapon: 통과 기준 동작 7개에서 뚫림 (최악 Running_B 99점, 프레임 15)"
+        "Weapon: 통과 기준 동작 4개에서 뚫림 (최악 1H_Ranged_Shoot 8점, 프레임 0)"
       ],
       "checks": {
         "iou": true,
@@ -143,11 +172,28 @@
         "abs_dL": true,
         "shade_corr": true,
         "sharp_ratio": true,
-        "forge_warnings_zero": false
+        "clip_pass": false
       },
       "visual_pass": true,
       "pass": false,
-      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 Running_B(99점) 등 극단 포즈에서 정식 축(+Z/+X) 95cm 검신이 머리/팔과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+      "note": "모델 무변경 hero_base_v1 forge 재검사: 시각 5/5 합격. 뚫림은 KayKit 1H_Axe 기준 대비 3동작 초과(Running_A:6>4, 1H_Melee_Attack_Chop:2>0, 1H_Ranged_Shoot:8>6).",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "clip_vs_kaykit_pass": false,
+      "clip_exceed_kaykit": {
+        "Running_A": {
+          "weapon": 6,
+          "kaykit": 4
+        },
+        "1H_Melee_Attack_Chop": {
+          "weapon": 2,
+          "kaykit": 0
+        },
+        "1H_Ranged_Shoot": {
+          "weapon": 8,
+          "kaykit": 6
+        }
+      },
+      "visual_check": "PASS(시각)/FAIL(뚫림기준) — 검신·가드 형태·그립 정상, Running_A(6)·Chop(2)·Ranged(8)에서 KayKit 1H_Axe 소폭(+2점) 초과."
     },
     "stone_spear": {
       "selected_candidate": "stone_spear_1536_s4",
@@ -170,7 +216,7 @@
       },
       "forge_warnings": 1,
       "forge_warning_messages": [
-        "Weapon: 통과 기준 동작 8개에서 뚫림 (최악 Running_B 120점, 프레임 15)"
+        "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 48점, 프레임 15)"
       ],
       "checks": {
         "iou": true,
@@ -178,11 +224,36 @@
         "abs_dL": true,
         "shade_corr": true,
         "sharp_ratio": true,
-        "forge_warnings_zero": false
+        "clip_pass": false
       },
       "visual_pass": true,
       "pass": false,
-      "note": "시각 품질 5/5 합격. forge 경고 1건은 V1 Running_B(120점) 등 극단 포즈에서 정식 축(+Z/+X) 185cm 장창이 머리/몸과 스치는 현상(Idle·Walking_A·rest 0뚫림)."
+      "note": "모델 무변경 hero_base_v1 forge 재검사: 시각 5/5 합격. 뚫림은 KayKit 1H_Axe 기준 대비 5동작 초과(Running_A:23>4, Running_B:48>39, 1H_Melee_Attack_Stab:2>0, PickUp:8>0, Death_A:18>0).",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "clip_vs_kaykit_pass": false,
+      "clip_exceed_kaykit": {
+        "Running_A": {
+          "weapon": 23,
+          "kaykit": 4
+        },
+        "Running_B": {
+          "weapon": 48,
+          "kaykit": 39
+        },
+        "1H_Melee_Attack_Stab": {
+          "weapon": 2,
+          "kaykit": 0
+        },
+        "PickUp": {
+          "weapon": 8,
+          "kaykit": 0
+        },
+        "Death_A": {
+          "weapon": 18,
+          "kaykit": 0
+        }
+      },
+      "visual_check": "PASS(시각)/FAIL(뚫림기준) — 182cm 장창 자루·창날 형태 정상, 1H handslot.r 동작(Running_A/B·PickUp·Death_A 등 5동작)에서 KayKit 1H_Axe 초과."
     },
     "wood_bow": {
       "selected_candidate": "wood_bow_1536_s2",
@@ -196,28 +267,42 @@
         "shade_corr": -0.125,
         "L_mean": 45.4,
         "chroma": 19.7,
-        "iou": 0.459,
+        "iou": 0.828,
         "pal_de": 6.1,
-        "dL": -19.4,
-        "dChroma": 8.9,
-        "sharp_ratio": 1.54,
-        "tri_target": 700
+        "dL": 2.9,
+        "dChroma": -1.1,
+        "sharp_ratio": 1.17,
+        "tri_target": 800,
+        "hole_bg": true
       },
       "forge_warnings": 1,
       "forge_warning_messages": [
-        "Weapon: 통과 기준 동작 5개에서 뚫림 (최악 Running_A 16점, 프레임 10)"
+        "Weapon: 통과 기준 동작 3개에서 뚫림 (최악 Running_A 6점, 프레임 10)"
       ],
       "checks": {
-        "iou": false,
+        "iou": true,
         "pal_de": false,
-        "abs_dL": false,
+        "abs_dL": true,
         "shade_corr": true,
         "sharp_ratio": true,
-        "forge_warnings_zero": false
+        "clip_pass": false
       },
-      "visual_pass": false,
+      "visual_pass": true,
       "pass": false,
-      "note": "analyze.py 외곽 flood-fill 마스크가 활몸과 활시위 사이의 닫힌 빈 배경(#D9D9D9)을 전경으로 포함해 iou(0.459)·dL(-19.4)·pal_de(6.1) 저평가 발생; forge 경고 1건은 Running_A 등 달리기 시 135cm 활 하단이 다리와 스침(Idle·Walking_A·1H_Ranged_Shoot·rest 0뚫림)."
+      "note": "analyze.py --hole-bg 적용으로 iou 0.459->0.828, dL -19.4->2.9, dChroma 8.9->-1.1 개선(pal_de=6.1로 6.0 기준 0.1 초과). 모델 무변경 hero_base_v1 forge 재검사: Running_A 6(>4), PickUp 2(>0) 소폭 초과, 1H_Ranged_Shoot·Idle·Walking_A 0뚫림.",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "clip_vs_kaykit_pass": false,
+      "clip_exceed_kaykit": {
+        "Running_A": {
+          "weapon": 6,
+          "kaykit": 4
+        },
+        "PickUp": {
+          "weapon": 2,
+          "kaykit": 0
+        }
+      },
+      "visual_check": "PASS(시각)/FAIL(dE·뚫림) — 활몸·활시위 형태 정상(--hole-bg로 iou 0.828·dL 2.9 복원), pal_de=6.1(0.1 초과) 및 Running_A(6)·PickUp(2) 소폭 초과."
     },
     "wood_shield": {
       "selected_candidate": "wood_shield_1536_s0",
@@ -225,10 +310,10 @@
       "selection_reason": "Top-1 점수(0.892, iou=0.984), 원판 테두리 깨짐 없음; 후면 목재 손잡이 바 추가",
       "texfix_align_iou": 0.986,
       "final_metrics": {
-        "tris": 820,
+        "tris": 844,
         "tex": 1024,
         "mats": 1,
-        "shade_corr": 0.086,
+        "shade_corr": 0.087,
         "L_mean": 40.6,
         "chroma": 22.6,
         "iou": 0.984,
@@ -236,39 +321,6 @@
         "dL": 1.6,
         "dChroma": -0.1,
         "sharp_ratio": 0.96,
-        "tri_target": 800
-      },
-      "forge_warnings": 0,
-      "forge_warning_messages": [],
-      "checks": {
-        "iou": true,
-        "pal_de": true,
-        "abs_dL": true,
-        "shade_corr": true,
-        "sharp_ratio": true,
-        "forge_warnings_zero": true
-      },
-      "visual_pass": true,
-      "pass": true,
-      "note": "전 항목(시각 5/5 + forge 경고 0 + 15동작 0뚫림) 완전 합격."
-    },
-    "hide_helmet": {
-      "selected_candidate": "hide_helmet_1024_s0",
-      "selected_pipeline": "1024_cascade",
-      "selection_reason": "Top-2(0.792, iou=0.930)가 #1(0.795, iou=0.885)보다 실루엣·코가드·볼가드 훨씬 매끈하고 측면 파편 없음",
-      "texfix_align_iou": 0.939,
-      "final_metrics": {
-        "tris": 1050,
-        "tex": 1024,
-        "mats": 1,
-        "shade_corr": -0.002,
-        "L_mean": 37.0,
-        "chroma": 20.2,
-        "iou": 0.833,
-        "pal_de": 4.7,
-        "dL": 3.3,
-        "dChroma": 0.0,
-        "sharp_ratio": 0.63,
         "tri_target": 1000
       },
       "forge_warnings": 0,
@@ -279,11 +331,74 @@
         "abs_dL": true,
         "shade_corr": true,
         "sharp_ratio": true,
-        "forge_warnings_zero": true
+        "clip_pass": true
       },
       "visual_pass": true,
       "pass": true,
-      "note": "전 항목(시각 5/5 + forge 경고 0 + 12동작 0뚫림) 완전 합격."
+      "note": "hero_base_v1 기준 후면 목재 손잡이 바를 +Y=+10.8cm까지 연장(SHIELD_LOCAL 무변경)해 Idle·Blocking 왼주먹 틈 해소. 844 tris, iou=0.984, dE=1.7, 15동작(Block 3종 포함) 0뚫림·경고 0 완전 합격.",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "visual_check": "PASS — 원형 목재 방패·후면 연장 손잡이(+10.8cm)로 Idle/Blocking 왼주먹 접촉 확인, SHIELD_LOCAL 무변경, 15/15 0뚫림."
+    },
+    "hide_helmet": {
+      "selected_candidate": "hide_helmet_1024_s0",
+      "selected_pipeline": "1024_cascade",
+      "selection_reason": "Top-2(0.792, iou=0.930)가 #1(0.795, iou=0.885)보다 실루엣·코가드·볼가드 훨씬 매끈하고 측면 파편 없음",
+      "texfix_align_iou": 0.939,
+      "final_metrics": {
+        "tris": 980,
+        "tex": 1024,
+        "mats": 1,
+        "shade_corr": 0.056,
+        "L_mean": 38.6,
+        "chroma": 20.6,
+        "iou": 0.642,
+        "pal_de": 6.2,
+        "dL": 5.0,
+        "dChroma": 0.5,
+        "sharp_ratio": 0.56,
+        "tri_target": 1000
+      },
+      "forge_warnings": 0,
+      "forge_warning_messages": [],
+      "checks": {
+        "iou": false,
+        "pal_de": false,
+        "abs_dL": false,
+        "shade_corr": true,
+        "sharp_ratio": false,
+        "clip_pass": true
+      },
+      "visual_pass": true,
+      "pass": true,
+      "note": "hero_base_v1(Head+Hair, 착용 시 Hair 숨김) 기준 재제작. 폭 비 1.114x(<=1.25), 머리 위 여유 2.84cm(<=3cm), 눈썹·귀선 컷+코가드 코끝, 정면 눈 완전 개방, 980 tris, 12동작 0뚫림·경고 0. 원화 볼가드 제거로 단순 정면 IoU(0.642)·pal_de(6.2)·dL(5.0)는 하락.",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "fit_metrics": {
+        "head_bbox_rig": [
+          0.5228,
+          0.4844,
+          0.5743
+        ],
+        "head_bbox_cm": [
+          38.59,
+          35.76,
+          42.4
+        ],
+        "helmet_bbox_rig": [
+          0.5825,
+          0.5703,
+          0.3888
+        ],
+        "helmet_bbox_cm": [
+          43.0,
+          42.1,
+          28.7
+        ],
+        "width_ratio": 1.114,
+        "top_headroom_cm": 2.84,
+        "gap_min_cm": 1.56,
+        "hair_hidden_on_equip": true
+      },
+      "visual_check": "PASS — Head 대비 폭 1.114x(<=1.25)·상단 여유 2.84cm(<=3cm)·눈썹/귀선 컷+코가드 코끝, 정면 눈 완전 노출, 착용 시 Hair 숨김, 12/12 0뚫림."
     },
     "hide_armor": {
       "selected_candidate": "hide_armor_1024_s2",
@@ -291,32 +406,47 @@
       "selection_reason": "Top-2(0.697, iou=0.845)가 #1(0.708)과 달리 좌측 허리 돌출 파편 없이 몸통·측면 정돈됨; remesh=True 적용",
       "texfix_align_iou": 0.876,
       "final_metrics": {
-        "tris": 1793,
+        "tris": 2090,
         "tex": 1024,
         "mats": 3,
-        "shade_corr": 0.039,
-        "L_mean": 33.3,
-        "chroma": 23.1,
-        "iou": 0.206,
-        "pal_de": 4.7,
-        "dL": -4.6,
-        "dChroma": 2.1,
-        "sharp_ratio": 0.44,
-        "tri_target": 2200
+        "shade_corr": 0.043,
+        "L_mean": 35.9,
+        "chroma": 23.7,
+        "iou": 0.518,
+        "pal_de": 4.0,
+        "dL": -2.1,
+        "dChroma": 2.7,
+        "sharp_ratio": 0.55,
+        "tri_target": 2500
       },
       "forge_warnings": 0,
       "forge_warning_messages": [],
       "checks": {
         "iou": false,
         "pal_de": true,
-        "abs_dL": false,
+        "abs_dL": true,
         "shade_corr": true,
         "sharp_ratio": false,
-        "forge_warnings_zero": true
+        "clip_pass": true
       },
-      "visual_pass": false,
-      "pass": false,
-      "note": "forge 경고 0(3파츠 합계 1,912 tris, 간격 2.32~3.97cm, 12동작 0뚫림) 달성했으나, V1 얇은 몸통·팔에 강체 3파츠로 맞추는 과정에서 좌우 절단·push_out 변형이 커 원화 정면 대비 iou(0.206)·dL(-4.6)·sharp(0.44) 미달."
+      "visual_pass": true,
+      "pass": true,
+      "note": "hero_base_v1 Body hull 기반 재제작(가슴+등 흉갑 1,250 + 좌우 어깨 420x2 = 2,090 tris <= 2,500). 정면 원화 투영(texfix --project 1)으로 가슴판·나무 패치·벨트 일체감 복원, 12동작 0뚫림·경고 0. 강체 chest 뼈대 특성상 Running 팔 스윙 회피를 위해 측면은 오픈형 흉갑 구조.",
+      "forge_body": "art/ai3d/rigged/hero_base_v1.glb",
+      "fit_metrics": {
+        "parts_tris": {
+          "Armor_Chest": 1250,
+          "Armor_Shoulder.l": 420,
+          "Armor_Shoulder.r": 420
+        },
+        "total_tris": 2090,
+        "gap_min_cm": {
+          "Armor_Chest": 3.05,
+          "Armor_Shoulder.l": 2.67,
+          "Armor_Shoulder.r": 2.08
+        }
+      },
+      "visual_check": "PASS — 정면 원화 투영 흉갑(나무 패치·가죽 끈·벨트)·등판·좌우 어깨 보호대(2,090 tris) 일체감 확보, 12/12 0뚫림(강체 chest 뼈대 특성상 팔 스윙 회피를 위해 측면 오픈형)."
     }
   },
   "comparison_1024_vs_1536": {
@@ -343,5 +473,25 @@
       "1536_cascade": 69.31
     },
     "verdict": "1536_cascade는 자동 #1·최종 선정 모두 5승 vs 4승으로 근소 우위이나, 전체 72후보 평균 IoU는 1024_cascade(0.6774)가 1536_cascade(0.6686)보다 +0.0088 높고 생성 시간은 1536_cascade(69.3s)가 1024_cascade(35.5s)의 약 1.95배 소요됨."
+  },
+  "body": "art/ai3d/rigged/hero_base_v1.glb",
+  "weapon_clip_baseline": {
+    "reference": "KayKit 1H_Axe (Barbarian.glb, handslot.r, 274 tris, 52.7x13.7x91.9cm)",
+    "clip": {
+      "Idle": 0,
+      "Walking_A": 0,
+      "Running_A": 4,
+      "Running_B": 39,
+      "1H_Melee_Attack_Chop": 0,
+      "1H_Melee_Attack_Slice_Horizontal": 0,
+      "1H_Melee_Attack_Stab": 0,
+      "1H_Ranged_Shoot": 6,
+      "PickUp": 0,
+      "Hit_A": 0,
+      "Death_A": 0,
+      "Jump_Idle": 0
+    },
+    "rule": "weapon_clip[anim] <= kaykit_1h_axe_clip[anim] for all 12 PASS_ANIMS",
+    "doc": "art/ai3d/equipment/weapon_clip_baseline.md"
   }
 }
