@@ -201,7 +201,7 @@ namespace Horango.Player
 
         // ───────────────────────── 맞는 순간 연출
 
-        void Land(CreatureView target, ActionResult r, bool magic = false)
+        internal void Land(CreatureView target, ActionResult r, bool magic = false)
         {
             if (!r.Ok) return;
             Hits++;

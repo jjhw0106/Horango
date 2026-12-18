@@ -41,6 +41,7 @@
 | ⬜ | 무덤 던전 조각 | environment/dungeon_barrow_* | 정면 | 돌벽, 바닥 타일, 아치문, 관, 벽 횃불, 바닥 가시 함정 |
 | ✅ | 룬 제단 | buildings/rune_altar | 3면 | 룬이 새겨진 둥근 돌 제단, 빛나는 홈 |
 | ⬜ | 룬 아이콘 12종 | ui/icons/rune_* | 아이콘 | `art/gemini_아이콘_작업규칙.md` — 불꽃·서리·흡혈·가시·질주 등 |
+| ⬜ | 스킬석 아이콘 11종 | ui/icons/skill_* | 아이콘 | 둥근 돌판에 스킬 문양: crescent(초승달 베기)·whirl(소용돌이)·quake(갈라진 땅)·pierce(창끝)·volley(화살 셋)·piercing_shot(꿰뚫는 화살)·fire_burst(불꽃)·frost_ring(얼음 고리)·shield_bash(방패)·iron_wall(성벽)·war_cry(뿔나팔). 같은 그림을 HUD 스킬 칸에도 씀 |
 
 ## 3순위 — M12~M14 (마을·용병·다듬기)
 

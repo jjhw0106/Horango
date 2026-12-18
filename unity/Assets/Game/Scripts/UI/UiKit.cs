@@ -197,6 +197,7 @@ namespace Horango.UI
             ItemKind.Armor => new Color(0.38f, 0.48f, 0.62f),
             ItemKind.Building => new Color(0.5f, 0.42f, 0.28f),
             ItemKind.Ammo => new Color(0.6f, 0.5f, 0.3f),
+            ItemKind.SkillStone => new Color(0.72f, 0.4f, 0.2f),
             _ => new Color(0.46f, 0.52f, 0.34f),
         };
     }

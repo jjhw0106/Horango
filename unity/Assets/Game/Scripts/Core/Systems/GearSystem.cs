@@ -20,6 +20,7 @@ namespace Horango.Core
                 var w = EquippedDef(EquipSlot.Weapon);
                 int dmg = w != null ? s.Upgrade.DamageOf(w) : Data.Player.HandDamage;
                 float might = s.Rune.Sum(RuneEffect.Might);
+                might += s.Skill.AttackBuff;
                 return might > 0 ? (int)Math.Round(dmg * (1 + might)) : dmg;
             }
         }
@@ -48,7 +49,7 @@ namespace Horango.Core
         // ───────────────────────── 장비 점수 (레벨 대신)
 
         /// <summary>이 장비가 지금 강화 단계에서 주는 점수 (무기·방어구만, 도구·재료는 0).</summary>
-        public int ScoreOf(ItemDef d) => d == null ? 0 : ScoreAt(d, s.Upgrade.LevelOf(d.Id)) + (s.Rune.RuneOn(d.Id)?.Score ?? 0);
+        public int ScoreOf(ItemDef d) => d == null ? 0 : ScoreAt(d, s.Upgrade.LevelOf(d.Id)) + (s.Rune.RuneOn(d.Id)?.Score ?? 0) + s.Skill.ScoreOf(d.Id);
 
         /// <summary>이 장비가 강화 <paramref name="level"/> 단계일 때의 점수.</summary>
         public int ScoreAt(ItemDef d, int level)
@@ -160,6 +161,7 @@ namespace Horango.Core
             if (d.Heal > 0) return Eat(itemId);
             if (d.Kind == ItemKind.Tool) return EquipTool(itemId);
             if (d.Kind == ItemKind.Rune) return s.Rune.InscribeAuto(itemId);
+            if (d.Kind == ItemKind.SkillStone) return s.Skill.EngraveAuto(itemId);
             if (d.Slot != EquipSlot.None) return Equip(itemId);
             if (d.Kind == ItemKind.Ammo) return ActionResult.Fail("활을 들면 쏠 때 하나씩 써요");
             return ActionResult.Fail(d.Kind == ItemKind.Building ? "B 키로 건축 모드에서 놓아요" : "재료예요");

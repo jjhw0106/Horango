@@ -37,6 +37,7 @@ namespace Horango.Player
         PlayerMotor motor;
         PlayerInteraction interaction;
         PlayerCombat combat;
+        PlayerSkills skills;
         PlayerBuildMode build;
 
         // 휘두르기: 동작 시작 후 맞는 순간에 판정
@@ -57,6 +58,7 @@ namespace Horango.Player
             motor = new PlayerMotor(this);
             interaction = new PlayerInteraction(this);
             combat = new PlayerCombat(this);
+            skills = new PlayerSkills(this, combat);
             build = new PlayerBuildMode(this);
             View.ApplyEquipment(State);
             State.EquipmentChanged += () => View.ApplyEquipment(State);
@@ -140,7 +142,8 @@ namespace Horango.Player
 
             if (!View.Busy && hitAt < 0)
             {
-                if (Input.Held(GameAction.Interact) && !uiBlocks)
+                if (!uiBlocks && !State.Blocking && skills.TickInput()) { }
+                else if (Input.Held(GameAction.Interact) && !uiBlocks)
                 {
                     if (chest != null && Input.Pressed(GameAction.Interact)) Hud.OpenChestPanel(chest);
                     else if (interaction.Departure != null) { if (Input.Pressed(GameAction.Interact)) Hud.ShowRegions(true); }
@@ -192,6 +195,13 @@ namespace Horango.Player
         }
 
         /// <summary>퀵슬롯 i 쓰기 (숫자 키·퀵슬롯 칸 누르기·터치): 먹을 것 = 먹기 동작, 무기 = 바꿔 들기.</summary>
+        /// <summary>스킬 칸 누르기 (터치·마우스). 키(Q·R·G)와 같은 일.</summary>
+        public bool UseSkill(int slot)
+        {
+            if (State.Dead || build.Active || Hud.AnyPanelOpen || State.Blocking || View.Busy || hitAt >= 0) return false;
+            return skills.Use(slot);
+        }
+
         public void UseQuick(int i)
         {
             if (State.Dead || build.Active) return;

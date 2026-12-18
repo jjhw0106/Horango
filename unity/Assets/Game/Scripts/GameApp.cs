@@ -184,6 +184,7 @@ namespace Horango
             Hud.Touch.Building = () => Player.Building;
             Hud.Touch.CanBlock = () => State.Combat.CanBlock;
             Hud.QuickUse = i => Player.UseQuick(i);
+            Hud.SkillUse = i => Player.UseSkill(i);
             Hud.QuickHidden = () => Player.Building;
             Rig = CameraRig.Create(Player.transform);
             Hud.Travel = id => Travel(id);
