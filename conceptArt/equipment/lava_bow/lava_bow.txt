@@ -1,0 +1,7 @@
+이름: 용암 코어 흑요석 활 / lava_bow
+분류: equipment
+원래 묶음 이름: t3_wpn_lava_bow (norse_survival_assets_31set_full, 티어 T3)
+게임 속 크기(대략): 1.48 x 0.48 x 0.10 m
+주요 색: #3B2F4A, #FF7A1A, #7D7F80, #EDE3CC, #9C6B43
+3D 주의: 활시위 별도 리깅 메시 교체 권장, 양쪽 활대 용암 맥과 다이아 코어는 Emissive 머티리얼로 분리 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

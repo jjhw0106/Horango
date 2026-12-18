@@ -1,0 +1,7 @@
+이름: 나무·가죽 횃불 / wood_torch
+분류: props
+원래 묶음 이름: prop_wood_torch (norse_survival_assets_31set_full, 티어 Prop)
+게임 속 크기(대략): 0.68 x 0.18 x 0.18 m
+주요 색: #8A5A36, #9C6B43, #7D7F80, #FF7A1A, #E8A33D
+3D 주의: 상단 철제 케이지 틈새가 막히지 않게 정리하고, 불꽃 파츠는 Emissive 별도 분리 또는 인게임 VFX로 교체 권장.
+보는 방향: 정면 1장(옆·뒤 없음)

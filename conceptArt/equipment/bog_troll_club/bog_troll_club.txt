@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_b_swamp_10set (2026-12-18 받음)
+
+B4. 늪 트롤 몽둥이 (`equipment/bog_troll_club`) — 정면
+- 파일: `bog_troll_club_front.png`
+- 분류: equipment
+- 게임 속 크기: 전체 길이 약 2.8m
+- 주요 색: `#8A5A36`, `#5D7F3B`, `#9C6B43`
+- 3D 주의점: 잔가지·뿌리 실루엣은 통나무 본체에 붙은 덩어리로 단순화해 폴리곤 낭비를 줄임.

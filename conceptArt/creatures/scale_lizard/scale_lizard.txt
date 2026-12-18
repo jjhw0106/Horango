@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_b_swamp_10set (2026-12-18 받음)
+
+B2. 비늘 도마뱀 (`creatures/scale_lizard`) — 옆·정면·위 3면
+- 파일: `scale_lizard_side.png`, `scale_lizard_front.png`, `scale_lizard_top.png`
+- 분류: creatures
+- 게임 속 크기: 몸길이 약 2.5m
+- 주요 색: `#3FA7A0`, `#5D6B52`, `#B39367`, `#4A5442`
+- 3D 주의점: 등쪽 청록색 비늘판은 큼직한 블록 메쉬로 묶어두고, 꼬리는 3~4개 본으로 단순화해 애니메이션 안정성 확보.

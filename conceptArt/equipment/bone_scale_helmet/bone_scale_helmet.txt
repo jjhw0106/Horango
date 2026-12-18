@@ -1,0 +1,7 @@
+이름: 뼈·비늘·호박 투구 / bone_scale_helmet
+분류: equipment
+원래 묶음 이름: t2_arm_bone_scale_helmet (norse_survival_assets_31set_full, 티어 T2)
+게임 속 크기(대략): 0.33 x 0.30 x 0.34 m
+주요 색: #EDE3CC, #3FA7A0, #9C6B43, #E8A33D
+3D 주의: 청록 비늘 음영의 노이즈 베이킹 방지, 이마 호박 보석(#E8A33D) 및 양측 뿔 끝 두께 유지 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_c_volcano_13set (2026-12-18 받음)
+
+C1. 불꽃 도깨비 (`creatures/ember_imp`) — 3면
+- 파일: `ember_imp_front.png`, `ember_imp_side.png`, `ember_imp_back.png`
+- 분류: creatures
+- 게임 속 크기: 키 약 1.0m (인간 리깅 공유)
+- 주요 색: `#36353B`, `#FF7A1A`, `#FFD24C`, `#6E5A4F`
+- 3D 주의점: 머리 위 불꽃은 굵은 덩어리 메쉬로 고정하고, 주변에 떠 있는 작은 불티는 모델에 넣지 말고 게임 엔진 파티클로 처리.

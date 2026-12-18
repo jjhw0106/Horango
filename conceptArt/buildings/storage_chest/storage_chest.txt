@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_d_village_16set (2026-12-18 받음)
+
+D5. 보관 상자 (`buildings/storage_chest`) — 3면
+- 파일: `storage_chest_front.png`, `storage_chest_side.png`, `storage_chest_back.png`
+- 분류: buildings
+- 게임 속 크기: 폭 약 1.2m, 높이 약 0.85m
+- 주요 색: `#8A5A36`, `#7D7F80`, `#4A4E54`, `#9C6B43`
+- 3D 주의점: 상단 둥근 뚜껑과 하단 몸체를 뒷면 경첩 축 기준으로 분리해 열림·닫힘 애니메이션이 자연스럽게 동작하도록 피벗(Pivot) 설정.

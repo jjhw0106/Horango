@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_a_draugr_tomb_14set (2026-12-18 받음)
+
+A2. 드라우그 장수 (`creatures/draugr_brute`) — 3면
+- 파일: `draugr_brute_front.png`, `draugr_brute_side.png`, `draugr_brute_back.png`
+- 분류: creatures
+- 게임 속 크기: 키 약 2.0m (인간 리깅 공유)
+- 주요 색: `#7A8B7E`, `#6E5A4F`, `#8A5A36`, `#EDE3CC`, `#8FE3FF`
+- 3D 주의점: 등에 멘 둥근 방패는 본체와 분리된 별도 부착 파츠로 모델링해 팔·어깨 변형 시 뚫림 방지.

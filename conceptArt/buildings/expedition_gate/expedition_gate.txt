@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_d_village_16set (2026-12-18 받음)
+
+D1. 출정 문 (`buildings/expedition_gate`) — 3면
+- 파일: `expedition_gate_front.png`, `expedition_gate_side.png`, `expedition_gate_back.png`
+- 분류: buildings
+- 게임 속 크기: 높이 약 3.6m, 폭 약 4.5m
+- 주요 색: `#8A5A36`, `#7D7F80`, `#8FE3FF`, `#FFB84D`
+- 3D 주의점: 양쪽 기둥과 용머리 장식은 좌우 대칭(Mirror) 모델링으로 제작하고, 매달린 표지판과 랜턴은 별도 파츠로 분리해 흔들림 연출에 활용.

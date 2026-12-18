@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_c_volcano_13set (2026-12-18 받음)
+
+C2. 불 사냥개 (`creatures/fire_hound`) — 옆·정면·위 3면
+- 파일: `fire_hound_side.png`, `fire_hound_front.png`, `fire_hound_top.png`
+- 분류: creatures
+- 게임 속 크기: 몸길이 약 1.8m
+- 주요 색: `#36353B`, `#4A4E54`, `#FF7A1A`, `#FFD24C`
+- 3D 주의점: 등과 꼬리의 불꽃은 2~3겹의 단순한 알파 플레인 또는 로우폴리 불꽃 덩어리로 분리해 흔들림 셰이더를 적용.

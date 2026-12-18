@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_a_draugr_tomb_14set (2026-12-18 받음)
+
+A5. 룬 제단 (`buildings/rune_altar`) — 3면
+- 파일: `rune_altar_front.png`, `rune_altar_side.png`, `rune_altar_back.png`
+- 분류: buildings
+- 게임 속 크기: 높이 약 1.0m, 지름 약 1.2m
+- 주요 색: `#7D7F80`, `#8E8C78`, `#5D7F3B`, `#8FE3FF`
+- 3D 주의점: 원형 대칭 구조이므로 기본 원기둥 실루엣에 큼직한 각진 돌 블록과 발광 룬 텍스처로 마감.

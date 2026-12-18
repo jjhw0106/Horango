@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_d_village_16set (2026-12-18 받음)
+
+D2. 지역 화톳불 (`props/waystone_bonfire`) — 정면
+- 파일: `waystone_bonfire_front.png`
+- 분류: props
+- 게임 속 크기: 지름 약 1.6m, 높이 약 1.1m
+- 주요 색: `#7D7F80`, `#8A5A36`, `#FF7A1A`, `#8FE3FF`
+- 3D 주의점: 불꽃 메쉬는 참고용이며 실제 인게임에서는 장작과 룬스톤만 모델링하고 불꽃·불티는 파티클과 포인트 라이트로 처리.
