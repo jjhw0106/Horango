@@ -116,6 +116,7 @@ namespace Horango.World
         {
             var parent = new GameObject("Nodes").transform;
             parent.SetParent(Root, false);
+            var regionLook = RegionLook.For(island.Region);
             foreach (var node in island.Nodes)
             {
                 if (!NodeLooks.TryGetValue(node.Kind, out var look)) continue;
@@ -125,6 +126,7 @@ namespace Horango.World
                 var go = Models.Place(model, parent, pos, node.Yaw, mul: look.mul * node.Scale);
                 if (go == null) continue;
                 go.name = $"{node.Kind}#{node.Id}";
+                if (regionLook != null) RegionLook.Tint(go, regionLook.TintOf(node.Kind));   // 지역 색 (나무 가림 재질을 기억하기 전에)
                 if (node.Kind.StartsWith("tree")) RegisterTree(go);
                 NodeObjects[node.Id] = go;
             }
@@ -175,6 +177,15 @@ namespace Horango.World
             var field = island.Field;
             int seed = field.Seed + 300;
             int count = 0;
+            // 지역마다 풀·꽃·자갈의 양과 색이 다르다 (던전·표에 없는 지역은 그대로)
+            var regionLook = RegionLook.For(island.Region);
+            var density = new float[Decors.Length];
+            var tints = new Color[Decors.Length];
+            for (int i = 0; i < Decors.Length; i++)
+            {
+                density[i] = regionLook?.Density(Decors[i].Model) ?? 1f;
+                tints[i] = regionLook?.TintOf(Decors[i].Model) ?? Color.white;
+            }
             for (int z = 0; z < map.Height; z++)
             for (int x = 0; x < map.Width; x++)
             {
@@ -194,6 +205,7 @@ namespace Horango.World
                     p *= 0.4f + 1.2f * Mathf.Clamp01(0.5f + Noise.Perlin(x * 0.13f, z * 0.13f, seed + i * 7) * 0.9f);
                     if (occupied) p *= 0.3f;
                     if (campD < 3.2f) p = 0;
+                    p *= density[i];
                     if (p <= 0) continue;
                     // 확률이 1을 넘으면 한 칸에 여러 포기 (풀밭을 촘촘하게)
                     int copies = (int)p + (Noise.Hash01(x, z, seed + i * 31) < p - (int)p ? 1 : 0);
@@ -207,6 +219,7 @@ namespace Horango.World
                         var go = Models.Place(d.Model, parent, new Vector3(fx, terrain.HeightAt(fx, fz) - 0.03f, fz),
                             Noise.Hash01(x, z, salt + 4) * 360f, mul: mul);
                         if (go == null) continue;
+                        RegionLook.Tint(go, tints[i]);
                         if (!d.Shadow)
                             foreach (var r in go.GetComponentsInChildren<Renderer>()) r.shadowCastingMode = ShadowCastingMode.Off;
                         count++;
