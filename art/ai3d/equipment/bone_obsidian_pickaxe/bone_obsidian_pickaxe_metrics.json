@@ -1,0 +1,16 @@
+{
+ "bone_obsidian_pickaxe": {
+  "tris": 710,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.017,
+  "L_mean": 47.9,
+  "chroma": 19.1,
+  "iou": 0.883,
+  "pal_de": 4.6,
+  "dL": 2.7,
+  "dChroma": 0.2,
+  "sharp_ratio": 0.88,
+  "tri_target": 700
+ }
+}
