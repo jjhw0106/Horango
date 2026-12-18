@@ -1,65 +1,40 @@
 {
   "name": "hide_armor",
-  "body": "C:/workspace/00. tools/work/equip/v1_rigged.glb",
+  "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
   "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/hide_armor",
   "export": "hide_armor.glb",
   "parts": [
     {
       "name": "Armor_Chest",
       "bone": "chest",
-      "tris_max": 1300,
+      "tris_max": 1400,
       "gap_min_cm": 1.5,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/fixed_clean.glb", "drop_floaters": false},
-        {"op": "fit_around", "bones": ["chest", "spine"], "z_min": "spine-2", "z_max": "neck-1", "gap_cm": 3.4, "uniform": false},
-        {"op": "scale", "xyz": [1.75, 1.46, 1.15]},
-        {"op": "cut", "keep": "right", "at": "shoulder_x-8"},
-        {"op": "cut", "keep": "left", "at": "-shoulder_x+8"},
-        {"op": "cut", "keep": "below", "at": "neck-4"},
-        {"op": "cut", "keep": "above", "at": "hips+9.5"},
-        {"op": "push_out", "bones": ["chest", "spine", "hips", "upperarm.l", "upperarm.r"], "gap_cm": 3.9, "iter": 10},
-        {"op": "solidify", "cm": 1.3},
-        {"op": "decimate", "tris": 1200}
+        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/hull_work/chest_tex.glb", "drop_floaters": false}
       ]
     },
     {
       "name": "Armor_Shoulder.l",
       "bone": "upperarm.l",
-      "tris_max": 600,
+      "tris_max": 550,
       "gap_min_cm": 1.5,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/fixed_clean.glb", "drop_floaters": false},
-        {"op": "fit_around", "bones": ["chest", "spine"], "z_min": "spine-2", "z_max": "neck-1", "gap_cm": 3.2, "uniform": false},
-        {"op": "scale", "xyz": [1.90, 1.44, 1.15]},
-        {"op": "cut", "keep": "left", "at": "shoulder_x+1"},
-        {"op": "cut", "keep": "above", "at": "shoulder+4"},
-        {"op": "move", "cm": [4.5, -2.0, 4.0]},
-        {"op": "push_out", "bones": ["upperarm.l", "chest", "head"], "gap_cm": 3.8, "iter": 10},
-        {"op": "solidify", "cm": 1.2},
-        {"op": "decimate", "tris": 550}
+        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/hull_work/shoulder_l_tex.glb", "drop_floaters": false}
       ]
     },
     {
       "name": "Armor_Shoulder.r",
       "bone": "upperarm.r",
-      "tris_max": 600,
+      "tris_max": 550,
       "gap_min_cm": 1.5,
       "ops": [
-        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/fixed_clean.glb", "drop_floaters": false},
-        {"op": "fit_around", "bones": ["chest", "spine"], "z_min": "spine-2", "z_max": "neck-1", "gap_cm": 3.2, "uniform": false},
-        {"op": "scale", "xyz": [1.90, 1.44, 1.15]},
-        {"op": "cut", "keep": "right", "at": "-shoulder_x-1"},
-        {"op": "cut", "keep": "above", "at": "shoulder+4"},
-        {"op": "move", "cm": [-4.5, -2.0, 4.0]},
-        {"op": "push_out", "bones": ["upperarm.r", "chest", "head"], "gap_cm": 3.8, "iter": 10},
-        {"op": "solidify", "cm": 1.2},
-        {"op": "decimate", "tris": 550}
+        {"op": "import", "path": "C:/workspace/00. tools/work/a2/hide_armor/hull_work/shoulder_r_tex.glb", "drop_floaters": false}
       ]
     }
   ],
   "check": {"anims": "pass", "step": 5},
   "render": {
-    "res": 300,
+    "res": 320,
     "views": ["game50", "front", "side"],
     "poses": [["rest", 0], ["Idle", "mid"], ["Running_B", "mid"], ["worst", "all"]]
   }
