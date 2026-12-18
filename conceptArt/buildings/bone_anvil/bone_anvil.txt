@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_d_village_16set (2026-12-18 받음)
+
+D4. 모루 (`buildings/bone_anvil`) — 3면
+- 파일: `bone_anvil_front.png`, `bone_anvil_side.png`, `bone_anvil_back.png`
+- 분류: buildings
+- 게임 속 크기: 높이 약 1.0m, 폭 약 0.9m
+- 주요 색: `#7D7F80`, `#8A5A36`, `#4A4E54`
+- 3D 주의점: 통나무 받침에 기댄 망치와 집게는 모루 본체와 분리해 두면 제작 모션 소품으로 재활용 가능.

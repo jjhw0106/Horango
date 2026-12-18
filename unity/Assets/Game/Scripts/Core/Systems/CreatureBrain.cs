@@ -37,7 +37,7 @@ namespace Horango.Core
         public Vec2 CastDir { get; private set; }
         /// <summary>격노했나 (빨라지고 공격 간격이 짧아짐).</summary>
         public bool Enraged { get; private set; }
-        float SpeedMul => Enraged ? enrageSpeed : 1f;
+        float SpeedMul => (Enraged ? enrageSpeed : 1f) * (State.SlowLeft > 0 ? game.Data.Combat.SlowMul : 1f);
         float CdMul => Enraged ? 0.7f : 1f;
 
         readonly GameState game;
@@ -144,6 +144,16 @@ namespace Horango.Core
             if (Current == Mode.Dead)
             {
                 DeadFor += dt;
+                return 0;
+            }
+
+            // 기절 (M9: 망치 마무리·받아치기): 패턴·공격이 끊기고 제자리에서 휘청
+            if (State.StunLeft > 0)
+            {
+                attackHitAt = -1;
+                if (Current == Mode.Cast) EndCast(now);
+                if (Current != Mode.Flee) Current = Mode.Chase;
+                Play("idle", 0.35f);
                 return 0;
             }
 

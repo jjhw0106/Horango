@@ -149,6 +149,22 @@ namespace Horango.World
         ///   environment: 굽은 나무·덤불의 빨간 단풍 잎을 초록으로
         ///   creatures: 회색에 가까운 색을 섬 분위기에 맞게 채도·밝기 올리기
         /// </summary>
+        /// <summary>
+        /// 모델을 그 모양 그대로(원점·크기를 바꾸지 않고) parent 아래에 만든다 — 손잡이 원점으로 만든 장비 (A2).
+        /// 목록에 없으면 null.
+        /// </summary>
+        public static GameObject Spawn(string id, Transform parent)
+        {
+            var e = Entry(id);
+            if (e == null) return null;
+            var prefab = LoadPath(e.Path);
+            if (prefab == null) return null;
+            var model = Object.Instantiate(prefab, parent, false);
+            model.name = prefab.name;
+            FixMaterials(model, e.Category);
+            return model;
+        }
+
         static void FixMaterials(GameObject model, string category)
         {
             string kit = category ?? "";
@@ -176,6 +192,9 @@ namespace Horango.World
                             foreach (var c in new[] { "baseColorFactor", "_BaseColor", "_Color" })
                                 if (m.HasProperty(c)) m.SetColor(c, green);
                         }
+                        // 새 기본 몸(A3) 머리카락은 꼭짓점 색으로 칠해져 툰 셰이더에선 흰색 → 재질 색으로 갈색을 줌
+                        if (src.name.StartsWith("HairMat") && m.HasProperty("baseColorFactor") && m.GetColor("baseColorFactor").r > 0.9f && (!m.HasProperty("baseColorTexture") || m.GetTexture("baseColorTexture") == null))
+                            m.SetColor("baseColorFactor", new Color(0.29f, 0.19f, 0.13f));
                         if (kit == "creatures" && m.HasProperty("baseColorFactor"))
                         {
                             var dc = m.GetColor("baseColorFactor");

@@ -20,11 +20,21 @@ namespace Horango.Core
         public const float CampRadius = 7f;
 
         readonly Vec2[][] paths;
+        /// <summary>지역 규칙 (넓이 배율·흑요석 비율) — 마을은 기본값.</summary>
+        public readonly RegionDef Region;
+        /// <summary>던전이면 방 배치 (바닥 = 방·통로, 밖은 어둠).</summary>
+        public readonly DungeonLayout Layout;
 
-        public IslandField(int seed, int size = 112)
+        public IslandField(int seed, int size = 112, RegionDef region = null)
         {
             Seed = seed;
             Size = size;
+            Region = region ?? RegionDef.Fallback;
+            if (Region.Dungeon)
+            {
+                Layout = DungeonLayout.Make(seed, Math.Max(1, Region.Rooms));
+                size = Size = Layout.Size;
+            }
             Center = new Vec2(size * 0.5f, size * 0.52f);
             Radius = size * 0.41f;
             Camp = Center + new Vec2(0, -Radius * 0.52f);
@@ -32,6 +42,7 @@ namespace Horango.Core
             Rocks = Center + new Vec2(Radius * 0.52f, Radius * 0.05f);
             Badlands = Center + new Vec2(Radius * 0.05f, Radius * 0.68f);
             Pond = Center + new Vec2(-Radius * 0.34f, -Radius * 0.36f);
+            if (Layout != null) Camp = Layout.Rooms[0].Center;
             paths = new[]
             {
                 new[] { Camp, Camp + new Vec2(-8, 9), Forest + new Vec2(6, -6) },
@@ -51,15 +62,34 @@ namespace Horango.Core
 
         float Blob(Vec2 c, float r, float x, float z, int salt, float wobble = 0.35f)
         {
+            if (r <= 0.01f) return 0;
             float d = Vec2.Distance(c, new Vec2(x, z)) / r;
             float n = Noise.Fbm(x * 0.07f, z * 0.07f, Seed + salt, 3) * wobble;
             return Noise.SmoothStep(0.05f, 0.35f, 1f - d + n);
         }
 
-        public float ForestW(float x, float z) => Blob(Forest, Radius * 0.52f, x, z, 11);
-        public float RockW(float x, float z) => Blob(Rocks, Radius * 0.38f, x, z, 12);
-        public float BadW(float x, float z) => Blob(Badlands, Radius * 0.3f, x, z, 13);
-        public float PondW(float x, float z) => Blob(Pond, 4.6f, x, z, 14, 0.25f);
+        public float ForestW(float x, float z) => Blob(Forest, Radius * 0.52f * Region.Forest, x, z, 11);
+        public float RockW(float x, float z) => Blob(Rocks, Radius * 0.38f * Region.Rock, x, z, 12);
+        public float BadW(float x, float z) => Blob(Badlands, Radius * 0.3f * Region.Bad, x, z, 13);
+        public float PondW(float x, float z) => Blob(Pond, 4.6f * Region.Pond, x, z, 14, 0.25f);
+
+        /// <summary>던전 바닥: 방은 잿빛 돌바닥, 통로는 흙길, 그 밖은 깊은 어둠(물 높이 아래 — 못 지나감).</summary>
+        FieldSample DungeonSample(float x, float z)
+        {
+            var s = new FieldSample();
+            int f = Layout.FloorAt(x, z, out _);
+            if (f == 0) { s.Land = -0.5f; s.Height = -2.6f; s.Ground = Ground.Water; return s; }
+            s.Land = 1f;
+            s.Height = 0.32f + Noise.Perlin(x * 0.35f, z * 0.35f, Seed + 2) * 0.04f;
+            if (f == 2) { s.Path = 1f; s.Ground = Ground.Dirt; }
+            else { s.Bad = 1f; s.Ground = Ground.Ash; }
+            return s;
+        }
+
+        public Vec2 Anchor(string name) => name switch
+        {
+            "Camp" => Camp, "Forest" => Forest, "Rocks" => Rocks, "Badlands" => Badlands, "Pond" => Pond, _ => Center,
+        };
 
         public float CampW(float x, float z)
         {
@@ -85,6 +115,7 @@ namespace Horango.Core
         /// <summary>한 지점의 높이·지역 비중·바닥 종류를 한 번에 잰다.</summary>
         public FieldSample Sample(float x, float z)
         {
+            if (Layout != null) return DungeonSample(x, z);
             var s = new FieldSample
             {
                 Land = Land(x, z),

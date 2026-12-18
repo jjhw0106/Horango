@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_c_volcano_13set (2026-12-18 받음)
+
+C4. 불의 거인 (`creatures/fire_giant`) — 3면
+- 파일: `fire_giant_front.png`, `fire_giant_side.png`, `fire_giant_back.png`
+- 분류: creatures (지역 보스)
+- 게임 속 크기: 키 약 5.0m (인간 리깅 공유)
+- 주요 색: `#36353B`, `#4A4E54`, `#FF7A1A`, `#FFD24C`, `#6E5A4F`
+- 3D 주의점: 가슴 중앙 불씨 코어와 갑옷 이음새는 에미시브 마스크로 분리해 공격 시 밝아지는 연출을 쉽게 적용.

@@ -35,6 +35,7 @@ case "$cmd" in
     ;;
   build-win) args=(-quit -buildTarget Win64 -executeMethod Horango.EditorTools.GameBuild.Windows) ;;
   look) args=(-quit -executeMethod Horango.EditorTools.LookCompare.Run) ;;
+  trial) args=(-executeMethod Horango.EditorTools.TrialCompare.Run) ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
 

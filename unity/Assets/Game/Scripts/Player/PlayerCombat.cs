@@ -19,7 +19,7 @@ namespace Horango.Player
         public PlayerCombat(PlayerController controller) => p = controller;
 
         /// <summary>지금까지 맞힌 횟수·치명타 횟수·쏜 횟수 (자동 시연 보고용).</summary>
-        public static int Hits, Crits, Shots;
+        public static int Hits, Crits, Shots, Finishers;
 
         /// <summary>Tab 으로 고른 적 (없으면 null). 쓰러지거나 너무 멀어지면 저절로 풀린다.</summary>
         public CreatureView Target { get; private set; }
@@ -124,16 +124,17 @@ namespace Horango.Player
             Face(foe);
             var s = p.State;
             var w = s.Gear.EquippedDef(EquipSlot.Weapon);
-            // 이어 치기: 앞 공격이 끝나고 0.6초 안에 또 치면 다음 동작 (검 3타·창 2타·망치 2타)
-            combo = Time.time - lastSwingEnd < 0.6f ? combo + 1 : 0;
+            // 이어 치기: 앞 공격이 끝나고 ComboWindow 초 안에 또 치면 다음 동작 (검 3타·창 2타·망치 2타), 마지막 타가 마무리 일격 (M9)
+            combo = Time.time - lastSwingEnd < s.Data.Combat.ComboWindow ? combo + 1 : 0;
+            var info = s.Combat.HitInfoFor(w, combo);
             string clip = MeleeClip(w, combo);
-            float dur = p.View.OneShot(clip, 1.5f * s.Gear.AttackSpeed);
+            float dur = p.View.OneShot(clip, (info.Finisher ? 1.3f : 1.5f) * s.Gear.AttackSpeed);
             lastSwingEnd = Time.time + dur;
             p.ScheduleHit(Time.time + dur * 0.42f, () =>
             {
                 var target = FindFoe();
                 if (target == null) return;
-                Land(target, s.Combat.HitCreature(target.State));
+                Land(target, s.Combat.HitCreature(target.State, s.Gear.AttackDamage, info));
             });
         }
 
@@ -193,7 +194,7 @@ namespace Horango.Player
                     shot.Magic, () =>
                     {
                         if (target == null || s.Dead) return;
-                        Land(target, s.Combat.HitCreature(target.State, shot.Damage), shot.Magic);
+                        Land(target, s.Combat.HitCreature(target.State, shot.Damage, s.Combat.HitInfoFor(s.Gear.EquippedDef(EquipSlot.Weapon), 0)), shot.Magic);
                     });
             });
         }
@@ -205,16 +206,21 @@ namespace Horango.Player
             if (!r.Ok) return;
             Hits++;
             if (r.Crit) Crits++;
+            if (r.Finisher) Finishers++;
             target.OnHit(r.Crit);
             p.Hud.ShowBar(target, p.Hud.CreatureLabel(target.State.Def));
             var at = target.transform.position + Vector3.up * (target.Radius * 1.4f + 0.8f);
-            if (r.Crit) p.Hud.Float(at, $"치명타 {r.Damage}!", UiKit.Gold, 36);
+            bool big = r.Crit || r.Finisher || r.Counter;
+            string tag = r.Counter ? "받아치기 " : r.Finisher ? "마무리 " : "";
+            if (r.Crit) p.Hud.Float(at, $"{tag}치명타 {r.Damage}!", UiKit.Gold, 36);
+            else if (tag != "") p.Hud.Float(at, $"{tag}{r.Damage}!", new Color(1f, 0.85f, 0.45f), 32);
             else p.Hud.Float(at, r.Damage.ToString(), r.Finished ? UiKit.Gold : Color.white, r.Finished ? 30 : 26);
-            Sfx.Play(r.Crit ? "crit" : "hit");
+            Sfx.Play(big ? "crit" : "hit");
             if (r.Finished) Sfx.Play("kill");
             Chips.Burst(at - Vector3.up * 0.4f, magic ? new Color(1f, 0.55f, 0.15f) : new Color(0.85f, 0.25f, 0.2f));
-            CameraShake.Kick(r.Finished ? 0.25f : r.Crit ? 0.2f : 0.1f);
-            HitStop.Freeze(r.Finished ? 0.12f : r.Crit ? 0.09f : 0.05f);
+            if (r.Finisher) Chips.Burst(at - Vector3.up * 0.6f, new Color(0.95f, 0.85f, 0.6f));
+            CameraShake.Kick(r.Finished ? 0.25f : big ? 0.2f : 0.1f);
+            HitStop.Freeze(r.Finished ? 0.12f : r.Counter ? 0.13f : big ? 0.09f : 0.05f);
             if (r.Finished)
             {
                 if (Target == target) Target = null;

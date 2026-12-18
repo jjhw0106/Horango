@@ -10,14 +10,18 @@ namespace Horango.World
     /// </summary>
     public static class Look
     {
-        public static readonly Color FogColor = TerrainView.Hex("C7DCE3");
+        public static readonly Color DefaultFog = TerrainView.Hex("C7DCE3");
+        /// <summary>지금 지역의 안개·하늘색 (Setup 이 지역마다 바꿈).</summary>
+        public static Color FogColor { get; private set; } = DefaultFog;
 
-        public static Light Setup(Transform parent)
+        public static Light Setup(Transform parent, Horango.Core.RegionDef region = null)
         {
+            FogColor = !string.IsNullOrEmpty(region?.Fog) ? TerrainView.Hex(region.Fog) : DefaultFog;
             RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = TerrainView.Hex("A9C3D6") * 1.05f;
-            RenderSettings.ambientEquatorColor = TerrainView.Hex("9DAA8C");
-            RenderSettings.ambientGroundColor = TerrainView.Hex("6B6450");
+            float amb = region != null && region.Light > 0 ? Mathf.Lerp(region.Light, 1f, 0.3f) : 1f;
+            RenderSettings.ambientSkyColor = TerrainView.Hex("A9C3D6") * 1.05f * amb;
+            RenderSettings.ambientEquatorColor = TerrainView.Hex("9DAA8C") * amb;
+            RenderSettings.ambientGroundColor = TerrainView.Hex("6B6450") * amb;
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.Linear;
             RenderSettings.fogColor = FogColor;
@@ -30,7 +34,8 @@ namespace Horango.World
             sun.type = LightType.Directional;
             sun.transform.rotation = Quaternion.Euler(47f, -38f, 0f);
             sun.color = TerrainView.Hex("FFE9CC");
-            sun.intensity = 1.35f;
+            float lit = region != null && region.Light > 0 ? region.Light : 1f;
+            sun.intensity = 1.35f * lit;
             sun.shadows = LightShadows.Soft;
             sun.shadowStrength = 0.78f;
             sun.shadowBias = 0.04f;

@@ -42,9 +42,18 @@ namespace Horango.Core
         internal void Tick(float dt)
         {
             if (Value >= Max || s.Time - lastUse < P.StaminaDelay) return;
-            Value = Math.Min(Max, Value + P.StaminaRegen * s.Base.RegenMultiplierAt(s.PlayerPos) * dt);
+            Value = Math.Min(Max, Value + P.StaminaRegen * (1 + s.Rune.Sum(RuneEffect.Breath)) * s.Base.RegenMultiplierAt(s.PlayerPos) * dt);
         }
 
         public void Refill() => Value = Max;
+
+        /// <summary>기력을 씀 (막기 등). 모자라면 false 이고 안 씀.</summary>
+        public bool Spend(float amount)
+        {
+            if (Value < amount) return false;
+            Value -= amount;
+            lastUse = s.Time;
+            return true;
+        }
     }
 }

@@ -64,6 +64,9 @@ namespace Horango.World
                     return go;
                 }
                 case "merc_lodge": return Lodge(parent, pos, yaw);
+                case "expedition_gate": return Gate(parent, pos, yaw);
+                case "grave_door": return GraveDoor(parent, pos);
+                case "rune_altar": return RuneAltar(parent, pos);
                 default:
                 {
                     var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -117,6 +120,107 @@ namespace Horango.World
             // 깃대·깃발
             Part(PrimitiveType.Cylinder, new Vector3(0.95f, 1.0f, -0.6f), Vector3.zero, new Vector3(0.05f, 1.0f, 0.05f), wood);
             Part(PrimitiveType.Cube, new Vector3(1.2f, 1.75f, -0.6f), Vector3.zero, new Vector3(0.45f, 0.3f, 0.02f), flag);
+            return root;
+        }
+
+        /// <summary>
+        /// 출정 문 (임시 모습 — 원화·모델이 생기면 model_catalog 로): 굵은 기둥 둘 + 위 가로대 두 줄 + 가운데 푸른 룬 판 + 양옆 횃불 받침.
+        /// </summary>
+        static GameObject Gate(Transform parent, Vector3 pos, float yaw)
+        {
+            var root = new GameObject("expedition_gate");
+            root.transform.SetParent(parent, false);
+            root.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            var baseMat = Resources.Load<Material>("Materials/Ground");
+            Material M(Color c, bool glow = false)
+            {
+                var m = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
+                if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+                if (glow && m.HasProperty("_EmissionColor")) { m.EnableKeyword("_EMISSION"); m.SetColor("_EmissionColor", c * 1.6f); }
+                return m;
+            }
+            var wood = M(new Color(0.42f, 0.29f, 0.19f));
+            var dark = M(new Color(0.3f, 0.21f, 0.15f));
+            var stone = M(new Color(0.48f, 0.49f, 0.5f));
+            var rune = M(new Color(0.35f, 0.75f, 0.85f), true);
+            var fire = M(new Color(1f, 0.55f, 0.18f), true);
+            void Part(PrimitiveType t, Vector3 p, Vector3 euler, Vector3 scale, Material m)
+            {
+                var go = GameObject.CreatePrimitive(t);
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = p;
+                go.transform.localRotation = Quaternion.Euler(euler);
+                go.transform.localScale = scale;
+                go.GetComponent<Renderer>().sharedMaterial = m;
+            }
+            foreach (float x in new[] { -0.95f, 0.95f })
+            {
+                Part(PrimitiveType.Cube, new Vector3(x, 0.12f, 0), new Vector3(0, 8 * x, 0), new Vector3(0.55f, 0.24f, 0.55f), stone);
+                Part(PrimitiveType.Cylinder, new Vector3(x, 1.25f, 0), Vector3.zero, new Vector3(0.24f, 1.15f, 0.24f), wood);
+                Part(PrimitiveType.Cube, new Vector3(x * 1.45f, 0.55f, -0.2f), Vector3.zero, new Vector3(0.12f, 1.1f, 0.12f), dark);
+                Part(PrimitiveType.Sphere, new Vector3(x * 1.45f, 1.18f, -0.2f), Vector3.zero, new Vector3(0.2f, 0.26f, 0.2f), fire);
+            }
+            Part(PrimitiveType.Cube, new Vector3(0, 2.42f, 0), new Vector3(0, 0, 0), new Vector3(2.7f, 0.22f, 0.3f), wood);
+            Part(PrimitiveType.Cube, new Vector3(0, 2.12f, 0), Vector3.zero, new Vector3(2.1f, 0.12f, 0.2f), dark);
+            Part(PrimitiveType.Cube, new Vector3(0, 1.78f, -0.02f), new Vector3(0, 0, 45f), new Vector3(0.42f, 0.42f, 0.06f), dark);
+            Part(PrimitiveType.Cube, new Vector3(0, 1.78f, -0.06f), new Vector3(0, 0, 45f), new Vector3(0.26f, 0.26f, 0.04f), rune);
+            return root;
+        }
+
+        /// <summary>룬 제단 (임시 모습): 둥근 돌 받침 + 빛나는 룬 판.</summary>
+        static GameObject RuneAltar(Transform parent, Vector3 pos)
+        {
+            var root = new GameObject("rune_altar");
+            root.transform.SetParent(parent, false);
+            root.transform.position = pos;
+            var baseMat = Resources.Load<Material>("Materials/Ground");
+            var stone = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            stone.SetColor("_BaseColor", new Color(0.46f, 0.47f, 0.5f));
+            var glow = new Material(stone);
+            glow.SetColor("_BaseColor", new Color(0.2f, 0.55f, 0.95f));
+            glow.EnableKeyword("_EMISSION");
+            glow.SetColor("_EmissionColor", new Color(0.3f, 0.75f, 1f) * 1.6f);
+            void Part(PrimitiveType t, Vector3 p, Vector3 sc, Material m)
+            {
+                var go = GameObject.CreatePrimitive(t);
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = p;
+                go.transform.localScale = sc;
+                go.GetComponent<Renderer>().sharedMaterial = m;
+            }
+            Part(PrimitiveType.Cylinder, new Vector3(0, 0.2f, 0), new Vector3(1.5f, 0.2f, 1.5f), stone);
+            Part(PrimitiveType.Cylinder, new Vector3(0, 0.6f, 0), new Vector3(0.9f, 0.25f, 0.9f), stone);
+            Part(PrimitiveType.Cube, new Vector3(0, 0.9f, 0), new Vector3(0.7f, 0.08f, 0.7f), glow);
+            return root;
+        }
+
+        /// <summary>무덤 문 (임시 모습): 칸마다 굵은 돌판 + 녹색 룬 줄.</summary>
+        static GameObject GraveDoor(Transform parent, Vector3 pos)
+        {
+            var root = new GameObject("grave_door");
+            root.transform.SetParent(parent, false);
+            root.transform.position = pos;
+            var baseMat = Resources.Load<Material>("Materials/Ground");
+            var stone = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
+            stone.SetColor("_BaseColor", new Color(0.34f, 0.36f, 0.37f));
+            var glow = new Material(stone);
+            glow.SetColor("_BaseColor", new Color(0.4f, 0.85f, 0.6f));
+            glow.EnableKeyword("_EMISSION");
+            glow.SetColor("_EmissionColor", new Color(0.3f, 0.9f, 0.55f) * 1.5f);
+            void Part(Vector3 p, Vector3 sc, Material m)
+            {
+                var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                Object.DestroyImmediate(go.GetComponent<Collider>());
+                go.transform.SetParent(root.transform, false);
+                go.transform.localPosition = p;
+                go.transform.localScale = sc;
+                go.GetComponent<Renderer>().sharedMaterial = m;
+            }
+            Part(new Vector3(0, 1.1f, 0), new Vector3(0.5f, 2.2f, 1.02f), stone);
+            Part(new Vector3(-0.26f, 1.3f, 0), new Vector3(0.03f, 1.2f, 0.12f), glow);
             return root;
         }
 

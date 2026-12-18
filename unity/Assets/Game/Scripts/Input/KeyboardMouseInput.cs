@@ -65,6 +65,7 @@ namespace Horango.Input
             GameAction.Interact => On(Key.E),
             GameAction.Attack => On(Key.Space) || Click,
             GameAction.Run => RunHeld(),
+            GameAction.Block => On(Key.F) || (Ms != null && Ms.rightButton.isPressed && !OverUi),
             _ => false,
         };
 

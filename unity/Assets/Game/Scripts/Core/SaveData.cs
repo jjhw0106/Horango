@@ -8,7 +8,8 @@ namespace Horango.Core
     public sealed class SaveData
     {
         /// <summary>2 = 생산도구 칸(Tools) 생김. 1이면 무기 칸에 있던 도구를 생산도구 칸으로 옮긴다.</summary>
-        public int Version = 2;
+        /// <summary>3 = M8 지역 (마을 짐승 표가 바뀌어 그 전 저장의 짐승 번호는 버림).</summary>
+        public int Version = 3;
         public int Seed;
         public double Time;
         public float X, Z, Hp;
@@ -22,8 +23,10 @@ namespace Horango.Core
         public List<string> Quickbar = new List<string>();
         /// <summary>장비 강화 단계 (아이템 id → 1~3). 예전 저장엔 없음 → 강화 없음.</summary>
         public Dictionary<string, int> Upgrades = new Dictionary<string, int>();
+        public Dictionary<string, string> Runes = new Dictionary<string, string>();
         /// <summary>용병 (C3) — 고용한 것만.</summary>
         public List<MercSave> Mercs = new List<MercSave>();
+        public List<string> Bosses = new List<string>();
 
         public sealed class SlotSave { public int Slot; public string Id; public int Count; }
         public sealed class BuildingSave { public int Id; public string Type; public int X, Z, Rot; public List<SlotSave> Storage; }
@@ -66,7 +69,9 @@ namespace Horango.Core
                 Inventory = Slots(g.Inventory),
             };
             s.Quickbar.AddRange(g.Quickbar);
+            s.Bosses.AddRange(g.Bosses);
             foreach (var kv in g.Upgrades) s.Upgrades[kv.Key] = kv.Value;
+            foreach (var kv in g.Runes) s.Runes[kv.Key] = kv.Value;
             foreach (var m in g.Mercs)
                 if (m.Hired) s.Mercs.Add(new MercSave { Id = m.Def.Id, Following = m.Following, WeaponTier = m.WeaponTier, ArmorTier = m.ArmorTier, Hp = m.Hp, DownLeft = m.DownLeft });
             foreach (var kv in g.Equipped) s.Equipped[kv.Key.ToString()] = kv.Value;
@@ -81,11 +86,77 @@ namespace Horango.Core
         }
 
         /// <summary>새로 만든 섬(같은 시드) 위에 저장 내용을 덮어 상태를 되살린다.</summary>
+        /// <summary>
+        /// 사냥터에서 저장할 때: 내 몸(가방·장비·용병·우두머리 기록)은 지금 것, 맵(건물·캔 자리·위치)은 떠나 온 마을 것.
+        /// → 파일은 늘 마을 저장이고, 다시 켜면 마을 출정 문 앞에서 시작한다.
+        /// </summary>
+        public SaveData WithWorld(SaveData village)
+        {
+            if (village == null) return this;
+            Seed = village.Seed;
+            X = village.X;
+            Z = village.Z;
+            Buildings = village.Buildings;
+            DepletedNodes = village.DepletedNodes;
+            DeadCreatures = village.DeadCreatures;
+            return this;
+        }
+
         public GameState Restore(GameData data, Island island)
         {
             var g = new GameState(data, island) { Time = Time };
             g.PlayerPos = new Vec2(X, Z);
+            RestoreWorld(g, data, island);
+            ApplyPlayer(g, data);
+            return g;
+        }
+
+        /// <summary>마을 맵만 (캔 자리·잡은 짐승·건물·출정 문). 위치는 저장된 곳.</summary>
+        public GameState RestoreWorld(GameData data, Island island)
+        {
+            var g = new GameState(data, island) { Time = Time };
+            g.PlayerPos = new Vec2(X, Z);
+            RestoreWorld(g, data, island);
+            return g;
+        }
+
+        void RestoreWorld(GameState g, GameData data, Island island)
+        {
+            foreach (var t in DepletedNodes)
+            {
+                if (!g.Nodes.TryGetValue(t.Id, out var n)) continue;
+                n.Depleted = true;
+                n.Hp = 0;
+                n.RespawnAt = g.Time + t.Left;
+                island.Map.Clear(n.Spawn.CellX, n.Spawn.CellZ);
+            }
+            if (Version >= 3)
+                foreach (var t in DeadCreatures)
+                {
+                    if (t.Id < 0 || t.Id >= g.Creatures.Count) continue;
+                    var c = g.Creatures[t.Id];
+                    c.Dead = true;
+                    c.Hp = 0;
+                    c.RespawnAt = g.Time + t.Left;
+                }
+            foreach (var b in Buildings)
+            {
+                if (data.Building(b.Type) == null) continue;
+                if (island.Map.OccupantAt(b.X, b.Z) != 0) continue; // 그 자리에 나무가 다시 자랐으면 건너뜀
+                var built = g.Construction.AddBuilding(b.Type, b.X, b.Z, b.Rot, b.Id);
+                if (built.Storage != null) Fill(built.Storage, b.Storage, data);
+            }
+            g.Regions.EnsureGate();
+        }
+
+        /// <summary>내 몸에 딸린 것 (체력·가방·도구·장비·퀵슬롯·강화·우두머리 기록·용병). 지역을 옮길 때도 이것만 옮긴다.
+        /// 용병 동행 인원이 기지 등급을 따르므로 마을 건물(또는 VillageLevel)과 내 위치를 먼저 정해 두고 부른다.</summary>
+        public void ApplyPlayer(GameState g, GameData data)
+        {
+            g.Time = Time;
             g.Hp = Math.Max(1, Math.Min(g.MaxHp, Hp));
+            g.Bosses.Clear();
+            foreach (var b in Bosses ?? new List<string>()) if (data.Creature(b) != null) g.Bosses.Add(b);
             Fill(g.Inventory, Inventory, data);
             foreach (var kv in Tools ?? new Dictionary<string, string>())
             {
@@ -107,34 +178,16 @@ namespace Horango.Core
                     var q = data.CurrentId(Quickbar[i]);
                     if (QuickbarSystem.CanHold(data.Item(q))) g.Quickbar[i] = q;
                 }
+            foreach (var kv in Runes ?? new Dictionary<string, string>())
+            {
+                var it = data.CurrentId(kv.Key);
+                if (UpgradeSystem.CanUpgradeKind(data.Item(it)) && data.Rune(kv.Value) != null) g.Runes[it] = kv.Value;
+            }
             foreach (var kv in Upgrades ?? new Dictionary<string, int>())
             {
                 var up = data.CurrentId(kv.Key);
                 if (UpgradeSystem.CanUpgradeKind(data.Item(up)) && kv.Value > 0)
                     g.Upgrades[up] = Math.Max(g.Upgrades.TryGetValue(up, out var had) ? had : 0, Math.Min(kv.Value, data.Upgrade.MaxLevel));
-            }
-            foreach (var t in DepletedNodes)
-            {
-                if (!g.Nodes.TryGetValue(t.Id, out var n)) continue;
-                n.Depleted = true;
-                n.Hp = 0;
-                n.RespawnAt = g.Time + t.Left;
-                island.Map.Clear(n.Spawn.CellX, n.Spawn.CellZ);
-            }
-            foreach (var t in DeadCreatures)
-            {
-                if (t.Id < 0 || t.Id >= g.Creatures.Count) continue;
-                var c = g.Creatures[t.Id];
-                c.Dead = true;
-                c.Hp = 0;
-                c.RespawnAt = g.Time + t.Left;
-            }
-            foreach (var b in Buildings)
-            {
-                if (data.Building(b.Type) == null) continue;
-                if (island.Map.OccupantAt(b.X, b.Z) != 0) continue; // 그 자리에 나무가 다시 자랐으면 건너뜀
-                var built = g.Construction.AddBuilding(b.Type, b.X, b.Z, b.Rot, b.Id);
-                if (built.Storage != null) Fill(built.Storage, b.Storage, data);
             }
             // 용병은 건물 다음에 (동행 인원이 기지 등급을 따름) — 위치는 내 곁
             foreach (var ms in Mercs ?? new List<MercSave>())
@@ -149,7 +202,6 @@ namespace Horango.Core
                 m.Following = ms.Following && g.Merc.FollowingCount < g.Merc.Slots;
                 m.Pos = g.PlayerPos + new Vec2(-1.5f, -1f);
             }
-            return g;
         }
     }
 }

@@ -137,6 +137,15 @@ namespace Horango
             yield return GoToCamp(new Vec2(3f, -1f));
             Check(Craft("hide_armor") && Craft("hide_helmet"), "가죽옷·가죽 두건 제작");
             Check(S.Gear.Equip("hide_armor").Ok && S.Gear.Equip("hide_helmet").Ok, $"방어구 장착 → 방어 {S.Gear.Armor}");
+            yield return Wait(0.2f);
+            {   // 원화 3D 방어구(A2 v2)가 몸 뼈에 묶여 입혀졌나 — 투구를 쓰면 머리카락은 숨김
+                var ts = app.Player.GetComponentsInChildren<Transform>(true);
+                int Skins(string prefix) => ts.Where(t => t.name.StartsWith(prefix)).Sum(t => t.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length);
+                var hair = ts.FirstOrDefault(t => t.name == "Hair");
+                Check(Skins("Helmet_") > 0 && Skins("Armor_") > 0 && (hair == null || !hair.gameObject.activeSelf),
+                      $"방어구 입힘 — 투구 메시 {Skins("Helmet_")} · 갑옷 메시 {Skins("Armor_")} · 머리카락 {(hair == null ? "없음" : hair.gameObject.activeSelf ? "보임" : "숨김")}");
+            }
+            yield return Shot("08b_armor_worn", 7f, 30f);
             yield return GoToCamp(new Vec2(1.3f, -1.2f));
             Check(Craft("meat_cooked"), "모닥불에서 고기 굽기");
             app.Hud.ShowInventory(true);
@@ -424,10 +433,169 @@ namespace Horango
             {
                 int mh0 = Horango.Player.MercsView.Hits;
                 S.Hp = S.MaxHp;
+                var wm = S.Merc.Get("warrior");
+                if (wm != null) wm.Pos = mfoe.Pos + new Vec2(1.5f, -1f);   // 시연은 빨리 걸어서 전사가 뒤처짐 — 싸움 자리에 세움
                 yield return Hunt(mfoe, "19_merc_fight");
                 var wv = app.Mercs.Live.FirstOrDefault();
                 float gap = wv != null ? Vec2.Distance(wv.State.Pos, S.PlayerPos) : 99f;
                 Check(Horango.Player.MercsView.Hits > mh0, $"전사가 같이 싸움: 용병 타격 {Horango.Player.MercsView.Hits - mh0}번, {mfoe.Def.Name} {(mfoe.Dead ? "사냥" : "체력 " + mfoe.Hp)} · 곁까지 {gap:0.0}m");
+            }
+
+            // 9v) 전투 손맛 (M9): 망치 이어 치기 마무리(기절·밀쳐내기) → 방패 들고 막기
+            {
+                if (S.Inventory.Count("wood_shield") > 0) S.Gear.Equip("wood_shield");
+                int stuns = 0, guards = 0;
+                System.Action<CreatureState, StatusEffect> onStatus = (c, e) => { if (e == StatusEffect.Stun) stuns++; };
+                System.Action<int> onBlock = _ => guards++;
+                System.Action<CreatureState> onParry = _ => guards++;
+                S.CreatureStatus += onStatus; S.Blocked += onBlock; S.Parried += onParry;
+                int fin0 = Horango.Player.PlayerCombat.Finishers;
+                S.Hp = S.MaxHp;
+                // 체력이 넉넉한 짐승(아파토사우루스)에게 이어 치기 — 마무리 일격이 나올 때까지만
+                var cfoe = S.Creatures.Where(c => !c.Dead && c.Def.Species == "Apatosaurus").OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).FirstOrDefault();
+                if (cfoe != null)
+                {
+                    var cview = app.World.Creatures.First(c => c.State == cfoe);
+                    yield return WalkTo(cfoe.Pos, cview.Radius + 2.5f, 10f);
+                    float cend = Time.time + 10f;
+                    bool cshot = false;
+                    while ((Horango.Player.PlayerCombat.Finishers == fin0 || stuns == 0) && Time.time < cend && !cfoe.Dead && !S.Dead)
+                    {
+                        var to = cfoe.Pos - S.PlayerPos;
+                        float d = to.Length;
+                        if (d > cview.Radius + 1.6f) { app.Input.Scripted.Hold(GameAction.Attack, false); app.Input.Scripted.MoveOverride = new Vector2(to.X / d, to.Z / d); }
+                        else { app.Input.Scripted.MoveOverride = null; app.Input.Scripted.Hold(GameAction.Attack, true); }
+                        if (!cshot && Horango.Player.PlayerCombat.Finishers > fin0) { cshot = true; app.Input.Scripted.Hold(GameAction.Attack, false); yield return Wait(0.15f); yield return Shot("18b_finisher", 13f, 45f); }
+                        yield return null;
+                    }
+                    app.Input.Scripted.Hold(GameAction.Attack, false);
+                    app.Input.Scripted.MoveOverride = null;
+                }
+                Check(Horango.Player.PlayerCombat.Finishers > fin0 && stuns > 0,
+                    $"망치 이어 치기 마무리 일격 {Horango.Player.PlayerCombat.Finishers - fin0}번 · 기절 {stuns}번 ({(S.Equipped.TryGetValue(EquipSlot.Weapon, out var cw) ? cw : "-")})");
+                var bfoe = S.Creatures.Where(c => !c.Dead && c.Def.Species == "Velociraptor").OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).FirstOrDefault();
+                if (bfoe != null && S.Combat.CanBlock)
+                {
+                    S.Hp = S.MaxHp;
+                    S.Stamina.Refill();
+                    yield return WalkTo(bfoe.Pos, 2.4f, 10f);
+                    bfoe.Angry = true;
+                    float bend = Time.time + 8f;
+                    while (guards == 0 && Time.time < bend && !S.Dead)
+                    {
+                        var near = S.Creatures.Where(c => !c.Dead && c.Def.Damage > 0).OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).FirstOrDefault() ?? bfoe;
+                        var to = near.Pos - S.PlayerPos;
+                        app.Player.Yaw = Mathf.Atan2(to.X, to.Z) * Mathf.Rad2Deg;
+                        app.Player.Apply();
+                        app.Input.Scripted.Hold(GameAction.Block, true);
+                        yield return null;
+                    }
+                    // 사진은 막은 뒤에 찍는다 — 막는 도중에 찍으면 그 몇 프레임 동안 적 쪽으로 못 돌아 옆에서 맞는다
+                    yield return Shot("18c_block", 13f, 45f);
+                    // 원화 3D 장비(A2)가 손에 들렸나: 무기·방패 오브젝트 아래 메시 이름
+                    string MeshOf(string prefix) { var go = app.Player.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name.StartsWith(prefix)); var mf = go != null ? go.GetComponentInChildren<MeshFilter>(true) : null; return go == null ? "없음" : mf != null ? mf.sharedMesh.name : "메시 없음"; }
+                    string wm = MeshOf("Weapon_"), sm = MeshOf("Shield_");
+                    Check(wm != "없음" && sm != "없음", $"손에 든 모델 — 무기 {wm} · 방패 {sm}");
+                    yield return Wait(0.3f);
+                    app.Input.Scripted.Hold(GameAction.Block, false);
+                    Check(guards > 0, $"방패로 막음 {guards}번 (막는 비율 {S.Combat.BlockReduce:P0}) · 체력 {S.Hp:0} · 막는 중 {S.Blocking} · 방패 {S.Combat.CanBlock}");
+                    if (!bfoe.Dead) yield return Hunt(bfoe, "18d_after_block");
+                }
+                S.CreatureStatus -= onStatus; S.Blocked -= onBlock; S.Parried -= onParry;
+            }
+
+            // 9w) 지역 (M8): 출정 문 앞 E → 지역 창(잠김) → 우두머리 랩터 처치로 열림 → 뼈 골짜기 늪 → 화톳불에서 마을로
+            {
+                var gate = S.Buildings.Values.First(b => b.Type == RegionSystem.Gate);
+                yield return WalkTo(gate.Center + new Vec2(0, -1.6f), 0.5f, 6f);
+                app.Hud.CloseAll();
+                app.Input.Scripted.Hold(GameAction.Interact, true);
+                yield return Wait(0.2f);
+                app.Input.Scripted.Hold(GameAction.Interact, false);
+                yield return Wait(0.3f);
+                Check(app.Hud.RegionsOpen, "출정 문 앞에서 E → 지역 창");
+                bool alphaEarly = S.Bosses.Contains("AlphaRaptor");   // 앞 사냥에서 우두머리가 끼어 쓰러졌으면 이미 열려 있음
+                Check(alphaEarly || !S.Regions.CanTravel("bonevale", out var rwhy0), "뼈 골짜기 늪은 처음엔 잠김" + (alphaEarly ? " (앞 사냥에서 우두머리를 이미 잡아 열려 있음)" : ""));
+                yield return Shot("20_regions_locked");
+                var alpha = S.Creatures.First(c => c.Def.Species == "AlphaRaptor");
+                while (!alpha.Dead) S.Combat.HitCreature(alpha, 9999);   // 우두머리 처치는 시연에서 힘으로 바로
+                yield return Wait(0.4f);
+                Check(S.Regions.CanTravel("bonevale", out var rwhy1), "우두머리 랩터를 잡자 뼈 골짜기 늪이 열림 " + (rwhy1 ?? ""));
+                yield return Shot("20b_regions_open");
+                int stone0 = S.Inventory.Count("stone"), lv0 = S.Base.Level;
+                string wep0 = S.Equipped.TryGetValue(EquipSlot.Weapon, out var rw0) ? rw0 : "";
+                int buildings0 = S.Buildings.Count;
+                yield return TravelTo("bonevale");
+                Check(S.Region.Id == "bonevale" && S.Inventory.Count("stone") == stone0 && (S.Equipped.TryGetValue(EquipSlot.Weapon, out var rw1) ? rw1 : "") == wep0 && S.Base.Level == lv0,
+                    $"뼈 골짜기 늪 도착: 맵 {S.Island.Field.Size}m · 캘 것 {S.Nodes.Count} · 짐승 {S.Creatures.Count} · 가방·장비 그대로 · 마을 {S.Base.Level}단계 · 용병 {app.Mercs.Live.Count()}명");
+                yield return Shot("21_bonevale", 30f, 55f);
+                yield return WalkTo(S.Island.Field.Pond + new Vec2(9, -5), 1.5f, 10f);
+                yield return Shot("22_bonevale_swamp", 26f, 50f);
+                var fire = S.Buildings.Values.First(b => b.Type == "campfire");
+                yield return WalkTo(fire.Center + new Vec2(1.4f, -1.2f), 0.5f, 8f);
+                Check(S.Regions.CanTravel(GameData.VillageId, out var rwhy2), "화톳불 곁에서 마을로 갈 수 있음 " + (rwhy2 ?? ""));
+                yield return TravelTo(GameData.VillageId);
+                Check(S.InVillage && S.Buildings.Count == buildings0 && S.Bosses.Contains("AlphaRaptor"),
+                    $"마을로 돌아옴 — 건물 {S.Buildings.Count}채 그대로, 우두머리 기록 유지");
+                yield return Shot("23_back_home");
+                // 잿불 산도 한 번 (화산 트리케라톱스 처치는 기록만 넣어서)
+                S.Bosses.Add("VolcanicTrike");
+                yield return WalkTo(gate.Center + new Vec2(0, -1.6f), 0.5f, 6f);
+                yield return TravelTo("emberpeak");
+                Check(S.Region.Id == "emberpeak" && S.Creatures.Any(c => c.Def.Species == "TyrantKing") && S.Nodes.Values.Count(n => n.Def.Kind == "rock_dark") > 5,
+                    $"잿불 산 도착: 맵 {S.Island.Field.Size}m · 흑요석 바위 {S.Nodes.Values.Count(n => n.Def.Kind == "rock_dark")} · 짐승 {S.Creatures.Count}");
+                yield return Shot("24_emberpeak", 30f, 55f);
+                yield return WalkTo(S.Island.Field.Badlands + new Vec2(-4, -10), 1.5f, 10f);
+                yield return Shot("25_emberpeak_ash", 26f, 50f);
+                var fire2 = S.Buildings.Values.First(b => b.Type == "campfire");
+                yield return WalkTo(fire2.Center + new Vec2(1.4f, -1.2f), 0.5f, 8f);
+                yield return TravelTo(GameData.VillageId);
+                Check(S.InVillage, "잿불 산에서도 마을로 돌아옴");
+
+                // 던전 (M10): 드라우그 무덤 — 전투방(문) → 무덤왕 → 보상 상자 → 귀환
+                yield return WalkTo(gate.Center + new Vec2(0, -1.6f), 0.5f, 6f);
+                yield return TravelTo("barrow");
+                var DL = S.Regions.Layout;
+                Check(S.Region.Dungeon && DL != null && S.Buildings.Values.Any(b => b.Type == RegionSystem.Door),
+                    $"드라우그 무덤 입장: 방 {DL?.Rooms.Count} ({string.Join("·", DL?.Rooms.Select(r => r.Kind.ToString()) ?? new string[0])}) · 적 {S.Creatures.Count} · 문 {S.Buildings.Values.Count(b => b.Type == RegionSystem.Door)}칸");
+                yield return Shot("26_barrow_entrance", 26f, 55f);
+                var room1 = DL.Rooms.First(r => r.Kind == RoomKind.Battle);
+                var dfoe = S.Creatures.First(c => c.Spawn.Room == room1.Index && !c.Dead);
+                S.Hp = S.MaxHp;
+                yield return Hunt(dfoe, "27_draugr_fight");
+                foreach (var c in S.Creatures.Where(c => c.Spawn.Room == room1.Index && !c.Dead)) while (!c.Dead) S.Combat.HitCreature(c, 9999);
+                yield return Wait(0.5f);
+                Check(!S.Buildings.Values.Any(b => b.Type == RegionSystem.Door && b.X == room1.DoorX), $"첫 전투방을 비우자 문이 열림 (드라우그 {(dfoe.Dead ? "직접 쓰러뜨림" : "남음")})");
+                var bossRoom = DL.Rooms.Last();
+                foreach (var c in S.Creatures.Where(c => c.Spawn.Room != bossRoom.Index && !c.Dead)) while (!c.Dead) S.Combat.HitCreature(c, 9999);
+                S.Hp = S.MaxHp;
+                yield return WalkTo(bossRoom.Center + new Vec2(-bossRoom.HalfW + 2.5f, 0), 1.2f, 6f);
+                yield return Wait(1.0f);
+                yield return Shot("28_grave_king", 20f, 50f);
+                var king = S.Creatures.First(c => c.Def.Species == "GraveKing");
+                while (!king.Dead) S.Combat.HitCreature(king, 9999);
+                yield return Wait(0.8f);
+                var rchest = S.Buildings.Values.FirstOrDefault(b => b.Storage != null && bossRoom.Contains(b.Center, 1));
+                Check(S.Regions.DungeonCleared && rchest != null && rchest.Storage.Count("rune_stone") > 0,
+                    $"무덤왕 처치 → 보상 상자(룬석 {rchest?.Storage.Count("rune_stone")}·무덤 은 {rchest?.Storage.Count("grave_silver")})와 화톳불");
+                yield return Shot("29_barrow_cleared", 22f, 55f);
+                var exitFire = S.Buildings.Values.First(b => b.Type == "campfire" && bossRoom.Contains(b.Center, 2));
+                yield return WalkTo(exitFire.Center + new Vec2(1.4f, -1.2f), 0.5f, 6f);
+                yield return TravelTo(GameData.VillageId);
+                Check(S.InVillage, "던전에서 마을로 돌아옴");
+
+                // 룬 (M10b): 보상 상자 룬을 챙겨 마을 룬 제단에서 무기에 새김
+                foreach (var rn in S.Data.Runes) { int k = rchest.Storage.Count(rn.Id); if (k > 0) S.Inventory.Add(rn.Id, k); }
+                S.Inventory.Add("rune_stone", rchest.Storage.Count("rune_stone"));
+                S.Inventory.Add("rune_might", 1);
+                var (ax, az) = S.Map.NearestFree((int)S.PlayerPos.X + 2, (int)S.PlayerPos.Z + 1);
+                S.Construction.AddBuilding(RuneSystem.Altar, ax, az, 0);
+                yield return Wait(0.5f);
+                int rscore0 = S.Gear.Score;
+                string wpn = S.Equipped.TryGetValue(EquipSlot.Weapon, out var ww) ? ww : null;
+                var rr = S.Gear.Use("rune_might");
+                Check(rr.Ok && S.Gear.Score > rscore0, $"룬 제단에서 {S.Data.NameOf(wpn)}에 힘 룬 새김: {rr.Message} · 챙긴 룬 {string.Join("·", S.Data.Runes.Where(x => S.Inventory.Count(x.Id) > 0).Select(x => S.Data.NameOf(x.Id)))}");
+                yield return Shot("30_rune_altar", 12f, 50f);
             }
 
             // 9z) 효과음 (M8 일부): 실제 게임 동작이 소리를 냈는지 (배치 모드라 귀로는 못 듣고 횟수만)
@@ -440,7 +608,7 @@ namespace Horango
 
             // 10) 저장 → 불러오기 점검
             var save = SaveData.From(S);
-            var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Island.Field.Seed));
+            var back = SaveData.FromJson(save.ToJson()).Restore(S.Data, IslandGenerator.Generate(S.Data));
             Check(back.Buildings.Count == S.Buildings.Count && back.Inventory.Count("wood") == S.Inventory.Count("wood")
                   && back.Equipped[EquipSlot.Weapon] == "stone_hammer" && back.Tools.TryGetValue(ToolType.Axe, out var axe) && axe == "stone_axe",
                   $"저장·불러오기 (건물 {back.Buildings.Count}, 나무 {back.Inventory.Count("wood")}, 생산도구 {back.Tools.Count}칸)");
@@ -577,6 +745,16 @@ namespace Horango
         {
             float until = Time.time + seconds;
             while (Time.time < until) yield return null;
+        }
+
+        /// <summary>지역 옮기기 (화면을 통째로 다시 지음) — 끝나면 새 HUD·카메라로 다시 찍게 묶는다.</summary>
+        IEnumerator TravelTo(string id)
+        {
+            bool ok = app.Travel(id);
+            if (!ok) { Check(false, "지역 이동 실패: " + id); yield break; }
+            while (app.Traveling || app.Player == null || app.Rig == null) yield return null;
+            if (renderToTexture) app.Hud.UseCamera(app.Rig.Camera);
+            yield return Wait(1.2f);
         }
 
         IEnumerator WalkTo(Vec2 goal, float stop, float teleportIfFar = 999f, float timeout = 12f)

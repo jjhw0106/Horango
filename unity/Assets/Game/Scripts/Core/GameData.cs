@@ -31,6 +31,20 @@ namespace Horango.Core
         public MercRulesDef MercRules = new MercRulesDef();
         /// <summary>옛 아이템 id → 지금 id (M7 장비·재료 개편). 옛 저장을 열 때 바꿔 읽는다.</summary>
         public Dictionary<string, string> Renamed = new Dictionary<string, string>();
+        /// <summary>지역 (M8): 마을과 사냥터. 첫 줄이 마을. 출정 문에서 골라 따로 불러온다.</summary>
+        public List<RegionDef> Regions = new List<RegionDef>();
+        /// <summary>전투 손맛 (M9): 계열별 이어 치기·마무리 일격, 방패 막기·받아치기, 상태 이상.</summary>
+        public CombatDef Combat = new CombatDef();
+        /// <summary>룬 (M10b): 무기·방어구마다 1칸. 룬 제단에서 RuneCost 를 내고 새긴다.</summary>
+        public List<RuneDef> Runes = new List<RuneDef>();
+        public Dictionary<string, int> RuneCost = new Dictionary<string, int>();
+        /// <summary>드랍·상자에서 이 id 는 "룬 아무거나 하나".</summary>
+        public const string AnyRune = "rune_any";
+        public RuneDef Rune(string id) => id != null ? Runes.Find(r => r.Id == id) : null;
+
+        public const string VillageId = "village";
+        public RegionDef Region(string id) => Regions.Find(r => r.Id == id);
+        public RegionDef Village => Region(VillageId) ?? RegionDef.Fallback;
 
         /// <summary>옛 id 면 지금 id 로 (바뀐 게 없으면 그대로).</summary>
         public string CurrentId(string id)
@@ -88,6 +102,7 @@ namespace Horango.Core
 
         void Index()
         {
+            items.Clear(); nodes.Clear(); creatures.Clear(); buildings.Clear();
             foreach (var i in Items) items[i.Id] = i;
             foreach (var n in Nodes) nodes[n.Kind] = n;
             foreach (var c in Creatures) creatures[c.Species] = c;
@@ -113,7 +128,9 @@ namespace Horango.Core
         public List<string> Validate()
         {
             var errors = new List<string>();
-            void Check(string id, string where) { if (Item(id) == null) errors.Add($"{where}: 없는 아이템 '{id}'"); }
+            void Check(string id, string where) { if (id != AnyRune && Item(id) == null) errors.Add($"{where}: 없는 아이템 '{id}'"); }
+            foreach (var r in Runes) if (Item(r.Id)?.Kind != ItemKind.Rune) errors.Add($"룬 {r.Id}: 룬 아이템이 없음");
+            foreach (var kv in RuneCost) Check(kv.Key, "룬 새기기 비용");
             foreach (var n in Nodes) foreach (var dr in n.Drops) Check(dr.Item, "캘 것 " + n.Kind);
             foreach (var c in Creatures) foreach (var dr in c.Drops) Check(dr.Item, "짐승 " + c.Species);
             foreach (var m in Mercs)
@@ -138,6 +155,21 @@ namespace Horango.Core
                 if (r.Station != null && !Buildings.Exists(b => b.Station == r.Station)) errors.Add($"레시피 {r.Out}: 없는 작업대 '{r.Station}'");
             }
             foreach (var b in Buildings) Check(b.Id, "건물");
+            if (Region(VillageId) == null) errors.Add("지역: 마을(village)이 없음");
+            foreach (var rg in Regions)
+            {
+                if (rg.Size < 64) errors.Add($"지역 {rg.Id}: 크기가 너무 작음 ({rg.Size})");
+                if (rg.Unlock != null && Creature(rg.Unlock) == null) errors.Add($"지역 {rg.Id}: 여는 조건 우두머리 '{rg.Unlock}'이 없음");
+                foreach (var sp in rg.Pool) if (Creature(sp) == null) errors.Add($"던전 {rg.Id}: 없는 적 '{sp}'");
+                if (rg.Dungeon && Creature(rg.Boss) == null) errors.Add($"던전 {rg.Id}: 보스 '{rg.Boss}'이 없음");
+                foreach (var dr in rg.Treasure) Check(dr.Item, "던전 보물 " + rg.Id);
+                foreach (var dr in rg.BossReward) Check(dr.Item, "던전 보스 보상 " + rg.Id);
+                foreach (var h in rg.Herds)
+                {
+                    if (Creature(h.Species) == null) errors.Add($"지역 {rg.Id}: 없는 짐승 '{h.Species}'");
+                    if (!RegionDef.Anchors.Contains(h.At)) errors.Add($"지역 {rg.Id}: 모르는 자리 '{h.At}'");
+                }
+            }
             for (int n = 0; n < Upgrade.Levels.Count; n++)
             {
                 var u = Upgrade.Levels[n];
@@ -159,7 +191,7 @@ namespace Horango.Core
     }
 
     /// <summary>Ammo = 화살 같은 소모품(원거리 무기가 한 발에 하나씩 씀).</summary>
-    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo }
+    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo, Rune }
     /// <summary>생산도구 종류 (생산도구 칸 하나씩). 삽·낚싯대는 칸만 먼저 — 쓰는 곳(흙·물고기)은 나중.</summary>
     public enum ToolType { None, Axe, Pick, Shovel, Rod }
     public enum EquipSlot { None, Weapon, Head, Body, Offhand }
@@ -169,6 +201,92 @@ namespace Horango.Core
 
     /// <summary>가방 탭. 장비 = 무기·방어구·도구·화살, 재료 = 재료·건물, 식량 = 먹을 것.</summary>
     public enum ItemTab { All, Gear, Material, Food }
+
+    public enum StatusEffect { None, Bleed, Stun, Burn, Slow }
+
+    /// <summary>
+    /// 전투 규칙 (M9). 마무리 일격 = 계열의 마지막 이어 치기(검 3타째·창/망치/도끼 2타째) — 배율·밀쳐내기·상태 이상.
+    /// 막기: 방패를 들고 막기 키를 누르는 동안 앞에서 오는 피해를 줄이고 기력을 씀. 막기 시작 직후(ParryWindow)에 맞으면 받아치기 — 피해 0, 상대 기절, 다음 한 방 배율.
+    /// 상태 이상: 출혈·화상 = 그 한 방 피해의 Share 만큼을 Time 초 동안 나눠 깎음, 기절 = Time 초 동안 아무것도 못 함(우두머리는 BossStunScale 배).
+    /// </summary>
+    public sealed class CombatDef
+    {
+        public float ComboWindow = 0.6f;
+        public List<FamilyCombatDef> Families = new List<FamilyCombatDef>();
+        public float BlockReduce = 0.6f, BlockPerArmor = 0.02f, BlockMax = 0.9f, BlockStamina = 10f, BlockSpeed = 0.45f;
+        public float ParryWindow = 0.25f, ParryStun = 1.6f, CounterTime = 1.5f, CounterBonus = 1.8f;
+        public float BleedTime = 4f, BleedShare = 0.45f;
+        public float BurnTime = 3f, BurnShare = 0.4f, BurnChance = 0.3f;
+        public float StunTime = 1.2f, BossStunScale = 0.4f;
+        /// <summary>둔화 (서리 룬): Time 초 동안 이동 속도 × Mul.</summary>
+        public float SlowTime = 2.5f, SlowMul = 0.55f;
+
+        static readonly FamilyCombatDef Plain = new FamilyCombatDef();
+        public FamilyCombatDef For(WeaponFamily f) => Families.Find(x => x.Family == f) ?? Plain;
+    }
+
+    public sealed class FamilyCombatDef
+    {
+        public WeaponFamily Family;
+        /// <summary>이어 치기 몇 타 (1 = 이어 치기 없음).</summary>
+        public int Hits = 1;
+        public float Finisher = 1;
+        /// <summary>마무리 일격이 밀쳐내는 거리 (m, 우두머리는 안 밀림).</summary>
+        public float Knock;
+        /// <summary>이 계열의 상태 이상: 마무리 일격이면 반드시, 다른 타는 Chance 확률.</summary>
+        public StatusEffect Status;
+        public float Chance;
+    }
+
+    /// <summary>
+    /// 지역 하나 (M8). 같은 섬 생성기에 지역 규칙(크기·지형 비중·짐승 표)을 넣어 만든다. 시드 고정 → 늘 같은 맵.
+    /// Forest·Rock·Bad·Pond = 숲·바위 언덕·잿빛 황무지·늪(못)의 넓이 배율(0 = 없음). DarkRock = 바위 언덕의 바위 중 흑요석 바위 비율.
+    /// </summary>
+    public sealed class RegionDef
+    {
+        public string Id;
+        public string Name;
+        public string Desc;
+        /// <summary>권장 장비 점수 (표시만, 막지 않음).</summary>
+        public int Score;
+        public int Size = 112;
+        public int Seed = 20261201;
+        public float Forest = 1, Rock = 1, Bad = 1, Pond = 1;
+        public float DarkRock;
+        /// <summary>던전 (M10): 들어갈 때마다 방 조각을 새로 이어 붙인다. Rooms = 보스방 앞 방 수, Pool = 전투방 적, Boss = 마지막 방.</summary>
+        public bool Dungeon;
+        public int Rooms = 4;
+        public List<string> Pool = new List<string>();
+        public string Boss;
+        /// <summary>보물방 상자·보스 보상 상자 안에 넣는 것.</summary>
+        public List<DropDef> Treasure = new List<DropDef>();
+        public List<DropDef> BossReward = new List<DropDef>();
+        /// <summary>해·주변광 밝기 배율 (던전은 어둡게).</summary>
+        public float Light = 1f;
+        /// <summary>지역 색 (M8, 화면용): 땅 색을 Tint 쪽으로 TintAmount 만큼 섞고, 안개·하늘은 Fog, 물은 Water 색 (hex, 없으면 기본).</summary>
+        public string Tint, Fog, Water;
+        public float TintAmount;
+        /// <summary>이 우두머리를 잡아야 열림 (null = 처음부터).</summary>
+        public string Unlock;
+        /// <summary>나오는 재료 (선택 창에 보여 줄 아이템 id).</summary>
+        public List<string> Loot = new List<string>();
+        public List<HerdDef> Herds = new List<HerdDef>();
+
+        [JsonIgnore] public bool IsVillage => Id == GameData.VillageId;
+        public static readonly HashSet<string> Anchors = new HashSet<string> { "Camp", "Forest", "Rocks", "Badlands", "Pond", "Center" };
+        /// <summary>데이터 없이 만들 때(옛 테스트) 쓰는 마을.</summary>
+        public static readonly RegionDef Fallback = new RegionDef { Id = GameData.VillageId, Name = "마을" };
+    }
+
+    /// <summary>짐승 무리: At(Camp·Forest·Rocks·Badlands·Pond·Center) + (Dx, Dz) 자리에 Count 마리, R 반경 안을 돌아다님.</summary>
+    public sealed class HerdDef
+    {
+        public string Species;
+        public string At = "Center";
+        public float Dx, Dz;
+        public int Count = 1;
+        public float R = 5;
+    }
 
     public sealed class ToolSlotDef
     {
@@ -282,6 +400,21 @@ namespace Horango.Core
     }
 
     public enum CreatureRank { Normal, Elite, Boss }
+
+    public enum RuneSlot { Weapon, Armor }
+
+    /// <summary>룬 효과. 무기: 불꽃(화상 확률)·서리(둔화 확률)·천둥(기절 확률)·핏빛(출혈 확률)·흡혈(준 피해 비율 회복)·힘(공격 +비율). 방어구: 가시(받은 피해 비율 되돌림)·질주(이동 +비율)·수호(방어 +값)·활력(최대 체력 +값)·숨결(기력 회복 +비율)·재생(초당 체력).</summary>
+    public enum RuneEffect { Burn, Slow, Stun, Bleed, Leech, Might, Thorns, Haste, Ward, Vigor, Breath, Mend }
+
+    public sealed class RuneDef
+    {
+        public string Id;
+        public RuneSlot Slot;
+        public RuneEffect Effect;
+        public float Value;
+        /// <summary>새긴 장비를 끼면 더해지는 장비 점수.</summary>
+        public int Score = 30;
+    }
 
     public enum MercRole { Melee, Ranged, Healer }
 

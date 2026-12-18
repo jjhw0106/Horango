@@ -77,20 +77,21 @@ namespace Horango.Player
             var d = InputDir();
             bool runHeld = p.Input.Held(GameAction.Run);
             Moving = (d.X != 0 || d.Z != 0) && !p.View.Busy;
-            Running = Moving && runHeld;
+            bool blocking = s.Blocking;
+            Running = Moving && runHeld && !blocking;
             if (Moving)
             {
-                float speed = Movement.PlayerSpeed * (Running ? s.Data.Player.RunSpeed : 1f);
+                float speed = Movement.PlayerSpeed * (1 + s.Rune.Sum(RuneEffect.Haste)) * (Running ? s.Data.Player.RunSpeed : 1f) * (blocking ? s.Data.Combat.BlockSpeed : 1f);
                 var before = p.Pos;
                 p.Pos = Movement.Move(s.Map, p.Pos, d.X * speed * dt, d.Z * speed * dt);
                 // 발소리: 걸은 거리 1.5m(달리면 2m)마다
                 stepDist += Vec2.Distance(before, p.Pos);
                 if (stepDist >= (Running ? 2f : 1.5f)) { stepDist = 0; Sfx.Play("step", Running ? 1.2f : 1f, 0.12f); }
-                p.Yaw = Mathf.MoveTowardsAngle(p.Yaw, Mathf.Atan2(d.X, d.Z) * Mathf.Rad2Deg, 900f * dt);
+                if (!blocking) p.Yaw = Mathf.MoveTowardsAngle(p.Yaw, Mathf.Atan2(d.X, d.Z) * Mathf.Rad2Deg, 900f * dt);   // 막는 동안은 방패 쪽을 봄
             }
             wind.On = Running;
             if (Running) wind.Dir = new Vector3(d.X, 0, d.Z);
-            p.View.Loop(Moving ? (Running ? "Running_B" : "Running_A") : "Idle");
+            p.View.Loop(blocking ? "Blocking" : Moving ? (Running ? "Running_B" : "Running_A") : "Idle", blocking && Moving ? 0.6f : 1f);
             p.Apply();
         }
     }

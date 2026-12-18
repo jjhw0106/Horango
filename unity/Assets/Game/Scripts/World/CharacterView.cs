@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Horango.Core;
 using UnityEngine;
 
@@ -105,10 +106,52 @@ namespace Horango.World
             ShowShield(shield);
             state.Equipped.TryGetValue(EquipSlot.Head, out var head);
             state.Equipped.TryGetValue(EquipSlot.Body, out var body);
-            Show("Barbarian_Hat", head != null);
-            Show("Barbarian_Cape", body != null);
-            TintPart("Barbarian_Hat", ArmorColor(head));
-            TintPart("Barbarian_Cape", ArmorColor(body));
+            // 방어구 겉모습: 새 기본 몸(A3)의 Hat·Cape 는 빈 자리 표시(흰 공)라 늘 숨김.
+            // 3D가 있는 투구·갑옷은 몸 뼈에 묶어 입히고, 없으면 맨몸(능력치만 적용)
+            Show("Barbarian_Hat", false);
+            Show("Barbarian_Cape", false);
+            Wear(ref headGo, ref wornHead, head, "Helmet_");
+            Wear(ref bodyGo, ref wornBody, body, "Armor_");
+            Show("Hair", headGo == null);   // 투구를 쓰면 머리카락이 뚫고 나오지 않게 숨김
+        }
+
+        GameObject headGo, bodyGo;
+        string wornHead, wornBody;
+
+        /// <summary>
+        /// 방어구 glb(몸과 같은 41뼈 armature + skin 메시)를 입힌다: 메시가 가리키는 뼈를 이름으로 내 몸 뼈에 다시 묶고,
+        /// 딸려 온 armature 는 버린다 → 몸과 똑같이 움직인다.
+        /// </summary>
+        void Wear(ref GameObject go, ref string worn, string id, string prefix)
+        {
+            if (id == worn) return;
+            worn = id;
+            if (go != null) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
+            go = null;
+            if (id == null || Models.Entry("equipment." + id) == null) return;
+            var bones = new Dictionary<string, Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>(true)) bones.TryAdd(t.name, t);
+            var made = Models.Spawn("equipment." + id, transform);
+            if (made == null) return;
+            var holder = new GameObject(prefix + id);
+            holder.transform.SetParent(transform, false);
+            foreach (var smr in made.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var src = smr.bones;
+                var dst = new Transform[src.Length];
+                bool ok = true;
+                for (int i = 0; i < src.Length; i++)
+                    if (src[i] == null || !bones.TryGetValue(src[i].name, out dst[i])) { ok = false; break; }
+                if (!ok) { Debug.LogWarning($"[armor] {id}/{smr.name}: 몸에 없는 뼈가 있어 입히지 못함"); continue; }
+                smr.bones = dst;
+                if (smr.rootBone != null && bones.TryGetValue(smr.rootBone.name, out var rb)) smr.rootBone = rb;
+                smr.updateWhenOffscreen = true;   // 묶인 뼈가 바뀌어 처음 상자가 틀릴 수 있음 — 화면 밖 판정 때문에 사라지지 않게
+                smr.transform.SetParent(holder.transform, false);
+            }
+            if (Application.isPlaying) Destroy(made); else DestroyImmediate(made);
+            if (holder.transform.childCount == 0) { if (Application.isPlaying) Destroy(holder); else DestroyImmediate(holder); return; }
+            Toon.Apply(holder, true);
+            go = holder;
         }
 
         /// <summary>손에 무기 하나를 보이게 한다 (용병 — 가방·장비 칸과 상관없이 모습만).</summary>
@@ -153,6 +196,21 @@ namespace Horango.World
             shieldGo = null;
             var hand = Find(transform, "handslot.l");
             if (id == null || hand == null) return;
+            // 원화 3D 방패 (A2): KayKit Barbarian_Round_Shield 와 같은 틀(원판 가운데, 앞면 −Y)로 만들어짐 → 그 자리에 그대로
+            // 몸에 KayKit 방패 오브젝트가 없으면(원화 생존자 몸) KayKit Barbarian.glb 의 handslot.l 기준 값을 그대로 씀
+            var kit = Find(transform, "Barbarian_Round_Shield");
+            var kr = kit != null ? kit.GetComponentInChildren<Renderer>(true) : null;
+            var made = Models.Spawn("equipment." + id, kr != null ? kr.transform.parent : hand);
+            if (made != null)
+            {
+                made.name = "Shield_" + id;
+                made.transform.localPosition = kr != null ? kr.transform.localPosition : new Vector3(0, 0.017f, 0.156f);
+                made.transform.localRotation = kr != null ? kr.transform.localRotation : Quaternion.identity;
+                made.transform.localScale = kr != null ? kr.transform.localScale : Vector3.one;
+                shieldGo = made;
+                Toon.Apply(shieldGo, true);
+                return;
+            }
             shieldGo = new GameObject("Shield_" + id);
             shieldGo.transform.SetParent(hand, false);
             bool lava = id.StartsWith("lava"), bone = id.StartsWith("bone");
@@ -187,6 +245,16 @@ namespace Horango.World
         GameObject BuildWeapon(string id)
         {
             if (mount == null) return null;
+            // 원화 3D 장비 (A2): 손잡이 원점·자루 +Y·날 +X 로 만들어져 KayKit 도끼(날 −X)와 같은 틀 → Y축 180° 돌려 그대로
+            var made = Models.Spawn("equipment." + id, mount);
+            if (made != null)
+            {
+                made.name = "Weapon_" + id;
+                made.transform.localPosition = Vector3.zero;
+                made.transform.localRotation = Quaternion.Euler(0, 180, 0);
+                made.transform.localScale = Vector3.one;
+                return made;
+            }
             var root = new GameObject("Weapon_" + id);
             root.transform.SetParent(mount, false);
             float L = handleLen;

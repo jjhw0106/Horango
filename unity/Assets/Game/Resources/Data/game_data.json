@@ -61,6 +61,23 @@
     { "Id": "wood_wall", "Name": "통나무 울타리", "Kind": "Building", "Tier": 1, "Stack": 20, "Desc": "짐승이 못 지나간다" },
     { "Id": "stone_forge", "Name": "돌 화로", "Kind": "Building", "Tier": 2, "Stack": 5, "Desc": "2단계 장비를 만든다" },
     { "Id": "merc_lodge", "Name": "용병 숙소", "Kind": "Building", "Tier": 1, "Stack": 5, "Desc": "용병을 고용하고 무기·갑옷 등급을 올린다. 쓰러진 용병이 쉬는 곳" },
+    { "Id": "rune_flame", "Name": "불꽃 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "뜨거운 붉은 룬. 룬 제단에서 무기에 새긴다" },
+    { "Id": "rune_frost", "Name": "서리 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "차가운 푸른 룬. 룬 제단에서 무기에 새긴다" },
+    { "Id": "rune_thunder", "Name": "천둥 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "번개가 갈라진 룬. 룬 제단에서 무기에 새긴다" },
+    { "Id": "rune_blood", "Name": "핏빛 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "검붉은 룬. 룬 제단에서 무기에 새긴다" },
+    { "Id": "rune_leech", "Name": "흡혈 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "어둡게 빛나는 룬. 룬 제단에서 무기에 새긴다" },
+    { "Id": "rune_might", "Name": "힘 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "묵직한 황금 룬. 룬 제단에서 무기에 새긴다" },
+    { "Id": "rune_thorns", "Name": "가시 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "가시 덩굴 룬. 룬 제단에서 방어구에 새긴다" },
+    { "Id": "rune_haste", "Name": "질주 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "바람결 룬. 룬 제단에서 방어구에 새긴다" },
+    { "Id": "rune_ward", "Name": "수호 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "방패 모양 룬. 룬 제단에서 방어구에 새긴다" },
+    { "Id": "rune_vigor", "Name": "활력 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "심장 모양 룬. 룬 제단에서 방어구에 새긴다" },
+    { "Id": "rune_breath", "Name": "숨결 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "맑은 숨결 룬. 룬 제단에서 방어구에 새긴다" },
+    { "Id": "rune_mend", "Name": "재생 룬", "Kind": "Rune", "Tier": 3, "Stack": 5, "Desc": "초록 싹 룬. 룬 제단에서 방어구에 새긴다" },
+    { "Id": "rune_altar", "Name": "룬 제단", "Kind": "Building", "Tier": 3, "Stack": 1, "Desc": "룬이 새겨진 돌 제단. 가까이에서 룬과 룬석으로 장비에 룬을 새긴다" },
+    { "Id": "rune_stone", "Name": "룬석", "Kind": "Resource", "Tier": 3, "Stack": 20, "Desc": "던전에서만 나는 룬이 새겨진 돌. 강화 +4·+5와 룬 새기기에 쓴다" },
+    { "Id": "grave_silver", "Name": "무덤 은", "Kind": "Resource", "Tier": 3, "Stack": 30, "Desc": "드라우그 무덤에 묻힌 오래된 은. 강화 +4·+5에 쓴다" },
+    { "Id": "grave_door", "Name": "무덤 문", "Kind": "Building", "Tier": 1, "Stack": 1, "Desc": "던전 전투방의 돌문. 방의 적을 모두 쓰러뜨리면 열린다" },
+    { "Id": "expedition_gate", "Name": "출정 문", "Kind": "Building", "Tier": 1, "Stack": 1, "Desc": "마을에 처음부터 서 있는 문. 앞에서 E를 누르면 사냥터를 골라 떠난다" },
     { "Id": "bone_anvil", "Name": "뼈 모루", "Kind": "Building", "Tier": 3, "Stack": 5, "Desc": "3단계 장비를 만든다" }
   ],
 
@@ -75,6 +92,14 @@
   ],
 
   "Creatures": [
+    { "Species": "Draugr", "Name": "드라우그", "Tint": "#8FA39A", "Tier": 2, "Recommended": 380, "Hp": 95, "Damage": 15, "Behavior": "Aggressive", "Speed": 3.3, "AggroRange": 9, "AttackRange": 1.5, "Cooldown": 1.5, "Respawn": 99999,
+      "Drops": [ { "Item": "bone", "Min": 1, "Max": 2 }, { "Item": "grave_silver", "Min": 1, "Max": 2, "Chance": 0.5 }, { "Item": "rune_stone", "Min": 1, "Max": 1, "Chance": 0.12 } ] },
+    { "Species": "DraugrBrute", "Name": "드라우그 장수", "Model": "Draugr", "Rank": "Elite", "Scale": 1.3, "Tint": "#6F8A80", "Tier": 2, "Recommended": 450, "Hp": 260, "Damage": 24, "Behavior": "Aggressive", "Speed": 3.0, "AggroRange": 10, "AttackRange": 1.9, "Cooldown": 1.7, "Respawn": 99999,
+      "Skills": [ { "Type": "Slam", "Cooldown": 8, "Windup": 1.1, "Damage": 1.4, "Radius": 3.5 } ],
+      "Drops": [ { "Item": "bone", "Min": 2, "Max": 4 }, { "Item": "grave_silver", "Min": 2, "Max": 3 }, { "Item": "rune_stone", "Min": 1, "Max": 1, "Chance": 0.5 } ] },
+    { "Species": "GraveKing", "Name": "무덤왕", "Rank": "Boss", "Scale": 1.75, "Tint": "#7E9A8E", "Tier": 2, "Recommended": 500, "Hp": 1300, "Damage": 30, "Behavior": "Aggressive", "Speed": 3.4, "AggroRange": 14, "AttackRange": 2.4, "Cooldown": 1.6, "Respawn": 99999,
+      "Skills": [ { "Type": "Roar", "Cooldown": 28, "Windup": 1.0, "Radius": 22 }, { "Type": "Slam", "Cooldown": 7, "Windup": 1.2, "Damage": 1.6, "Radius": 5 }, { "Type": "Charge", "Cooldown": 10, "Windup": 1.0, "Damage": 1.4, "Radius": 1.2, "Range": 12, "MinRange": 4, "Speed": 2.2 }, { "Type": "Enrage", "HpBelow": 0.4, "Speed": 1.3 } ],
+      "Drops": [ { "Item": "grave_silver", "Min": 6, "Max": 8 }, { "Item": "rune_stone", "Min": 3, "Max": 4 }, { "Item": "bone", "Min": 5, "Max": 7 } ] },
     { "Species": "Parasaurolophus", "Name": "파라사우롤로푸스", "Tier": 1, "Hp": 36, "Damage": 0, "Behavior": "Flee", "Speed": 4.6, "Respawn": 90,
       "Drops": [ { "Item": "meat_raw", "Min": 2, "Max": 3 }, { "Item": "hide", "Min": 1, "Max": 2 }, { "Item": "bone", "Min": 1, "Max": 2 } ] },
     { "Species": "Velociraptor", "Name": "벨로키랍토르", "Tier": 2, "Recommended": 200, "Hp": 42, "Damage": 9, "Behavior": "Aggressive", "Speed": 4.4, "AggroRange": 7, "AttackRange": 1.7, "Cooldown": 1.3, "Respawn": 100,
@@ -109,10 +134,14 @@
     { "Id": "wood_wall" },
     { "Id": "stone_forge", "Station": "forge", "BaseLevel": 2 },
     { "Id": "bone_anvil", "Station": "anvil", "BaseLevel": 3 },
-    { "Id": "merc_lodge", "Station": "lodge" }
+    { "Id": "merc_lodge", "Station": "lodge" },
+    { "Id": "expedition_gate" },
+    { "Id": "grave_door" },
+    { "Id": "rune_altar", "Station": "rune" }
   ],
 
   "Recipes": [
+    { "Out": "rune_altar", "In": { "stone": 15, "rune_stone": 2, "grave_silver": 3 }, "Station": "anvil" },
     { "Out": "stone_axe", "In": { "wood": 3, "stone": 2, "fiber": 1 } },
     { "Out": "stone_pickaxe", "In": { "wood": 3, "stone": 3, "fiber": 1 } },
     { "Out": "campfire", "In": { "wood": 4, "stone": 4 } },
@@ -165,7 +194,9 @@
   "Upgrade": { "Bonus": 0.15, "Levels": [
     { "Level": 1, "Station": "workbench", "In": { "stone": 4, "bone": 2, "fiber": 2 } },
     { "Level": 2, "Station": "forge", "In": { "bone": 4, "fang": 2, "obsidian": 1 } },
-    { "Level": 3, "Station": "anvil", "In": { "obsidian": 3, "amber": 2, "hard_scale": 1 } }
+    { "Level": 3, "Station": "anvil", "In": { "obsidian": 3, "amber": 2, "hard_scale": 1 } },
+    { "Level": 4, "Station": "anvil", "In": { "rune_stone": 2, "grave_silver": 3, "obsidian": 4 } },
+    { "Level": 5, "Station": "anvil", "In": { "rune_stone": 4, "grave_silver": 5, "lava_core": 1 } }
   ] },
 
   "Base": { "Radius": 8, "HealPerLevel": 0.5, "RegenPerLevel": 0.5 },
@@ -191,5 +222,39 @@
     "Weapon": [ { "Tier": 2, "BaseLevel": 2, "In": { "bone": 8, "fang": 3, "flint": 3 } },
                 { "Tier": 3, "BaseLevel": 3, "In": { "obsidian": 4, "giant_tooth": 1, "amber": 2 } } ],
     "Armor":  [ { "Tier": 2, "BaseLevel": 2, "In": { "hide": 8, "bone": 6, "hard_scale": 1 } },
-                { "Tier": 3, "BaseLevel": 3, "In": { "hide": 10, "curved_horn": 2, "obsidian": 2 } } ] }
+                { "Tier": 3, "BaseLevel": 3, "In": { "hide": 10, "curved_horn": 2, "obsidian": 2 } } ] },
+  "RuneCost": { "rune_stone": 1 },
+  "Runes": [
+    { "Id": "rune_flame", "Slot": "Weapon", "Effect": "Burn", "Value": 0.25, "Score": 30 },
+    { "Id": "rune_frost", "Slot": "Weapon", "Effect": "Slow", "Value": 0.35, "Score": 30 },
+    { "Id": "rune_thunder", "Slot": "Weapon", "Effect": "Stun", "Value": 0.12, "Score": 30 },
+    { "Id": "rune_blood", "Slot": "Weapon", "Effect": "Bleed", "Value": 0.3, "Score": 30 },
+    { "Id": "rune_leech", "Slot": "Weapon", "Effect": "Leech", "Value": 0.08, "Score": 30 },
+    { "Id": "rune_might", "Slot": "Weapon", "Effect": "Might", "Value": 0.12, "Score": 30 },
+    { "Id": "rune_thorns", "Slot": "Armor", "Effect": "Thorns", "Value": 0.3, "Score": 30 },
+    { "Id": "rune_haste", "Slot": "Armor", "Effect": "Haste", "Value": 0.1, "Score": 30 },
+    { "Id": "rune_ward", "Slot": "Armor", "Effect": "Ward", "Value": 4, "Score": 30 },
+    { "Id": "rune_vigor", "Slot": "Armor", "Effect": "Vigor", "Value": 25, "Score": 30 },
+    { "Id": "rune_breath", "Slot": "Armor", "Effect": "Breath", "Value": 0.35, "Score": 30 },
+    { "Id": "rune_mend", "Slot": "Armor", "Effect": "Mend", "Value": 0.6, "Score": 30 }
+  ],
+  "Regions": [
+    { "Id": "village", "Name": "화톳불 마을", "Desc": "마을과 둘레의 서리풀 들판. 나무·돌·가죽을 모으고 숲의 우두머리 랩터를 잡으면 다음 지역이 열린다", "Score": 0, "Size": 112, "Seed": 20261201, "Forest": 1, "Rock": 1, "Bad": 0, "Pond": 1, "DarkRock": 0, "Loot": [ "wood", "stone", "flint", "hide", "fang", "bone" ],
+      "Herds": [ { "Species": "Parasaurolophus", "At": "Camp", "Dx": 14, "Dz": 10, "Count": 3, "R": 6 }, { "Species": "Apatosaurus", "At": "Pond", "Dx": 8, "Dz": 6, "Count": 1, "R": 5 }, { "Species": "Velociraptor", "At": "Forest", "Dx": 2, "Dz": 2, "Count": 3, "R": 5 }, { "Species": "AlphaRaptor", "At": "Forest", "Dx": 4, "Dz": 0, "Count": 1, "R": 4 } ] },
+    { "Id": "bonevale", "Name": "뼈 골짜기 늪", "Desc": "물웅덩이와 굽은 숲 사이로 큰 짐승이 다니는 골짜기. 뼈·단단한 비늘·흑요석이 난다", "Score": 300, "Size": 150, "Seed": 20261202, "Forest": 1.25, "Rock": 0.9, "Bad": 0, "Pond": 2.6, "DarkRock": 0.35, "Tint": "6E7A4E", "TintAmount": 0.38, "Fog": "B4C2A8", "Water": "4F7F6A", "Unlock": "AlphaRaptor", "Loot": [ "bone", "hard_scale", "curved_horn", "obsidian", "hide" ],
+      "Herds": [ { "Species": "Stegosaurus", "At": "Rocks", "Dx": -3, "Dz": 6, "Count": 3, "R": 6 }, { "Species": "Triceratops", "At": "Rocks", "Dx": 4, "Dz": -6, "Count": 2, "R": 5 }, { "Species": "Velociraptor", "At": "Forest", "Dx": 2, "Dz": 2, "Count": 4, "R": 5 }, { "Species": "Velociraptor", "At": "Pond", "Dx": 9, "Dz": -6, "Count": 3, "R": 5 }, { "Species": "Apatosaurus", "At": "Pond", "Dx": 13, "Dz": 9, "Count": 2, "R": 6 }, { "Species": "Parasaurolophus", "At": "Camp", "Dx": 12, "Dz": 10, "Count": 3, "R": 6 }, { "Species": "VolcanicTrike", "At": "Rocks", "Dx": 8, "Dz": 2, "Count": 1, "R": 4 } ] },
+    { "Id": "emberpeak", "Name": "잿불 산", "Desc": "재가 내려앉은 화산 비탈. 거인 이빨·용암 핵·흑요석이 나고 폭군이 산다", "Score": 650, "Size": 150, "Seed": 20261203, "Forest": 0.35, "Rock": 1.3, "Bad": 1.9, "Pond": 0, "DarkRock": 0.5, "Tint": "8C6B58", "TintAmount": 0.34, "Fog": "D9BCA4", "Unlock": "VolcanicTrike", "Loot": [ "obsidian", "giant_tooth", "lava_core", "amber", "curved_horn" ],
+      "Herds": [ { "Species": "Trex", "At": "Badlands", "Dx": 0, "Dz": -5, "Count": 2, "R": 6 }, { "Species": "Triceratops", "At": "Rocks", "Dx": 2, "Dz": -6, "Count": 3, "R": 5 }, { "Species": "Stegosaurus", "At": "Rocks", "Dx": -4, "Dz": 6, "Count": 2, "R": 5 }, { "Species": "Velociraptor", "At": "Forest", "Dx": 2, "Dz": 2, "Count": 3, "R": 5 }, { "Species": "TyrantKing", "At": "Badlands", "Dx": 0, "Dz": 9, "Count": 1, "R": 4 } ] },
+    { "Id": "barrow", "Name": "드라우그 무덤", "Desc": "들어갈 때마다 모양이 바뀌는 무덤. 방의 드라우그를 모두 쓰러뜨려야 다음 문이 열리고, 끝에 무덤왕이 있다", "Score": 350, "Dungeon": true, "Rooms": 4, "Seed": 7301, "Unlock": "AlphaRaptor", "Pool": [ "Draugr", "DraugrBrute" ], "Boss": "GraveKing", "Light": 0.55, "Tint": "4A4F55", "TintAmount": 0.55, "Fog": "1E2329", "Water": "0B0E12", "Loot": [ "rune_stone", "grave_silver", "bone" ],
+      "Treasure": [ { "Item": "grave_silver", "Min": 2, "Max": 4 }, { "Item": "rune_stone", "Min": 1, "Max": 1 }, { "Item": "obsidian", "Min": 2, "Max": 3 }, { "Item": "meat_cooked", "Min": 2, "Max": 3 }, { "Item": "rune_any", "Min": 1, "Max": 1, "Chance": 0.6 } ],
+      "BossReward": [ { "Item": "rune_any", "Min": 1, "Max": 1 }, { "Item": "rune_any", "Min": 1, "Max": 1, "Chance": 0.5 }, { "Item": "rune_stone", "Min": 3, "Max": 4 }, { "Item": "grave_silver", "Min": 5, "Max": 7 }, { "Item": "amber", "Min": 2, "Max": 3 } ] }
+  ],
+  "Combat": { "ComboWindow": 0.6, "BlockReduce": 0.6, "BlockPerArmor": 0.02, "BlockMax": 0.9, "BlockStamina": 10, "BlockSpeed": 0.45,
+    "ParryWindow": 0.25, "ParryStun": 1.6, "CounterTime": 1.5, "CounterBonus": 1.8,
+    "BleedTime": 4, "BleedShare": 0.45, "BurnTime": 3, "BurnShare": 0.4, "BurnChance": 0.3, "StunTime": 1.2, "BossStunScale": 0.4,
+    "Families": [
+      { "Family": "Sword", "Hits": 3, "Finisher": 1.5, "Knock": 0.5, "Status": "Bleed", "Chance": 0.15 },
+      { "Family": "Spear", "Hits": 2, "Finisher": 1.35, "Knock": 1.2 },
+      { "Family": "Hammer", "Hits": 2, "Finisher": 1.7, "Knock": 1.6, "Status": "Stun" },
+      { "Family": "Axe", "Hits": 2, "Finisher": 1.4, "Knock": 0.4, "Status": "Bleed", "Chance": 0.1 } ] }
 }

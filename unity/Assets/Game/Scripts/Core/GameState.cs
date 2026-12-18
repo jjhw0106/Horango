@@ -38,6 +38,10 @@ namespace Horango.Core
         /// <summary>나 대신 노리는 용병 (용병에게 맞았거나 도발) — FocusLeft 초 동안.</summary>
         public MercState Focus;
         public float FocusLeft;
+        /// <summary>상태 이상 (M9): 남은 시간·초당 피해.</summary>
+        public float StunLeft, BleedLeft, BleedDps, BurnLeft, BurnDps, SlowLeft;
+        internal float DotAcc;
+        public bool Stunned => StunLeft > 0 && !Dead;
     }
 
     /// <summary>용병 한 명의 상태 (C3). 규칙은 <see cref="MercSystem"/>, 행동은 <see cref="MercBrain"/>.</summary>
@@ -66,6 +70,9 @@ namespace Horango.Core
         public bool Finished;               // 다 캤음 / 쓰러뜨림
         public bool Bonus;                  // 생산도구로 맞는 자원을 쳤음 (×4)
         public bool Crit;                   // 치명타
+        public bool Finisher;               // 이어 치기 마무리 일격 (M9)
+        public bool Counter;                // 받아치기 뒤 한 방 (M9)
+        public StatusEffect Status;         // 이번에 건 상태 이상
         public List<ItemStack> Gained;
 
         public static ActionResult Fail(string msg) => new ActionResult { Ok = false, Message = msg };
@@ -98,17 +105,32 @@ namespace Horango.Core
         public readonly Dictionary<string, int> Upgrades = new Dictionary<string, int>();
         /// <summary>용병 (데이터의 용병 종류마다 하나, 고용 전엔 Hired = false).</summary>
         public readonly List<MercState> Mercs = new List<MercState>();
+        /// <summary>잡은 정예·우두머리 종 (다음 지역을 연다, M8).</summary>
+        public readonly HashSet<string> Bosses = new HashSet<string>();
+        /// <summary>장비 id → 새긴 룬 id (M10b, 장비마다 1칸).</summary>
+        public readonly Dictionary<string, string> Runes = new Dictionary<string, string>();
+        /// <summary>사냥터에 나와 있을 때 마을 등급 (마을 건물이 메모리에 없으니 떠날 때 값을 들고 옴).</summary>
+        public int VillageLevel;
+        public RegionDef Region => Island.Region;
+        public bool InVillage => Island.Region.IsVillage;
 
         public float Hp;
         public bool Dead;
         public Vec2 PlayerPos;
+        /// <summary>내가 보는 방향 (막기는 앞에서 오는 공격만, M9). 화면이 매 프레임 넣는다.</summary>
+        public Vec2 PlayerFacing = new Vec2(0, 1);
+        /// <summary>막기 시작한 시각 (-1 = 안 막음).</summary>
+        public double BlockSince = -1;
+        public bool Blocking => BlockSince >= 0;
+        /// <summary>받아치기 뒤 이 시각까지 다음 한 방이 세짐.</summary>
+        public double CounterUntil = -1;
         public double Time;
         internal int NextBuildingId = BuildingIdBase;
         internal readonly Random Rng;
         /// <summary>전투 피해 굴리기용 (드랍 굴림과 따로 — 서로의 결과가 섞이지 않게).</summary>
         internal readonly Random CombatRng;
 
-        public int MaxHp => Data.Player.MaxHp;
+        public int MaxHp => Data.Player.MaxHp + (int)Rune.Sum(RuneEffect.Vigor);
 
         // ───────────────────────── 시스템 (규칙)
 
@@ -124,6 +146,8 @@ namespace Horango.Core
         public readonly UpgradeSystem Upgrade;
         public readonly BaseSystem Base;
         public readonly MercSystem Merc;
+        public readonly RegionSystem Regions;
+        public readonly RuneSystem Rune;
 
         // ───────────────────────── 알림
 
@@ -140,6 +164,14 @@ namespace Horango.Core
         public event Action QuickbarChanged;
         /// <summary>용병 고용·동행·등급·쓰러짐·복귀.</summary>
         public event Action<MercState> MercChanged;
+        public event Action<CreatureState, StatusEffect> CreatureStatus;
+        public event Action<CreatureState, int, StatusEffect> CreatureDot;
+        public event Action<CreatureState> Parried;
+        public event Action<int> Blocked;
+        internal void RaiseCreatureStatus(CreatureState c, StatusEffect e) => CreatureStatus?.Invoke(c, e);
+        internal void RaiseCreatureDot(CreatureState c, int dmg, StatusEffect e) => CreatureDot?.Invoke(c, dmg, e);
+        internal void RaiseParried(CreatureState c) => Parried?.Invoke(c);
+        internal void RaiseBlocked(int dmg) => Blocked?.Invoke(dmg);
         /// <summary>용병이 맞음 (피해).</summary>
         public event Action<MercState, int> MercHurt;
         internal void RaiseMercChanged(MercState m) => MercChanged?.Invoke(m);
@@ -174,6 +206,8 @@ namespace Horango.Core
             Upgrade = new UpgradeSystem(this);
             Base = new BaseSystem(this);
             Merc = new MercSystem(this);
+            Regions = new RegionSystem(this);
+            Rune = new RuneSystem(this);
             foreach (var md in data.Mercs) Mercs.Add(new MercState { Def = md });
             Inventory = new Inventory(data, data.Player.InventorySlots);
             foreach (var n in island.Nodes)
@@ -199,7 +233,16 @@ namespace Horango.Core
             var s = new GameState(data, island);
             var c = island.Field.Camp;
             s.Construction.AddBuilding("campfire", (int)Math.Floor(c.X), (int)Math.Floor(c.Z), 0);
+            s.Regions.EnsureGate();
+            s.Regions.SetupDungeon();
             return s;
+        }
+
+        /// <summary>드랍 id 풀기: "rune_any" 는 룬 하나를 무작위로.</summary>
+        internal string Resolve(string item)
+        {
+            if (item != GameData.AnyRune) return item;
+            return Data.Runes.Count == 0 ? null : Data.Runes[Rng.Next(Data.Runes.Count)].Id;
         }
 
         /// <summary>드랍을 굴려 가방에 넣는다 (채집·사냥 공용). 못 넣은 것은 알림.</summary>
@@ -211,9 +254,11 @@ namespace Horango.Core
                 if (d.Chance < 1f && Rng.NextDouble() > d.Chance) continue;
                 int count = d.Min + Rng.Next(Math.Max(1, d.Max - d.Min + 1));
                 if (count <= 0) continue;
-                int left = Inventory.Add(d.Item, count);
-                if (count - left > 0) got.Add(new ItemStack(d.Item, count - left));
-                if (left > 0) Say($"가방이 가득 차서 {Data.NameOf(d.Item)} {left}개를 못 챙겼어요");
+                string item = Resolve(d.Item);
+                if (item == null) continue;
+                int left = Inventory.Add(item, count);
+                if (count - left > 0) got.Add(new ItemStack(item, count - left));
+                if (left > 0) Say($"가방이 가득 차서 {Data.NameOf(item)} {left}개를 못 챙겼어요");
             }
             return got;
         }

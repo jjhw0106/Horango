@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_b_swamp_10set (2026-12-18 받음)
+
+B3. 늪 트롤 (`creatures/bog_troll`) — 3면
+- 파일: `bog_troll_front.png`, `bog_troll_side.png`, `bog_troll_back.png`
+- 분류: creatures (지역 보스)
+- 게임 속 크기: 키 약 4.0m (인간 리깅 공유)
+- 주요 색: `#7A8C72`, `#5D7F3B`, `#E8A33D`, `#9C6B43`, `#EDE3CC`
+- 3D 주의점: 어깨 위 버섯과 이끼 덩어리는 상체(Chest/Spine) 본에 고정해 팔을 들 때 과하게 늘어나지 않게 처리.
