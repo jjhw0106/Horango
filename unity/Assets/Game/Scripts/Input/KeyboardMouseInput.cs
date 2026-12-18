@@ -82,6 +82,7 @@ namespace Horango.Input
             >= GameAction.Quick1 and <= GameAction.Quick8 => Down(Key.Digit1 + (a - GameAction.Quick1)),
             GameAction.Craft => Down(Key.C),
             GameAction.Mercs => Down(Key.M),
+            GameAction.Pause => Down(Key.Escape),
             GameAction.Build => Down(Key.B),
             GameAction.Cancel => Down(Key.Escape),
             GameAction.Save => Down(Key.F5),

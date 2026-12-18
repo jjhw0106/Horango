@@ -57,6 +57,8 @@ namespace Horango
             Horango.Player.PlayerCombat.Hits = Horango.Player.PlayerCombat.Crits = 0;
             yield return Wait(1.0f);
             yield return Shot("01_camp");
+            // 0) 일시정지 메뉴·설정·조작 안내·타이틀 (UI/GameMenus) — 사진 01b~01i. 끝나면 게임은 그대로 이어짐
+            yield return DemoMenuSteps.Run(app, Check, (n, d, p, w, h) => Shot(n, d, p, w, h));
 
             // 1) 맨손으로 나무 베기 — 걸어가서 E
             int wood0 = S.Inventory.Count("wood");
@@ -362,6 +364,7 @@ namespace Horango
             if (app.Player.Target == null && aim != null && !aim.State.Dead) app.Player.CycleTarget();
             yield return KeyState(kb, Key.Escape);
             yield return KeyState(kb, Key.None);
+            if (app.Menus != null && app.Menus.PauseOpen) app.Menus.Resume();   // 타겟이 이미 풀려 있었으면 Esc 가 일시정지 메뉴를 연다 — 닫고 이어 감
             yield return Wait(0.1f);
             Check(app.Player.Target == null && !app.Hud.TargetMarkShown, "Esc → 타겟 취소 (▼ 사라짐)");
 
