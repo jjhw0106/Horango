@@ -749,7 +749,7 @@ def setup_render(res):
     return cam
 
 
-VIEWS = {'game50': (50, 30, 5.4), 'front': (6, 0, 5.2), 'side': (6, 90, 5.2), 'back': (6, 180, 5.2)}
+VIEWS = {'game50': (50, 30, 5.4), 'front': (6, 0, 5.2), 'side': (6, 90, 5.2), 'back': (6, 180, 5.2), 'back45': (45, 165, 5.4)}
 
 
 def place_cam(cam, view, target):
