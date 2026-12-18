@@ -38,6 +38,26 @@ namespace Horango.Tests
             Assert.IsEmpty(bad, string.Join("\n", bad));
         }
 
+        /// <summary>
+        /// 동작이 있다고 적힌 모델은 실제로 동작(Legacy Animation)이 붙어 나와야 한다.
+        /// 새 glb를 넣으면 가져오기 설정이 기본값(Mecanim)으로 잡혀 캐릭터가 팔 벌린 채 굳는다(2026-12-18 주인공 사고) —
+        /// 실패하면 `tools/unity.sh setup`을 돌리거나 .meta의 animationMethod를 1로.
+        /// </summary>
+        [Test]
+        public void AnimatedModelsImportAsLegacy()
+        {
+            var bad = new List<string>();
+            foreach (var e in Catalog.Models)
+            {
+                if (!e.Rigged || e.Anims == null || e.Anims.Count == 0) continue;
+                var go = Resources.Load<GameObject>("Models/" + e.Path);
+                if (go == null) continue;
+                var anim = go.GetComponentInChildren<Animation>(true);
+                if (anim == null || anim.GetClipCount() == 0) bad.Add($"{e.Id}: 동작이 안 붙음 (Models/{e.Path}) — 가져오기 방식이 Legacy가 아님");
+            }
+            Assert.IsEmpty(bad, string.Join("\n", bad));
+        }
+
         [Test]
         public void EveryModelFileIsInCatalog()
         {
