@@ -1,0 +1,448 @@
+{
+  "target": "hero_base_v1",
+  "concept_sheet": "conceptArt/characters/hero_base_body/hero_base_body_sheet16.webp",
+  "input_front": "art/ai3d/characters/hero_base/input/hero_base_front.png",
+  "pipeline": "1024_cascade",
+  "seeds_tested": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "target_tris_candidate": 6000,
+  "texture_size_candidate": 2048,
+  "load_seconds": 141.48,
+  "peak_vram_mib": 21640,
+  "selected_candidate": "hero_base_1024_s9",
+  "selected_seed": 9,
+  "selection_reason": "자동 1위(score=0.7780, iou=0.938, pal_de=8.0)이며, 정면·측면(두께 Y/Z=0.221, 배 돌출·납작함 없음)·후면(등·뒤통수 얼룩 없음) 모두 원화 3면과 가장 일치함(나머지 12시드는 2D 납작화, s0/s2/s1은 등 얼룩·주름·암화 발생).",
+  "top5_candidates": [
+    {
+      "name": "hero_base_1024_s9",
+      "score": 0.778,
+      "iou": 0.938,
+      "pal_de": 8.0,
+      "dL": -3.6,
+      "shade_corr": 0.229,
+      "sharp_ratio": 0.67,
+      "tris": 5882,
+      "size": [
+        0.607,
+        0.221,
+        0.998
+      ],
+      "depth_ratio": 0.221
+    },
+    {
+      "name": "hero_base_1024_s0",
+      "score": 0.738,
+      "iou": 0.928,
+      "pal_de": 9.5,
+      "dL": -13.0,
+      "shade_corr": 0.282,
+      "sharp_ratio": 0.63,
+      "tris": 5884,
+      "size": [
+        0.611,
+        0.234,
+        0.998
+      ],
+      "depth_ratio": 0.234
+    },
+    {
+      "name": "hero_base_1024_s2",
+      "score": 0.713,
+      "iou": 0.913,
+      "pal_de": 10.0,
+      "dL": -4.4,
+      "shade_corr": 0.1,
+      "sharp_ratio": 0.87,
+      "tris": 5948,
+      "size": [
+        0.605,
+        0.222,
+        0.999
+      ],
+      "depth_ratio": 0.222
+    },
+    {
+      "name": "hero_base_1024_s1",
+      "score": 0.684,
+      "iou": 0.91,
+      "pal_de": 11.3,
+      "dL": -8.5,
+      "shade_corr": 0.136,
+      "sharp_ratio": 0.72,
+      "tris": 5992,
+      "size": [
+        0.619,
+        0.246,
+        0.998
+      ],
+      "depth_ratio": 0.246
+    },
+    {
+      "name": "hero_base_1024_s7",
+      "score": 0.646,
+      "iou": 0.802,
+      "pal_de": 7.8,
+      "dL": -0.3,
+      "shade_corr": 0.039,
+      "sharp_ratio": 0.73,
+      "tris": 5764,
+      "size": [
+        0.655,
+        0.007,
+        0.998
+      ],
+      "depth_ratio": 0.007
+    }
+  ],
+  "all_16_candidates_ranked": [
+    {
+      "name": "hero_base_1024_s9",
+      "score": 0.778,
+      "iou": 0.938,
+      "pal_de": 8.0,
+      "dL": -3.6,
+      "shade_corr": 0.229,
+      "sharp_ratio": 0.67,
+      "tris": 5882,
+      "size": [
+        0.607,
+        0.221,
+        0.998
+      ],
+      "depth_ratio": 0.221
+    },
+    {
+      "name": "hero_base_1024_s0",
+      "score": 0.738,
+      "iou": 0.928,
+      "pal_de": 9.5,
+      "dL": -13.0,
+      "shade_corr": 0.282,
+      "sharp_ratio": 0.63,
+      "tris": 5884,
+      "size": [
+        0.611,
+        0.234,
+        0.998
+      ],
+      "depth_ratio": 0.234
+    },
+    {
+      "name": "hero_base_1024_s2",
+      "score": 0.713,
+      "iou": 0.913,
+      "pal_de": 10.0,
+      "dL": -4.4,
+      "shade_corr": 0.1,
+      "sharp_ratio": 0.87,
+      "tris": 5948,
+      "size": [
+        0.605,
+        0.222,
+        0.999
+      ],
+      "depth_ratio": 0.222
+    },
+    {
+      "name": "hero_base_1024_s1",
+      "score": 0.684,
+      "iou": 0.91,
+      "pal_de": 11.3,
+      "dL": -8.5,
+      "shade_corr": 0.136,
+      "sharp_ratio": 0.72,
+      "tris": 5992,
+      "size": [
+        0.619,
+        0.246,
+        0.998
+      ],
+      "depth_ratio": 0.246
+    },
+    {
+      "name": "hero_base_1024_s7",
+      "score": 0.646,
+      "iou": 0.802,
+      "pal_de": 7.8,
+      "dL": -0.3,
+      "shade_corr": 0.039,
+      "sharp_ratio": 0.73,
+      "tris": 5764,
+      "size": [
+        0.655,
+        0.007,
+        0.998
+      ],
+      "depth_ratio": 0.007
+    },
+    {
+      "name": "hero_base_1024_s6",
+      "score": 0.513,
+      "iou": 0.765,
+      "pal_de": 12.6,
+      "dL": -13.6,
+      "shade_corr": 0.011,
+      "sharp_ratio": 0.88,
+      "tris": 1988,
+      "size": [
+        0.62,
+        0.005,
+        0.999
+      ],
+      "depth_ratio": 0.005
+    },
+    {
+      "name": "hero_base_1024_s14",
+      "score": 0.441,
+      "iou": 0.805,
+      "pal_de": 18.2,
+      "dL": -15.1,
+      "shade_corr": 0.007,
+      "sharp_ratio": 0.3,
+      "tris": 6121,
+      "size": [
+        0.608,
+        0.009,
+        0.999
+      ],
+      "depth_ratio": 0.009
+    },
+    {
+      "name": "hero_base_1024_s11",
+      "score": 0.256,
+      "iou": 0.476,
+      "pal_de": 11.0,
+      "dL": -9.5,
+      "shade_corr": -0.031,
+      "sharp_ratio": 0.45,
+      "tris": 5876,
+      "size": [
+        0.692,
+        0.019,
+        1.0
+      ],
+      "depth_ratio": 0.019
+    },
+    {
+      "name": "hero_base_1024_s8",
+      "score": 0.102,
+      "iou": 0.448,
+      "pal_de": 17.3,
+      "dL": 22.2,
+      "shade_corr": -0.024,
+      "sharp_ratio": 0.31,
+      "tris": 5969,
+      "size": [
+        0.746,
+        0.005,
+        0.999
+      ],
+      "depth_ratio": 0.005
+    },
+    {
+      "name": "hero_base_1024_s10",
+      "score": 0.076,
+      "iou": 0.334,
+      "pal_de": 12.9,
+      "dL": 11.6,
+      "shade_corr": 0.003,
+      "sharp_ratio": 0.34,
+      "tris": 5790,
+      "size": [
+        0.687,
+        0.0,
+        1.0
+      ],
+      "depth_ratio": 0.0
+    },
+    {
+      "name": "hero_base_1024_s15",
+      "score": 0.005,
+      "iou": 0.333,
+      "pal_de": 16.4,
+      "dL": 15.5,
+      "shade_corr": 0.002,
+      "sharp_ratio": 0.77,
+      "tris": 5940,
+      "size": [
+        0.728,
+        0.0,
+        0.989
+      ],
+      "depth_ratio": 0.0
+    },
+    {
+      "name": "hero_base_1024_s3",
+      "score": 0.003,
+      "iou": 0.333,
+      "pal_de": 16.5,
+      "dL": -21.9,
+      "shade_corr": 0.007,
+      "sharp_ratio": 0.53,
+      "tris": 5621,
+      "size": [
+        0.687,
+        0.0,
+        1.0
+      ],
+      "depth_ratio": 0.0
+    },
+    {
+      "name": "hero_base_1024_s4",
+      "score": -0.038,
+      "iou": 0.294,
+      "pal_de": 16.6,
+      "dL": -32.4,
+      "shade_corr": 0.009,
+      "sharp_ratio": 0.21,
+      "tris": 5727,
+      "size": [
+        0.783,
+        0.0,
+        1.0
+      ],
+      "depth_ratio": 0.0
+    },
+    {
+      "name": "hero_base_1024_s5",
+      "score": -0.038,
+      "iou": 0.342,
+      "pal_de": 19.0,
+      "dL": -17.7,
+      "shade_corr": 0.073,
+      "sharp_ratio": 0.72,
+      "tris": 5888,
+      "size": [
+        0.675,
+        0.05,
+        0.999
+      ],
+      "depth_ratio": 0.05
+    },
+    {
+      "name": "hero_base_1024_s13",
+      "score": -0.077,
+      "iou": 0.229,
+      "pal_de": 15.3,
+      "dL": 22.0,
+      "shade_corr": 0.006,
+      "sharp_ratio": 0.31,
+      "tris": 5571,
+      "size": [
+        1.0,
+        0.0,
+        1.0
+      ],
+      "depth_ratio": 0.0
+    },
+    {
+      "name": "hero_base_1024_s12",
+      "score": -0.117,
+      "iou": 0.229,
+      "pal_de": 17.3,
+      "dL": -43.5,
+      "shade_corr": 0.002,
+      "sharp_ratio": 0.52,
+      "tris": 5682,
+      "size": [
+        1.0,
+        0.031,
+        1.0
+      ],
+      "depth_ratio": 0.031
+    }
+  ],
+  "texfix": {
+    "args": "--project 1.0 --delight 1.0 --palette 0.6",
+    "align_iou": 0.945,
+    "texels_changed": 772537,
+    "texels_total": 2379414,
+    "post_texfix_metrics": {
+      "tris": 5882,
+      "tex": 2048,
+      "mats": 1,
+      "shade_corr": 0.131,
+      "L_mean": 70.2,
+      "chroma": 28.1,
+      "iou": 0.938,
+      "pal_de": 4.6,
+      "dL": 0.8,
+      "dChroma": 1.4,
+      "sharp_ratio": 0.81,
+      "tri_target": 6000
+    },
+    "p06_comparison_metrics": {
+      "tris": 5882,
+      "tex": 2048,
+      "mats": 1,
+      "shade_corr": 0.138,
+      "L_mean": 69.6,
+      "chroma": 27.9,
+      "iou": 0.938,
+      "pal_de": 4.4,
+      "dL": 0.2,
+      "dChroma": 1.1,
+      "sharp_ratio": 0.75,
+      "tri_target": 6000
+    },
+    "note": "옆면·뒷면 투영 늘어남이 없어 기본값 --project 1.0 유지(sharp_ratio 0.81 vs p0.6 0.75)."
+  },
+  "final_rig_stats": {
+    "output_glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
+    "raw_input_tris": 5882,
+    "body_tris": 3126,
+    "head_tris": 1014,
+    "body_head_tris": 4140,
+    "hair_tris": 520,
+    "total_tris": 4660,
+    "h_ref_m": 2.1863,
+    "body_head_height_rig": 2.219,
+    "with_hair_height_rig": 2.2353,
+    "foot_z_min": 0.0,
+    "game_height_m": 1.65,
+    "bone_count": 41,
+    "action_count": 76,
+    "kept_mounts": [
+      "1H_Axe",
+      "Barbarian_Hat",
+      "Barbarian_Cape"
+    ],
+    "deleted_meshes": [
+      "Barbarian_ArmLeft",
+      "Barbarian_ArmRight",
+      "Barbarian_Body",
+      "Barbarian_Head",
+      "Barbarian_LegLeft",
+      "Barbarian_LegRight",
+      "1H_Axe_Offhand",
+      "Barbarian_Round_Shield",
+      "2H_Axe",
+      "Mug"
+    ],
+    "images_count": 1,
+    "texture_size": [
+      1024,
+      1024
+    ],
+    "zero_weight_fallbacks_a": 0,
+    "zero_weight_fallbacks_t": 0,
+    "z_neck_cut": 1.6626,
+    "glb_size_bytes": 4584704
+  }
+}

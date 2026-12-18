@@ -41,7 +41,8 @@ class Body:
         bpy.ops.import_scene.gltf(filepath=path)
         self.arm = next(o for o in bpy.context.scene.objects if o.type == 'ARMATURE')
         meshes = [o for o in bpy.context.scene.objects if o.type == 'MESH']
-        self.body = next(o for o in meshes if any(m.type == 'ARMATURE' for m in o.modifiers))
+        self.bodies = [o for o in meshes if any(m.type == 'ARMATURE' for m in o.modifiers)]
+        self.body = self.bodies[0]
         self.axe = next((o for o in meshes if o.name.startswith('1H_Axe')), None)
         ad = self.arm.animation_data or self.arm.animation_data_create()
         for t in list(ad.nla_tracks):
@@ -50,15 +51,15 @@ class Body:
         for a in bpy.data.actions:
             key = a.name.split('|')[-1]
             self.actions.setdefault(key, a)
-        self.vgroup_names = [g.name for g in self.body.vertex_groups]
-        me = self.body.data
         self.dom = []
-        for v in me.vertices:
-            best, bw = None, -1
-            for g in v.groups:
-                if g.weight > bw:
-                    bw, best = g.weight, self.vgroup_names[g.group]
-            self.dom.append(best)
+        for bo in self.bodies:
+            vgn = [g.name for g in bo.vertex_groups]
+            for v in bo.data.vertices:
+                best, bw = None, -1
+                for g in v.groups:
+                    if g.weight > bw:
+                        bw, best = g.weight, vgn[g.group]
+                self.dom.append(best)
         self.dom = np.array(self.dom, dtype=object)
         # 기준 자세 = 'T-Pose' 동작의 첫 프레임. 이 리그는 바인드 자세(아마추어 rest)에서 메시가
         # 2.2m로 커 있고 동작이 1.65m로 맞추므로, rest 대신 실제 동작 자세를 기준으로 삼는다.
@@ -103,15 +104,18 @@ class Body:
 
     def world_verts(self):
         dg = bpy.context.evaluated_depsgraph_get()
-        ev = self.body.evaluated_get(dg)
-        me = ev.to_mesh()
-        n = len(me.vertices)
-        co = np.empty(n * 3, dtype=np.float64)
-        me.vertices.foreach_get('co', co)
-        ev.to_mesh_clear()
-        co = co.reshape(-1, 3)
-        M = np.array(self.body.matrix_world)
-        return co @ M[:3, :3].T + M[:3, 3]
+        parts = []
+        for bo in self.bodies:
+            ev = bo.evaluated_get(dg)
+            me = ev.to_mesh()
+            n = len(me.vertices)
+            co = np.empty(n * 3, dtype=np.float64)
+            me.vertices.foreach_get('co', co)
+            ev.to_mesh_clear()
+            co = co.reshape(-1, 3)
+            M = np.array(bo.matrix_world)
+            parts.append(co @ M[:3, :3].T + M[:3, 3])
+        return np.concatenate(parts, axis=0) if len(parts) > 1 else parts[0]
 
     def bone_rest(self, bone):
         return self.ref_mats[bone]
@@ -124,7 +128,12 @@ class Body:
         key = tuple(sorted(bones)) if bones else None
         if not hasattr(self, '_bvh'): self._bvh = {}
         if key in self._bvh: return self._bvh[key]
-        polys = [list(p.vertices) for p in self.body.data.polygons]
+        polys = []
+        off = 0
+        for bo in self.bodies:
+            for p in bo.data.polygons:
+                polys.append([vi + off for vi in p.vertices])
+            off += len(bo.data.vertices)
         if bones:
             ok = np.isin(self.dom, list(bones))
             polys = [p for p in polys if ok[p].any()]

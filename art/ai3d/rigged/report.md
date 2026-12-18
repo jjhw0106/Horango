@@ -150,4 +150,74 @@
   - 팔 휴식 각도·오른주먹 `1H_Axe` 파지·`Running_B` 팔 흔들기·소매/어깨 변형 모두 기존 V1과 동등 이상으로 자연스러움.
 - **8포즈 전체 (`survivor_male_v1_poses.png`) 직접 열람 결과**: `Idle`, `Walking_A`, `Running_B`, `1H_Melee_Attack_Chop`, `Dodge_Forward`, `Jump_Idle`, `PickUp`, `Death_A` 전 16컷 찢어짐·관통·스파이크 0, **양호**.
 
+---
+
+## 10. A3 주인공 기본 몸 (`hero_base_v1`, 지시서 9절) (2026-12-18)
+
+> 작성 시각: 2026-12-18 11:20 (agy, 브랜치 `ai3d-hero-base`, `ai3d-equipment-a2` `80bf7c5` 기준 분기)  
+> 원화: `conceptArt/characters/hero_base_body/hero_base_body_sheet16.webp` (1600×1600, 4×4칸; 원화 미수정) → 6칸 추출·1024×1024 저장(`art/ai3d/characters/hero_base/input/`)  
+> 도구: TRELLIS.2 `1024_cascade` (상업 안전, 16시드 0~15, 2048px·6000 tris, `peak_vram=21,640 MiB`) · `texfix.py` (`--project 1.0 --delight 1.0 --palette 0.6`) · Blender 4.5.17 LTS · `art/ai3d/tools/rig/rig_hero_base.py` (`rig_character.py` V1 공정 재사용) · `verify_rig.py` · `forge.py`
+
+### 10-1. 후보 선정 및 텍스처 보정 (`art/ai3d/characters/hero_base/selection.json`)
+- **후보 16종 중 4종(`s9`, `s0`, `s2`, `s1`)이 정상 입체 생성**(`Y/Z = 0.221~0.246`), 나머지 12종은 평면화(`Y/Z <= 0.05`) 탈락.
+- **최종 선정: `hero_base_1024_s9`** (자동 1위 `score=0.7780`, `iou=0.938`, `pal_de=8.0`, `dL=-3.6`, `Y/Z=0.221`).
+  - 선정 이유: 정면·측면(배 돌출/납작함 없이 원화 옆모습 두께와 일치)·후면(등·뒤통수 얼룩 없음) 모두 원화 3면과 가장 일치함(`s0` 등 직사각 얼룩, `s2` 등 줄무늬, `s1` 등 암화).
+- **`texfix` (`--project 1.0 --delight 1.0 --palette 0.6`) 리깅 전 적용**: `align_iou=0.945`, 적용 후 `measure/analyze` 수치 **`iou=0.938, pal_de=4.6, dL=+0.8, shade_corr=0.131, sharp_ratio=0.81`** (전 항목 합격; 옆·뒤 투영 늘어남 없어 `--project 1.0` 채택).
+
+### 10-2. 모델·리깅 실측 및 `verify_rig.py` 6항목 결과
+- 산출물:
+  - 리깅 GLB: `art/ai3d/rigged/hero_base_v1.glb` (`4,584,704 bytes`)
+  - 원화 대 모델 4뷰 비교: `art/ai3d/characters/hero_base/hero_base_compare.png` (`1658×822`, 정면·좌향 측면·후면·35° 내려다보기)
+  - 8포즈 검수 시트: `art/ai3d/characters/hero_base/hero_base_poses.png` (`1720×1900`, `Idle`·`Running_A`·`Running_B`·`1H_Melee_Attack_Chop`·`Dodge_Forward`·`Hit_A`·`Death_A`·`Walking_A` 정면·우측면)
+- 메시 구성 (3메시, 모두 `Rig` 단일 Armature 스킨, `Shade Smooth`):
+  - `Body`: **`3,126 tris`** (목 아래 전부, 목 절단면 `z=1.6626` 상단 안쪽 숨김 턱 + `head`/`chest` 부드러운 목 가중치 전환, 반바지 좌·우 다리 분리, 주먹 쥐기, `Running_A/B` 팔 재키잉 적용)
+  - `Head`: **`1,014 tris`** (목 위 민머리 얼굴, 하단 절단면 목 안쪽 숨김, `head` 뼈 100%)
+  - **`Body + Head` 합계: `4,140 tris`** (기준 `3,000~4,500` 충족)
+  - `Hair`: **`520 tris`** (기준 `300~800` 충족; 두피 위 `min=0.74cm, p50=1.03cm, max=1.37cm` 간격, 이마선·귀 위 컷 + 뒷머리 목덜미 덮음, `#5A3A22` 정점색 `COLOR_0` 사용으로 추가 이미지 텍스처 0장, `head` 뼈 100%)
+- 키·바닥: `h_ref=2.1863` 기준 `Body+Head` 키 `2.2190` / `Hair` 포함 `2.2353` (게임 스케일 `1.65m`, `1cm = 0.013547` 리그 단위), 발바닥 `Z = 0.00000`.
+- 유지 마운트: `1H_Axe` (`parent=handslot.r`, `AxeMountMat`), `Barbarian_Hat` (`parent=head`, 빈 노드), `Barbarian_Cape` (`parent=chest`, 빈 노드).
+
+| 항목 | 기준 (`Barbarian` / A3 지시서) | 결과 (`hero_base_v1`) | 판정 |
+|---|---|---|---|
+| 뼈 개수·이름·순서·부모 | 41개 | 41개 (`Skin[0]` 완전 일치) | **PASS** |
+| 애니메이션 개수·이름 | 76개 (Legacy) | 76개 | **PASS** |
+| `1H_Axe` 부모·메시 | `parent=handslot.r` | `parent=handslot.r` (로컬 T·R 일치) | **PASS** |
+| KayKit 불필요 메시 제거 | 0개 잔존 (유지: `Barbarian_Hat`, `Barbarian_Cape`) | 0개 잔존 (`Barbarian_Hat`/`Barbarian_Cape` 빈 노드 유지) | **PASS** |
+| 본체 삼각형 수 | `Body+Head` 3,000~4,500 / `Hair` 300~800 | `4,660` (`Body:3126 + Head:1014 + Hair:520`) | **PASS** |
+| 텍스처 이미지 수 | 1장 (1024px) | 1장 (`1024×1024` Base Color) | **PASS** |
+
+### 10-3. 8포즈 시각 검수 (`hero_base_poses.png` 직접 열람)
+- `Idle`, `Running_A`, `Running_B`, `1H_Melee_Attack_Chop`, `Dodge_Forward`, `Hit_A`, `Death_A`, `Walking_A` 전 16컷 확인:
+  - 겨드랑이·가랑이 찢어짐 **0**, 반바지 좌·우 깔끔 분리, 주먹 쥐기·`1H_Axe` 파지 정상, 목 경계(`Body`↔`Head`) 전 포즈 벌어짐 **0**, `Hair` 이마·귀 위 깔끔 정착.
+
+### 10-4. `forge` 장비 뚫림 비교 (`hero_base_v1` vs `V1`)
+`forge.py`에 다중 스킨 메시(`Body`+`Head`+`Hair`) 지원 추가 후 A2 묶음 1 `stone_axe.glb` (12동작)와 `wood_shield.glb` (12동작 + 막기 3동작 = 15동작) 장착 검사 결과:
+
+| 동작 | `stone_axe` V1 (뚫림 점@프레임) | `stone_axe` `hero_base_v1` | `wood_shield` V1 | `wood_shield` `hero_base_v1` |
+|---|---:|---:|---:|---:|
+| `Idle` | 0 | **0** | 0 | **0** |
+| `Walking_A` | 0 | **0** | 0 | **0** |
+| `Running_A` | 4@5 | **4@10** | 0 | **0** |
+| `Running_B` | 41@15 | **28@15** | 0 | **0** |
+| `1H_Melee_Attack_Chop` | 2@15 | **0** | 0 | **0** |
+| `1H_Melee_Attack_Slice_Horizontal` | 6@15 | **0** | 0 | **0** |
+| `1H_Melee_Attack_Stab` | 7@20 | **0** | 0 | **0** |
+| `1H_Ranged_Shoot` | 1@0 | **0** | 0 | **0** |
+| `PickUp` | 0 | **0** | 0 | **0** |
+| `Hit_A` | 0 | **0** | 0 | **0** |
+| `Death_A` | 0 | **0** | 0 | **0** |
+| `Jump_Idle` | 6@0 | **0** | 0 | **0** |
+| `Block` / `Blocking` / `Block_Hit` | - | - | 0 / 0 / 0 | **0 / 0 / 0** |
+| **뚫림 동작 수 (경고 수)** | **7개 (경고 1)** | **2개 (경고 1)** | **0개 (경고 0)** | **0개 (경고 0)** |
+
+- `stone_axe`: 4.5등신 체형 전환으로 공격 3종(`Chop`/`Slice_Horizontal`/`Stab`)·`1H_Ranged_Shoot`·`Jump_Idle` 뚫림이 모두 `0`으로 해소되었고, `Running_B` 최악 뚫림도 `41점 → 28점`으로 크게 감소함.
+- `wood_shield`: 15동작 전체 뚫림 `0`, 경고 `0` 유지.
+
+### 10-5. 남은 문제 및 참고
+1. **측면 얇은 외곽선 자국**: TRELLIS.2 원본(`hero_base_1024_s9`)에 2D 원화 외곽선에서 유래한 얇은 세로 갈색 선이 팔·다리 측면에 일부 남아 있음(정면·후면·35° 게임 시점에서는 눈에 잘 띄지 않으나, 필요 시 측면 텍스처 인페인팅으로 추가 정돈 가능).
+2. **`Running_A/B` 무기 스침**: `stone_axe`는 `Running_B` 15프레임(28점: `head` 18, `chest` 10)과 `Running_A` 10프레임(4점)에서만 스침. 향후 KayKit 원 도끼 기준선(`weapon_clip_baseline`)과 비교해 허용 기준 확정 예정.
+3. **방패 왼손 거리**: `SHIELD_LOCAL`(KayKit 방패 행렬) 기준이라 `Blocking` 시 왼주먹과 방패 손잡이 사이에 수 cm 여유가 보임(뚫림 0). 향후 새 몸 기준 `SHIELD_LOCAL` 미세 조정 검토 가능.
+4. **뼈 관절 위치 안내**: `rig_character.py`(V1 공정)의 `fit_barbarian_rig_to_tpose`로 41뼈 이름·부모·순서·방향·롤을 보존한 채 4.5등신 관절 위치에 맞춤(KayKit 원본 0.40m 골반 위치 그대로 두면 4.5등신 76동작이 깨지므로 V1과 동일한 `h_ref`+관절 맞춤 방식 유지).
+
+
 
