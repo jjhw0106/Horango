@@ -1,0 +1,60 @@
+{
+  "name": "bone_bow",
+  "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
+  "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/bone_bow",
+  "export": "bone_bow.glb",
+  "parts": [
+    {
+      "name": "Weapon",
+      "bone": "handslot.r",
+      "weapon": true,
+      "tris_max": 800,
+      "ops": [
+        {
+          "op": "import",
+          "path": "C:/workspace/00. tools/work/a2_batch2/bone_bow/fixed.glb",
+          "drop_floaters": false
+        },
+        {
+          "op": "scale_to",
+          "axis": "z",
+          "length_cm": 135.0
+        },
+        {
+          "op": "origin_frac",
+          "frac": [
+            0.8,
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    }
+  ],
+  "check": {
+    "anims": "pass",
+    "step": 5
+  },
+  "render": {
+    "res": 300,
+    "views": [
+      "game50",
+      "front",
+      "side"
+    ],
+    "poses": [
+      [
+        "Idle",
+        "mid"
+      ],
+      [
+        "1H_Ranged_Shoot",
+        "mid"
+      ],
+      [
+        "worst",
+        "all"
+      ]
+    ]
+  }
+}

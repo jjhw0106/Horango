@@ -1,0 +1,23 @@
+{
+  "name": "bone_scale_shield",
+  "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
+  "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/bone_scale_shield",
+  "export": "bone_scale_shield.glb",
+  "parts": [
+    {
+      "name": "Shield",
+      "bone": "handslot.l",
+      "shield": true,
+      "tris_max": 900,
+      "ops": [
+        {"op": "import", "path": "C:/workspace/00. tools/work/a2_batch2/bone_scale_shield/shield_with_grip.glb", "drop_floaters": false}
+      ]
+    }
+  ],
+  "check": {"anims": "pass", "step": 5},
+  "render": {
+    "res": 320,
+    "views": ["game50", "front", "side"],
+    "poses": [["Idle", "mid"], ["Blocking", "mid"], ["worst", "all"]]
+  }
+}

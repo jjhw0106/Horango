@@ -1,0 +1,16 @@
+{
+ "bone_bow": {
+  "tris": 713,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.122,
+  "L_mean": 51.1,
+  "chroma": 22.0,
+  "iou": 0.709,
+  "pal_de": 5.7,
+  "dL": 1.8,
+  "dChroma": 2.9,
+  "sharp_ratio": 0.71,
+  "tri_target": 700
+ }
+}
