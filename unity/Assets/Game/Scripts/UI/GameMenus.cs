@@ -19,6 +19,7 @@ namespace Horango.UI
 
         /// <summary>타이틀 화면 카메라: 낮게 내려다보며 천천히 돈다 (도/초).</summary>
         public const float TitlePitch = 30f, TitleDistance = 24f, TitleSpin = 3.5f;
+        const float TitleSettle = 0.4f;
         static readonly Color TitleVeil = new Color(0.03f, 0.02f, 0.02f, 0.5f), PauseVeil = new Color(0.03f, 0.02f, 0.02f, 0.62f);
 
         GameApp app;
@@ -40,6 +41,7 @@ namespace Horango.UI
 
         bool titleCam;
         float camPitch, camDistance, camYaw;
+        float titleSettle;   // 타이틀을 띄운 뒤 게임을 멈추기까지 남은 시간
 
         internal GameApp App => app;
         internal RectTransform Safe => safe;
@@ -220,11 +222,15 @@ namespace Horango.UI
 
         // ───────────────────────── 타이틀
 
-        /// <summary>타이틀 화면 띄우기: 게임을 멈추고 HUD를 숨긴 채, 마을을 낮은 각도로 천천히 돌려 보여 준다.</summary>
+        /// <summary>
+        /// 타이틀 화면 띄우기: 게임을 멈추고 HUD를 숨긴 채, 마을을 낮은 각도로 천천히 돌려 보여 준다.
+        /// 멈춤은 잠깐(<see cref="TitleSettle"/>초) 뒤에 건다 — 켜자마자 멈추면 막 세운 건물·화톳불이 톡 튀어나오는 연출(PopIn) 도중의 작은 크기로 굳는다.
+        /// 그 사이에도 게임 입력·게임 시계는 막혀 있다.
+        /// </summary>
         public void ShowTitle()
         {
             if (AnyOpen) return;
-            GamePause.Set(true);
+            titleSettle = TitleSettle;
             SetHudVisible(false);
             var rig = app.Rig;
             if (rig != null && !titleCam)
@@ -272,6 +278,11 @@ namespace Horango.UI
                 var top = Top;
                 if (top != null) top.Fit(safe.rect.size);
                 if (titleCam && app.Rig != null) app.Rig.Yaw += TitleSpin * Time.unscaledDeltaTime;
+                if (TitleOpen && !GamePause.Paused)
+                {
+                    titleSettle -= Time.deltaTime;
+                    if (titleSettle <= 0) GamePause.Set(true);
+                }
             }
             else if (waitRelease && !MenuNav.AnyHeld) waitRelease = false;
             bool showButton = TouchMode && !AnyOpen && !app.Hud.AnyPanelOpen && !(app.Player != null && app.Player.Building);

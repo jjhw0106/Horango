@@ -39,6 +39,8 @@ namespace Horango.Tests
             while ((app.Menus == null || app.Rig == null) && Time.realtimeSinceStartup < end) yield return null;
             Assert.IsNotNull(app.Menus, "게임이 시간 안에 뜨지 않음");
             for (int i = 0; i < 20; i++) yield return null;
+            // 멈춤은 장면이 자리 잡은 뒤(0.4초) 걸린다
+            for (float giveUp = Time.realtimeSinceStartup + 5f; !GamePause.Paused && Time.realtimeSinceStartup < giveUp;) yield return null;
 
             var menus = app.Menus;
             var hudCanvas = app.Hud.GetComponent<Canvas>();

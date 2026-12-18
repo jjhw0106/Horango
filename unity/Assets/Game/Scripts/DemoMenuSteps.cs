@@ -152,6 +152,7 @@ namespace Horango
             float pitch0 = app.Rig.Pitch, yaw0 = app.Rig.Yaw;
             menus.ShowTitle();
             yield return Frames(30);
+            for (float giveUp = Time.realtimeSinceStartup + 3f; !GamePause.Paused && Time.realtimeSinceStartup < giveUp;) yield return null;   // 멈춤은 0.4초 뒤에 걸린다
             var hudCanvas = app.Hud.GetComponent<Canvas>();
             bool spins = !Mathf.Approximately(app.Rig.Yaw, yaw0);
             check(menus.TitleOpen && GamePause.Paused && !hudCanvas.enabled && menus.Top.Find("continue") == null && menus.Top.Find("new") != null && spins,

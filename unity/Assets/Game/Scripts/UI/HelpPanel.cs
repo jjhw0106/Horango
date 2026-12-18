@@ -16,6 +16,7 @@ namespace Horango.UI
             ("캐기 · 열기", "E"),
             ("공격", "Space · 마우스 왼쪽"),
             ("막기 (방패)", "F · 마우스 오른쪽"),
+            ("장비 스킬", "Q · R  (무기에 새긴 스킬) · G  (방패에 새긴 스킬)"),
             ("타겟", "Tab  (Esc 취소)"),
             ("퀵슬롯", "1 ~ 8"),
             ("가방 · 제작 · 용병", "I · C · M"),
@@ -42,6 +43,7 @@ namespace Horango.UI
             ("구르기 · 막기", "공격 버튼 왼쪽 (막기는 방패를 들었을 때)"),
             ("가방 · 제작 · 건축", "공격 버튼 위"),
             ("용병 · 타겟", "오른쪽 위쪽 작은 버튼"),
+            ("장비 스킬", "버튼 무리 바깥 줄의 둥근 스킬 칸 (새긴 스킬이 있을 때)"),
             ("퀵슬롯", "위쪽 칸 누르기 — 가방에서 끌어다 놓아 등록"),
             ("아이템 설명", "칸을 길게 누르기"),
             ("창 닫기 · 메뉴", "오른쪽 위 [닫기] · 줄 세 개 버튼"),
@@ -71,8 +73,7 @@ namespace Horango.UI
             {
                 if (s.Touch)
                 {
-                    var t = s.AddText($"<color=#FFD27A><b>{what}</b></color>\n{how}", 21, 62, null, false, TextAnchor.MiddleLeft);
-                    t.lineSpacing = 1.05f;
+                    var t = s.AddText($"<color=#FFD27A><b>{what}</b></color>\n{how}", 21, 56, null, false, TextAnchor.MiddleLeft);
                 }
                 else
                 {
