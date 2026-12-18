@@ -30,15 +30,15 @@
    "bone": "handslot.r",
    "tris": 700,
    "size_cm": [
-    40.3,
-    18.5,
-    80.6
+    38.0,
+    17.5,
+    76.0
    ],
    "rest_inside": 0,
    "rest_where": null,
    "gap_cm": {
-    "min": 3.52,
-    "p10": 3.52,
+    "min": 3.3,
+    "p10": 3.3,
     "near_body_verts": 8
    },
    "clip": {
@@ -51,15 +51,15 @@
      "frame": 0
     },
     "Running_A": {
-     "max": 3,
+     "max": 1,
      "frame": 5
     },
     "Running_B": {
-     "max": 50,
+     "max": 35,
      "frame": 15
     },
     "1H_Melee_Attack_Chop": {
-     "max": 11,
+     "max": 3,
      "frame": 15
     },
     "1H_Melee_Attack_Slice_Horizontal": {
@@ -71,8 +71,8 @@
      "frame": 15
     },
     "1H_Ranged_Shoot": {
-     "max": 5,
-     "frame": 25
+     "max": 6,
+     "frame": 0
     },
     "PickUp": {
      "max": 0,
@@ -87,42 +87,41 @@
      "frame": 0
     },
     "Jump_Idle": {
-     "max": 7,
+     "max": 6,
      "frame": 0
     }
    },
    "worst": {
     "anim": "Running_B",
     "frame": 15,
-    "count": 50,
+    "count": 35,
     "where": {
      "bones": {
-      "head": 44,
-      "chest": 6
+      "head": 35
      },
      "center_cm_from_origin": [
-      13.7,
-      -4.6,
-      51.6
+      12.3,
+      -4.3,
+      53.7
      ],
      "z_range_cm_from_origin": [
-      39.7,
-      60.8
+      47.6,
+      62.7
      ]
     }
    },
    "clip_pass_fail": [
     "Running_B",
-    "1H_Melee_Attack_Chop",
     "1H_Melee_Attack_Stab",
-    "Jump_Idle",
     "1H_Ranged_Shoot",
+    "Jump_Idle",
+    "1H_Melee_Attack_Chop",
     "Running_A"
    ]
   }
  },
  "warnings": [
-  "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 50점, 프레임 15)"
+  "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 35점, 프레임 15)"
  ],
  "files": {
   "sheet": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_hammer\\stone_hammer_sheet.png",
@@ -137,7 +136,8 @@
     "front",
     "side"
    ]
-  }
+  },
+  "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_hammer\\stone_hammer.glb"
  },
- "seconds": 5.6
+ "seconds": 6.6
 }
