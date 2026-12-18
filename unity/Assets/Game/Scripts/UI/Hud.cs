@@ -41,11 +41,15 @@ namespace Horango.UI
         ChestPanel chest;
         TouchControls touch;
         QuickBar quick;
+        SkillBar skillBar;
 
-        const string HelpKeys = "WASD 이동(두 번: 달리기)  ·  Shift 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  M 용병  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
+        const string HelpKeys = "WASD 이동(두 번: 달리기)  ·  Shift 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Q·R·G 스킬  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  M 용병  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
 
         /// <summary>퀵슬롯 칸을 눌렀을 때 (GameApp 이 캐릭터의 UseQuick 으로 이어 줌 — 먹는 동작까지).</summary>
         public System.Action<int> QuickUse;
+        /// <summary>스킬 칸(0·1 = 무기, 2 = 방패)을 눌렀을 때.</summary>
+        public System.Action<int> SkillUse;
+        public SkillBar Skills => skillBar;
         /// <summary>퀵슬롯 막대를 숨길 때 (건축 모드).</summary>
         public System.Func<bool> QuickHidden;
 
@@ -168,6 +172,7 @@ namespace Horango.UI
             // 터치 버튼은 창보다 먼저(아래에) 만든다 — 창이 열리면 창이 위에서 터치를 받는다
             touch = new TouchControls(Root, input.Touch);
             quick = new QuickBar(this);
+            skillBar = new SkillBar(this);
             inventory = new InventoryPanel(this);
             craft = new CraftPanel(this);
             chest = new ChestPanel(this);
@@ -307,6 +312,7 @@ namespace Horango.UI
             buildBar.SetTop(on);
             toasts.SetLift(on ? 130 : 0);
             quick.Layout(on);
+            skillBar.Layout(on);
             LayoutPanels();
             help.text = on ? (Application.isMobilePlatform ? "" : "터치 모드 — F2로 끄기") : HelpKeys;
             FitHelp();
@@ -383,6 +389,7 @@ namespace Horango.UI
                 : State.Region.Dungeon ? $"{State.Region.Name} · {DungeonProgress()}"
                 : $"{State.Region.Name} · 마을 {State.Base.Level}단계";
             quick.Tick();
+            skillBar.Tick();
 
             toasts.Tick();
             touch.Tick(AnyPanelOpen);
@@ -492,6 +499,18 @@ namespace Horango.UI
             var carved = State.Rune.RuneOn(id);
             if (carved != null) parts.Add($"<color=#9FD8C8>{State.Data.NameOf(carved.Id)}: {RuneSystem.Describe(carved)}</color>");
             if (d.Kind == ItemKind.Rune) parts.Add($"<color=#9FD8C8>{RuneSystem.Describe(State.Data.Rune(id))}</color>");
+            foreach (var sid in State.Skill.On(id))
+            {
+                var k = State.Data.GearSkill(sid);
+                if (k != null) parts.Add($"<color=#FFB27A>스킬 {k.Name}: {GearSkillSystem.Describe(k)}</color>");
+            }
+            int skillSlots = GearSkillSystem.SlotsOf(d);
+            if (skillSlots > 0 && State.Skill.On(id).Count < skillSlots) parts.Add($"<color=#C8BBA0>빈 스킬 칸 {skillSlots - State.Skill.On(id).Count}</color>");
+            if (d.Kind == ItemKind.SkillStone)
+            {
+                var k = State.Data.GearSkill(id);
+                if (k != null) parts.Add($"<color=#FFB27A>{GearSkillSystem.Describe(k)}</color> · {GearSkillSystem.FamilyNames(k)}에 새김");
+            }
             if (d.Kind == ItemKind.Tool)
             {
                 parts.Add($"공격 {State.Upgrade.DamageOf(d)}");
@@ -519,6 +538,7 @@ namespace Horango.UI
             string action = d.Heal > 0 ? "누르면 먹기"
                 : d.Kind == ItemKind.Tool ? "누르면 생산도구 칸에 끼우기"
                 : d.Kind == ItemKind.Rune ? "룬 제단 가까이에서 누르면 낀 장비에 새기기(룬석 1)"
+                : d.Kind == ItemKind.SkillStone ? "룬 제단 가까이에서 누르면 낀 무기·방패에 새기기"
                 : d.Slot != EquipSlot.None ? "누르면 장착"
                 : d.Kind == ItemKind.Building ? (TouchMode ? "[건축] 버튼으로 짓기" : "B 키로 짓기") : "";
             if (QuickbarSystem.CanHold(d)) action += (action.Length > 0 ? " · " : "") + (TouchMode ? "퀵슬롯: 위 칸으로 끌어다 놓기" : "퀵슬롯: 끌어다 놓기 / 숫자 키");

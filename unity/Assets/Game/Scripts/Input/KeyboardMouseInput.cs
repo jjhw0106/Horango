@@ -96,6 +96,9 @@ namespace Horango.Input
             GameAction.ToonLook => Down(Key.F3),
             GameAction.CameraView => Down(Key.F4),
             GameAction.Roll => Down(Key.LeftShift) || Down(Key.RightShift),
+            GameAction.Skill1 => Down(Key.Q),
+            GameAction.Skill2 => Down(Key.R),
+            GameAction.Skill3 => Down(Key.G),
             _ => false,
         };
     }
