@@ -1,0 +1,16 @@
+{
+ "grave_door": {
+  "tris": 880,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.119,
+  "L_mean": 44.3,
+  "chroma": 4.6,
+  "iou": 0.839,
+  "pal_de": 1.2,
+  "dL": -0.2,
+  "dChroma": -0.1,
+  "sharp_ratio": 0.97,
+  "tri_target": 1500
+ }
+}
