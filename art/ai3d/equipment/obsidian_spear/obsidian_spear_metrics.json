@@ -1,0 +1,16 @@
+{
+ "obsidian_spear": {
+  "tris": 700,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": -0.038,
+  "L_mean": 38.4,
+  "chroma": 16.7,
+  "iou": 0.85,
+  "pal_de": 5.1,
+  "dL": -1.7,
+  "dChroma": -1.2,
+  "sharp_ratio": 0.95,
+  "tri_target": 700
+ }
+}
