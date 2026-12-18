@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Horango.Core;
 using UnityEngine;
 
@@ -105,11 +106,52 @@ namespace Horango.World
             ShowShield(shield);
             state.Equipped.TryGetValue(EquipSlot.Head, out var head);
             state.Equipped.TryGetValue(EquipSlot.Body, out var body);
-            // 방어구 겉모습: 새 기본 몸(A3)의 Hat·Cape 는 빈 자리 표시(흰 공)라 숨김 — 투구·갑옷 3D(뼈에 묶는 glb)가 오면 그걸로 입힘
+            // 방어구 겉모습: 새 기본 몸(A3)의 Hat·Cape 는 빈 자리 표시(흰 공)라 늘 숨김.
+            // 3D가 있는 투구·갑옷은 몸 뼈에 묶어 입히고, 없으면 맨몸(능력치만 적용)
             Show("Barbarian_Hat", false);
             Show("Barbarian_Cape", false);
-            TintPart("Barbarian_Hat", ArmorColor(head));
-            TintPart("Barbarian_Cape", ArmorColor(body));
+            Wear(ref headGo, ref wornHead, head, "Helmet_");
+            Wear(ref bodyGo, ref wornBody, body, "Armor_");
+            Show("Hair", headGo == null);   // 투구를 쓰면 머리카락이 뚫고 나오지 않게 숨김
+        }
+
+        GameObject headGo, bodyGo;
+        string wornHead, wornBody;
+
+        /// <summary>
+        /// 방어구 glb(몸과 같은 41뼈 armature + skin 메시)를 입힌다: 메시가 가리키는 뼈를 이름으로 내 몸 뼈에 다시 묶고,
+        /// 딸려 온 armature 는 버린다 → 몸과 똑같이 움직인다.
+        /// </summary>
+        void Wear(ref GameObject go, ref string worn, string id, string prefix)
+        {
+            if (id == worn) return;
+            worn = id;
+            if (go != null) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
+            go = null;
+            if (id == null || Models.Entry("equipment." + id) == null) return;
+            var bones = new Dictionary<string, Transform>();
+            foreach (var t in GetComponentsInChildren<Transform>(true)) bones.TryAdd(t.name, t);
+            var made = Models.Spawn("equipment." + id, transform);
+            if (made == null) return;
+            var holder = new GameObject(prefix + id);
+            holder.transform.SetParent(transform, false);
+            foreach (var smr in made.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var src = smr.bones;
+                var dst = new Transform[src.Length];
+                bool ok = true;
+                for (int i = 0; i < src.Length; i++)
+                    if (src[i] == null || !bones.TryGetValue(src[i].name, out dst[i])) { ok = false; break; }
+                if (!ok) { Debug.LogWarning($"[armor] {id}/{smr.name}: 몸에 없는 뼈가 있어 입히지 못함"); continue; }
+                smr.bones = dst;
+                if (smr.rootBone != null && bones.TryGetValue(smr.rootBone.name, out var rb)) smr.rootBone = rb;
+                smr.updateWhenOffscreen = true;   // 묶인 뼈가 바뀌어 처음 상자가 틀릴 수 있음 — 화면 밖 판정 때문에 사라지지 않게
+                smr.transform.SetParent(holder.transform, false);
+            }
+            if (Application.isPlaying) Destroy(made); else DestroyImmediate(made);
+            if (holder.transform.childCount == 0) { if (Application.isPlaying) Destroy(holder); else DestroyImmediate(holder); return; }
+            Toon.Apply(holder, true);
+            go = holder;
         }
 
         /// <summary>손에 무기 하나를 보이게 한다 (용병 — 가방·장비 칸과 상관없이 모습만).</summary>

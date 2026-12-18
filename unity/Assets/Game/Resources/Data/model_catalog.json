@@ -1791,6 +1791,36 @@
       "source": "원화 → TRELLIS.2(MIT), 모델링PC A2 묶음 1(art/ai3d/equipment)",
       "used_by": ["Items:wood_shield"],
       "notes": "2026-12-18 들여옴 — 손잡이 원점·날 +X (방패는 KayKit 방패 틀)"
+    },
+    {
+      "id": "equipment.hide_helmet",
+      "category": "equipment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "가죽 투구",
+      "path": "equipment/ai3d/hide_helmet",
+      "size_m": {},
+      "rigged": true,
+      "anims": [],
+      "attach": ["armature"],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC A2 방어구 v2(art/ai3d/equipment)",
+      "used_by": ["Items:hide_helmet"],
+      "notes": "2026-12-18 들여옴 — 주인공 41뼈 armature + skin 메시, 게임이 뼈 이름으로 다시 묶어 입힘. 머리뼈 100% skin, 쓰면 Hair 숨김"
+    },
+    {
+      "id": "equipment.hide_armor",
+      "category": "equipment",
+      "sub": "ai3d",
+      "group": "",
+      "name_ko": "가죽 갑옷",
+      "path": "equipment/ai3d/hide_armor",
+      "size_m": {},
+      "rigged": true,
+      "anims": [],
+      "attach": ["armature"],
+      "source": "원화 → TRELLIS.2(MIT), 모델링PC A2 방어구 v2(art/ai3d/equipment)",
+      "used_by": ["Items:hide_armor"],
+      "notes": "2026-12-18 들여옴 — 주인공 41뼈 armature + skin 메시, 게임이 뼈 이름으로 다시 묶어 입힘. 흉갑·어깨받이 skin(몸 무게 옮김), 옆·등이 열린 앞판 위주 — v3에서 감싸는 형태 예정"
     }
   ]
 }

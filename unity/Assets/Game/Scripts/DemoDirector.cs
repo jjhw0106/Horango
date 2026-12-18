@@ -137,6 +137,15 @@ namespace Horango
             yield return GoToCamp(new Vec2(3f, -1f));
             Check(Craft("hide_armor") && Craft("hide_helmet"), "가죽옷·가죽 두건 제작");
             Check(S.Gear.Equip("hide_armor").Ok && S.Gear.Equip("hide_helmet").Ok, $"방어구 장착 → 방어 {S.Gear.Armor}");
+            yield return Wait(0.2f);
+            {   // 원화 3D 방어구(A2 v2)가 몸 뼈에 묶여 입혀졌나 — 투구를 쓰면 머리카락은 숨김
+                var ts = app.Player.GetComponentsInChildren<Transform>(true);
+                int Skins(string prefix) => ts.Where(t => t.name.StartsWith(prefix)).Sum(t => t.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length);
+                var hair = ts.FirstOrDefault(t => t.name == "Hair");
+                Check(Skins("Helmet_") > 0 && Skins("Armor_") > 0 && (hair == null || !hair.gameObject.activeSelf),
+                      $"방어구 입힘 — 투구 메시 {Skins("Helmet_")} · 갑옷 메시 {Skins("Armor_")} · 머리카락 {(hair == null ? "없음" : hair.gameObject.activeSelf ? "보임" : "숨김")}");
+            }
+            yield return Shot("08b_armor_worn", 7f, 30f);
             yield return GoToCamp(new Vec2(1.3f, -1.2f));
             Check(Craft("meat_cooked"), "모닥불에서 고기 굽기");
             app.Hud.ShowInventory(true);
