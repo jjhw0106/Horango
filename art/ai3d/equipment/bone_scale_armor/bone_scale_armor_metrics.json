@@ -1,0 +1,16 @@
+{
+ "bone_scale_armor": {
+  "tris": 2328,
+  "tex": 1024,
+  "mats": 3,
+  "shade_corr": -0.082,
+  "L_mean": 37.8,
+  "chroma": 16.5,
+  "iou": 0.752,
+  "pal_de": 6.1,
+  "dL": -5.5,
+  "dChroma": -1.0,
+  "sharp_ratio": 0.8,
+  "tri_target": 2200
+ }
+}
