@@ -1,0 +1,16 @@
+{
+ "barrow_king": {
+  "tris": 4423,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.078,
+  "L_mean": 28.3,
+  "chroma": 7.9,
+  "iou": 0.795,
+  "pal_de": 6.4,
+  "dL": -6.2,
+  "dChroma": 1.0,
+  "sharp_ratio": 0.61,
+  "tri_target": 4500
+ }
+}
