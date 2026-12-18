@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_a_draugr_tomb_14set (2026-12-18 받음)
+
+A6. 무덤 돌문 (`buildings/grave_door`) — 정면
+- 파일: `grave_door_front.png`
+- 분류: buildings
+- 게임 속 크기: 높이 약 3.0m, 폭 약 2.6m
+- 주요 색: `#7D7F80`, `#8E8C78`, `#5D7F3B`, `#7CE8A8`
+- 3D 주의점: 문틀 기둥과 좌우 문짝 2개를 별도 오브젝트로 분리해 여닫힘 애니메이션 적용이 가능하게 구성.

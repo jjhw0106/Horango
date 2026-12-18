@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_a_draugr_tomb_14set (2026-12-18 받음)
+
+A4. 무덤왕 양손검 (`equipment/barrow_king_sword`) — 정면
+- 파일: `barrow_king_sword_front.png`
+- 분류: equipment
+- 게임 속 크기: 전체 길이 약 1.9m
+- 주요 색: `#7D7F80`, `#6E5A4F`, `#8A5A36`, `#8FE3FF`
+- 3D 주의점: 검날 중앙 푸른 룬 문양은 폴리곤을 파지 말고 에미시브(발광) 텍스처로 표현.

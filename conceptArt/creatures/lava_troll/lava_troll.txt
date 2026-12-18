@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_c_volcano_13set (2026-12-18 받음)
+
+C3. 용암 트롤 (`creatures/lava_troll`) — 3면
+- 파일: `lava_troll_front.png`, `lava_troll_side.png`, `lava_troll_back.png`
+- 분류: creatures
+- 게임 속 크기: 키 약 3.8m (인간 리깅 공유)
+- 주요 색: `#7D7F80`, `#3B2F4A`, `#FF7A1A`, `#6E5A4F`
+- 3D 주의점: 용암 균열은 메쉬를 파지 말고 에미시브(발광) 텍스처로 표현하며, 흑요석 가시는 각진 저폴리 결정체로 단순화.

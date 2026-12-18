@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_a_draugr_tomb_14set (2026-12-18 받음)
+
+A3. 무덤왕 (`creatures/barrow_king`) — 3면
+- 파일: `barrow_king_front.png`, `barrow_king_side.png`, `barrow_king_back.png`
+- 분류: creatures (던전 보스)
+- 게임 속 크기: 키 약 2.4m (인간 리깅 공유)
+- 주요 색: `#7D7F80`, `#3B2F4A`, `#EDE3CC`, `#8FE3FF`, `#6E5A4F`
+- 3D 주의점: 긴 왕실 망토는 다리 본과 겹치지 않게 별도 천 본(bone)을 두거나 하단을 단순 평면 덩어리로 처리.

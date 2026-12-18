@@ -1,0 +1,7 @@
+이름: 가죽·나무 생존 배낭 / leather_backpack
+분류: props
+원래 묶음 이름: prop_leather_backpack (norse_survival_assets_31set_full, 티어 Prop)
+게임 속 크기(대략): 0.55 x 0.65 x 0.32 m
+주요 색: #9C6B43, #8A5A36, #EDE3CC, #7D7F80
+3D 주의: 양측 어깨끈 고리가 얇아져 끊어지거나 몸통에 붙을 수 있어 측면 두께 보강 및 캐릭터 등판 부착 피벗 확인 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

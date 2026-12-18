@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_a_draugr_tomb_14set (2026-12-18 받음)
+
+A1. 드라우그 (`creatures/draugr`) — 3면
+- 파일: `draugr_front.png`, `draugr_side.png`, `draugr_back.png`
+- 분류: creatures
+- 게임 속 크기: 키 약 1.7m (생존자 기본 체형과 동일 4.5등신, 인간 리깅 공유)
+- 주요 색: `#7A8B7E`, `#EDE3CC`, `#6E5A4F`, `#4A4E54`, `#8FE3FF`
+- 3D 주의점: 가슴·팔·무릎 노출 뼈는 덩어리 메쉬로 단순화하고, 사슬갑옷은 텍스처로 처리해 리깅 안정성을 확보.

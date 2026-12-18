@@ -1,0 +1,7 @@
+이름: 가죽·나무 투구 / hide_helmet
+분류: equipment
+원래 묶음 이름: t1_arm_leather_helmet (norse_survival_assets_31set_full, 티어 T1)
+게임 속 크기(대략): 0.30 x 0.28 x 0.31 m
+주요 색: #9C6B43, #8A5A36, #7D7F80, #EDE3CC
+3D 주의: 안면 개구부 내부 음영이 막히지 않도록 쉘 두께 확보 및 볼가드 좌우 대칭 리토폴로지 점검 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

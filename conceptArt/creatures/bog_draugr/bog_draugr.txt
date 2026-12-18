@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_b_swamp_10set (2026-12-18 받음)
+
+B1. 늪 드라우그 (`creatures/bog_draugr`) — 3면
+- 파일: `bog_draugr_front.png`, `bog_draugr_side.png`, `bog_draugr_back.png`
+- 분류: creatures
+- 게임 속 크기: 키 약 1.7m (인간 리깅 공유)
+- 주요 색: `#7A8B7E`, `#5D7F3B`, `#6E5A4F`, `#EDE3CC`, `#A8FF5E`
+- 3D 주의점: 늘어진 이끼·수초는 얇은 알파 플레인(판)으로 처리하고 본체는 기본 드라우그 리깅을 그대로 재사용.

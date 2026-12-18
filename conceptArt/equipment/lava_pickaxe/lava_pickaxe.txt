@@ -1,0 +1,7 @@
+이름: 용암 코어 흑요석 곡괭이 / lava_pickaxe
+분류: equipment
+원래 묶음 이름: t3_wpn_lava_pickaxe (norse_survival_assets_31set_full, 티어 T3)
+게임 속 크기(대략): 0.90 x 0.52 x 0.14 m
+주요 색: #3B2F4A, #FF7A1A, #7D7F80, #EDE3CC, #9C6B43
+3D 주의: 우측 곡괭이 날 끝단 두께 보강 및 내부 용암 맥 경계선 선명도·Emissive 분리 유지 필요.
+보는 방향: 정면 1장(옆·뒤 없음)

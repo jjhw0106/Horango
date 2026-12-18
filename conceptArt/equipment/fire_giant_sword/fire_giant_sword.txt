@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_c_volcano_13set (2026-12-18 받음)
+
+C5. 불의 거인 검 (`equipment/fire_giant_sword`) — 정면
+- 파일: `fire_giant_sword_front.png`
+- 분류: equipment
+- 게임 속 크기: 전체 길이 약 3.4m
+- 주요 색: `#3B2F4A`, `#FF7A1A`, `#FFD24C`, `#8A5A36`
+- 3D 주의점: 검날의 용암 균열과 타오르는 날 끝은 발광 텍스처로 처리하고, 손잡이 중심축을 피벗(Pivot)으로 설정.

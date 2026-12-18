@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_d_village_16set (2026-12-18 받음)
+
+D6. 용병 숙소 (`buildings/merc_lodge`) — 3면
+- 파일: `merc_lodge_front.png`, `merc_lodge_side.png`, `merc_lodge_back.png`
+- 분류: buildings
+- 게임 속 크기: 폭 약 6.5m, 깊이 약 5.0m, 높이 약 4.5m
+- 주요 색: `#8A5A36`, `#86A94E`, `#B39367`, `#7D7F80`, `#EDE3CC`
+- 3D 주의점: 방패·무기 거치대·배럴·벤치·장작 더미 등 외부 소품은 별도 모듈 파츠로 분리해 마을 곳곳에 재사용하고, 초가 지붕은 큰 덩어리 메쉬 + 텍스처로 폴리곤을 절약.

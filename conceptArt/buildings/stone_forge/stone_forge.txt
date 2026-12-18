@@ -1,0 +1,8 @@
+원본: 제미나이 원화 horango_bundle_d_village_16set (2026-12-18 받음)
+
+D3. 화로 (`buildings/stone_forge`) — 3면
+- 파일: `stone_forge_front.png`, `stone_forge_side.png`, `stone_forge_back.png`
+- 분류: buildings
+- 게임 속 크기: 높이 약 2.2m, 폭 약 2.0m
+- 주요 색: `#7D7F80`, `#8E8C78`, `#8A5A36`, `#9C6B43`, `#FF7A1A`
+- 3D 주의점: 오른쪽 가죽 풀무는 별도 오브젝트로 분리해 제작 시 펌핑 애니메이션 적용이 가능하게 구성.

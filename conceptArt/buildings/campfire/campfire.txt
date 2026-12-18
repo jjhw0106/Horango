@@ -1,0 +1,7 @@
+이름: 돌·장작 모닥불 / campfire
+분류: buildings
+원래 묶음 이름: prop_campfire (norse_survival_assets_31set_full, 티어 Prop)
+게임 속 크기(대략): 1.10 x 1.10 x 0.95 m
+주요 색: #7D7F80, #8A5A36, #FF7A1A, #E8A33D, #3B2F4A
+3D 주의: 중앙 불꽃 덩어리는 3D 변환 후 제거하고 인게임 파티클/셰이더로 대체하거나 Emissive 별도 파츠로 분리 권장.
+보는 방향: 정면 1장(옆·뒤 없음)
