@@ -1,0 +1,16 @@
+{
+ "barrow_king_sword": {
+  "tris": 775,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": -0.025,
+  "L_mean": 47.1,
+  "chroma": 5.6,
+  "iou": 0.906,
+  "pal_de": 4.2,
+  "dL": 3.0,
+  "dChroma": 0.2,
+  "sharp_ratio": 0.85,
+  "tri_target": 700
+ }
+}
