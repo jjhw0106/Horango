@@ -1,0 +1,60 @@
+{
+  "name": "obsidian_axe",
+  "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
+  "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/obsidian_axe",
+  "export": "obsidian_axe.glb",
+  "parts": [
+    {
+      "name": "Weapon",
+      "bone": "handslot.r",
+      "weapon": true,
+      "tris_max": 800,
+      "ops": [
+        {
+          "op": "import",
+          "path": "C:/workspace/00. tools/work/a2_batch2/obsidian_axe/fixed.glb",
+          "drop_floaters": true
+        },
+        {
+          "op": "scale_to",
+          "axis": "z",
+          "length_cm": 75.0
+        },
+        {
+          "op": "origin_frac",
+          "frac": [
+            0.42,
+            0.5,
+            0.19
+          ]
+        }
+      ]
+    }
+  ],
+  "check": {
+    "anims": "pass",
+    "step": 5
+  },
+  "render": {
+    "res": 300,
+    "views": [
+      "game50",
+      "front",
+      "side"
+    ],
+    "poses": [
+      [
+        "Idle",
+        "mid"
+      ],
+      [
+        "1H_Melee_Attack_Chop",
+        "mid"
+      ],
+      [
+        "worst",
+        "all"
+      ]
+    ]
+  }
+}
