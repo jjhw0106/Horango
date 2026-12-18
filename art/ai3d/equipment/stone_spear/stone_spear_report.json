@@ -32,14 +32,14 @@
    "size_cm": [
     28.7,
     15.8,
-    182.0
+    182.2
    ],
    "rest_inside": 0,
    "rest_where": null,
    "gap_cm": {
-    "min": 3.26,
-    "p10": 3.26,
-    "near_body_verts": 8
+    "min": 4.15,
+    "p10": 4.15,
+    "near_body_verts": 2
    },
    "clip": {
     "Idle": {
@@ -51,11 +51,11 @@
      "frame": 0
     },
     "Running_A": {
-     "max": 23,
+     "max": 6,
      "frame": 0
     },
     "Running_B": {
-     "max": 48,
+     "max": 100,
      "frame": 15
     },
     "1H_Melee_Attack_Chop": {
@@ -67,15 +67,15 @@
      "frame": 0
     },
     "1H_Melee_Attack_Stab": {
-     "max": 2,
+     "max": 3,
      "frame": 15
     },
     "1H_Ranged_Shoot": {
-     "max": 3,
-     "frame": 25
+     "max": 8,
+     "frame": 0
     },
     "PickUp": {
-     "max": 8,
+     "max": 1,
      "frame": 10
     },
     "Hit_A": {
@@ -83,7 +83,7 @@
      "frame": 0
     },
     "Death_A": {
-     "max": 18,
+     "max": 10,
      "frame": 5
     },
     "Jump_Idle": {
@@ -94,34 +94,34 @@
    "worst": {
     "anim": "Running_B",
     "frame": 15,
-    "count": 48,
+    "count": 100,
     "where": {
      "bones": {
-      "head": 48
+      "head": 100
      },
      "center_cm_from_origin": [
-      -0.4,
-      -0.1,
-      77.5
+      -1.0,
+      1.0,
+      74.2
      ],
      "z_range_cm_from_origin": [
-      49.5,
+      52.8,
       89.5
      ]
     }
    },
    "clip_pass_fail": [
     "Running_B",
-    "Running_A",
     "Death_A",
-    "PickUp",
     "1H_Ranged_Shoot",
-    "1H_Melee_Attack_Stab"
+    "Running_A",
+    "1H_Melee_Attack_Stab",
+    "PickUp"
    ]
   }
  },
  "warnings": [
-  "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 48점, 프레임 15)"
+  "Weapon: 통과 기준 동작 6개에서 뚫림 (최악 Running_B 100점, 프레임 15)"
  ],
  "files": {
   "sheet": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_spear\\stone_spear_sheet.png",
@@ -136,7 +136,8 @@
     "front",
     "side"
    ]
-  }
+  },
+  "glb": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/stone_spear\\stone_spear.glb"
  },
- "seconds": 6.7
+ "seconds": 6.3
 }
