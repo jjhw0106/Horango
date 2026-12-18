@@ -1,0 +1,16 @@
+{
+ "expedition_gate": {
+  "tris": 1956,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.087,
+  "L_mean": 41.5,
+  "chroma": 18.6,
+  "iou": 0.81,
+  "pal_de": 4.7,
+  "dL": -1.8,
+  "dChroma": 0.0,
+  "sharp_ratio": 0.78,
+  "tri_target": 1500
+ }
+}
