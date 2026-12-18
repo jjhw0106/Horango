@@ -1,0 +1,16 @@
+{
+ "bone_scale_helmet": {
+  "tris": 980,
+  "tex": 1024,
+  "mats": 1,
+  "shade_corr": 0.061,
+  "L_mean": 44.9,
+  "chroma": 14.6,
+  "iou": 0.699,
+  "pal_de": 7.2,
+  "dL": -5.0,
+  "dChroma": -1.9,
+  "sharp_ratio": 0.77,
+  "tri_target": 1000
+ }
+}

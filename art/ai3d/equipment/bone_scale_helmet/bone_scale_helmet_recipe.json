@@ -1,0 +1,25 @@
+{
+  "name": "bone_scale_helmet",
+  "body": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/rigged/hero_base_v1.glb",
+  "out": "C:/workspace/02. programming/00. my-project/Horango/art/ai3d/equipment/bone_scale_helmet",
+  "export": "bone_scale_helmet.glb",
+  "parts": [
+    {
+      "name": "Helmet",
+      "bone": "head",
+      "skin_bone": "head",
+      "skip_meshes": ["Hair"],
+      "tris_max": 1000,
+      "ops": [
+        {"op": "import", "path": "C:/workspace/00. tools/work/a2_batch2/bone_scale_helmet/rebuilt_helmet_tex.glb", "drop_floaters": false}
+      ]
+    }
+  ],
+  "check": {"anims": "pass", "step": 5},
+  "render": {
+    "res": 300,
+    "hide_meshes": ["Hair"],
+    "views": ["back45", "front", "side", "game50"],
+    "poses": [["rest", 0], ["Idle", "mid"], ["worst", "all"]]
+  }
+}
