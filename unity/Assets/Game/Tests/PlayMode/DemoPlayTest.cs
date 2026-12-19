@@ -19,6 +19,10 @@ namespace Horango.Tests
             // 툰 셰이더가 기본으로 켜진 뒤 첫 사진의 캐릭터가 새까맣게 나와서, 시연 동안은 바로 컴파일하게 한다(빌드엔 없는 일).
             bool wasAsync = UnityEditor.EditorSettings.asyncShaderCompilation;
             UnityEditor.EditorSettings.asyncShaderCompilation = false;
+            // 새로 만든 Library 로 처음 돌리면 위 설정만으로는 첫 사진(01_camp)의 주인공이 검게 찍힌 적이 있다(12-19, 두 번) —
+            // 이번 실행 동안은 셰이더를 쓰는 그 자리에서 바로 컴파일하게 한 번 더 막는다.
+            bool wasAllow = UnityEditor.ShaderUtil.allowAsyncCompilation;
+            UnityEditor.ShaderUtil.allowAsyncCompilation = false;
             try
             {
 #endif
@@ -36,7 +40,7 @@ namespace Horango.Tests
             Object.Destroy(go);
 #if UNITY_EDITOR
             }
-            finally { UnityEditor.EditorSettings.asyncShaderCompilation = wasAsync; }
+            finally { UnityEditor.EditorSettings.asyncShaderCompilation = wasAsync; UnityEditor.ShaderUtil.allowAsyncCompilation = wasAllow; }
 #endif
         }
     }
