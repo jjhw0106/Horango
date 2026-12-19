@@ -28,8 +28,8 @@
 
 | 상태 | 대상 | 폴더 | 방향 | 한 줄 설명 |
 |---|---|---|---|---|
-| ⬜ | 늑대 / 회색 갈기(우두머리) | creatures/wolf, wolf_alpha | 3면 | 회색 털 늑대, 우두머리는 더 크고 흉터와 서리 낀 갈기. *CC0 팩으로 되면 생략* |
-| ⬜ | 멧돼지 | creatures/boar | 3면 | 큰 엄니에 뻣뻣한 갈색 털. *CC0 검토* |
+| ✅ | 늑대 / 우두머리 늑대 · 사슴 · 큰뿔사슴 · 들소 | — | — | 12-19: 무료 공개(CC0) 동물 팩으로 해결 — 원화 필요 없음 |
+| ✅ | 멧돼지 | — | — | 12-19: CC0 모델로 해결(단색이라 조금 밋밋 — 나중에 원화가 생기면 교체) |
 | ✅ | 드라우그 | creatures/draugr | 3면 | 썩은 바이킹 전사 시체, 녹슨 갑옷 조각, 푸른 눈빛 |
 | ⬜ | 해골 전사 / 해골 궁수 | creatures/skeleton_warrior, skeleton_archer | 3면 | 낡은 둥근 방패와 녹슨 도끼 / 낡은 활. *CC0 검토* |
 | ✅ | 무덤왕 (던전 보스) | creatures/barrow_king | 3면 | 왕관 쓴 거대한 드라우그, 찢어진 망토, 큰 양손검 |
@@ -38,7 +38,7 @@
 | ✅ | 불꽃 도깨비 · 불 사냥개 · 용암 트롤 | creatures/ember_imp, fire_hound, lava_troll | 3면 | 작은 불 정령 / 등에서 불이 이는 개 / 몸에 용암 금이 간 트롤 |
 | ✅ | 불의 거인 (R3 보스) | creatures/fire_giant | 3면 | 불타는 수염의 거인, 녹은 쇠 검 |
 | ⬜ | 불 정령 · 용암 골렘 · 대장장이 거인 (D2) | creatures/fire_spirit, lava_golem, forge_giant | 3면 | — |
-| ⬜ | 무덤 던전 조각 | environment/dungeon_barrow_* | 정면 | 돌벽, 바닥 타일, 아치문, 관, 벽 횃불, 바닥 가시 함정 |
+| ✅ | 무덤 던전 조각 | — | — | 12-19: CC0 KayKit Dungeon으로 해결 — 원화 필요 없음 |
 | ✅ | 룬 제단 | buildings/rune_altar | 3면 | 룬이 새겨진 둥근 돌 제단, 빛나는 홈 |
 | ⬜ | 룬 아이콘 12종 | ui/icons/rune_* | 아이콘 | `art/gemini_아이콘_작업규칙.md` — 불꽃·서리·흡혈·가시·질주 등 |
 | ⬜ | 스킬석 아이콘 11종 | ui/icons/skill_* | 아이콘 | 둥근 돌판에 스킬 문양: crescent(초승달 베기)·whirl(소용돌이)·quake(갈라진 땅)·pierce(창끝)·volley(화살 셋)·piercing_shot(꿰뚫는 화살)·fire_burst(불꽃)·frost_ring(얼음 고리)·shield_bash(방패)·iron_wall(성벽)·war_cry(뿔나팔). 같은 그림을 HUD 스킬 칸에도 씀 |
