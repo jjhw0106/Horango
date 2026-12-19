@@ -33,7 +33,7 @@ namespace Horango.Core
 
         public bool Has(string id) => id != null && byId.ContainsKey(id);
 
-        /// <summary>id 모양: 분류.소문자_밑줄 (예: creatures.velociraptor)</summary>
+        /// <summary>id 모양: 분류.소문자_밑줄 (예: creatures.wolf)</summary>
         public static readonly Regex IdPattern = new Regex(@"^[a-z]+\.[a-z0-9_]+$");
 
         /// <summary>목록 자체의 잘못(빈 칸·겹치는 id·분류와 맞지 않는 id나 경로)을 찾는다. 비어 있으면 정상.</summary>

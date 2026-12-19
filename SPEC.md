@@ -91,6 +91,6 @@
 - `unity/Assets/Game/Editor` — 설정·캡처·빌드·모델 점검 (`tools/unity.sh setup|test|playtest|shots|check-models|build-win`).
 - 칸(1m)은 판정에만 쓰고 화면은 0.5m 높이·4px/m 색으로 그려 칸이 드러나지 않게 한다.
 - 데이터(아이템·레시피·몬스터·드랍)는 M1부터 표 파일로 분리해 밸런스 조정 시 코드를 건드리지 않는다.
-- **3D 모델 목록** `Resources/Data/model_catalog.json` — 게임이 쓰는 모델은 전부 여기 id(`분류.이름`, 예: `creatures.velociraptor`)로 부른다. 파일 경로·맞출 크기(m)·뼈대·동작 이름·출처·쓰는 곳은 목록에만 적고, 코드는 `Models.Place(id, …, mul: 배수)`만 쓴다 (경로를 코드에 적으면 `ModelCatalogTests`가 실패). 모델 바꾸기 = 파일 넣기 → 목록 한 항목 고치기 → `check-models` (순서는 `docs/model_workflow.md`).
+- **3D 모델 목록** `Resources/Data/model_catalog.json` — 게임이 쓰는 모델은 전부 여기 id(`분류.이름`, 예: `creatures.wolf`)로 부른다. 파일 경로·맞출 크기(m)·뼈대·동작 이름·출처·쓰는 곳은 목록에만 적고, 코드는 `Models.Place(id, …, mul: 배수)`만 쓴다 (경로를 코드에 적으면 `ModelCatalogTests`가 실패). 모델 바꾸기 = 파일 넣기 → 목록 한 항목 고치기 → `check-models` (순서는 `docs/model_workflow.md`).
 - **모델 폴더** `Resources/Models/`: `characters/` 사람 · `creatures/` 공룡 · `environment/{trees,rocks,plants,grass,ground,textures}/` 자연 · `buildings/` 건물·설치물 · `equipment/{weapons,armor,textures}/` 무기·방어구 · `props/` 소품. 맨 위 6개 이름은 고정(보드·점검이 씀). 안 쓰는 모델은 지우지 않고 목록에 `used_by: []`로 표시.
 - **모델 점검** `tools/unity.sh check-models [--baseline]` (`Editor/ModelCheck.cs`) — 목록의 모든 모델을 세워 불러오기·게임 크기·삼각형 수·뼈대·동작·텍스처·분홍 재질·목록에 없는 파일을 확인하고 투명 배경 썸네일(`asset_board/thumbs/<id>.png`, 촬영장 `ModelThumbnails.cs`)을 찍는다. 결과 `unity/Build/model_check/report.md`·`report.json`·분류별 모아 보기·기준 사진과 달라진 모델의 전·후 그림(`compare/`).
