@@ -3,16 +3,16 @@ using UnityEngine;
 
 namespace Horango.UI
 {
-    /// <summary>상자 창: 왼쪽 가방(누르면 상자로), 오른쪽 보관 상자(누르면 가방으로), 모두 넣기 버튼(Q).</summary>
+    /// <summary>상자 창: 왼쪽 가방(누르면 상자로), 오른쪽 보관 상자(누르면 가방으로), 모두 넣기(Q) · 모두 꺼내기 버튼.</summary>
     public sealed class ChestPanel
     {
         readonly Hud hud;
         readonly GameObject panel;
         readonly SlotView[] invSlots, chestSlots;
-        readonly GameObject pager;
-        readonly UnityEngine.UI.Text pagerText;
-        int page;
-        int Pages => Mathf.Max(1, (State.Inventory.Slots.Length + InventoryPanel.Page - 1) / InventoryPanel.Page);
+        readonly RowScroll scroll;   // 가방 쪽 스크롤 (배낭을 메서 4줄을 넘을 때)
+        /// <summary>가방 쪽 맨 윗줄 · 스크롤 (자동 시연용).</summary>
+        public int BagTopRow => scroll.Top;
+        public void ScrollBag(int rows) => scroll.ScrollBy(rows);
 
         GameState State => hud.State;
         public bool IsOpen => panel.activeSelf;
@@ -30,11 +30,9 @@ namespace Horango.UI
             var t2 = UiKit.Label("T2", p.transform, "보관 상자 (누르면 가방으로)", 18, TextAnchor.UpperLeft, true);
             t2.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(448, -16), new Vector2(300, 26));
             const float s = 52, gap = 6;
-            // 가방이 한 쪽(24칸)을 넘으면(배낭) 쪽 넘김 단추가 보인다
-            var pg = UiKit.Button("Page", p.transform, "1/2쪽 ▶", () => { page = (page + 1) % Pages; hud.RefreshAll(); }, 14);
-            ((RectTransform)pg.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(278, -12), new Vector2(82, 32));
-            pager = pg.gameObject;
-            pagerText = pg.GetComponentInChildren<UnityEngine.UI.Text>();
+            // 가방이 4줄(24칸)을 넘으면(배낭) 칸 오른쪽에 스크롤 막대가 보인다. 창 위에서 마우스 휠을 굴려도 넘어간다
+            scroll = RowScroll.Create(p.transform, new Vector2(24 + InventoryPanel.Columns * (s + gap) - gap + 2, -54), new Vector2(22, InventoryPanel.Rows * (s + gap) - gap));
+            scroll.Changed = () => hud.RefreshAll();
             invSlots = new SlotView[InventoryPanel.Page];
             for (int i = 0; i < invSlots.Length; i++)
             {
@@ -43,7 +41,7 @@ namespace Horango.UI
                 ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(24 + (i % 6) * (s + gap), -54 - (i / 6) * (s + gap)), new Vector2(s, s));
                 sv.OnClick = () =>
                 {
-                    int at = page * InventoryPanel.Page + idx;
+                    int at = scroll.Top * InventoryPanel.Columns + idx;
                     if (Target != null && at < State.Inventory.Slots.Length) { State.Inventory.MoveSlotTo(at, Target.Storage); hud.RefreshAll(); }
                 };
                 hud.AttachTip(sv);
@@ -60,8 +58,11 @@ namespace Horango.UI
                 chestSlots[i] = sv;
             }
             // 모두 넣기: 장착 안 한 장비까지 가방 물건 전부 → 상자 (같은 종류는 합쳐짐). 터치에서도 버튼으로
-            var all = UiKit.Button("DepositAll", p.transform, "모두 넣기  (Q)", DepositAll, 17);
-            ((RectTransform)all.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(448, -240), new Vector2(226, 44));
+            var all = UiKit.Button("DepositAll", p.transform, "모두 넣기 (Q)", DepositAll, 15);
+            ((RectTransform)all.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(448, -240), new Vector2(110, 44));
+            // 모두 꺼내기: 상자 물건 전부 → 가방 (같은 종류는 합쳐짐, 가방이 차면 남김)
+            var take = UiKit.Button("TakeAll", p.transform, "모두 꺼내기", TakeAll, 15);
+            ((RectTransform)take.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(564, -240), new Vector2(110, 44));
             var note = UiKit.Label("Note", p.transform, "끼고 있는 무기·방어구·생산도구는 그대로", 13, TextAnchor.UpperLeft);
             note.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(448, -290), new Vector2(300, 20));
             note.color = UiKit.Dim;
@@ -104,6 +105,19 @@ namespace Horango.UI
             hud.RefreshAll();
         }
 
+        /// <summary>열린 상자의 모든 물건을 가방으로 옮긴다.</summary>
+        public void TakeAll()
+        {
+            if (Target == null) return;
+            int moved = Target.Storage.MoveAllTo(State.Inventory);
+            int left = 0;
+            foreach (var s in Target.Storage.All()) left += s.Count;
+            if (moved == 0 && left == 0) hud.Toast("상자가 비어 있어요", UiKit.Dim);
+            else if (left > 0) hud.Toast($"{moved}개 꺼냄 — 가방이 가득 차서 {left}개는 상자에 남았어요", UiKit.Bad);
+            else hud.Toast($"모두 꺼냄 ({moved}개)", UiKit.Good);
+            hud.RefreshAll();
+        }
+
         public void Close()
         {
             Target = null;
@@ -114,17 +128,15 @@ namespace Horango.UI
         public void Refresh()
         {
             var inv = State.Inventory;
-            page = Mathf.Clamp(page, 0, Pages - 1);
+            scroll.SetRows((inv.Slots.Length + InventoryPanel.Columns - 1) / InventoryPanel.Columns, InventoryPanel.Rows);
             for (int i = 0; i < invSlots.Length; i++)
             {
-                int at = page * InventoryPanel.Page + i;
+                int at = scroll.Top * InventoryPanel.Columns + i;
                 bool real = at < inv.Slots.Length;
                 var s = real ? inv.Slots[at] : null;
                 invSlots[i].Set(s?.Id, s?.Count ?? 0, State.Data);
                 if (invSlots[i].gameObject.activeSelf != real) invSlots[i].gameObject.SetActive(real);
             }
-            if (pager.activeSelf != Pages > 1) pager.SetActive(Pages > 1);
-            pagerText.text = $"{page + 1}/{Pages}쪽 ▶";
             for (int i = 0; i < chestSlots.Length; i++)
             {
                 var s = i < Target.Storage.Slots.Length ? Target.Storage.Slots[i] : null;
