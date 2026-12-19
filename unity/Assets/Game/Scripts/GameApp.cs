@@ -192,7 +192,7 @@ namespace Horango
             };
             Mercs = MercsView.Create(gameObject, State, World.Terrain, Hud, Player, World.ByState);
             Hud.BarSource = key => key is CreatureView c && c != null
-                ? (c.transform.position + Vector3.up * (c.Radius * 1.6f + 1.2f), (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
+                ? (c.transform.position + Vector3.up * c.BarHeight, (float)c.State.Hp / c.State.Def.Hp, !c.State.Dead)
                 : key is MercView mv && mv != null
                 ? (mv.transform.position + Vector3.up * (mv.Height + 0.45f), mv.State.Hp / Mathf.Max(1, State.Merc.MaxHp(mv.State)), mv.State.Active)
                 : ((Vector3, float, bool)?)null;

@@ -34,7 +34,7 @@
 | 폴더 | 무엇 | 지금 |
 |---|---|---|
 | `characters/` | 사람 캐릭터 (뼈대·동작 포함) | 바바리안(주인공), 기사(안 씀) |
-| `creatures/` | 공룡·동물 (뼈대·동작 포함) | 공룡 6종 |
+| `creatures/` | 들짐승·공룡·몬스터 (뼈대·동작 포함) | 들짐승 5종(늑대·사슴·큰뿔사슴·들소·멧돼지), 티라노, `ai3d/` 드라우그 3종 |
 | `environment/trees/` | 나무 (캐는 것) | 나무·소나무·굽은 나무·죽은 나무 각 5종 |
 | `environment/rocks/` | 바위·자갈 | 바위 3, 둥근 자갈 5, 모난 자갈 6 |
 | `environment/plants/` | 덤불·풀포기·꽃·고사리·버섯 | 15종 |
@@ -51,18 +51,18 @@
 
 | 칸 | 뜻 | 예 |
 |---|---|---|
-| `id` | 고유 이름 `분류.소문자_밑줄`. **한 번 정하면 바꾸지 않는다** (코드·보드가 이걸로 찾음) | `creatures.velociraptor` |
+| `id` | 고유 이름 `분류.소문자_밑줄`. **한 번 정하면 바꾸지 않는다** (코드·보드가 이걸로 찾음) | `creatures.wolf` |
 | `category` | 분류 = 맨 위 폴더 이름 | `creatures` |
 | `sub` | 하위 폴더·종류 (없으면 `""`) | `trees`, `weapons`, `station` |
 | `group` | 변형끼리 묶는 이름 (나무 1~5 → 하나로 접어 보기, 없으면 `""`) | `pine_tree` |
-| `name_ko` | 짧은 한글 이름 | `벨로키랍토르` |
-| `path` | `Models/` 아래 경로, **확장자 없이** | `creatures/Velociraptor` |
+| `name_ko` | 짧은 한글 이름 | `늑대` |
+| `path` | `Models/` 아래 경로, **확장자 없이** | `creatures/Wolf` |
 | `size_m` | 게임에서 맞추는 크기(m). `width` = 가장 긴 수평 길이, `height` = 키. 하나만. `{}`면 원래 크기 | `{"width": 2.6}` |
 | `rigged` | 뼈대가 있나 (사람·공룡 `true`) | `true` |
-| `anims` | 파일 안 동작 이름 그대로 (점검이 실제와 비교) | `["Armature\|Velociraptor_Idle", …]` |
+| `anims` | 파일 안 동작 이름 그대로 (점검이 실제와 비교) | `["Idle", "Walk", …]` |
 | `attach` | 장비가 붙는 뼈·부품 이름 (캐릭터는 자기 몸에 있어야 하고, 장비는 붙을 자리) | `["handslot.r"]` |
 | `source` | 출처 + 라이선스 | `Quaternius Animated Dinosaurs — poly.pizza (CC0 1.0)` |
-| `used_by` | 게임 어디에 쓰나 (`표:키` 또는 `스크립트:용도`), 안 쓰면 `[]` | `["Creatures:Velociraptor"]` |
+| `used_by` | 게임 어디에 쓰나 (`표:키` 또는 `스크립트:용도`), 안 쓰면 `[]` | `["Creatures:Velociraptor"]` (늑대 — 종 id는 옛 이름 그대로) |
 | `notes` | 메모 (색 보정·크기 흔들림 등) | |
 
 - 크기는 **목록이 기준**이다. 코드는 '배수'만 쓴다 (장식 풀은 ±25% 흔들기, 검은 바위는 1.07배, 화로 돌은 바위의 0.28배 등 — notes에 적어 둠). 그래서 `size_m`만 고치면 게임 속 크기가 바뀐다.

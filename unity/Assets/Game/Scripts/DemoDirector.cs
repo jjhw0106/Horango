@@ -131,7 +131,7 @@ namespace Horango
             Check(S.Gear.Equip("stone_spear").Ok, "돌창 장착");
             var para = S.Creatures.First(c => c.Def.Species == "Parasaurolophus" && !c.Dead);
             yield return Hunt(para, "08_hunt_para");
-            Check(para.Dead, "파라사우롤로푸스 사냥");
+            Check(para.Dead, "사슴 사냥");
             Check(S.Inventory.Count("hide") > 0 && S.Inventory.Count("meat_raw") > 0, $"사냥 드랍 → 가죽 {S.Inventory.Count("hide")}, 생고기 {S.Inventory.Count("meat_raw")}, 뼈 {S.Inventory.Count("bone")}");
 
             // 7) 가죽옷·가죽 두건 + 고기 굽기
@@ -170,7 +170,7 @@ namespace Horango
             var raptor = S.Creatures.First(c => c.Def.Species == "Velociraptor" && !c.Dead);
             S.Hp = S.MaxHp;
             yield return Hunt(raptor, "10_hunt_raptor");
-            Check(raptor.Dead, "벨로키랍토르 사냥");
+            Check(raptor.Dead, "늑대 사냥");
             Check(S.Inventory.Count("fang") > 0, $"송곳니 {S.Inventory.Count("fang")}개 (희귀 재료)");
 
             // 9) 돌 망치로 업그레이드 + 나무 방패 (M7 장비 세트)
@@ -523,7 +523,7 @@ namespace Horango
                 var alpha = S.Creatures.First(c => c.Def.Species == "AlphaRaptor");
                 while (!alpha.Dead) S.Combat.HitCreature(alpha, 9999);   // 우두머리 처치는 시연에서 힘으로 바로
                 yield return Wait(0.4f);
-                Check(S.Regions.CanTravel("bonevale", out var rwhy1), "우두머리 랩터를 잡자 뼈 골짜기 늪이 열림 " + (rwhy1 ?? ""));
+                Check(S.Regions.CanTravel("bonevale", out var rwhy1), "우두머리 늑대를 잡자 뼈 골짜기 늪이 열림 " + (rwhy1 ?? ""));
                 yield return Shot("20b_regions_open");
                 int stone0 = S.Inventory.Count("stone"), lv0 = S.Base.Level;
                 string wep0 = S.Equipped.TryGetValue(EquipSlot.Weapon, out var rw0) ? rw0 : "";

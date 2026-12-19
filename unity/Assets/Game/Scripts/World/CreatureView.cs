@@ -34,11 +34,14 @@ namespace Horango.World
         /// </summary>
         public static readonly Dictionary<string, Species> Table = new Dictionary<string, Species>
         {
-            ["Velociraptor"] = new Species { Model = "creatures.velociraptor", WalkSpeed = 1.8f, WalkAnim = 1.2f },
-            ["Parasaurolophus"] = new Species { Model = "creatures.parasaurolophus", WalkSpeed = 1.3f, WalkAnim = 1f },
-            ["Stegosaurus"] = new Species { Model = "creatures.stegosaurus", WalkSpeed = 1.0f, WalkAnim = 0.9f },
-            ["Triceratops"] = new Species { Model = "creatures.triceratops", WalkSpeed = 1.1f, WalkAnim = 0.9f },
-            ["Apatosaurus"] = new Species { Model = "creatures.apatosaurus", WalkSpeed = 1.1f, WalkAnim = 0.7f },
+            // 북유럽 들짐승 (CC0, tools/convert_animals.py — 동작 이름을 Idle·Walk·Run·Attack·Death 로 맞춰 둠).
+            // 종 이름(키)은 저장 파일·테스트·시연이 써서 공룡 때 것 그대로 둔다. 몸길이는 모델 목록의 size_m.width.
+            // 화면에 보이는 이름은 game_data.json 의 Name: 늑대·사슴·멧돼지·들소·큰뿔사슴. 티라노는 맞는 CC0 모델(곰)이 없어 아직 공룡.
+            ["Velociraptor"] = new Species { Model = "creatures.wolf", WalkSpeed = 1.8f, WalkAnim = 1.4f },
+            ["Parasaurolophus"] = new Species { Model = "creatures.deer", WalkSpeed = 1.3f, WalkAnim = 1.15f },
+            ["Stegosaurus"] = new Species { Model = "creatures.boar", WalkSpeed = 1.0f, WalkAnim = 1.4f },
+            ["Triceratops"] = new Species { Model = "creatures.bison", WalkSpeed = 1.1f, WalkAnim = 0.6f },
+            ["Apatosaurus"] = new Species { Model = "creatures.stag", WalkSpeed = 1.1f, WalkAnim = 0.6f },
             ["Trex"] = new Species { Model = "creatures.trex", WalkSpeed = 1.6f, WalkAnim = 0.9f },
             // 사람형 몬스터 (원화 3D, 주인공과 같은 뼈대·동작) — 크기는 game_data 의 Scale
             ["Draugr"] = new Species { Model = "creatures.draugr", WalkSpeed = 1.2f, WalkAnim = 1f, Humanoid = true, Weapon = "stone_sword", Length = 1.6f, Lift = 1.55f, Anims = HumanAnims },
@@ -53,6 +56,8 @@ namespace Horango.World
         /// <summary>몸길이(m) — 모델 목록 크기.</summary>
         public float Length { get; private set; }
         public float Radius => Length * 0.22f;
+        /// <summary>머리 위 체력 막대 높이(m). 길고 낮은 몸은 몸길이로, 키가 큰 네발짐승(뿔 달린 사슴 등)은 잰 키로.</summary>
+        public float BarHeight { get; private set; }
         public Vec2 Pos { get => State.Pos; set => State.Pos = value; }
 
         GameState game;
@@ -102,6 +107,8 @@ namespace Horango.World
             if (scale != 1f) holder.transform.localScale *= scale;
             if (def != null && !string.IsNullOrEmpty(def.Tint) && ColorUtility.TryParseHtmlString(def.Tint, out var tint)) Toon.Tint(holder, tint);
             else if (sp.Lift > 0) Toon.Tint(holder, new Color(sp.Lift, sp.Lift, sp.Lift * 1.04f));
+            c.BarHeight = c.Radius * 1.6f + 1.2f;
+            if (!sp.Humanoid && Models.MeasureBounds(holder, out var tall)) c.BarHeight = Mathf.Max(c.BarHeight, tall.size.y + 0.35f);
             brain.Radius = c.Radius;
             cs.Radius = c.Radius;
             c.SpeciesName = spawn.Species;
