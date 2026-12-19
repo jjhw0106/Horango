@@ -72,6 +72,42 @@ namespace Horango.Tests
             Assert.IsTrue(g.Regions.CanTravel(GameData.VillageId, out var why), why);
         }
 
+        /// <summary>던전 꾸밈(벽·벽감·횃불)은 화면용 — 걸을 수 있는 칸을 그대로 두고 그 바깥에만 선다.</summary>
+        [Test]
+        public void DungeonDressingKeepsWalkableCells()
+        {
+            for (int seed = 1; seed <= 12; seed++)
+            {
+                var island = IslandGenerator.Generate(Data, "barrow", seed);
+                var plan = Horango.World.DungeonPlan.For(island);
+                Assert.IsNotNull(plan);
+                var map = island.Map;
+                for (int z = 0; z < map.Height; z++)
+                for (int x = 0; x < map.Width; x++)
+                {
+                    bool walk = map.GroundAt(x, z) != Ground.Water;
+                    Assert.AreEqual(walk, plan.Walk(x, z), $"시드 {seed} ({x},{z}) 걷는 칸은 규칙 그대로");
+                    if (!walk) continue;
+                    Assert.IsTrue(plan.Floor(x, z));
+                    // 걷는 칸은 가장자리까지 평평한 바닥 (벼랑에 발이 빠지지 않음)
+                    foreach (var (fx, fz) in new[] { (0f, 0f), (0.5f, 0.5f), (1f, 1f), (0f, 1f), (1f, 0f) })
+                        Assert.AreEqual(Horango.World.DungeonPlan.FloorY, plan.HeightAt(x + fx, z + fz), 1e-4f, $"시드 {seed} ({x},{z}) 바닥 높이");
+                }
+                Assert.IsNotEmpty(plan.Alcoves, $"시드 {seed} 벽감");
+                foreach (var a in plan.Alcoves)
+                    for (int i = 0; i < a.Len; i++)
+                    {
+                        Assert.AreEqual(Ground.Water, map.GroundAt(a.X + i, a.Z), $"시드 {seed} 벽감은 걸을 수 없는 칸에");
+                        Assert.IsTrue(plan.Floor(a.X + i, a.Z) && plan.Walk(a.X + i, a.Z - 1), $"시드 {seed} 벽감은 방 북쪽 벽에 붙음");
+                    }
+                Assert.IsNotEmpty(plan.Torches, $"시드 {seed} 횃불");
+                foreach (var t in plan.Torches)
+                    Assert.IsTrue(!plan.Floor((int)System.Math.Floor(t.Pos.x - 0.01f), (int)t.Pos.z) && plan.Walk((int)System.Math.Floor(t.Pos.x - 0.01f), (int)t.Pos.z - 1),
+                        $"시드 {seed} 횃불은 북쪽 벽면에 ({t.Pos.x},{t.Pos.z})");
+                Assert.AreEqual(Horango.World.DungeonPlan.VoidY, plan.HeightAt(2.5f, 2.5f), 1e-4f, "바닥 밖은 어둠");
+            }
+        }
+
         [Test]
         public void UpgradeFourAndFiveNeedDungeonStones()
         {
