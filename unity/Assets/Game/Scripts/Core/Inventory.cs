@@ -13,7 +13,8 @@ namespace Horango.Core
     /// <summary>칸 가방. 같은 아이템은 한 칸에 최대 Stack 개까지 겹친다.</summary>
     public sealed class Inventory
     {
-        public readonly ItemStack[] Slots;
+        /// <summary>칸들. 배낭을 메면 <see cref="Resize"/> 로 늘어난다(줄지는 않음) — 배열을 따로 잡아 두지 말 것.</summary>
+        public ItemStack[] Slots { get; private set; }
         readonly GameData data;
         public event Action Changed;
 
@@ -21,6 +22,26 @@ namespace Horango.Core
         {
             this.data = data;
             Slots = new ItemStack[size];
+        }
+
+        /// <summary>칸 수를 늘린다 (배낭, w20). 지금보다 작거나 같으면 그대로.</summary>
+        public void Resize(int size)
+        {
+            if (size <= Slots.Length) return;
+            var grown = new ItemStack[size];
+            Array.Copy(Slots, grown, Slots.Length);
+            Slots = grown;
+            Changed?.Invoke();
+        }
+
+        /// <summary>칸 하나를 통째로 꺼낸다 (버리기). 빈 칸이면 null.</summary>
+        public ItemStack TakeSlot(int index)
+        {
+            if (index < 0 || index >= Slots.Length || Slots[index] == null) return null;
+            var s = Slots[index];
+            Slots[index] = null;
+            Changed?.Invoke();
+            return s;
         }
 
         int StackOf(string id) => Math.Max(1, data.Item(id)?.Stack ?? 50);

@@ -569,5 +569,108 @@ namespace Horango.Tests
             Assert.AreEqual("stone_axe", back.Tools[ToolType.Axe]);
             Assert.AreEqual(1, back.Inventory.Count("stone_pickaxe"), "가방에 있던 곡괭이는 가방 그대로");
         }
+
+        /// <summary>
+        /// 버리기 (보드 w20): 가방 칸 하나를 통째로 버리고, 마지막에 버린 것 하나는 되돌릴 수 있다.
+        /// 다른 것을 버리면 앞의 것은 사라진다. 버려도 든 무기·퀵슬롯 등록은 그대로.
+        /// </summary>
+        [Test]
+        public void DiscardDropsWholeSlotAndCanUndoOnce()
+        {
+            var g = NewGame();
+            Give(g, ("wood", 30), ("stone_spear", 1), ("berry", 4));
+            Assert.IsTrue(g.Gear.Equip("stone_spear").Ok);
+            Assert.IsTrue(g.Quick.Assign(0, "berry").Ok);
+            int woodAt = System.Array.FindIndex(g.Inventory.Slots, x => x != null && x.Id == "wood");
+            int berryAt = System.Array.FindIndex(g.Inventory.Slots, x => x != null && x.Id == "berry");
+
+            Assert.IsFalse(g.Gear.Discard(-1).Ok, "없는 칸");
+            Assert.IsFalse(g.Gear.Discard(g.Inventory.Slots.Length - 1).Ok, "빈 칸");
+            Assert.IsFalse(g.Gear.RestoreTrash().Ok, "버린 것이 없으면 되돌릴 것도 없음");
+
+            Assert.IsTrue(g.Gear.Discard(woodAt).Ok);
+            Assert.AreEqual(0, g.Inventory.Count("wood"), "칸을 통째로 버림");
+            Assert.AreEqual("wood", g.Trash.Id);
+            Assert.AreEqual(30, g.Trash.Count);
+            Assert.AreEqual("stone_spear", g.Equipped[EquipSlot.Weapon], "든 무기는 그대로");
+
+            Assert.IsTrue(g.Gear.RestoreTrash().Ok);
+            Assert.AreEqual(30, g.Inventory.Count("wood"), "되돌리면 그대로 돌아옴");
+            Assert.IsNull(g.Trash);
+
+            // 둘을 잇달아 버리면 마지막 것만 되돌릴 수 있다
+            woodAt = System.Array.FindIndex(g.Inventory.Slots, x => x != null && x.Id == "wood");
+            Assert.IsTrue(g.Gear.Discard(woodAt).Ok);
+            Assert.IsTrue(g.Gear.Discard(berryAt).Ok);
+            Assert.AreEqual("berry", g.Trash.Id);
+            Assert.AreEqual("berry", g.Quick.IdAt(0), "퀵슬롯 등록은 남음(0개로 흐리게)");
+            Assert.IsFalse(g.Quick.Use(0).Ok, "버린 것은 못 먹음");
+            Assert.IsTrue(g.Gear.RestoreTrash().Ok);
+            Assert.AreEqual(4, g.Inventory.Count("berry"));
+            Assert.AreEqual(0, g.Inventory.Count("wood"), "앞에 버린 나무는 사라짐");
+
+            // 가방이 꽉 차 있으면 되돌리지 못하고 버린 것은 그대로 남는다
+            Assert.IsTrue(g.Gear.Discard(System.Array.FindIndex(g.Inventory.Slots, x => x != null && x.Id == "berry")).Ok);
+            for (int i = 0; i < g.Inventory.Slots.Length; i++) if (g.Inventory.Slots[i] == null) g.Inventory.Slots[i] = new ItemStack("stone", 50);
+            Assert.IsFalse(g.Gear.RestoreTrash().Ok, "자리 없음");
+            Assert.AreEqual(4, g.Trash.Count, "버린 것은 남아 있음");
+        }
+
+        /// <summary>
+        /// 배낭 (보드 w20): 만들어서 메면 가방이 늘어난다(24 → 36 → 48). 배낭은 써서 없어지고, 더 작은 배낭은 못 멘다.
+        /// 늘어난 칸의 물건·멘 배낭은 저장·불러오기를 거쳐도 그대로다.
+        /// </summary>
+        [Test]
+        public void BackpackGrowsBagAndSurvivesSave()
+        {
+            var g = NewGame();
+            int baseSlots = Data.Player.InventorySlots;
+            Assert.AreEqual(baseSlots, g.Inventory.Slots.Length);
+            var small = Data.Item("hide_backpack");
+            var big = Data.Item("bone_frame_backpack");
+            Assert.Greater(small.BagSlots, baseSlots);
+            Assert.Greater(big.BagSlots, small.BagSlots);
+            Assert.AreEqual(ItemTab.Gear, small.Tab);
+            Assert.IsNotNull(Recipe("hide_backpack"));
+            Assert.IsNotNull(Recipe("bone_frame_backpack"));
+
+            Give(g, ("hide_backpack", 1), ("wood", 10));
+            Assert.IsTrue(g.Gear.Use("hide_backpack").Ok, "가방에서 누르면 멤");
+            Assert.AreEqual(small.BagSlots, g.Inventory.Slots.Length);
+            Assert.AreEqual(0, g.Inventory.Count("hide_backpack"), "배낭은 써서 없어짐");
+            Assert.AreEqual("hide_backpack", g.Bag);
+            Assert.AreEqual(10, g.Inventory.Count("wood"), "있던 물건은 그대로");
+
+            Give(g, ("hide_backpack", 1));
+            Assert.IsFalse(g.Gear.Use("hide_backpack").Ok, "같은 크기 배낭은 못 멤");
+            Assert.AreEqual(1, g.Inventory.Count("hide_backpack"), "못 메면 없어지지 않음");
+
+            Give(g, ("bone_frame_backpack", 1));
+            Assert.IsTrue(g.Gear.Use("bone_frame_backpack").Ok);
+            Assert.AreEqual(big.BagSlots, g.Inventory.Slots.Length);
+
+            // 맨 끝 칸에 물건을 두고 저장 → 불러오기
+            g.Inventory.Slots[big.BagSlots - 1] = new ItemStack("flint", 7);
+            var back = SaveData.FromJson(SaveData.From(g).ToJson()).Restore(Data, IslandGenerator.Generate());
+            Assert.AreEqual("bone_frame_backpack", back.Bag);
+            Assert.AreEqual(big.BagSlots, back.Inventory.Slots.Length);
+            Assert.AreEqual("flint", back.Inventory.Slots[big.BagSlots - 1]?.Id, "끝 칸 물건이 제자리에");
+            Assert.AreEqual(7, back.Inventory.Count("flint"));
+            Assert.AreEqual(10, back.Inventory.Count("wood"));
+
+            // 가방을 다 채울 수 있고 정렬해도 줄지 않는다
+            for (int i = 0; i < back.Inventory.Slots.Length; i++) if (back.Inventory.Slots[i] == null) back.Inventory.Slots[i] = new ItemStack("stone", 1);
+            back.Inventory.Sort();
+            Assert.AreEqual(big.BagSlots, back.Inventory.Slots.Length);
+            Assert.AreEqual(7, back.Inventory.Count("flint"));
+
+            // 배낭이 데이터에서 빠진 저장(없는 id): 기본 가방으로 돌아가되 뒤 칸 물건은 빈 자리에 넣는다
+            var save = SaveData.From(g);
+            save.Bag = "no_such_backpack";
+            var plain = SaveData.FromJson(save.ToJson()).Restore(Data, IslandGenerator.Generate());
+            Assert.IsNull(plain.Bag);
+            Assert.AreEqual(baseSlots, plain.Inventory.Slots.Length);
+            Assert.AreEqual(7, plain.Inventory.Count("flint"), "칸이 없어져도 물건은 남김");
+        }
     }
 }

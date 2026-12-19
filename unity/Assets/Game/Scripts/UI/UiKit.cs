@@ -198,6 +198,7 @@ namespace Horango.UI
             ItemKind.Building => new Color(0.5f, 0.42f, 0.28f),
             ItemKind.Ammo => new Color(0.6f, 0.5f, 0.3f),
             ItemKind.SkillStone => new Color(0.72f, 0.4f, 0.2f),
+            ItemKind.Bag => new Color(0.55f, 0.4f, 0.26f),
             _ => new Color(0.46f, 0.52f, 0.34f),
         };
     }
@@ -209,6 +210,8 @@ namespace Horango.UI
         Image bg, icon, fallback;
         Text initials, count, caption;
         public string ItemId { get; private set; }
+        /// <summary>마우스가 지금 이 칸 위에 있나 (OnHover 가 불릴 때 이미 바뀌어 있음 — 빈 칸은 들어옴·나감이 둘 다 null 이라 이걸로 가린다).</summary>
+        public bool Hovered { get; private set; }
         public System.Action OnClick;
         public System.Action<string> OnHover;
         /// <summary>길게 누름(손가락·마우스 <see cref="LongPressSec"/>초, 끌지 않고) — 설명 띄우기. 그 누름은 클릭으로 치지 않는다.</summary>
@@ -283,8 +286,8 @@ namespace Horango.UI
             else bg.color = on ? new Color(0.6f, 0.46f, 0.2f, 0.95f) : UiKit.SlotColor;
         }
 
-        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { if (UiKit.UiSprite("ui_slot") == null) bg.color = UiKit.SlotHover; OnHover?.Invoke(ItemId); }
-        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { if (UiKit.UiSprite("ui_slot") == null) bg.color = UiKit.SlotColor; OnHover?.Invoke(null); }
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { if (UiKit.UiSprite("ui_slot") == null) bg.color = UiKit.SlotHover; Hovered = true; OnHover?.Invoke(ItemId); }
+        public void OnPointerExit(UnityEngine.EventSystems.PointerEventData e) { if (UiKit.UiSprite("ui_slot") == null) bg.color = UiKit.SlotColor; Hovered = false; OnHover?.Invoke(null); }
         public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e)
         {
             if (longFired) { longFired = false; return; }   // 길게 눌러 설명을 본 것 — 쓰지 않음

@@ -54,6 +54,7 @@ namespace Horango.Input
             GameAction.Build => Down(Key.B),
             GameAction.Cancel => Down(Key.Escape),
             GameAction.Save => Down(Key.F5),
+            GameAction.Discard => Down(Key.Delete),
             GameAction.NewGame => Down(Key.F9),
             GameAction.BuildNext => Down(Key.E) || (Ms != null && Scroll < 0),
             GameAction.BuildPrev => Down(Key.Q) || (Ms != null && Scroll > 0),

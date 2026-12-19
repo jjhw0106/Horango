@@ -54,5 +54,7 @@ namespace Horango.Input
         Block,
         /// <summary>장비 스킬 (M11a): 무기에 새긴 스킬 1·2, 방패에 새긴 스킬 — Q · R · G / 터치 스킬 버튼. 반드시 Skill1~Skill3 순서로 (Skill1 + i 로 씀)</summary>
         Skill1, Skill2, Skill3,
+        /// <summary>버리기 (w20): 가방 창에서 마우스를 올려 둔 칸을 통째로 버림 — Delete. 터치·패드는 버리기 칸으로 끌어다 놓기.</summary>
+        Discard,
     }
 }

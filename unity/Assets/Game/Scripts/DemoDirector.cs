@@ -323,7 +323,62 @@ namespace Horango
             Check(S.Quick.IdAt(0) == "stone_hammer" && S.Quick.IdAt(1) == "wood_bow" && S.Quick.IdAt(2) == "berry",
                   $"퀵슬롯 등록: 끌어 놓기 1번 {S.Quick.IdAt(0)} · 2번 {S.Quick.IdAt(1)}, 숫자 키 3번 {S.Quick.IdAt(2)}");
             yield return Shot("17_quickbar", 14f, 40f);
+
+            // 9c-2) 버리기·배낭 (보드 w20): 버리기 칸에 끌어다 놓기 → 눌러 되돌리기 → 마우스 올리고 Delete → 배낭 메기 → 쪽 넘김
+            var bag = app.Hud.Bag;
+            S.Inventory.Add("amber", 3);
+            int amber0 = S.Inventory.Count("amber");   // 사냥에서 주운 것이 있을 수 있다 (한 칸에 겹침)
+            app.Hud.RefreshAll();
+            yield return Wait(0.1f);
+            yield return DragTo(app.Hud.InventorySlotOf("amber"), bag.TrashSlot.gameObject);
+            bool binned = S.Inventory.Count("amber") == 0 && S.Trash != null && S.Trash.Id == "amber" && S.Trash.Count == amber0 && bag.TrashSlot.ItemId == "amber";
+            yield return Shot("17b_discard", 14f, 40f);
+            ExecuteEvents.Execute(bag.TrashSlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            yield return Wait(0.1f);
+            bool undone = S.Inventory.Count("amber") == amber0 && S.Trash == null && bag.TrashSlot.ItemId == null;
+            var amberSlot = app.Hud.InventorySlotOf("amber");
+            if (amberSlot != null) ExecuteEvents.Execute(amberSlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+            yield return KeyState(kb, Key.Delete);
+            yield return KeyState(kb, Key.None);
+            if (amberSlot != null) ExecuteEvents.Execute(amberSlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+            bool deleted = S.Inventory.Count("amber") == 0 && S.Trash != null && S.Trash.Id == "amber";
+            string held = S.Equipped.TryGetValue(EquipSlot.Weapon, out var heldId) ? heldId : null;
+            Check(binned && undone && deleted && held == "stone_hammer" && S.Quick.IdAt(2) == "berry",
+                  $"버리기(호박 {amber0}개): 끌어다 놓기({binned}) · 눌러 되돌리기({undone}) · 마우스 올리고 Delete({deleted}) — 든 무기·퀵슬롯은 그대로");
+            S.Trash = null;
+            int slots0 = S.Inventory.Slots.Length;
+            TopUp(("hide", 6), ("fiber", 6), ("wood", 2));
+            bool made = Craft("hide_backpack");
+            var packSlot = app.Hud.InventorySlotOf("hide_backpack");
+            if (packSlot != null) ExecuteEvents.Execute(packSlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            yield return Wait(0.2f);
+            int slots1 = S.Inventory.Slots.Length;
+            bool grew = made && slots1 > slots0 && S.Bag == "hide_backpack" && S.Inventory.Count("hide_backpack") == 0 && bag.PageCount == 2;
+            S.Inventory.Slots[slots1 - 1] = new ItemStack("amber", 2);   // 새로 생긴 맨 끝 칸
+            app.Hud.RefreshAll();
+            bag.NextPage();
+            yield return Wait(0.2f);
+            var lastSlot = app.Hud.InventorySlotOf("amber");
+            bool paged = bag.PageNow == 1 && lastSlot != null && lastSlot.gameObject.activeInHierarchy;
+            Check(grew && paged, $"가죽 배낭 제작 → 눌러 메기: 가방 {slots0} → {slots1}칸 · 쪽 {bag.PageNow + 1}/{bag.PageCount} · 끝 칸 물건 보임 {paged}");
+            yield return Shot("17c_backpack", 14f, 40f);
+            bag.NextPage();
             app.Hud.ShowInventory(false);
+            // 상자 창의 가방 쪽도 둘째 쪽으로 넘겨서 끝 칸 물건을 상자에 넣을 수 있다
+            app.Hud.OpenChestPanel(chest);
+            yield return Wait(0.2f);
+            var chestPage = GameObject.Find("Chest/Page");
+            if (chestPage != null) ExecuteEvents.Execute(chestPage, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            yield return Wait(0.2f);
+            yield return Shot("17d_chest_page", 14f, 40f);
+            int amberIn0 = chest.Storage.Count("amber");
+            var lastView = GameObject.Find("Chest").GetComponentsInChildren<SlotView>().FirstOrDefault(v => v.ItemId == "amber");
+            if (lastView != null) ExecuteEvents.Execute(lastView.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            yield return Wait(0.1f);
+            Check(chestPage != null && chest.Storage.Count("amber") == amberIn0 + 2 && S.Inventory.Count("amber") == 0,
+                  $"상자 창: 가방 둘째 쪽으로 넘겨 끝 칸 호박 2개 → 상자 (상자 호박 {amberIn0} → {chest.Storage.Count("amber")})");
+            chest.Storage.Remove("amber", 2);
+            app.Hud.CloseChest();
             yield return KeyState(kb, Key.Digit2);
             yield return KeyState(kb, Key.None);
             Check(S.Equipped[EquipSlot.Weapon] == "wood_bow" && S.Inventory.Count("stone_hammer") == 1 && S.Ranged.Equipped,
@@ -983,7 +1038,13 @@ namespace Horango
         IEnumerator DragToQuick(SlotView src, int k)
         {
             if (src == null) { Check(false, $"끌 칸 없음 → 퀵슬롯 {k + 1}"); yield break; }
-            var dst = app.Hud.Quick.Slot(k).gameObject;
+            yield return DragTo(src, app.Hud.Quick.Slot(k).gameObject);
+        }
+
+        /// <summary>칸을 실제 UI 끌기 이벤트로 다른 칸(퀵슬롯·버리기) 위에 끌어다 놓는다.</summary>
+        IEnumerator DragTo(SlotView src, GameObject dst)
+        {
+            if (src == null) { Check(false, "끌 칸 없음 → " + dst.name); yield break; }
             var ev = new PointerEventData(EventSystem.current) { pointerDrag = src.gameObject, position = new Vector2(Screen.width / 2f, Screen.height / 2f) };
             ExecuteEvents.Execute(src.gameObject, ev, ExecuteEvents.beginDragHandler);
             yield return null;

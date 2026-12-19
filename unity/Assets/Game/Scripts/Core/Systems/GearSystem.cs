@@ -153,6 +153,44 @@ namespace Horango.Core
             return new ActionResult { Ok = true, Message = $"{d.Name} 먹음 (+{d.Heal})" };
         }
 
+        /// <summary>
+        /// 배낭 메기 (w20): 가방이 그 배낭의 칸 수로 늘어난다. 배낭은 써서 없어지고 한 번 메면 계속 —
+        /// 벗는 일이 없으니 "넘치는 물건을 어디 두나"가 생기지 않는다. 지금 가방보다 작거나 같은 배낭은 못 멘다.
+        /// </summary>
+        public ActionResult WearBag(string itemId)
+        {
+            var d = Data.Item(itemId);
+            if (d == null || d.Kind != ItemKind.Bag || d.BagSlots <= 0) return ActionResult.Fail("배낭이 아니에요");
+            int before = s.Inventory.Slots.Length;
+            if (d.BagSlots <= before) return ActionResult.Fail($"지금 가방({before}칸)이 더 크거나 같아요");
+            if (!s.Inventory.Remove(itemId, 1)) return ActionResult.Fail("가방에 없어요");
+            s.Bag = itemId;
+            s.Inventory.Resize(d.BagSlots);
+            return new ActionResult { Ok = true, Message = $"{d.Name} 멤 — 가방 {before} → {d.BagSlots}칸" };
+        }
+
+        /// <summary>가방 칸 하나를 통째로 버린다 (w20). 버린 것은 <see cref="GameState.Trash"/> 에 하나만 남아 되돌릴 수 있다.</summary>
+        public ActionResult Discard(int slotIndex)
+        {
+            var st = s.Inventory.TakeSlot(slotIndex);
+            if (st == null) return ActionResult.Fail("");
+            s.Trash = st;
+            s.Inventory.NotifyChanged();   // 버리기 칸 그림 갱신
+            return new ActionResult { Ok = true, Message = $"{Data.NameOf(st.Id)}{(st.Count > 1 ? " ×" + st.Count : "")} 버림 — 버리기 칸을 누르면 되돌려요" };
+        }
+
+        /// <summary>마지막에 버린 것을 가방으로 되돌린다. 자리가 모자라면 들어가는 만큼만.</summary>
+        public ActionResult RestoreTrash()
+        {
+            var st = s.Trash;
+            if (st == null) return ActionResult.Fail("");
+            if (!s.Inventory.CanAdd(st.Id, 1)) return ActionResult.Fail("가방이 가득 찼어요");
+            s.Trash = null;
+            int left = s.Inventory.Add(st.Id, st.Count);
+            if (left > 0) { s.Trash = new ItemStack(st.Id, left); s.Inventory.NotifyChanged(); }
+            return new ActionResult { Ok = true, Message = $"{Data.NameOf(st.Id)} 되돌림" + (left > 0 ? $" ({left}개는 자리가 없어 남음)" : "") };
+        }
+
         /// <summary>장비·도구·음식·건물 아이템을 "쓴다" (가방에서 누름).</summary>
         public ActionResult Use(string itemId)
         {
@@ -160,6 +198,7 @@ namespace Horango.Core
             if (d == null) return ActionResult.Fail("?");
             if (d.Heal > 0) return Eat(itemId);
             if (d.Kind == ItemKind.Tool) return EquipTool(itemId);
+            if (d.Kind == ItemKind.Bag) return WearBag(itemId);
             if (d.Kind == ItemKind.Rune) return s.Rune.InscribeAuto(itemId);
             if (d.Kind == ItemKind.SkillStone) return s.Skill.EngraveAuto(itemId);
             if (d.Slot != EquipSlot.None) return Equip(itemId);

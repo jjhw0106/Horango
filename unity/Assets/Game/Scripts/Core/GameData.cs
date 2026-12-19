@@ -202,7 +202,7 @@ namespace Horango.Core
     }
 
     /// <summary>Ammo = 화살 같은 소모품(원거리 무기가 한 발에 하나씩 씀).</summary>
-    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo, Rune, SkillStone }
+    public enum ItemKind { Resource, Food, Tool, Weapon, Armor, Building, Ammo, Rune, SkillStone, Bag }
     /// <summary>생산도구 종류 (생산도구 칸 하나씩). 삽·낚싯대는 칸만 먼저 — 쓰는 곳(흙·물고기)은 나중.</summary>
     public enum ToolType { None, Axe, Pick, Shovel, Rod }
     public enum EquipSlot { None, Weapon, Head, Body, Offhand }
@@ -322,6 +322,8 @@ namespace Horango.Core
         public int Armor;
         public EquipSlot Slot;
         public int Heal;         // 먹으면 회복
+        /// <summary>배낭(Kind = Bag): 메면 가방이 이 칸 수가 된다 (기본 Player.InventorySlots 보다 커야 뜻이 있음).</summary>
+        public int BagSlots;
         public string Desc;
 
         // 원거리 무기 (v0.4) — Ammo 나 Mana 가 있으면 원거리: 공격 = 쏘기(Range 안의 적에게 날아감)
@@ -355,7 +357,7 @@ namespace Horango.Core
         [JsonIgnore]
         public ItemTab Tab => Kind switch
         {
-            ItemKind.Weapon or ItemKind.Armor or ItemKind.Tool or ItemKind.Ammo => ItemTab.Gear,
+            ItemKind.Weapon or ItemKind.Armor or ItemKind.Tool or ItemKind.Ammo or ItemKind.Bag => ItemTab.Gear,
             ItemKind.Food => ItemTab.Food,
             _ => ItemTab.Material,
         };
