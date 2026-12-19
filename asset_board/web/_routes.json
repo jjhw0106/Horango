@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": ["/thumbs/*", "/art/*", "/vendor/*", "/mv/file/*", "/_file/*"]
+}

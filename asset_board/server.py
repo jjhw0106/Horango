@@ -411,6 +411,17 @@ def main():
         bl.atomic_write_json(Ctx.board, bl.empty_board())
     log("시작 %s (board=%s)" % (url, Ctx.board))
     threading.Thread(target=idle_watch, args=(httpd,), daemon=True).start()
+    if os.path.abspath(Ctx.board) == os.path.abspath(bl.DEFAULT_BOARD):  # 웹 판과 맞추기(remote.json 이 있을 때만): 켜져 있는 동안 20초마다
+        def web_sync():
+            import remote
+            while True:
+                r = remote.quiet_sync("page")
+                if r in ("pushed", "pulled", "merged"):
+                    log("웹 판과 맞춤: " + r)
+                if r == "off":
+                    return
+                time.sleep(20)
+        threading.Thread(target=web_sync, daemon=True).start()
     if a.open:
         threading.Timer(0.3, lambda: webbrowser.open(url)).start()
     try:

@@ -95,3 +95,24 @@ python3 "$B" sync                # 모델 목록이 바뀐 뒤: 새로/빠짐 �
   페이지는 저장할 때 자기가 본 `rev`를 같이 보내고, 그사이 Claude가 먼저 썼으면 새 판 위에 자기 고침을 다시 얹어 저장한다.
 - 상태 값: 그대로 둠(keep) · 바꿀 예정(plan) · 진행 중(doing) · 끝(done). 바람: 열림 · 반영함 · 보류, 중요도: 높음 · 보통 · 낮음.
 - 시험할 때는 `--board`, `--catalog`, `--concepts`로 다른 파일을 쓴다(진짜 `board.json`을 건드리지 않게).
+
+## 웹 판 — 다른 PC·휴대폰에서 보기 (2026-12-19)
+
+주소 **https://horango-board.pages.dev** — 암호를 한 번 넣으면 그 기기에서는 1년 동안 다시 묻지 않는다. 화면은 이 PC의 보드와 같고, **메모·Todo·패치노트는 양쪽이 서로 맞춰진다.**
+
+| 무엇 | 어디에 | 언제 바뀌나 |
+|---|---|---|
+| 메모·Todo·패치노트(`board.json` 내용) | Cloudflare D1 표 한 줄 | 수시로 — 이 PC의 보드가 켜져 있으면 20초마다, `board.py` 는 실행 앞뒤로 (`remote.py`) |
+| 화면·모델 목록·썸네일·원화 정면 그림·3D 모델 파일 | Cloudflare Pages 정적 사본 | **`webpub.py deploy` 를 돌릴 때만** — 모델·원화가 바뀌면 다시 올린다 |
+| 데이터 탭(수치 편집) | — | 웹에서는 안 됨(이 PC의 게임 저장 폴더에 쓰는 기능이라) |
+
+```bash
+"/mnt/c/workspace/00. tools/crawler_venv/bin/python" asset_board/webpub.py deploy   # 사본을 새로 묶어 올림 (원화를 줄여 넣으려고 PIL 있는 파이썬으로)
+python3 asset_board/remote.py            # 지금 한 번 맞추기      python3 asset_board/remote.py status
+```
+
+- **돈**: Cloudflare 무료 요금제 안(Pages 정적 파일 + Functions 하루 10만 요청 + D1). 결제수단 등록 없음 — 한도를 넘으면 그날 멈출 뿐 과금되지 않는다. 웹 화면은 15초마다, 이 PC는 20초마다 한 번 묻는다.
+- **암호·토큰**: 원본 폴더 `asset_board/remote.json`(git 밖) `{url, pass, token, cookie_key}`. 같은 값이 Pages secret `BOARD_PASS`·`SYNC_TOKEN`·`COOKIE_KEY` 에 있다. 암호를 바꾸려면 이 파일의 `pass` 를 고치고 `wrangler pages secret put BOARD_PASS --project-name horango-board` 후 다시 deploy. 모든 기기를 한꺼번에 내보내려면 `COOKIE_KEY` 를 바꾼다. 이 파일이 없는 폴더(다른 PC의 저장소 사본 등)에서는 맞추기가 꺼진다.
+- **양쪽이 같이 바뀌었을 때**: 항목별로 합친다(`remote.merge3`) — 서로 다른 칸은 둘 다 살고, 같은 칸을 둘 다 고쳤으면 Claude 답 칸만 이 PC 것, 나머지는 웹(사용자가 쓴 글)이 이긴다. 양쪽이 같은 번호로 새 Todo 를 만들면 웹 것에 새 번호를 준다. 마지막으로 맞춘 판은 `remote_state.json`(git 밖).
+- **공개 범위**: 메모·Todo·패치노트·모델 목록·수치는 암호 뒤에 있다. 썸네일·원화·모델 파일 주소(`/thumbs /art /mv/file /_file /vendor`)는 암호 없이 열린다 — 공개 저장소에 이미 있는 파일이고, 이렇게 해야 그림 한 장마다 함수를 부르지 않는다.
+- 구성: `web/functions/[[path]].js`(서버 — 이 PC의 `server.py` 와 같은 주소), `web/wrangler.toml`(프로젝트 `horango-board`, D1 `horango-board`), `web/schema.sql`, `web/_routes.json`, `webpub.py`(묶어 올리기), `remote.py`(맞추기).

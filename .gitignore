@@ -11,3 +11,8 @@ conceptArt/_inbox/*
 !conceptArt/_inbox/.gitkeep
 conceptArt/**/drafts/
 conceptArt/**/3d/
+# 보드 웹 판: 암호·동기화 토큰, 마지막으로 맞춘 판, 올릴 묶음은 git 밖
+asset_board/remote.json
+asset_board/remote_state.json
+asset_board/web/dist/
+asset_board/web/.wrangler/
