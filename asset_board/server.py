@@ -23,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import boardlib as bl  # noqa: E402
 import gamedata as gd  # noqa: E402
+import modelview as mv  # noqa: E402
 
 IDLE_SEC = int(os.environ.get("ASSET_BOARD_IDLE_SEC") or 15 * 60)  # 시험할 때만 줄여 씀
 
@@ -38,6 +39,14 @@ class Ctx:
     gamedata = None    # 원본 수치 game_data.json (기본: 이 폴더 옆 unity/…)
     overrides = None   # 보드에서 고친 수치 data_overrides.json (기본: 게임 저장 폴더)
     data_lock = threading.Lock()
+
+
+def main_root():
+    """원본(main) 폴더 — 작업 브랜치 폴더에서 돌아도 원본 asset_board 의 위."""
+    return os.path.dirname(bl.BOARD_DIR)
+
+
+STATIC_JS = {"/viewer.js": "viewer.js"}  # 화면이 따로 불러 쓰는 파일 (3D 모델 탭)
 
 
 def gamedata_file():
@@ -142,6 +151,33 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    def send_cached_file(self, path):
+        """모델 파일용: 브라우저가 가진 것과 같으면 내용 없이 304 (큰 텍스처를 볼 때마다 다시 받지 않게).
+        매번 물어보게(no-cache) 하므로 파일이 바뀌면 바로 새것이 나간다."""
+        try:
+            st = os.stat(path)
+        except OSError:
+            return self.send_json({"ok": False, "error": "없어요"}, 404)
+        tag = '"%d-%d"' % (int(st.st_mtime * 1000), st.st_size)
+        if self.headers.get("If-None-Match") == tag:
+            self.send_response(304)
+            self.send_header("ETag", tag)
+            self.send_header("Cache-Control", "no-cache")
+            self.end_headers()
+            return
+        try:
+            with open(path, "rb") as f:
+                data = f.read()
+        except OSError:
+            return self.send_json({"ok": False, "error": "없어요"}, 404)
+        self.send_response(200)
+        self.send_header("Content-Type", mimetypes.guess_type(path)[0] or "application/octet-stream")
+        self.send_header("ETag", tag)
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Content-Length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
     def _local_only(self):
         host = (self.headers.get("Host") or "").split(":")[0]
         if host not in ("127.0.0.1", "localhost"):  # 다른 사이트가 이 주소를 빌려 쓰는 것 막기
@@ -161,7 +197,32 @@ class Handler(BaseHTTPRequestHandler):
             if p in ("/", "/index.html"):
                 return self.send_file(os.path.join(bl.HERE, "index.html"), "text/html; charset=utf-8")
             if p == "/api/ping":
-                return self.send_json({"app": bl.APP_ID, "ok": True, "pid": os.getpid(), "supports_releases": True, "supports_data": True})
+                return self.send_json({"app": bl.APP_ID, "ok": True, "pid": os.getpid(), "supports_releases": True, "supports_data": True,
+                                       "supports_models": True})
+            if p in STATIC_JS:
+                return self.send_file(os.path.join(bl.HERE, STATIC_JS[p]), "text/javascript; charset=utf-8")
+            if p.startswith("/vendor/"):  # 같이 넣어 둔 three.js (인터넷 없이 동작)
+                root = os.path.join(bl.HERE, "vendor")
+                full = os.path.normpath(os.path.join(root, urllib.parse.unquote(p[len("/vendor/"):])))
+                if not inside(full, root) or not full.lower().endswith(".js"):
+                    return self.send_json({"ok": False}, 404)
+                return self.send_file(full, "text/javascript; charset=utf-8", "max-age=3600")
+            if p == "/api/mv/sources":
+                return self.send_json({"ok": True, "sources": mv.sources(Ctx.project_root, main_root())})
+            if p == "/api/mv/info":
+                root = mv.source_root((q.get("src") or ["self"])[0], Ctx.project_root, main_root())
+                if not root:
+                    return self.send_json({"ok": False, "error": "그런 폴더가 없어요"}, 404)
+                if (q.get("sig") or [""])[0] == "1":  # 바뀌었는지만
+                    return self.send_json({"ok": True, "sig": mv.signature(root)})
+                return self.send_json(mv.info(root))
+            if p.startswith("/mv/file/"):  # 모델 파일(읽기만): /mv/file/<폴더>/<models|ai3d>/<경로>
+                src, _, rel = urllib.parse.unquote(p[len("/mv/file/"):]).partition("/")
+                root = mv.source_root(src, Ctx.project_root, main_root())
+                full = mv.resolve_file(root, rel) if root else None
+                if not full:
+                    return self.send_json({"ok": False, "error": "없어요"}, 404)
+                return self.send_cached_file(full)
             if p == "/api/state":
                 b = bl.load_board(Ctx.board)
                 cat = bl.catalog_path(b, Ctx.board, Ctx.catalog_override)

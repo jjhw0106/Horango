@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horango Dev Board</title>
+<script type="importmap">{ "imports": { "three": "/vendor/three/three.module.min.js" } }</script>
 <style>
 :root {
   --bg: #f5f4ef; --surface: #ffffff; --surface2: #faf9f5; --text: #24221d; --muted: #6d695f; --faint: #9a958a;
@@ -406,6 +407,96 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
   .toolbar input[type=search], .todo-toolbar input[type=search], .releases-head input[type=search] { max-width: none; flex-basis: 100%; }
   .tb-right { margin-left: 0; }
 }
+
+/* ---------- 3D 모델 탭 ---------- */
+.mv { display: grid; grid-template-columns: 250px minmax(0, 1fr) 300px; gap: 14px; align-items: start; padding-top: 12px; }
+.mv-list, .mv-info { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.mv-list { display: flex; flex-direction: column; gap: 8px; padding: 10px; position: sticky; top: 10px; max-height: calc(100vh - 20px); }
+.mv-src label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+.mv-srcrow { display: flex; gap: 6px; }
+.mv-srcrow select { flex: 1; min-width: 0; }
+.mv select, .mv input[type=search], .mv input[type=number] { border: 1px solid var(--line2); background: var(--surface); border-radius: 8px; padding: 5px 8px; font-size: 13px; max-width: 100%; }
+.mv-list input[type=search] { width: 100%; }
+.mv-items { overflow-y: auto; flex: 1; min-height: 120px; margin: 0 -4px; padding: 0 4px; }
+.mv-cat > button { display: flex; width: 100%; align-items: center; gap: 6px; border: 0; background: transparent; padding: 7px 4px 4px; font-size: 12px; font-weight: 700; color: var(--muted); text-align: left; }
+.mv-cat > button::before { content: "▾"; font-size: 10px; }
+.mv-cat.closed > button::before { content: "▸"; }
+.mv-cat > button span { font-weight: 600; color: var(--faint); }
+.mv-cat.closed > div { display: none; }
+.mv-item { display: flex; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 8px; cursor: pointer; border: 1px solid transparent; }
+.mv-item:hover { background: var(--surface2); }
+.mv-item.on { background: var(--accent-bg); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.mv-item.missing { opacity: .5; }
+.mv-item img, .mv-item i { width: 34px; height: 34px; flex: none; border-radius: 6px; background: var(--surface2); border: 1px solid var(--line); object-fit: contain; }
+.mv-item span { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.mv-item b { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-item small { color: var(--faint); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mv-empty { color: var(--faint); font-size: 13px; padding: 12px 4px; }
+.mv-drop { border: 1.5px dashed var(--line2); border-radius: 10px; padding: 9px 10px; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+.mv-drop.over, .mv-stage.over { border-color: var(--accent); background: var(--accent-bg); }
+.mv-drop small { display: block; color: var(--faint); font-size: 11px; line-height: 1.4; margin-top: 4px; }
+.mv-drop .btn { padding: 1px 8px; font-size: 12px; }
+.mv-main { min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.mv-bar { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.mv-bar label { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mv-bar label.off { opacity: .4; pointer-events: none; }
+.mv-bar .seg button { padding: 4px 10px; font-size: 12.5px; }
+.mv-stagewrap { display: flex; justify-content: center; background: #15171a; border-radius: var(--radius); padding: 8px; min-height: 336px; }
+.mv-stage { position: relative; border-radius: 6px; overflow: hidden; outline: none; cursor: grab; border: 1.5px solid transparent; align-self: center; touch-action: none; }
+.mv-stage:active { cursor: grabbing; }
+.mv-stage.control { cursor: default; box-shadow: 0 0 0 2px var(--accent); }
+.mv-stage canvas { display: block; }
+.mv-vig { position: absolute; inset: 0; pointer-events: none; }
+.mv-hud { position: absolute; left: 8px; bottom: 6px; font-size: 11.5px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); pointer-events: none; opacity: .9; }
+.mv-msg { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); max-width: 90%; background: rgba(20,22,25,.86); color: #fff; font-size: 13px; padding: 6px 12px; border-radius: 8px; pointer-events: none; text-align: center; }
+.mv-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+.mv-panel:empty { display: none; }
+.mv-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; }
+.mv-row small { color: var(--faint); font-size: 12px; }
+.mv-row label { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.mv-lab { flex: none; width: 62px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.mv-acts { display: flex; flex-wrap: wrap; gap: 5px; flex: 1; }
+.mv-acts .btn, .mv-row > .btn { padding: 3px 10px; font-size: 12.5px; }
+.mv .btn.on { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.mv-row select#mvClip { flex: 1; min-width: 180px; }
+.mv-speed input { width: 90px; accent-color: var(--accent); }
+.mv-speed b { font-variant-numeric: tabular-nums; min-width: 34px; color: var(--text); }
+.mv-note { margin: 0; font-size: 12px; color: var(--faint); }
+.mv-info { padding: 12px 14px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto; font-size: 13px; }
+.mv-info h3 { margin: 0; font-size: 16px; }
+.mv-info h3 small { font-size: 12px; font-weight: 500; color: var(--muted); }
+.mv-info h4 { margin: 12px 0 4px; font-size: 12.5px; color: var(--muted); }
+.mv-id { margin: 2px 0 8px; color: var(--faint); font-size: 12px; word-break: break-all; }
+.mv-tag { display: inline-block; font-size: 11px; padding: 0 7px; border-radius: 999px; background: var(--line); color: var(--muted); }
+.mv-tag.warn { background: var(--warn-bg); color: var(--plan); border: 1px solid var(--warn-line); }
+.mv-info dl { display: grid; grid-template-columns: 78px 1fr; gap: 5px 8px; margin: 8px 0 0; }
+.mv-info dt { color: var(--muted); font-size: 12px; padding-top: 1px; }
+.mv-info dd { margin: 0; min-width: 0; }
+.mv-info dd small { color: var(--faint); font-size: 11.5px; }
+.mv-concept { position: relative; display: block; width: 96px; height: 96px; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); margin: 0 0 8px; cursor: zoom-in; }
+.mv-concept img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mv-concept span { position: absolute; left: 4px; bottom: 3px; font-size: 10.5px; color: #fff; background: rgba(0,0,0,.55); padding: 0 6px; border-radius: 999px; }
+.mv-adhoc, .mv-variant { display: flex; flex-direction: column; gap: 6px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; color: var(--muted); }
+.mv-adhoc label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mv-adhoc input[type=number] { width: 110px; }
+.mv-adhoc small { color: var(--faint); font-size: 11.5px; }
+.mv-checks, .mv-warn { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; }
+.mv-checks li.ok { color: var(--done); }
+.mv-checks li.bad, .mv-warn li { color: var(--plan); background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 7px; padding: 3px 8px; }
+.mv-warn { margin-top: 8px; }
+.v3d { position: absolute; left: -7px; top: -7px; border: 1px solid var(--line2); background: var(--surface); color: var(--accent); font-size: 10px; font-weight: 700; line-height: 1; padding: 3px 5px; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,.18); opacity: 0; transition: opacity .12s; }
+.thumbwrap:hover .v3d, .v3d:focus-visible { opacity: 1; }
+@media (hover: none) { .v3d { opacity: 1; } }
+@media (max-width: 1250px) {
+  .mv { grid-template-columns: 230px minmax(0, 1fr); }
+  .mv-info { grid-column: 1 / -1; position: static; max-height: none; }
+}
+@media (max-width: 820px) {
+  .mv { grid-template-columns: 1fr; }
+  .mv-main { order: -1; }
+  .mv-list { position: static; max-height: 60vh; }
+  .mv-lab { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -427,6 +518,7 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
     <button type="button" class="tabbtn" role="tab" data-tab="todo" aria-selected="false">Todo <span class="tabcnt" id="tabCntTodo"></span></button>
     <button type="button" class="tabbtn" role="tab" data-tab="releases" aria-selected="false">패치노트 <span class="tabcnt" id="tabCntReleases"></span></button>
     <button type="button" class="tabbtn" role="tab" data-tab="data" aria-selected="false">데이터 <span class="tabcnt" id="tabCntData"></span></button>
+    <button type="button" class="tabbtn" role="tab" data-tab="models" aria-selected="false">3D 모델</button>
   </nav>
 
   <div id="tab-assets" class="tabpanel" role="tabpanel">
@@ -545,6 +637,7 @@ textarea.note::placeholder, .artcell input::placeholder { color: var(--faint); }
       <details class="dlog" id="dLogWrap"><summary>바꾼 기록 <span class="count" id="dLogCount"></span></summary><ol id="dLog"></ol></details>
     </section>
   </div>
+  <div id="tab-models" class="tabpanel" role="tabpanel" hidden></div>
   <div class="foot" id="foot"></div>
 </div>
 <datalist id="assetOptions"></datalist>
@@ -837,7 +930,7 @@ function badgeError(img) {   // 원화 칸의 그림이 없으면 원화 폴더�
 }
 function thumbCell(key, s) {
   const [k, id] = splitKey(key), src = conceptSrc(key, s), fb = folderFront(key);
-  return `<div class="thumbwrap">${k === "a" && S.models.has(id) ? thumbHtml(id) : `<div class="thumb">${CUBE}</div>`}` +
+  return `<div class="thumbwrap">${k === "a" && S.models.has(id) ? thumbHtml(id) + `<button type="button" class="v3d" data-v3d="${esc(id)}" title="3D 모델 탭에서 게임 속 모습 보기">3D</button>` : `<div class="thumb">${CUBE}</div>`}` +
     (src ? `<a class="cthumb" href="${esc(src)}" target="_blank" title="원화 보기"><img src="${esc(src)}" data-fb="${esc(fb)}" alt="원화" onerror="badgeError(this)"></a>` : "") + `</div>`;
 }
 function claudeHtml(key, o) {
@@ -1103,9 +1196,31 @@ function renderTabBadges() {
   setTabNew("assets", unA);
   setTabNew("todo", unW);
 }
+// ================= 3D 모델 탭 (viewer.js — 처음 열 때만 불러옴) =================
+const TABS = ["assets", "todo", "releases", "data", "models"];
+const MV = { view: null, loading: null, want: "" };
+async function openModels(id) {
+  if (id) MV.want = id;
+  const host = $("#tab-models");
+  if (!MV.view) {
+    if (!MV.loading) {
+      host.innerHTML = `<p class="mv-empty">3D 화면을 준비하는 중…</p>`;
+      MV.loading = import("/viewer.js").then(m => {
+        MV.view = m.mount(host, { thumbs: () => S.thumbs, conceptOf: id => folderFront("a:" + id) });
+      }).catch(e => {
+        MV.loading = null;
+        host.innerHTML = `<div class="notice err"><span class="msg"><b>3D 모델 탭을 열지 못했어요.</b> 보드 창을 닫고 open_board.bat 으로 다시 열어 주세요. (${esc(e.message)})</span></div>`;
+      });
+    }
+    await MV.loading;
+    if (!MV.view) return;
+  }
+  if (S.tab === "models") MV.view.onShow();
+  if (MV.want) { MV.view.show(MV.want); MV.want = ""; }
+}
 function switchTab(tab, pushHash = true) {
   if (tab === "wishes") tab = "todo";
-  if (!["assets", "todo", "releases", "data"].includes(tab)) tab = "assets";
+  if (!TABS.includes(tab)) tab = "assets";
   S.tab = tab;
   store("pi-ab-tab", tab);
   for (const btn of document.querySelectorAll("#mainTabs .tabbtn")) {
@@ -1117,6 +1232,8 @@ function switchTab(tab, pushHash = true) {
   $("#tab-todo").hidden = tab !== "todo";
   $("#tab-releases").hidden = tab !== "releases";
   $("#tab-data").hidden = tab !== "data";
+  $("#tab-models").hidden = tab !== "models";
+  if (tab === "models") openModels(); else if (MV.view) MV.view.onHide();
   if (tab === "data" && !D.loaded) loadData();
   if (pushHash) {
     try { history.replaceState(null, "", "#" + tab); } catch (e) { }
@@ -1450,6 +1567,8 @@ document.addEventListener("click", e => {
   if (tabBtn) { switchTab(tabBtn.dataset.tab); return; }
   const gotoTab = t.closest("[data-goto-tab]");
   if (gotoTab) { switchTab(gotoTab.dataset.gotoTab); return; }
+  const v3d = t.closest("[data-v3d]");
+  if (v3d) { e.preventDefault(); MV.want = v3d.dataset.v3d; switchTab("models"); return; }
   const seenBox = t.closest(".claude.unseen");
   if (seenBox) {
     markSeen(seenBox.dataset.seenKey, seenBox.dataset.at);
@@ -1910,7 +2029,8 @@ document.addEventListener("click", e => {
 function handleHash(h) {
   h = decodeURIComponent((h || "").replace(/^#/, ""));
   if (!h) return false;
-  if (h === "assets" || h === "todo" || h === "wishes" || h === "releases" || h === "data") { switchTab(h, false); return true; }
+  if (h === "assets" || h === "todo" || h === "wishes" || h === "releases" || h === "data" || h === "models") { switchTab(h, false); return true; }
+  if (h.startsWith("models/")) { MV.want = h.slice(7); switchTab("models", false); return true; }   // #models/creatures.trex
   if (h.startsWith("data/")) {   // #data/Creatures, #data/Items/Weapon
     const [, t, k] = h.split("/");
     if (DT[t]) { D.table = t; D.kind = k || ""; }
@@ -1924,7 +2044,7 @@ async function start() {
   S.seen = store("pi-ab-seen") || {};
   const ui = store("pi-ab-ui"); if (ui && Array.isArray(ui.closed) && Array.isArray(ui.open)) S.ui = { opened: [], ...ui };
   const savedTab = store("pi-ab-tab");
-  if (["assets", "todo", "releases", "data"].includes(savedTab)) S.tab = savedTab;
+  if (TABS.includes(savedTab)) S.tab = savedTab;
   if (location.protocol === "file:") {
     $("#notices").innerHTML = `<div class="notice err"><span class="msg"><b>이 파일은 바로 열면 안 돼요.</b> asset_board 폴더의 <b>open_board.bat</b>을 더블클릭해서 열어 주세요.</span></div>`;
     $("#saveState").textContent = "서버 없음"; return;
