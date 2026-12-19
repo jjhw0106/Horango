@@ -852,6 +852,12 @@ def main(argv=None):
     p.add_argument("--gamedata", help="원본 수치 파일(기본: 이 폴더 옆 unity/…)")
     a = ap.parse_args(argv)
     a.board = getattr(a, "board", None)
+    web = a.board is None  # 웹 판(remote.json 이 있을 때만)과 맞춘다: 앞에서 받아 오고(웹에서 남긴 메모), 뒤에서 올린다. 시험용 --board 는 건드리지 않는다
+    if web:
+        import remote
+        remote.quiet_sync("claude")
+        import atexit
+        atexit.register(remote.quiet_sync, "claude")
     a.catalog = getattr(a, "catalog", None)
     a.concepts = getattr(a, "concepts", None)
     c = Ctx(a)

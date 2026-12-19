@@ -1,0 +1,11 @@
+# Horango Dev Board 웹 판 — Cloudflare Pages 프로젝트 horango-board (무료 요금제, 2026-12-19)
+# 올리기: python3 asset_board/webpub.py deploy  (dist/ 를 만들고 올린다)
+# 암호·동기화 토큰은 Pages secret(BOARD_PASS·SYNC_TOKEN·COOKIE_KEY) — 이 파일에 없다
+name = "horango-board"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "horango-board"
+database_id = "6d92d5fd-008c-4913-bfdb-b799c3037b71"

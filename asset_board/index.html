@@ -695,7 +695,9 @@ function ensureBoardShape(b) {
 }
 let toastTimer = 0;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3200); }
-async function getJSON(url) { const r = await fetch(url, { cache: "no-store" }); if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
+// 웹 판(horango-board.pages.dev)에서 암호 쿠키가 없거나 끝났으면 401 → 새로 고쳐 암호 화면으로
+async function getJSON(url) { const r = await fetch(url, { cache: "no-store" }); if (r.status === 401 && REMOTE) { location.reload(); } if (!r.ok) throw new Error(url + " " + r.status); return r.json(); }
+const REMOTE = !["127.0.0.1", "localhost", ""].includes(location.hostname);  // 웹 판: 바뀐 것 확인을 15초마다(이 PC는 3초)
 
 // ================= 판 합치기: base + 아직 저장 안 된 고침(ops) =================
 function target(b, k, id, create) {
@@ -797,7 +799,7 @@ async function poll() {
   } catch (e) { S.offline = true; }
   setSaveState(); renderNotices();
 }
-function schedulePoll() { setTimeout(async () => { await poll(); schedulePoll(); }, document.hidden ? 30000 : 3000); }
+function schedulePoll() { setTimeout(async () => { await poll(); schedulePoll(); }, document.hidden ? (REMOTE ? 120000 : 30000) : (REMOTE ? 15000 : 3000)); }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) poll(); });
 window.addEventListener("beforeunload", e => { if (S.ops.length) { e.preventDefault(); e.returnValue = ""; } });
 
