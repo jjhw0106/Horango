@@ -6,7 +6,7 @@ namespace Horango.World
 {
     /// <summary>
     /// Resources/Models 아래의 3D 모델(외부 CC0 에셋)을 세운다. 모델은 언제나 <b>모델 목록 id</b>로 부른다
-    /// (<c>Resources/Data/model_catalog.json</c>, 예: "creatures.velociraptor"). 파일 경로·크기는 목록에만 적는다.
+    /// (<c>Resources/Data/model_catalog.json</c>, 예: "creatures.wolf"). 파일 경로·크기는 목록에만 적는다.
     /// 에셋마다 크기 단위·원점이 달라서, 세울 때 실제 크기를 재서 목록의 크기(size_m)에 맞추고 바닥에 붙인다.
     /// </summary>
     public static class Models
@@ -147,7 +147,7 @@ namespace Horango.World
         /// 에셋 묶음마다 다른 재질 문제를 맞춘다 (원본 에셋은 건드리지 않고 복사본에).
         ///   공통: glTF 기본값이 금속이면 검게 나와서 금속 끄기, 반들거림 낮추기
         ///   environment: 굽은 나무·덤불의 빨간 단풍 잎을 초록으로
-        ///   creatures: 회색에 가까운 색을 섬 분위기에 맞게 채도·밝기 올리기
+        ///   creatures: 회색에 가까운 색을 섬 분위기에 맞게 채도·밝기 올리기 (공룡만 — 들짐승 Beast_* 재질은 그대로)
         /// </summary>
         /// <summary>
         /// 모델을 그 모양 그대로(원점·크기를 바꾸지 않고) parent 아래에 만든다 — 손잡이 원점으로 만든 장비 (A2).
@@ -195,7 +195,8 @@ namespace Horango.World
                         // 새 기본 몸(A3) 머리카락은 꼭짓점 색으로 칠해져 툰 셰이더에선 흰색 → 재질 색으로 갈색을 줌
                         if (src.name.StartsWith("HairMat") && m.HasProperty("baseColorFactor") && m.GetColor("baseColorFactor").r > 0.9f && (!m.HasProperty("baseColorTexture") || m.GetTexture("baseColorTexture") == null))
                             m.SetColor("baseColorFactor", new Color(0.29f, 0.19f, 0.13f));
-                        if (kit == "creatures" && m.HasProperty("baseColorFactor"))
+                        // 들짐승(재질 이름 Beast_*)은 제 색으로 만들어 둔 것이라 올리지 않는다 (tools/convert_animals.py)
+                        if (kit == "creatures" && !src.name.StartsWith("Beast_") && m.HasProperty("baseColorFactor"))
                         {
                             var dc = m.GetColor("baseColorFactor");
                             Color.RGBToHSV(dc, out float dh, out float ds, out float dv);
