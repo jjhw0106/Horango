@@ -96,6 +96,10 @@ namespace Horango.Core
         public readonly Dictionary<EquipSlot, string> Equipped = new Dictionary<EquipSlot, string>();
         /// <summary>생산도구 칸 (도끼·곡괭이·삽·낚싯대). 채집할 때 맞는 도구가 자동으로 손에 들린다.</summary>
         public readonly Dictionary<ToolType, string> Tools = new Dictionary<ToolType, string>();
+        /// <summary>메고 있는 배낭 아이템 id (없으면 null) — 가방 칸 수를 정한다. 한 번 메면 계속(더 큰 배낭으로만 바뀜).</summary>
+        public string Bag;
+        /// <summary>마지막에 버린 것 하나 (버리기 칸을 누르면 되돌림). 다른 것을 버리면 사라지고, 저장하지 않는다.</summary>
+        public ItemStack Trash;
         public readonly Dictionary<int, NodeState> Nodes = new Dictionary<int, NodeState>();
         public readonly Dictionary<int, Building> Buildings = new Dictionary<int, Building>();
         public readonly List<CreatureState> Creatures = new List<CreatureState>();

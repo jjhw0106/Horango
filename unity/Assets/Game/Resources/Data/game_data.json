@@ -33,6 +33,7 @@
     { "Id": "wood_shield", "Name": "나무 방패", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 4, "Slot": "Offhand", "Desc": "왼손에 든다. 활·지팡이와는 같이 못 든다" },
     { "Id": "hide_helmet", "Name": "가죽 두건", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 4, "Slot": "Head" },
     { "Id": "hide_armor", "Name": "가죽옷", "Kind": "Armor", "Tier": 1, "Stack": 1, "Armor": 8, "Slot": "Body" },
+    { "Id": "hide_backpack", "Name": "가죽 배낭", "Kind": "Bag", "Tier": 1, "Stack": 1, "BagSlots": 36, "Desc": "메면 가방이 36칸으로 늘어난다(한 번 메면 계속)" },
 
     { "Id": "obsidian_axe", "Name": "흑요석 도끼", "Kind": "Tool", "Tier": 2, "Stack": 1, "Tool": "Axe", "Power": 4, "Damage": 26, "Desc": "어떤 나무든 한 번에 벤다" },
     { "Id": "bone_obsidian_pickaxe", "Name": "흑요석 곡괭이", "Kind": "Tool", "Tier": 2, "Stack": 1, "Tool": "Pick", "Power": 4, "Damage": 20, "Desc": "어떤 바위든 빨리 캔다" },
@@ -43,6 +44,7 @@
     { "Id": "amber_staff", "Name": "호박 지팡이", "Kind": "Weapon", "Tier": 2, "Stack": 1, "Damage": 20, "Range": 12, "Cooldown": 1.2, "Mana": 20, "Slot": "Weapon", "Desc": "불덩이를 날린다. 한 번에 마나 20 (마나는 천천히 찬다)" },
     { "Id": "bone_scale_helmet", "Name": "뼈비늘 투구", "Kind": "Armor", "Tier": 2, "Stack": 1, "Armor": 8, "Slot": "Head" },
     { "Id": "bone_scale_armor", "Name": "뼈비늘 갑옷", "Kind": "Armor", "Tier": 2, "Stack": 1, "Armor": 16, "Slot": "Body" },
+    { "Id": "bone_frame_backpack", "Name": "뼈대 배낭", "Kind": "Bag", "Tier": 2, "Stack": 1, "BagSlots": 48, "Desc": "메면 가방이 48칸으로 늘어난다(한 번 메면 계속)" },
     { "Id": "bone_scale_shield", "Name": "뼈비늘 방패", "Kind": "Armor", "Tier": 2, "Stack": 1, "Armor": 7, "Slot": "Offhand", "Desc": "왼손에 든다. 활·지팡이와는 같이 못 든다" },
 
     { "Id": "lava_axe", "Name": "용암 도끼", "Kind": "Tool", "Tier": 3, "Stack": 1, "Tool": "Axe", "Power": 6, "Damage": 40, "Desc": "달군 날로 어떤 나무든 벤다" },
@@ -167,6 +169,7 @@
     { "Out": "wood_shield", "In": { "wood": 8, "hide": 2, "fiber": 2 }, "Station": "workbench" },
     { "Out": "hide_helmet", "In": { "hide": 3, "fiber": 2 }, "Station": "workbench" },
     { "Out": "hide_armor", "In": { "hide": 5, "fiber": 3 }, "Station": "workbench" },
+    { "Out": "hide_backpack", "In": { "hide": 6, "fiber": 6, "wood": 2 }, "Station": "workbench" },
     { "Out": "storage_chest", "In": { "wood": 10, "fiber": 2 }, "Station": "workbench" },
     { "Out": "wood_wall", "Count": 2, "In": { "wood": 4 }, "Station": "workbench" },
     { "Out": "stone_forge", "In": { "stone": 15, "wood": 6, "flint": 2 }, "Station": "workbench" },
@@ -182,6 +185,7 @@
     { "Out": "bone_scale_helmet", "In": { "bone": 4, "hard_scale": 1, "hide": 2 }, "Station": "forge" },
     { "Out": "bone_scale_armor", "In": { "bone": 8, "hard_scale": 2, "hide": 3 }, "Station": "forge" },
     { "Out": "bone_scale_shield", "In": { "bone": 5, "hard_scale": 1, "wood": 4 }, "Station": "forge" },
+    { "Out": "bone_frame_backpack", "In": { "bone": 8, "hide": 8, "fiber": 6 }, "Station": "forge" },
     { "Out": "bone_anvil", "In": { "bone": 10, "stone": 10, "obsidian": 3, "amber": 1 }, "Station": "forge" },
 
     { "Out": "lava_axe", "In": { "lava_core": 1, "obsidian": 3, "wood": 4 }, "Station": "anvil" },

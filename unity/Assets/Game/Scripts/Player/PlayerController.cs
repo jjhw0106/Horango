@@ -185,6 +185,7 @@ namespace Horango.Player
         /// <summary>숫자 키 1~8: 가방 창에서 아이템 위에 마우스를 두고 누르면 그 칸에 등록, 아니면 그 칸 쓰기.</summary>
         void TickQuickbar()
         {
+            if (Input.Pressed(GameAction.Discard) && Hud.InventoryHoverSlot >= 0) Hud.Bag.Discard(Hud.InventoryHoverSlot);
             for (int i = 0; i < QuickbarSystem.Size; i++)
             {
                 if (!Input.Pressed(GameAction.Quick1 + i)) continue;

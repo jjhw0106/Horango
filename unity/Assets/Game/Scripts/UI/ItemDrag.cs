@@ -5,7 +5,8 @@ using UnityEngine.UI;
 namespace Horango.UI
 {
     /// <summary>
-    /// 칸 끌어다 놓기 (퀵슬롯 등록, w13): 가방 칸 → 퀵슬롯 칸이면 등록, 퀵슬롯 칸끼리면 맞바꾸기, 퀵슬롯 칸을 바 밖에 놓으면 비우기.
+    /// 칸 끌어다 놓기 (퀵슬롯 등록 w13 · 버리기 w20): 가방 칸 → 퀵슬롯 칸이면 등록, 퀵슬롯 칸끼리면 맞바꾸기, 퀵슬롯 칸을 바 밖에 놓으면 비우기,
+    /// 가방 칸 → 버리기 칸이면 버리기.
     /// 마우스·터치 둘 다 같은 이벤트(uGUI 끌기)라 휴대폰에서도 그대로 된다. 끄는 동안 아이콘 그림자가 손가락을 따라온다.
     /// 끌지 않고 누르기만 하면 칸의 원래 누르기(장착·먹기·쓰기)가 그대로 동작한다.
     /// </summary>
@@ -17,6 +18,8 @@ namespace Horango.UI
         public System.Func<string, bool> CanDrag;
         /// <summary>퀵슬롯 칸이면 그 번호, 가방 칸이면 -1.</summary>
         public int QuickIndex = -1;
+        /// <summary>가방 칸이면 지금 가리키는 가방 칸 번호 (버리기 칸이 씀). 가방 칸이 아니면 null.</summary>
+        public System.Func<int> BagIndex;
         /// <summary>이 칸 위에 다른 칸을 놓았을 때 (퀵슬롯 칸만).</summary>
         public System.Action<ItemDrag> OnDropFrom;
         /// <summary>이 칸을 끌어 어디에도 못 놓았을 때 (퀵슬롯 칸 = 비우기).</summary>

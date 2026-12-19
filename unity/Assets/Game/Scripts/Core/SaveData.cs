@@ -14,6 +14,8 @@ namespace Horango.Core
         public double Time;
         public float X, Z, Hp;
         public List<SlotSave> Inventory = new List<SlotSave>();
+        /// <summary>메고 있는 배낭 id (w20). 예전 저장엔 없음 → 기본 가방.</summary>
+        public string Bag;
         public Dictionary<string, string> Equipped = new Dictionary<string, string>();
         public Dictionary<string, string> Tools = new Dictionary<string, string>();
         public List<BuildingSave> Buildings = new List<BuildingSave>();
@@ -49,12 +51,16 @@ namespace Horango.Core
         {
             inv.Clear();
             if (slots == null) return;
+            var over = new List<SlotSave>();
             foreach (var s in slots)
             {
                 var id = data.CurrentId(s.Id);   // 옛 id(M7 전) → 지금 id
                 if (data.Item(id) == null) continue;   // 없어진 아이템은 버림
-                if (s.Slot >= 0 && s.Slot < inv.Slots.Length && s.Count > 0) inv.Slots[s.Slot] = new ItemStack(id, s.Count);
+                if (s.Count <= 0) continue;
+                if (s.Slot >= 0 && s.Slot < inv.Slots.Length && inv.Slots[s.Slot] == null) inv.Slots[s.Slot] = new ItemStack(id, s.Count);
+                else over.Add(s);   // 칸이 없어졌거나(배낭이 데이터에서 빠짐) 겹침 — 빈 자리에 넣는다
             }
+            foreach (var s in over) inv.Add(data.CurrentId(s.Id), s.Count);
             inv.NotifyChanged();
         }
 
@@ -68,6 +74,7 @@ namespace Horango.Core
                 Z = g.PlayerPos.Z,
                 Hp = g.Dead ? g.MaxHp : g.Hp,
                 Inventory = Slots(g.Inventory),
+                Bag = g.Bag,
             };
             s.Quickbar.AddRange(g.Quickbar);
             s.Bosses.AddRange(g.Bosses);
@@ -159,6 +166,10 @@ namespace Horango.Core
             g.Hp = Math.Max(1, Math.Min(g.MaxHp, Hp));
             g.Bosses.Clear();
             foreach (var b in Bosses ?? new List<string>()) if (data.Creature(b) != null) g.Bosses.Add(b);
+            // 배낭부터 — 가방 칸 수가 정해져야 뒤 칸의 물건이 제자리에 들어간다
+            var bag = string.IsNullOrEmpty(Bag) ? null : data.Item(data.CurrentId(Bag));
+            g.Bag = bag != null && bag.Kind == ItemKind.Bag ? bag.Id : null;
+            if (g.Bag != null) g.Inventory.Resize(bag.BagSlots);
             Fill(g.Inventory, Inventory, data);
             foreach (var kv in Tools ?? new Dictionary<string, string>())
             {

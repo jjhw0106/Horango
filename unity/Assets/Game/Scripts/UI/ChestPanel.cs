@@ -9,6 +9,10 @@ namespace Horango.UI
         readonly Hud hud;
         readonly GameObject panel;
         readonly SlotView[] invSlots, chestSlots;
+        readonly GameObject pager;
+        readonly UnityEngine.UI.Text pagerText;
+        int page;
+        int Pages => Mathf.Max(1, (State.Inventory.Slots.Length + InventoryPanel.Page - 1) / InventoryPanel.Page);
 
         GameState State => hud.State;
         public bool IsOpen => panel.activeSelf;
@@ -26,13 +30,22 @@ namespace Horango.UI
             var t2 = UiKit.Label("T2", p.transform, "보관 상자 (누르면 가방으로)", 18, TextAnchor.UpperLeft, true);
             t2.rectTransform.Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(448, -16), new Vector2(300, 26));
             const float s = 52, gap = 6;
-            invSlots = new SlotView[State.Inventory.Slots.Length];
+            // 가방이 한 쪽(24칸)을 넘으면(배낭) 쪽 넘김 단추가 보인다
+            var pg = UiKit.Button("Page", p.transform, "1/2쪽 ▶", () => { page = (page + 1) % Pages; hud.RefreshAll(); }, 14);
+            ((RectTransform)pg.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(278, -12), new Vector2(82, 32));
+            pager = pg.gameObject;
+            pagerText = pg.GetComponentInChildren<UnityEngine.UI.Text>();
+            invSlots = new SlotView[InventoryPanel.Page];
             for (int i = 0; i < invSlots.Length; i++)
             {
                 int idx = i;
                 var sv = SlotView.Create(p.transform, s);
                 ((RectTransform)sv.transform).Place(new Vector2(0, 1), new Vector2(0, 1), new Vector2(24 + (i % 6) * (s + gap), -54 - (i / 6) * (s + gap)), new Vector2(s, s));
-                sv.OnClick = () => { if (Target != null) { State.Inventory.MoveSlotTo(idx, Target.Storage); hud.RefreshAll(); } };
+                sv.OnClick = () =>
+                {
+                    int at = page * InventoryPanel.Page + idx;
+                    if (Target != null && at < State.Inventory.Slots.Length) { State.Inventory.MoveSlotTo(at, Target.Storage); hud.RefreshAll(); }
+                };
                 hud.AttachTip(sv);
                 invSlots[i] = sv;
             }
@@ -101,7 +114,17 @@ namespace Horango.UI
         public void Refresh()
         {
             var inv = State.Inventory;
-            for (int i = 0; i < invSlots.Length; i++) { var s = inv.Slots[i]; invSlots[i].Set(s?.Id, s?.Count ?? 0, State.Data); }
+            page = Mathf.Clamp(page, 0, Pages - 1);
+            for (int i = 0; i < invSlots.Length; i++)
+            {
+                int at = page * InventoryPanel.Page + i;
+                bool real = at < inv.Slots.Length;
+                var s = real ? inv.Slots[at] : null;
+                invSlots[i].Set(s?.Id, s?.Count ?? 0, State.Data);
+                if (invSlots[i].gameObject.activeSelf != real) invSlots[i].gameObject.SetActive(real);
+            }
+            if (pager.activeSelf != Pages > 1) pager.SetActive(Pages > 1);
+            pagerText.text = $"{page + 1}/{Pages}쪽 ▶";
             for (int i = 0; i < chestSlots.Length; i++)
             {
                 var s = i < Target.Storage.Slots.Length ? Target.Storage.Slots[i] : null;

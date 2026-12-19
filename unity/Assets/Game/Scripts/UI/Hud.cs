@@ -56,6 +56,9 @@ namespace Horango.UI
 
         /// <summary>가방 창에서 마우스를 올려 둔 아이템 (숫자 키로 퀵슬롯 등록). 창이 닫혀 있으면 null.</summary>
         public string InventoryHoverId => inventory != null && inventory.IsOpen ? inventory.HoverId : null;
+        /// <summary>가방 창에서 마우스를 올려 둔 가방 칸 번호 (Delete 로 버리기). 없으면 -1.</summary>
+        public int InventoryHoverSlot => inventory != null && inventory.IsOpen ? inventory.HoverSlot : -1;
+        public InventoryPanel Bag => inventory;
         public QuickBar Quick => quick;
         public MiniMap MiniMap => minimap;
         /// <summary>가방 창에서 이 아이템이 보이는 칸 (자동 시연용).</summary>
@@ -544,6 +547,7 @@ namespace Horango.UI
             if (d.Cooldown > 0) parts.Add($"쿨타임 {d.Cooldown:0.0#}초");
             string action = d.Heal > 0 ? "누르면 먹기"
                 : d.Kind == ItemKind.Tool ? "누르면 생산도구 칸에 끼우기"
+                : d.Kind == ItemKind.Bag ? (d.BagSlots > State.Inventory.Slots.Length ? "누르면 메기" : "지금 가방이 더 크거나 같아요")
                 : d.Kind == ItemKind.Rune ? "룬 제단 가까이에서 누르면 낀 장비에 새기기(룬석 1)"
                 : d.Kind == ItemKind.SkillStone ? "룬 제단 가까이에서 누르면 낀 무기·방패에 새기기"
                 : d.Slot != EquipSlot.None ? "누르면 장착"
