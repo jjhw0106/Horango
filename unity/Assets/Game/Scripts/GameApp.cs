@@ -279,6 +279,7 @@ namespace Horango
         public TerrainView Terrain;
         public WorldView View;
         public BuildingView Buildings;
+        public DungeonView Dungeon;
         public Light Sun;
         public readonly List<CreatureView> Creatures = new List<CreatureView>();
         public readonly Dictionary<CreatureState, CreatureView> ByState = new Dictionary<CreatureState, CreatureView>();
@@ -291,6 +292,7 @@ namespace Horango
             ctx.Terrain = TerrainView.Build(state.Island, parent);
             ctx.View = WorldView.Build(state.Island, ctx.Terrain, parent);
             ctx.View.Bind(state);
+            ctx.Dungeon = DungeonView.Build(state, ctx.Terrain, ctx.Sun, parent);   // 던전일 때만 (아니면 null)
             ctx.Buildings = new BuildingView(state, ctx.Terrain, parent);
             var creatures = new GameObject("Creatures").transform;
             creatures.SetParent(parent, false);

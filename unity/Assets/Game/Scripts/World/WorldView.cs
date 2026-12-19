@@ -76,7 +76,7 @@ namespace Horango.World
             view.Root = new GameObject("World").transform;
             view.Root.SetParent(parent, false);
             view.BuildNodes(island, terrain);
-            view.BuildDecor(island, terrain);
+            if (island.Dungeon == null) view.BuildDecor(island, terrain);   // 던전 꾸밈은 DungeonView (풀·용암 틈은 무덤에 안 어울림)
             return view;
         }
 

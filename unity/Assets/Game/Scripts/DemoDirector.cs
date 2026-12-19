@@ -572,6 +572,15 @@ namespace Horango
                 var bossRoom = DL.Rooms.Last();
                 foreach (var c in S.Creatures.Where(c => c.Spawn.Room != bossRoom.Index && !c.Dead)) while (!c.Dead) S.Combat.HitCreature(c, 9999);
                 S.Hp = S.MaxHp;
+                // 열린 문 너머 통로와 보물방 (던전 벽·횃불 확인용 사진)
+                yield return WalkTo(new Vec2(room1.DoorX + 2.5f, room1.DoorZ + 0.5f), 0.8f, 8f);
+                yield return Shot("27c_barrow_hall", 17f, 40f);
+                var troom = DL.Rooms.FirstOrDefault(r => r.Kind == RoomKind.Treasure);
+                if (troom != null)
+                {
+                    yield return WalkTo(troom.Center + new Vec2(-1.5f, -1.2f), 1f, 6f);
+                    yield return Shot("27d_barrow_treasure", 17f, 40f);
+                }
                 yield return WalkTo(bossRoom.Center + new Vec2(-7f, 0), 1.2f, 8f);
                 yield return Wait(0.6f);
                 yield return Shot("28_grave_king", 20f, 50f);

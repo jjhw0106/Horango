@@ -13,7 +13,7 @@ namespace Horango.World
         static Mesh flameMesh;
 
         /// <summary>바닥이 좁고 위가 뾰족한 6각 물방울 모양 (면마다 꼭짓점을 따로 둬 각진 저폴리 느낌).</summary>
-        static Mesh FlameMesh()
+        internal static Mesh FlameMesh()
         {
             if (flameMesh != null) return flameMesh;
             const int sides = 6;

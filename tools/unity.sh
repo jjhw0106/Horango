@@ -7,6 +7,7 @@
 #   tools/unity.sh look          화면 실험 비교(카메라 A·B·C × 툰 끔·캐릭터·전부, PC·휴대폰) → unity/Build/look/ + 비교 시트
 #   tools/unity.sh check-models  모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
 #                  check-models --baseline   지금 썸네일을 기준 사진으로 저장 (모델 바꾸기 전에 한 번)
+#   tools/unity.sh dungeon-shots 던전만 세워 방마다 사진 → unity/Build/dungeon/*.png (-dungeonSeed 숫자)
 #   tools/unity.sh build-win     PC 빌드 → unity/Build/Windows/Horango.exe
 # 유니티 위치가 다르면 UNITY_EXE 환경변수로 지정. 모아 보기 그림은 PIL_PYTHON(Pillow 있는 파이썬)으로.
 set -euo pipefail
@@ -35,6 +36,7 @@ case "$cmd" in
     ;;
   build-win) args=(-quit -buildTarget Win64 -executeMethod Horango.EditorTools.GameBuild.Windows) ;;
   look) args=(-quit -executeMethod Horango.EditorTools.LookCompare.Run) ;;
+  dungeon-shots) args=(-quit -executeMethod Horango.EditorTools.DungeonShots.Capture "${@:2}") ;;
   trial) args=(-executeMethod Horango.EditorTools.TrialCompare.Run) ;;
   *) sed -n '2,12p' "$0"; exit 2 ;;
 esac
