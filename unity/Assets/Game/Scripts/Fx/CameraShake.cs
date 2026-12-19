@@ -6,6 +6,8 @@ namespace Horango.Fx
     public static class CameraShake
     {
         public static float Amount;
-        public static void Kick(float amount) => Amount = Mathf.Max(Amount, amount);
+        /// <summary>설정의 '화면 흔들림' — 끄면 흔들지 않는다.</summary>
+        public static bool Enabled = true;
+        public static void Kick(float amount) { if (Enabled) Amount = Mathf.Max(Amount, amount); }
     }
 }

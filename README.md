@@ -8,6 +8,7 @@ tools/unity.sh setup      # 프로젝트 설정·재질·씬
 tools/unity.sh test       # EditMode 테스트 (규칙 22개 + 모델 목록 5개 + Mathf 일치 1개)
 tools/unity.sh playtest   # 자동 시연: 실제 게임으로 한 바퀴 + 사진 → unity/Build/demo/
 tools/unity.sh shots      # 화면 캡처 → unity/Build/shots/
+tools/unity.sh regions    # 야외 지역마다 같은 구도 사진(지역 색·조명·안개 비교) → unity/Build/region_look/
 tools/unity.sh look       # 화면 실험 비교: 카메라 A·B·C × 툰 끔·캐릭터·전부, PC·휴대폰 → unity/Build/look/sheet_*.png
 tools/unity.sh check-models             # 3D 모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
 tools/unity.sh check-models --baseline  # 지금 썸네일을 기준 사진으로 (모델 바꾸기 전에)
@@ -41,6 +42,7 @@ tools/worktree.sh list                  # 작업 폴더·PR 목록
 
 ## 해 보기
 `unity\Build\Windows\Horango.exe` 더블클릭. 조작은 SPEC.md 6-1. 저장 파일: `%USERPROFILE%\AppData\LocalLow\Horango\Horango\save.json`
+- 켜면 타이틀 화면(이어하기·새 게임·설정·끝내기). 게임 중 Esc(닫을 창이 없을 때)·패드 Start·터치 ☰ = 일시정지 메뉴(계속하기·설정·조작 안내·저장·타이틀로·끝내기). 타이틀 없이 바로 시작하려면 `Horango.exe -notitle`. 설정은 PlayerPrefs(레지스트리 `HKCU\Software\Horango\Horango`)에 저장.
 
 ## 구조
 - `unity/Assets/Game/Scripts/Core` — 규칙(순수 C#, 테스트 대상): 섬 생성, 칸 지도, 이동, `GameState`(데이터·알림) + `Systems/`(장비·채집·제작·건축·전투·시간·공룡 행동)

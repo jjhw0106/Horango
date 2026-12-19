@@ -8,11 +8,15 @@
 - 지표(_metrics.json)가 없거나 WIP_*.md 에 이름이 적힌 것은 건너뛴다(--include 로 강제)
 - 몬스터·건물·소품(art/ai3d/creatures|buildings|props)은 <종류>.<id> 로 넣는다. 크기(size_m)·쓰는 곳(used_by)은 넣은 뒤 손으로 채운다.
 - game_data 아이템이 아닌 장비(보스 무기 등)는 --include 로 이름을 적어야 들어온다.
+- 끝나면 tools/shrink_textures.py 가 이어서 돈다(glb 안 텍스처를 꺼내 빌드에서 압축되게).
 """
 import argparse, json, os, re, subprocess, sys, datetime
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import shrink_textures
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-KINDS = ("equipment", "creatures", "buildings", "props")
+KINDS = ("equipment", "creatures", "buildings", "props", "effects")
 MODELS = "unity/Assets/Game/Resources/Models"
 CAT = "unity/Assets/Game/Resources/Data/model_catalog.json"
 DATA = "unity/Assets/Game/Resources/Data/game_data.json"
@@ -59,7 +63,7 @@ def main():
                 continue
             blob = git("show", f"{a.ref}:{SRC}/{i}/{i}.glb", binary=True)
             dst = os.path.join(ROOT, MODELS, kind, "ai3d", i + ".glb")
-            same = os.path.exists(dst) and open(dst, "rb").read() == blob
+            same = shrink_textures.same_as_source(blob, dst)   # 텍스처를 꺼낸 뒤의 모습과도 견준다
             new_cat = f'"id": "{kind}.{i}"' not in cat
             if same and not new_cat:
                 continue
@@ -99,6 +103,9 @@ def main():
                 cat = cat.replace(tail, block + tail)
     if not a.dry:
         open(os.path.join(ROOT, CAT), "w", encoding="utf-8").write(cat)
+        # 새로 들어온 glb 안 텍스처를 꺼내 빌드에서 압축되게 한다 (docs/model_workflow.md '텍스처 용량')
+        print("\n── 텍스처 처리 (tools/shrink_textures.py) ──")
+        shrink_textures.main([])
 
 
 if __name__ == "__main__":

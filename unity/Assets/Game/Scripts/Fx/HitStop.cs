@@ -14,7 +14,7 @@ namespace Horango.Fx
 
         public static void Freeze(float seconds)
         {
-            if (!Application.isPlaying || seconds <= 0) return;
+            if (!Application.isPlaying || seconds <= 0 || GamePause.Paused) return;
             if (inst == null) inst = new GameObject("HitStop").AddComponent<HitStop>();
             if (inst.saved < 0)
             {
@@ -26,6 +26,7 @@ namespace Horango.Fx
 
         void Update()
         {
+            if (GamePause.Paused) return;   // 일시정지 중엔 배율을 건드리지 않는다 (풀린 뒤에 되돌림)
             if (saved >= 0 && Time.unscaledTime >= until) Restore();
         }
 

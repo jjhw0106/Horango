@@ -4,6 +4,7 @@
 #   tools/unity.sh test          EditMode 테스트 (섬 생성·이동·채집·제작·건축·전투·저장 규칙 + 모델 목록)
 #   tools/unity.sh playtest      PlayMode 자동 시연 — 실제 게임으로 한 바퀴, 사진 unity/Build/demo/
 #   tools/unity.sh shots         에디터 화면 캡처 → unity/Build/shots/*.png
+#   tools/unity.sh regions       야외 지역마다 같은 구도 사진(지역 색·조명·안개 비교) → unity/Build/region_look/
 #   tools/unity.sh look          화면 실험 비교(카메라 A·B·C × 툰 끔·캐릭터·전부, PC·휴대폰) → unity/Build/look/ + 비교 시트
 #   tools/unity.sh check-models  모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
 #                  check-models --baseline   지금 썸네일을 기준 사진으로 저장 (모델 바꾸기 전에 한 번)
@@ -36,8 +37,15 @@ case "$cmd" in
   build-win) args=(-quit -buildTarget Win64 -executeMethod Horango.EditorTools.GameBuild.Windows) ;;
   look) args=(-quit -executeMethod Horango.EditorTools.LookCompare.Run) ;;
   trial) args=(-executeMethod Horango.EditorTools.TrialCompare.Run) ;;
-  *) sed -n '2,12p' "$0"; exit 2 ;;
+  regions) args=(-quit -executeMethod Horango.EditorTools.RegionShots.Run) ;;
+  *) sed -n '2,13p' "$0"; exit 2 ;;
 esac
+
+if [[ "$cmd" == build-win ]]; then
+  # glb 안에 든 텍스처는 압축 없이 빌드에 들어간다(한 장 5.6MB) — 처리 안 된 모델이 있으면 알려 준다
+  python3 "$ROOT/tools/shrink_textures.py" --check >/dev/null 2>&1 \
+    || echo "[unity] 경고: 텍스처 처리가 안 된 모델이 있음(빌드가 커진다) — python3 tools/shrink_textures.py 를 돌린 뒤 다시 빌드" >&2
+fi
 
 log="$LOGS/$cmd.log"
 echo "[unity] $cmd 실행 중… (로그: $log)"

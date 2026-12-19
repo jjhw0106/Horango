@@ -57,6 +57,8 @@ namespace Horango
             Horango.Player.PlayerCombat.Hits = Horango.Player.PlayerCombat.Crits = 0;
             yield return Wait(1.0f);
             yield return Shot("01_camp");
+            // 0) 일시정지 메뉴·설정·조작 안내·타이틀 (UI/GameMenus) — 사진 01b~01i. 끝나면 게임은 그대로 이어짐
+            yield return DemoMenuSteps.Run(app, Check, (n, d, p, w, h) => Shot(n, d, p, w, h));
 
             // 1) 맨손으로 나무 베기 — 걸어가서 E
             int wood0 = S.Inventory.Count("wood");
@@ -362,6 +364,7 @@ namespace Horango
             if (app.Player.Target == null && aim != null && !aim.State.Dead) app.Player.CycleTarget();
             yield return KeyState(kb, Key.Escape);
             yield return KeyState(kb, Key.None);
+            if (app.Menus != null && app.Menus.PauseOpen) app.Menus.Resume();   // 타겟이 이미 풀려 있었으면 Esc 가 일시정지 메뉴를 연다 — 닫고 이어 감
             yield return Wait(0.1f);
             Check(app.Player.Target == null && !app.Hud.TargetMarkShown, "Esc → 타겟 취소 (▼ 사라짐)");
 
@@ -599,6 +602,60 @@ namespace Horango
                 var rr = S.Gear.Use("rune_might");
                 Check(rr.Ok && S.Gear.Score > rscore0, $"룬 제단에서 {S.Data.NameOf(wpn)}에 힘 룬 새김: {rr.Message} · 챙긴 룬 {string.Join("·", S.Data.Runes.Where(x => S.Inventory.Count(x.Id) > 0).Select(x => S.Data.NameOf(x.Id)))}");
                 yield return Shot("30_rune_altar", 12f, 50f);
+
+                // 장비 스킬 (M11a): 스킬석을 제단에서 낀 무기에 새기고, 스킬 칸을 눌러 앞의 짐승에게 씀
+                var wdef = S.Gear.EquippedDef(EquipSlot.Weapon);
+                var skill = S.Data.GearSkills.FirstOrDefault(k => k.Shape != SkillShape.Buff && GearSkillSystem.Fits(k, wdef));
+                if (skill == null) Check(false, $"낀 무기({wdef?.Id ?? "없음"})에 새길 스킬이 없음");
+                else
+                {
+                    S.Inventory.Add(skill.Id, 1);
+                    int sscore0 = S.Gear.Score;
+                    var sr = S.Gear.Use(skill.Id);
+                    yield return Wait(0.3f);
+                    Check(sr.Ok && S.Skill.At(0) == skill && S.Gear.Score > sscore0 && app.Hud.Skills.SlotVisible(0),
+                        $"스킬석을 {S.Data.NameOf(wdef.Id)}에 새김: {sr.Message} · 장비 점수 {sscore0} → {S.Gear.Score} · 스킬 칸 표시 {app.Hud.Skills.SlotVisible(0)}");
+                    var skillPrey = S.Creatures.Where(c => !c.Dead).OrderBy(c => Vec2.Distance(c.Pos, S.PlayerPos)).First();
+                    float yaw = app.Player.Yaw * Mathf.Deg2Rad;
+                    skillPrey.Pos = S.PlayerPos + new Vec2(Mathf.Sin(yaw), Mathf.Cos(yaw)) * (1.6f + skillPrey.Radius);
+                    skillPrey.Hp = Mathf.Max(skillPrey.Hp, skillPrey.Def.Hp);
+                    S.Stamina.Refill();
+                    while (app.Player.View.Busy) yield return null;
+                    yield return Wait(0.2f);
+                    int casts0 = Horango.Player.PlayerSkills.Casts, landed0 = Horango.Player.PlayerSkills.Landed, hp0 = skillPrey.Hp;
+                    float skillSt0 = S.Stamina.Value;
+                    int fx0 = Horango.Fx.SkillFx.Played;
+                    app.Hud.SkillUse(0);
+                    // 이펙트가 뜬 직후(판정 순간) 사진
+                    for (float w = 0; w < 2f && Horango.Fx.SkillFx.Played == fx0; w += Time.deltaTime) yield return null;
+                    yield return Wait(0.1f);
+                    yield return Shot("31_skill_cast", 11f, 48f);
+                    yield return Wait(0.6f);
+                    Check(Horango.Fx.SkillFx.Played > fx0 && Horango.Player.PlayerSkills.Casts == casts0 + 1 && Horango.Player.PlayerSkills.Landed > landed0 && (skillPrey.Hp < hp0 || skillPrey.Dead) && S.Skill.CooldownLeft(skill) > 0,
+                        $"스킬 '{skill.Name}' 사용: 맞힌 적 {Horango.Player.PlayerSkills.Landed - landed0} · {skillPrey.Def.Name} 체력 {hp0} → {(skillPrey.Dead ? 0 : skillPrey.Hp)} · 기력 {skillSt0:0} → {S.Stamina.Value:0} · 쿨타임 {S.Skill.CooldownLeft(skill):0.0}초");
+                    bool again = app.Player.UseSkill(0);
+                    Check(!again, "쿨타임 중에는 다시 못 씀");
+                    // 터치 모드에서 스킬 버튼 자리 (다른 버튼과 겹치지 않는지 사진으로)
+                    app.Hud.SetTouchMode(true, false);
+                    yield return Wait(0.3f);
+                    yield return Shot("31b_touch_skill", 21f, 50f, 1600, 720);
+                    app.Hud.SetTouchMode(false, false);
+                    yield return Wait(0.2f);
+                }
+
+                // 뼈비늘 방어구 세트를 실제로 입은 모습 (원화 모델 — 머리·몸·방패가 몸에 맞는지 사진으로 확인)
+                foreach (var id in new[] { "bone_scale_helmet", "bone_scale_armor", "bone_scale_shield" })
+                {
+                    if (S.Inventory.Count(id) == 0) S.Inventory.Add(id, 1);
+                    S.Gear.Equip(id);
+                }
+                foreach (var c in S.Creatures) if (!c.Dead && Vec2.Distance(c.Pos, S.PlayerPos) < 6f) c.Pos = S.PlayerPos + new Vec2(-14f, 10f);
+                while (app.Player.View.Busy) yield return null;
+                yield return Face(200f);
+                yield return Wait(0.4f);
+                Check(S.Equipped.TryGetValue(EquipSlot.Head, out var bh) && bh == "bone_scale_helmet" && S.Equipped.TryGetValue(EquipSlot.Offhand, out var bo) && bo == "bone_scale_shield",
+                    $"뼈비늘 세트 착용: 방어 {S.Gear.Armor} · 장비 점수 {S.Gear.Score}");
+                yield return Shot("32_bone_scale_worn", 6.5f, 32f);
             }
 
             // 9z) 효과음 (M8 일부): 실제 게임 동작이 소리를 냈는지 (배치 모드라 귀로는 못 듣고 횟수만)

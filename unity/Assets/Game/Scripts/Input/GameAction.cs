@@ -46,9 +46,13 @@ namespace Horango.Input
         Target,
         /// <summary>용병 창 (고용·동행·무기·갑옷 등급) — M · 터치 [용병]</summary>
         Mercs,
+        /// <summary>일시정지 메뉴 — Esc(닫을 창·건축·타겟이 없을 때) · 패드 Start · 터치 ☰ 버튼</summary>
+        Pause,
         /// <summary>퀵슬롯 1~8 — 숫자 키 1~8 · 패드 십자키(위·오른쪽·아래·왼쪽 = 1~4). 반드시 Quick1~Quick8 순서로 붙여 둘 것 (Quick1 + i 로 씀)</summary>
         Quick1, Quick2, Quick3, Quick4, Quick5, Quick6, Quick7, Quick8,
         /// <summary>방패 막기 (누르는 동안, M9) — 오른쪽 마우스·F / 패드 왼쪽 트리거 / 터치 [막기].</summary>
         Block,
+        /// <summary>장비 스킬 (M11a): 무기에 새긴 스킬 1·2, 방패에 새긴 스킬 — Q · R · G / 터치 스킬 버튼. 반드시 Skill1~Skill3 순서로 (Skill1 + i 로 씀)</summary>
+        Skill1, Skill2, Skill3,
     }
 }
