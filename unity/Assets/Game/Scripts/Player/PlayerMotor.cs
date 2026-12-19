@@ -8,7 +8,7 @@ namespace Horango.Player
 {
     /// <summary>
     /// 이동: 입력 → 칸 지도 위 걷기·달리기, 몸 돌리기, 구르기. 구를 수 있나(기력·쿨타임)는 Core <see cref="StaminaSystem"/>.
-    /// 걷기 = 방향 입력만, 달리기 = 달리기 입력(같은 방향키 두 번 등)까지 — 기력은 안 씀.
+    /// 걷기 = 방향 입력만, 달리기 = 달리기 입력(Shift 누르고 있기 등)까지 — 기력은 안 씀.
     /// 구르기 = 누른 방향(없으면 앞)으로 RollDistance 를 RollTime 동안, 몸을 말아 앞으로 한 바퀴(코드로 돌림 — 모델에 구르기 동작이 없음).
     /// </summary>
     public sealed class PlayerMotor

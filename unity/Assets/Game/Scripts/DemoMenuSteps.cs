@@ -188,6 +188,7 @@ namespace Horango
         /// <summary>가상 키보드로 키 하나를 눌렀다 뗀다 (멈춘 동안에도 프레임은 돈다).</summary>
         static IEnumerator Tap(Keyboard kb, Key key)
         {
+            kb.MakeCurrent();   // 진짜 키보드 입력이 끼어들어도 가상 키가 읽히게
             InputSystem.QueueStateEvent(kb, new KeyboardState(key));
             yield return null;
             yield return null;

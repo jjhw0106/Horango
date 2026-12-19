@@ -231,6 +231,8 @@ namespace Horango.Core
         public float StunTime = 1.2f, BossStunScale = 0.4f;
         /// <summary>둔화 (서리 룬): Time 초 동안 이동 속도 × Mul.</summary>
         public float SlowTime = 2.5f, SlowMul = 0.55f;
+        /// <summary>몬스터 비전투 회복 (보드 w19): 싸움이 끝나고 Delay 초 뒤부터 초당 최대 체력의 Rate 만큼 찬다 (0 = 안 참).</summary>
+        public float CreatureRegenDelay = 3f, CreatureRegenRate = 0.1f;
 
         static readonly FamilyCombatDef Plain = new FamilyCombatDef();
         public FamilyCombatDef For(WeaponFamily f) => Families.Find(x => x.Family == f) ?? Plain;
@@ -655,7 +657,7 @@ namespace Horango.Core
         /// <summary>구르기 시작부터 이 시간(초) 동안 공룡에게 안 맞음.</summary>
         public float RollInvulnerable = 0.4f;
         public float RollDistance = 3.2f;
-        /// <summary>달리기 속도 배율 (같은 방향키 두 번, 기력 안 씀).</summary>
+        /// <summary>달리기 속도 배율 (Shift 를 누르는 동안, 기력 안 씀).</summary>
         public float RunSpeed = 1.6f;
         /// <summary>안 쓰고 StaminaDelay 초가 지나면 초당 이만큼 참.</summary>
         public float StaminaRegen = 25f;

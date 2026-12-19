@@ -436,6 +436,7 @@ class Actor {
       if (clip) this.crossFade(clip, 0.12, { speed: this.action(clip).timeScale });
     }
     this.relaxArms(dt);
+    this.placeShield(dt);
   }
 
   /**
@@ -477,6 +478,46 @@ class Actor {
       a.upper.quaternion.copy(parent.multiply(world));
       a.out = (a.out || new THREE.Quaternion()).copy(a.upper.quaternion);
     }
+  }
+
+  /**
+   * 보이는 왼팔이 뼈에서 어디에 있나 — CharacterView.MeasureArm.
+   * 아래팔 뼈·손 뼈에 주로 묶인 몸 꼭짓점의 가운데(아래팔 뼈 기준, 묶은 자세)와 팔뚝 굵기. 입은 방어구는 세지 않는다.
+   */
+  measureArm(fore) {
+    const pts = [], foreMid = new THREE.Vector3(), handMid = new THREE.Vector3(), v = new THREE.Vector3(), m = new THREE.Matrix4();
+    let hands = 0;
+    const worn = o => { for (const k of ["head", "body"]) { const part = this.parts[k]; for (let q = o; part && q; q = q.parent) if (q === part) return true; } return false; };
+    this.model.traverse(o => {
+      if (!o.isSkinnedMesh || worn(o)) return;
+      const bones = o.skeleton.bones, fi = bones.indexOf(fore), hi = bones.findIndex(b => b && orig(b) === "hand.l");
+      const g = o.geometry, pos = g.attributes.position, si = g.attributes.skinIndex, sw = g.attributes.skinWeight;
+      if (fi < 0 || !pos || !si || !sw) return;
+      m.multiplyMatrices(o.skeleton.boneInverses[fi], o.bindMatrix);
+      for (let i = 0; i < pos.count; i++) {
+        let best = 0, bone = -1;
+        for (let k = 0; k < 4; k++) { const w = sw.getComponent(i, k); if (w > best) { best = w; bone = si.getComponent(i, k); } }
+        if (best < 0.5 || (bone !== fi && bone !== hi)) continue;
+        v.fromBufferAttribute(pos, i).applyMatrix4(m);
+        if (bone === fi) { pts.push(v.clone()); foreMid.add(v); } else { handMid.add(v); hands++; }
+      }
+    });
+    if (pts.length < 8 || hands < 4) return null;
+    foreMid.divideScalar(pts.length); handMid.divideScalar(hands);
+    let radius = 0;
+    for (const q of pts) radius += Math.hypot(q.x - foreMid.x, q.z - foreMid.z);
+    return { fore: foreMid, radius: radius / pts.length, hand: handMid };
+  }
+  /** 방패를 팔뚝 자리 ↔ 막기 자리 사이에 놓는다 (막는 동작 Block* 에서는 주먹 앞으로) — CharacterView.PlaceShield */
+  placeShield(dt) {
+    const made = this.parts.shield, f = this.shieldFit;
+    if (!made || !f) return;
+    const name = this.current ? this.current.getClip().name : "";
+    const goal = !this.roll && /^Block/.test(name) ? 1 : 0, step = dt > 0 ? dt * 9 : 1;
+    this.raise = (this.raise || 0) + Math.max(-step, Math.min(step, goal - (this.raise || 0)));
+    const e = this.raise * this.raise * (3 - 2 * this.raise);
+    made.position.lerpVectors(f.strapPos, f.raisePos, e);
+    made.quaternion.slerpQuaternions(f.strapRot, f.raiseRot, e);
   }
 
   // ───── 사람형 몸: 손에 든 무기·방패·입는 방어구 (CharacterView)
@@ -526,15 +567,33 @@ class Actor {
       made.scale.setScalar(this.weaponScale);
       this.parts.weapon = made;
     } else if (slot === "shield") {
-      const hand = findNode(this.model, "handslot.l");
-      if (!hand) return say("이 몸에는 왼손 자리(handslot.l)가 없어 방패가 안 보여요");
-      const kit = findNode(this.model, "Barbarian_Round_Shield");
-      const made = await this.spawnPart(id, kit ? kit.parent : hand);
+      // 방패는 팔뚝에 붙인다 (보드 w17) — CharacterView.ShowShield·MeasureArm 과 같은 방법
+      const fore = findNode(this.model, "lowerarm.l");
+      if (!fore) return say("이 몸에는 왼쪽 아래팔 뼈(lowerarm.l)가 없어 방패가 안 보여요");
+      const made = await this.spawnPart(id, fore);
       if (!made) return say(`'${id}' 3D 모델이 없어요 — 게임에서는 임시 도형으로 나옵니다(여기엔 안 나옴)`);
       if (this.equip.shield !== id) return void made.removeFromParent();
-      if (kit) { made.position.copy(kit.position); made.quaternion.copy(kit.quaternion); made.scale.copy(kit.scale); }
-      else made.position.set(0, 0.017, 0.156);   // KayKit Barbarian.glb 의 handslot.l 기준 방패 자리
+      this.holder.updateMatrixWorld(true);
+      const kit = findNode(this.model, "Barbarian_Round_Shield"), hand = findNode(this.model, "handslot.l");
+      const foreScale = Math.max(1e-4, fore.getWorldScale(_v1).y);
+      made.scale.setScalar((kit || hand || fore).getWorldScale(_v2).y / foreScale);
+      const perMeter = Math.max(1e-4, this.holder.getWorldScale(_v2).y) / foreScale;   // 아래팔 뼈 기준 길이 ← 몸 크기 1일 때의 m
+      const wrist = findNode(fore, "wrist.l");
+      const foreLen = wrist ? wrist.position.length() : 0.27 * perMeter;
+      let fit = this.measureArm(fore);
+      if (!fit) fit = { fore: new THREE.Vector3(0, foreLen * 0.6, 0), radius: 0.045 * perMeter, hand: new THREE.Vector3(0, foreLen + 0.12 * perMeter, 0) };
+      // 유니티는 glTF 를 X 를 뒤집어 들여온다 → 뼈 기준 방향 (0.59, 0, 0.81) 은 여기서 (−0.59, 0, 0.81)
+      const out = new THREE.Vector3(-0.59, 0, 0.81).normalize();
+      const basis = (z, y) => {   // 방패 앞면(+Z) → z, 그림의 위(+Y) → y
+        const x = new THREE.Vector3().crossVectors(y, z).normalize(), yy = new THREE.Vector3().crossVectors(z, x);
+        return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x, yy, z));
+      };
+      this.shieldFit = {
+        strapPos: fit.fore.clone().addScaledVector(out, fit.radius + 0.01 * perMeter), strapRot: basis(out, new THREE.Vector3(0, -1, 0)),
+        raisePos: fit.hand.clone().add(new THREE.Vector3(0, 0.03 * perMeter, 0)), raiseRot: basis(new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, 1)),
+      };
       this.parts.shield = made;
+      this.placeShield(0);
     } else {
       // 입는 방어구: 메시가 가리키는 뼈를 이름으로 내 몸 뼈에 다시 묶는다 → 몸과 똑같이 움직인다 (Wear)
       const e = this.view.entryOf("equipment." + id);
@@ -1236,7 +1295,7 @@ class Viewer {
     if (!e) { box.innerHTML = ""; return; }
     const m = e.catalog, g = this.info.game;
     const rows = [], row = (k, v) => { if (v !== "" && v != null) rows.push(`<dt>${k}</dt><dd>${v}</dd>`); };
-    const roleKo = { character: "사람형 몸 (주인공·용병)", humanoid: "사람형 몬스터", creature: "공룡·동물", weapon: "오른손에 드는 장비", shield: "왼손 방패", head: "머리에 쓰는 방어구", body: "몸에 입는 방어구", static: "세워 두는 모델" };
+    const roleKo = { character: "사람형 몸 (주인공·용병)", humanoid: "사람형 몬스터", creature: "공룡·동물", weapon: "오른손에 드는 장비", shield: "왼팔 방패", head: "머리에 쓰는 방어구", body: "몸에 입는 방어구", static: "세워 두는 모델" };
     let html = `<h3>${esc(e.name)}${e.itemName && e.itemName !== e.name ? ` <small>${esc(e.itemName)}</small>` : ""}</h3>`;
     html += `<p class="mv-id">${esc(e.id || e.path || "")}${e.kind !== "catalog" ? ` <span class="mv-tag">${e.kind === "drop" ? "끌어다 놓은 파일" : "목록에 없음"}</span>` : ""}</p>`;
     const concept = this.ctx.conceptOf && e.id ? this.ctx.conceptOf(e.id) : null;
@@ -1287,7 +1346,7 @@ class Viewer {
     this.actor?.gltf?.scene.traverse(o => names.add(orig(o)));
     if (role === "character" || role === "humanoid") {
       out.push({ ok: names.has("1H_Axe"), text: names.has("1H_Axe") ? "오른손 무기 자리(1H_Axe) 있음" : "오른손 무기 자리(1H_Axe)가 없어요 — 무기가 손에 안 보입니다" });
-      out.push({ ok: bones.has("handslot.l"), text: bones.has("handslot.l") ? "왼손 방패 자리(handslot.l) 있음" : "왼손 자리(handslot.l)가 없어요 — 방패가 안 보입니다" });
+      out.push({ ok: bones.has("lowerarm.l"), text: bones.has("lowerarm.l") ? "왼팔 방패 자리(lowerarm.l) 있음" : "왼쪽 아래팔 뼈(lowerarm.l)가 없어요 — 방패가 안 보입니다" });
       const need = role === "humanoid" ? Object.values(e.species?.anims || {}) : (g.used_anims || []).filter(n => !["open", "close"].includes(n));
       const missing = need.filter(n => !findClip(this.actor?.clips || [], n));
       out.push({ ok: !missing.length, text: missing.length ? `게임이 부르는 동작 ${need.length}개 중 없는 것: ${esc(missing.join(", "))}` : `게임이 부르는 동작 ${need.length}개 모두 있음` });

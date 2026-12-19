@@ -5,38 +5,11 @@ using UnityEngine.InputSystem;
 namespace Horango.Input
 {
     /// <summary>
-    /// 키보드·마우스 → 게임 행동. 방향키를 한 번 누르면 걷기, 같은 방향키를 빨리 두 번 누르면 달리기(방향키를 다 떼면 풀림).
-    /// 두 번 누름·뗌은 <b>매 프레임</b> 본다 — 이동을 읽을 때(<see cref="Move"/>, 매 프레임 불림)마다 확인해서,
-    /// 걷지 않는 프레임에 뗀 것도 놓치지 않게 (12-04 버그: 움직일 때만 봐서 뗀 걸 놓치고 달리기가 계속 켜져 있었음).
+    /// 키보드·마우스 → 게임 행동. 방향키 = 걷기, Shift 를 누르고 있는 동안 = 달리기, Ctrl = 구르기 (보드 w16 —
+    /// 12-19 전까지는 같은 방향키 두 번 = 달리기·Shift = 구르기였음).
     /// </summary>
     public sealed class KeyboardMouseInput : IInputSource
     {
-        static readonly Key[] MoveKeys = { Key.W, Key.A, Key.S, Key.D, Key.UpArrow, Key.DownArrow, Key.LeftArrow, Key.RightArrow };
-        /// <summary>두 번 누름으로 보는 간격(초).</summary>
-        public static float DoubleTapWindow = 0.3f;
-        Key lastKey = Key.None;
-        float lastTap = -1;
-        bool running;
-        int polled = -1;
-
-        /// <summary>프레임마다 한 번: 방향키 두 번 누름 보기.</summary>
-        void Poll()
-        {
-            if (polled == Time.frameCount) return;
-            polled = Time.frameCount;
-            if (Kb == null) { running = false; return; }
-            bool any = false;
-            foreach (var k in MoveKeys)
-            {
-                if (Kb[k].isPressed) any = true;
-                if (!Kb[k].wasPressedThisFrame) continue;
-                if (k == lastKey && Time.unscaledTime - lastTap < DoubleTapWindow) running = true;
-                lastKey = k;
-                lastTap = Time.unscaledTime;
-            }
-            if (!any) running = false;
-        }
-
         static Keyboard Kb => Keyboard.current;
         static Mouse Ms => Mouse.current;
 
@@ -50,7 +23,6 @@ namespace Horango.Input
         {
             get
             {
-                Poll();
                 float x = 0, y = 0;
                 if (On(Key.A) || On(Key.LeftArrow)) x -= 1;
                 if (On(Key.D) || On(Key.RightArrow)) x += 1;
@@ -64,14 +36,10 @@ namespace Horango.Input
         {
             GameAction.Interact => On(Key.E),
             GameAction.Attack => On(Key.Space) || Click,
-            GameAction.Run => RunHeld(),
+            GameAction.Run => On(Key.LeftShift) || On(Key.RightShift),
             GameAction.Block => On(Key.F) || (Ms != null && Ms.rightButton.isPressed && !OverUi),
             _ => false,
         };
-
-        bool RunHeld() { Poll(); return running; }
-
-        public void Tick() => Poll();
 
         public bool Pressed(GameAction a) => a switch
         {
@@ -95,7 +63,7 @@ namespace Horango.Input
             GameAction.TouchMode => Down(Key.F2),
             GameAction.ToonLook => Down(Key.F3),
             GameAction.CameraView => Down(Key.F4),
-            GameAction.Roll => Down(Key.LeftShift) || Down(Key.RightShift),
+            GameAction.Roll => Down(Key.LeftCtrl) || Down(Key.RightCtrl),
             GameAction.Skill1 => Down(Key.Q),
             GameAction.Skill2 => Down(Key.R),
             GameAction.Skill3 => Down(Key.G),

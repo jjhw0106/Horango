@@ -8,6 +8,7 @@
 #   tools/unity.sh look          화면 실험 비교(카메라 A·B·C × 툰 끔·캐릭터·전부, PC·휴대폰) → unity/Build/look/ + 비교 시트
 #   tools/unity.sh check-models  모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
 #                  check-models --baseline   지금 썸네일을 기준 사진으로 저장 (모델 바꾸기 전에 한 번)
+#   tools/unity.sh pose-shots    주인공 자세 사진(서기·달리기·막기·휘두르기 × 네 방향, 장비 붙는 자리 확인) → unity/Build/pose/ + 모음 한 장 (-poseTag 이름)
 #   tools/unity.sh dungeon-shots 던전만 세워 방마다 사진 → unity/Build/dungeon/*.png (-dungeonSeed 숫자)
 #   tools/unity.sh build-win     PC 빌드 → unity/Build/Windows/Horango.exe
 # 유니티 위치가 다르면 UNITY_EXE 환경변수로 지정. 모아 보기 그림은 PIL_PYTHON(Pillow 있는 파이썬)으로.
@@ -38,9 +39,10 @@ case "$cmd" in
   build-win) args=(-quit -buildTarget Win64 -executeMethod Horango.EditorTools.GameBuild.Windows) ;;
   look) args=(-quit -executeMethod Horango.EditorTools.LookCompare.Run) ;;
   dungeon-shots) args=(-quit -executeMethod Horango.EditorTools.DungeonShots.Capture "${@:2}") ;;
+  pose-shots) args=(-quit -executeMethod Horango.EditorTools.PoseShots.Run "${@:2}") ;;
   trial) args=(-executeMethod Horango.EditorTools.TrialCompare.Run) ;;
   regions) args=(-quit -executeMethod Horango.EditorTools.RegionShots.Run) ;;
-  *) sed -n '2,13p' "$0"; exit 2 ;;
+  *) sed -n '2,14p' "$0"; exit 2 ;;
 esac
 
 if [[ "$cmd" == build-win ]]; then
@@ -81,6 +83,11 @@ if [[ "$cmd" == check-models ]]; then
     echo "[unity] 모델 점검: 문제 있음 — unity/Build/model_check/report.md 의 '문제'부터 볼 것" >&2
     exit 1
   fi
+fi
+
+if [[ "$cmd" == pose-shots && $code -eq 0 && -x "$PIL_PYTHON" ]]; then
+  tag=pose; for ((i=2; i<$#; i++)); do [[ "${!i}" == -poseTag ]] && { j=$((i+1)); tag="${!j}"; }; done
+  "$PIL_PYTHON" -I "$ROOT/tools/pose_sheet.py" "$PROJECT/Build/pose" "$tag" || echo "[unity] 모음 그림 실패 (사진은 그대로)" >&2
 fi
 
 if [[ "$cmd" == look && $code -eq 0 ]]; then
