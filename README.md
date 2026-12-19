@@ -10,6 +10,7 @@ tools/unity.sh playtest   # 자동 시연: 실제 게임으로 한 바퀴 + 사�
 tools/unity.sh shots      # 화면 캡처 → unity/Build/shots/
 tools/unity.sh regions    # 야외 지역마다 같은 구도 사진(지역 색·조명·안개 비교) → unity/Build/region_look/
 tools/unity.sh look       # 화면 실험 비교: 카메라 A·B·C × 툰 끔·캐릭터·전부, PC·휴대폰 → unity/Build/look/sheet_*.png
+tools/unity.sh pose-shots # 주인공 자세 사진: 서기·달리기·막기·휘두르기 × 네 방향 (장비 붙는 자리 확인) → unity/Build/pose/sheet_<이름>.png
 tools/unity.sh check-models             # 3D 모델 점검 + 썸네일 → unity/Build/model_check/report.md, asset_board/thumbs/
 tools/unity.sh check-models --baseline  # 지금 썸네일을 기준 사진으로 (모델 바꾸기 전에)
 tools/unity.sh build-win  # PC 빌드 → unity/Build/Windows/Horango.exe

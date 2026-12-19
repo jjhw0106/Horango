@@ -57,6 +57,20 @@ namespace Horango
             Horango.Player.PlayerCombat.Hits = Horango.Player.PlayerCombat.Crits = 0;
             yield return Wait(1.0f);
             yield return Shot("01_camp");
+            // 미니맵 (보드 w18): 켜자마자 보이고, 화톳불·짐승이 점으로 찍히고, 누르면 넓게 ↔ 가깝게
+            {
+                var mm = app.Hud.MiniMap;
+                yield return null;
+                float near = mm.View;
+                int nearDots = mm.Dots;
+                mm.ToggleZoom();
+                yield return null;
+                float far = mm.View;
+                int farDots = mm.Dots;
+                mm.ToggleZoom();
+                Check(mm.Visible && nearDots >= 1 && far > near && farDots >= nearDots,
+                      $"미니맵: 보임 {mm.Visible} · 점 {nearDots}개(넓게 보면 {farDots}개) · 둘레 {near:0}m ↔ {far:0}m");
+            }
             // 0) 일시정지 메뉴·설정·조작 안내·타이틀 (UI/GameMenus) — 사진 01b~01i. 끝나면 게임은 그대로 이어짐
             yield return DemoMenuSteps.Run(app, Check, (n, d, p, w, h) => Shot(n, d, p, w, h));
 
@@ -198,7 +212,7 @@ namespace Horango
             yield return Shot("11b_upgrade_panel");
             app.Hud.ShowCraft(false);
 
-            // 9b) 구르기(Shift)·달리기(방향키 두 번) — 기력
+            // 9b) 구르기(Ctrl)·달리기(Shift) — 기력
             Report.Add($"  (타격 {Horango.Player.PlayerCombat.Hits}번 중 치명타 {Horango.Player.PlayerCombat.Crits}번)");
             S.Stamina.Refill();
             var open = OpenDir();
@@ -214,7 +228,7 @@ namespace Horango
             yield return Wait(0.8f);
             float rolled = Vec2.Distance(r0, S.PlayerPos);
             Check(rolled > 1.5f && S.Stamina.Value < st0 - S.Data.Player.RollCost * 0.5f,
-                  $"구르기(Shift): {rolled:0.0}m, 기력 {st0:0} → {S.Stamina.Value + 0.5f:0}");
+                  $"구르기: {rolled:0.0}m, 기력 {st0:0} → {S.Stamina.Value + 0.5f:0}");
             // 길게 트인 쪽으로 걷기 0.8초 → 이어서 같은 쪽으로 달리기 0.8초, 거리 비교
             S.Stamina.Refill();
             open = OpenDir(16);
@@ -257,8 +271,7 @@ namespace Horango
             Time.timeScale = scale;
             yield return Wait(0.6f);
 
-            // 실제 키보드(가상 장치)로: 한 번 누르면 걷기, 같은 키 두 번이면 달리기, 떼고 다시 한 번이면 걷기
-            // (12-04 버그: 달리기를 한 번 하고 나면 그냥 눌러도 달렸음)
+            // 실제 키보드(가상 장치)로 (보드 w16): 방향키만 = 걷기, Shift 를 같이 누르는 동안 = 달리기, Shift 를 떼면 다시 걷기, Ctrl = 구르기
             // 배치 모드엔 게임 화면 포커스가 없어 키보드 입력이 버려진다 → 점검하는 동안만 포커스를 무시하고 끝나면 되돌림
             var settings = InputSystem.settings;
             var oldBg = settings.backgroundBehavior;
@@ -267,31 +280,27 @@ namespace Horango
             settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             var kb = InputSystem.AddDevice<Keyboard>("DemoKeyboard");
             kb.MakeCurrent();
-            float window = KeyboardMouseInput.DoubleTapWindow;
-            KeyboardMouseInput.DoubleTapWindow = 0.8f;   // 배치 모드는 프레임이 느려 간격만 넉넉히 (판단 방식은 같음)
             var od = OpenDir(10);
             var key = Mathf.Abs(od.x) > Mathf.Abs(od.y) ? (od.x > 0 ? Key.D : Key.A) : (od.y > 0 ? Key.W : Key.S);
             yield return KeyState(kb, key);
             yield return Wait(0.4f);
             bool walk1 = app.Player.Moving && !app.Player.Running;
-            yield return KeyState(kb, Key.None);
-            yield return new WaitForSecondsRealtime(1.0f);
-            yield return KeyState(kb, key);
-            yield return KeyState(kb, Key.None);
-            yield return KeyState(kb, key);
+            yield return KeyState(kb, key, Key.LeftShift);
             yield return Wait(0.3f);
-            bool run = app.Player.Running;
-            yield return KeyState(kb, Key.None);
-            yield return new WaitForSecondsRealtime(1.0f);
+            bool run = app.Player.Running && !app.Player.Rolling;
             yield return KeyState(kb, key);
             yield return Wait(0.3f);
             bool walk2 = app.Player.Moving && !app.Player.Running;
+            S.Stamina.Refill();
+            yield return KeyState(kb, key, Key.LeftCtrl);
+            yield return Wait(0.1f);
+            bool ctrlRoll = app.Player.Rolling;
             yield return KeyState(kb, Key.None);
-            KeyboardMouseInput.DoubleTapWindow = window;
+            yield return Wait(0.7f);
             InputSystem.RemoveDevice(kb);
             settings.backgroundBehavior = oldBg;
             settings.editorInputBehaviorInPlayMode = oldEditor;
-            Check(walk1 && run && walk2, $"키보드 {key}: 한 번=걷기({walk1}) · 두 번=달리기({run}) · 떼고 다시 한 번=걷기({walk2})");
+            Check(walk1 && run && walk2 && ctrlRoll, $"키보드 {key}: 방향키만=걷기({walk1}) · +Shift=달리기({run}) · Shift 떼면=걷기({walk2}) · Ctrl=구르기({ctrlRoll})");
 
             // 9c) v0.4 원거리·퀵슬롯 (보드 w5·w13): 활·화살 만들기 → 퀵슬롯 등록(끌어 놓기·숫자 키) → Tab 타겟 → 쏘기 → Esc → 지팡이 → 바꿔 들기·먹기
             yield return GoToCamp(new Vec2(3f, -1f));
@@ -961,9 +970,11 @@ namespace Horango
         // ───────────────────────── 사진
 
         /// <summary>가상 키보드의 눌린 키를 바꾼다 (Key.None = 모두 뗌). 다음 프레임에 들어감.</summary>
-        IEnumerator KeyState(Keyboard kb, Key key)
+        IEnumerator KeyState(Keyboard kb, Key key, Key with = Key.None)
         {
-            InputSystem.QueueStateEvent(kb, key == Key.None ? new KeyboardState() : new KeyboardState(key));
+            // 시연 도중 진짜 키보드에 입력이 들어오면(사용자가 PC를 쓰는 중) "지금 키보드"가 그쪽으로 넘어가 가상 키가 안 읽힌다 → 누를 때마다 되찾는다
+            kb.MakeCurrent();
+            InputSystem.QueueStateEvent(kb, key == Key.None ? new KeyboardState() : with == Key.None ? new KeyboardState(key) : new KeyboardState(key, with));
             yield return null;
             yield return null;
         }

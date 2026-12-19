@@ -52,6 +52,55 @@ namespace Horango.Tests
             Assert.Greater(Data.Creature("TyrantKing").Recommended, Data.Creature("Trex").Recommended);
         }
 
+        /// <summary>보드 w19: 싸우는 동안에는 체력이 안 차고, 싸움이 끝나 한가해지면 조금 뒤부터 차서 끝까지 찬다. 다시 맞으면 멈춘다.</summary>
+        [Test]
+        public void CreatureRegensOnlyWhenOutOfCombat()
+        {
+            var g = NewGame();
+            var c = g.Creatures.First(x => x.Def.Species == "Stegosaurus");
+            var b = Brain(g, c);
+            var rule = Data.Combat;
+            Assert.Greater(rule.CreatureRegenRate, 0f);
+            int half = c.Def.Hp / 2;
+            c.Hp = half;
+            b.OnHit(0f, c.Pos + new Vec2(2f, 0));
+            float t = 0.05f;
+            // 붙어서 싸우는 4초: 안 참
+            for (; t < 4f; t += 0.05f)
+            {
+                g.Hp = g.MaxHp;
+                b.Update(0.05f, t, c.Pos + new Vec2(2f, 0));
+                Assert.AreEqual(CreatureBrain.Mode.Wander != b.Current, true, "싸우는 중");
+                Assert.LessOrEqual(c.Hp, half, "싸우는 동안에는 안 참");
+            }
+            // 멀리 달아남: 쫓기를 그만둘 때까지 안 참 → 그만두고 Delay 초 뒤부터 참
+            float calmAt = -1;
+            for (; t < 40f && c.Hp < c.Def.Hp; t += 0.05f)
+            {
+                g.Hp = g.MaxHp;
+                b.Update(0.05f, t, c.Pos + new Vec2(60f, 0));
+                if (b.Current == CreatureBrain.Mode.Wander && calmAt < 0) calmAt = t;
+                if (calmAt < 0 || t < calmAt + rule.CreatureRegenDelay - 0.2f) Assert.AreEqual(half, c.Hp, $"아직 찰 때가 아님 (t {t:0.00})");
+            }
+            Assert.Greater(calmAt, 0f, "쫓기를 그만두지 않음");
+            Assert.AreEqual(c.Def.Hp, c.Hp, "끝까지 참");
+            float took = t - calmAt;
+            Assert.That(took, Is.InRange(rule.CreatureRegenDelay + 0.4f / rule.CreatureRegenRate, rule.CreatureRegenDelay + 0.6f / rule.CreatureRegenRate + 0.5f), "절반 → 가득 걸린 시간");
+            Assert.IsFalse(b.Enraged, "다 나으면 격노도 풀림");
+            // 다 찬 뒤에는 넘치지 않음
+            for (float end = t + 3f; t < end; t += 0.05f) b.Update(0.05f, t, c.Pos + new Vec2(60f, 0));
+            Assert.AreEqual(c.Def.Hp, c.Hp);
+            // 차는 도중에 또 맞으면 멈춤
+            c.Hp = half;
+            for (float end = t + rule.CreatureRegenDelay + 1f; t < end; t += 0.05f) b.Update(0.05f, t, c.Pos + new Vec2(60f, 0));
+            Assert.Greater(c.Hp, half, "다시 차는 중");
+            c.Hp -= 5;
+            int after = c.Hp;
+            b.OnHit(t, c.Pos + new Vec2(2f, 0));
+            for (float end = t + 1f; t < end; t += 0.05f) { g.Hp = g.MaxHp; b.Update(0.05f, t, c.Pos + new Vec2(2f, 0)); }
+            Assert.LessOrEqual(c.Hp, after, "맞으면 회복이 멈춤");
+        }
+
         /// <summary>스테고 꼬리치기(땅 찍기): 준비가 끝나는 순간 반경 안이면 피해 ×1.3, 그때 구르고 있으면 피함.</summary>
         [TestCase(false)]
         [TestCase(true)]

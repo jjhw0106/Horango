@@ -277,6 +277,7 @@
   "Combat": { "ComboWindow": 0.6, "BlockReduce": 0.6, "BlockPerArmor": 0.02, "BlockMax": 0.9, "BlockStamina": 10, "BlockSpeed": 0.45,
     "ParryWindow": 0.25, "ParryStun": 1.6, "CounterTime": 1.5, "CounterBonus": 1.8,
     "BleedTime": 4, "BleedShare": 0.45, "BurnTime": 3, "BurnShare": 0.4, "BurnChance": 0.3, "StunTime": 1.2, "BossStunScale": 0.4,
+    "CreatureRegenDelay": 3, "CreatureRegenRate": 0.1,
     "Families": [
       { "Family": "Sword", "Hits": 3, "Finisher": 1.5, "Knock": 0.5, "Status": "Bleed", "Chance": 0.15 },
       { "Family": "Spear", "Hits": 2, "Finisher": 1.35, "Knock": 1.2 },

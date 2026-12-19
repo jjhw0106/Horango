@@ -46,6 +46,8 @@ namespace Horango.Core
         readonly Random rng;
         Vec2 target;
         float wait, attackCd, attackHitAt = -1, calmAt;
+        float calmFor, regenAcc;
+        int lastHp;
         readonly float[] skillReady;
         float dashLeft, enrageSpeed = 1.3f;
         bool dashHit;
@@ -72,6 +74,7 @@ namespace Horango.Core
             wait = (float)rng.NextDouble() * 4f;
             if (state.Dead) { Current = Mode.Dead; DeadFor = 99f; }
             skillReady = new float[state.Def?.Skills?.Count ?? 0];
+            lastHp = state.Hp;
         }
 
         /// <summary>이번 프레임에 일어난 일 ("roar"·"slam"·"charge"·"enrage") — 화면이 흔들림·소리에 쓴다.</summary>
@@ -104,6 +107,7 @@ namespace Horango.Core
         {
             if (State.Dead) { Die(); return; }
             calmAt = now + 12f;
+            calmFor = 0;
             if (Current == Mode.Cast) return;   // 패턴 쓰는 중엔 맞아도 끊기지 않음
             if (Current != Mode.Chase && State.Def.Behavior != Behavior.Flee) Engage(now);
             Current = State.Def.Behavior == Behavior.Flee ? Mode.Flee : Mode.Chase;
@@ -249,10 +253,35 @@ namespace Horango.Core
                     break;
                 }
                 default:
+                    Recover(dt);
                     Wander(dt);
                     break;
             }
+            if (Current != Mode.Wander) { calmFor = 0; lastHp = State.Hp; }
             return dealt;
+        }
+
+        /// <summary>
+        /// 비전투 회복 (보드 w19): 싸움이 끝나 한가해진 뒤(쫓다 포기·도망 끝) <see cref="CombatDef.CreatureRegenDelay"/>초가 지나면
+        /// 초당 최대 체력의 <see cref="CombatDef.CreatureRegenRate"/>만큼 찬다. 그사이 또 맞거나 출혈·화상이 남아 있으면 처음부터 다시 센다.
+        /// 다 차면 격노도 풀린다 (다시 싸우면 체력이 줄 때 또 격노).
+        /// </summary>
+        void Recover(float dt)
+        {
+            var c = game.Data.Combat;
+            int max = State.Def.Hp;
+            if (State.Hp < lastHp || State.BleedLeft > 0 || State.BurnLeft > 0) calmFor = 0;
+            lastHp = State.Hp;
+            if (State.Hp >= max || c.CreatureRegenRate <= 0) { regenAcc = 0; return; }
+            calmFor += dt;
+            if (calmFor < c.CreatureRegenDelay) return;
+            regenAcc += max * c.CreatureRegenRate * dt;
+            int n = (int)regenAcc;
+            if (n <= 0) return;
+            regenAcc -= n;
+            State.Hp = Math.Min(max, State.Hp + n);
+            lastHp = State.Hp;
+            if (State.Hp >= max) Enraged = false;
         }
 
         // ───────────────────────── 행동 패턴

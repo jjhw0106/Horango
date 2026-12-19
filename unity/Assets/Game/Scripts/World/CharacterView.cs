@@ -41,9 +41,25 @@ namespace Horango.World
 
         void LateUpdate()
         {
-            if (ArmRelax <= 0 || anim == null || armL == null) return;
-            bool loco = Time.time >= oneShotUntil && rollStart < 0 && loop != null && (loop.Contains("Idle") || loop.Contains("Walking") || loop.Contains("Running"));
-            armWeight = Mathf.MoveTowards(armWeight, loco ? 1f : 0f, Time.deltaTime * 7f);
+            if (anim == null) return;
+            if (ArmRelax > 0 && armL != null)
+            {
+                bool loco = Time.time >= oneShotUntil && rollStart < 0 && IsLoco(loop);
+                armWeight = Mathf.MoveTowards(armWeight, loco ? 1f : 0f, Time.deltaTime * 7f);
+                LowerArms();
+            }
+            if (shieldGo != null)
+            {
+                float goal = rollStart < 0 && IsBlock(Time.time < oneShotUntil ? oneShot : loop) ? 1f : 0f;
+                if (raise != goal) { raise = Mathf.MoveTowards(raise, goal, Time.deltaTime * 9f); PlaceShield(); }
+            }
+        }
+
+        static bool IsLoco(string clip) => clip != null && (clip.Contains("Idle") || clip.Contains("Walking") || clip.Contains("Running"));
+        static bool IsBlock(string clip) => clip != null && clip.StartsWith("Block");
+
+        void LowerArms()
+        {
             if (armWeight <= 0.001f) return;
             Lower(armL, foreL, -transform.right);
             Lower(armR, foreR, transform.right);
@@ -222,49 +238,132 @@ namespace Horango.World
             : id.StartsWith("lava") ? new Color(1.25f, 0.6f, 0.45f)
             : Color.white;
 
+        // ───────────────────────── 방패: 팔뚝에 붙임 (보드 w17)
+        // 예전엔 KayKit 처럼 왼손 자리(handslot.l)에 "손잡이를 쥔" 꼴로 붙였는데, 방패가 손에서 한 뼘 떨어져 떠 보였다.
+        // 지금은 아래팔 뼈(lowerarm.l)에 묶는다 — 평소엔 팔뚝 바깥에 붙어 몸 바깥을 보고, 막는 동작(Block*)에서는 주먹 앞으로 돌아와 앞을 본다
+        // (막기 동작은 팔뚝을 앞으로 뻗는 꼴이라, 팔뚝 옆에 붙인 채로는 방패가 옆을 보게 된다).
+        // 자리는 뼈가 아니라 <b>보이는 팔</b>에 맞춘다: 원화 3D 몸(Hero_Base 등)은 팔 메시가 뼈 선에서 10cm 넘게 비켜 있어서,
+        // 팔뚝·손에 묶인 꼭짓점의 가운데를 아래팔 뼈 기준으로 재서(MeasureArm) 거기에 붙인다. 보드 3D 탭(asset_board/viewer.js)도 같은 방법.
+
         GameObject shieldGo;
         string shownShield;
+        Vector3 strapPos, raisePos;       // 아래팔 뼈 기준 자리: 팔뚝 / 막기
+        Quaternion strapRot, raiseRot;
+        float raise;                      // 0 = 팔뚝에 붙음, 1 = 막기 (앞으로 듦)
+        string oneShot;                   // 지금 트는 한 번 동작 이름
 
-        /// <summary>왼손 방패 (임시 모양: 둥근 판 + 가운데 돌기). 원화 3D 장비가 오면 모델로 바꾼다.</summary>
+        /// <summary>팔뚝 바깥 방향 (아래팔 뼈 기준 — 뼈는 +Y 로 뻗는다): 서 있을 때 몸 왼쪽 바깥을 보는 쪽.</summary>
+        static readonly Vector3 StrapOut = new Vector3(0.59f, 0f, 0.81f);
+        /// <summary>팔 겉에서 방패 원판 가운데까지 띄우는 거리(m) / 막을 때 손 가운데에서 원판까지(m). 몸 크기 1 기준.</summary>
+        const float StrapGap = 0.01f, RaiseGap = 0.03f;
+
+        /// <summary>자동 시연·사진 점검용: 방패가 붙은 자리 설명 (없으면 null).</summary>
+        public string ShieldFit { get; private set; }
+
+        /// <summary>왼팔 방패. 원화 3D 모델(원판 가운데가 원점, 앞면 +Z, 위 +Y)이 있으면 그것, 없으면 임시 모양(둥근 판 + 가운데 돌기).</summary>
         void ShowShield(string id)
         {
             if (id == shownShield) return;
             shownShield = id;
             if (shieldGo != null) { if (Application.isPlaying) Destroy(shieldGo); else DestroyImmediate(shieldGo); }
             shieldGo = null;
+            ShieldFit = null;
+            var fore = Find(transform, "lowerarm.l");
             var hand = Find(transform, "handslot.l");
-            if (id == null || hand == null) return;
-            // 원화 3D 방패 (A2): KayKit Barbarian_Round_Shield 와 같은 틀(원판 가운데, 앞면 −Y)로 만들어짐 → 그 자리에 그대로
-            // 몸에 KayKit 방패 오브젝트가 없으면(원화 생존자 몸) KayKit Barbarian.glb 의 handslot.l 기준 값을 그대로 씀
+            if (id == null || fore == null) return;
+            // 크기는 예전(손 자리에 붙일 때)과 같게: KayKit 몸이면 원래 방패 오브젝트의 크기, 아니면 손 자리 크기
             var kit = Find(transform, "Barbarian_Round_Shield");
             var kr = kit != null ? kit.GetComponentInChildren<Renderer>(true) : null;
-            var made = Models.Spawn("equipment." + id, kr != null ? kr.transform.parent : hand);
-            if (made != null)
+            var like = kr != null ? kr.transform : hand != null ? hand : fore;
+            float foreScale = Mathf.Max(1e-4f, fore.lossyScale.y);
+            float scale = like.lossyScale.y / foreScale;
+            float perMeter = Mathf.Max(1e-4f, transform.lossyScale.y) / foreScale;   // 아래팔 뼈 기준 길이 ← 몸 크기 1일 때의 m
+            var wrist = Find(fore, "wrist.l");
+            float foreLen = wrist != null ? fore.InverseTransformPoint(wrist.position).magnitude : 0.27f * perMeter;
+            if (!MeasureArm(fore, out var foreMid, out float radius, out var handMid))
             {
-                made.name = "Shield_" + id;
-                made.transform.localPosition = kr != null ? kr.transform.localPosition : new Vector3(0, 0.017f, 0.156f);
-                made.transform.localRotation = kr != null ? kr.transform.localRotation : Quaternion.identity;
-                made.transform.localScale = kr != null ? kr.transform.localScale : Vector3.one;
-                shieldGo = made;
-                Toon.Apply(shieldGo, true);
-                return;
+                // 메시를 못 읽으면 뼈 선 위에 있다고 본다 (KayKit 몸은 실제로 그렇다)
+                foreMid = Vector3.up * (foreLen * 0.6f);
+                radius = 0.045f * perMeter;
+                handMid = Vector3.up * (foreLen + 0.12f * perMeter);
+                ShieldFit = "뼈 기준(메시 못 읽음)";
             }
-            shieldGo = new GameObject("Shield_" + id);
-            shieldGo.transform.SetParent(hand, false);
-            bool lava = id.StartsWith("lava"), bone = id.StartsWith("bone");
-            float L = handleLen;
-            // 손잡이 축(Axis)과 옆(Side)에 수직인 쪽 = 손등 바깥 → 판의 앞면
-            Vector3 up = Axis, side = Side, outward = Vector3.Cross(side, up).normalized;
-            var board = Part(shieldGo, PrimitiveType.Cylinder, outward * 0.06f * L, outward, new Vector3(0.62f, 0.025f, 0.62f) * L,
-                lava ? LavaRock : bone ? BoneDark : Wood);
-            Part(shieldGo, PrimitiveType.Sphere, outward * 0.1f * L, outward, new Vector3(0.16f, 0.06f, 0.16f) * L, lava ? Obsidian : bone ? Obsidian : Stone);
-            if (lava)
+            else ShieldFit = $"팔뚝 가운데 {foreMid / perMeter:F2} · 굵기 반지름 {radius / perMeter:F2} · 손 가운데 {handMid / perMeter:F2} (아래팔 뼈 기준 m, 팔 길이 {foreLen / perMeter:F2})";
+            var outward = StrapOut.normalized;
+            strapPos = foreMid + outward * (radius + StrapGap * perMeter);
+            strapRot = Quaternion.LookRotation(outward, Vector3.down);            // 앞면 = 팔뚝 바깥, 그림의 위 = 팔꿈치 쪽
+            raisePos = handMid + Vector3.up * (RaiseGap * perMeter);
+            raiseRot = Quaternion.LookRotation(Vector3.up, Vector3.forward);      // 앞면 = 팔뚝이 뻗은 쪽, 위 = 막기 자세에서 하늘 쪽
+
+            var made = Models.Spawn("equipment." + id, fore);
+            if (made != null) made.name = "Shield_" + id;
+            else
             {
-                var core = Part(shieldGo, PrimitiveType.Sphere, outward * 0.12f * L, outward, Vector3.one * 0.1f * L, Color.white);
-                var flame = Resources.Load<Material>("Materials/Flame");
-                if (flame != null) core.GetComponent<Renderer>().sharedMaterial = flame;
+                made = new GameObject("Shield_" + id);
+                made.transform.SetParent(fore, false);
+                bool lava = id.StartsWith("lava"), bone = id.StartsWith("bone");
+                float L = handleLen;
+                var front = Vector3.forward;
+                Part(made, PrimitiveType.Cylinder, Vector3.zero, front, new Vector3(0.62f, 0.025f, 0.62f) * L, lava ? LavaRock : bone ? BoneDark : Wood);
+                Part(made, PrimitiveType.Sphere, front * 0.04f * L, front, new Vector3(0.16f, 0.06f, 0.16f) * L, lava ? Obsidian : bone ? Obsidian : Stone);
+                if (lava)
+                {
+                    var core = Part(made, PrimitiveType.Sphere, front * 0.06f * L, front, Vector3.one * 0.1f * L, Color.white);
+                    var flame = Resources.Load<Material>("Materials/Flame");
+                    if (flame != null) core.GetComponent<Renderer>().sharedMaterial = flame;
+                }
             }
+            made.transform.localScale = Vector3.one * scale;
+            shieldGo = made;
+            PlaceShield();
             Toon.Apply(shieldGo, true);
+        }
+
+        /// <summary>
+        /// 보이는 왼팔이 뼈에서 어디에 있나: 아래팔 뼈·손 뼈에 주로 묶인 몸 꼭짓점의 가운데(아래팔 뼈 기준, 묶은 자세)와 팔뚝 굵기.
+        /// 묶은 자세 값이라 지금 어떤 동작 중이든 같은 결과가 나온다. 입은 갑옷·투구 메시는 세지 않는다. 메시를 읽을 수 없으면 false.
+        /// </summary>
+        bool MeasureArm(Transform fore, out Vector3 foreMid, out float radius, out Vector3 handMid)
+        {
+            foreMid = handMid = Vector3.zero;
+            radius = 0;
+            var pts = new List<Vector3>();
+            int hands = 0;
+            foreach (var smr in GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                var mesh = smr.sharedMesh;
+                if (mesh == null || !mesh.isReadable) continue;
+                if ((headGo != null && smr.transform.IsChildOf(headGo.transform)) || (bodyGo != null && smr.transform.IsChildOf(bodyGo.transform))) continue;
+                var bones = smr.bones;
+                int fi = System.Array.IndexOf(bones, fore), hi = System.Array.FindIndex(bones, b => b != null && b.name == "hand.l");
+                var bind = mesh.bindposes;
+                if (fi < 0 || fi >= bind.Length) continue;
+                var v = mesh.vertices;
+                var w = mesh.boneWeights;
+                if (w.Length != v.Length) continue;
+                var toFore = bind[fi];
+                for (int i = 0; i < v.Length; i++)
+                {
+                    if (w[i].weight0 < 0.5f) continue;
+                    if (w[i].boneIndex0 == fi) { var q = toFore.MultiplyPoint3x4(v[i]); pts.Add(q); foreMid += q; }
+                    else if (w[i].boneIndex0 == hi) { handMid += toFore.MultiplyPoint3x4(v[i]); hands++; }
+                }
+            }
+            if (pts.Count < 8 || hands < 4) return false;
+            foreMid /= pts.Count;
+            handMid /= hands;
+            foreach (var q in pts) radius += new Vector2(q.x - foreMid.x, q.z - foreMid.z).magnitude;
+            radius /= pts.Count;
+            return true;
+        }
+
+        /// <summary>방패를 팔뚝 자리 ↔ 막기 자리 사이(raise)에 놓는다.</summary>
+        void PlaceShield()
+        {
+            if (shieldGo == null) return;
+            float e = raise * raise * (3 - 2 * raise);
+            shieldGo.transform.localPosition = Vector3.Lerp(strapPos, raisePos, e);
+            shieldGo.transform.localRotation = Quaternion.Slerp(strapRot, raiseRot, e);
         }
 
         void TintPart(string part, Color c)
@@ -466,6 +565,7 @@ namespace Horango.World
                 if (clip != null) { anim[clip.name].speed = 1f; anim.CrossFade(clip.name, 0.05f); }
             }
             oneShotUntil = Time.time + rollDur;
+            oneShot = null;
         }
 
         void TickRoll()
@@ -499,6 +599,7 @@ namespace Horango.World
             st.speed = speed;
             st.time = 0;
             anim.CrossFade(clip.name, 0.06f);
+            oneShot = clip.name;
             float dur = clip.length / Mathf.Max(0.01f, speed);
             oneShotUntil = Time.time + dur * 0.92f;
             return dur;
@@ -514,12 +615,16 @@ namespace Horango.World
             if (Time.time >= oneShotUntil && !anim.IsPlaying(loop)) anim.CrossFade(loop, 0.12f);
         }
 
-        /// <summary>에디터 사진용: 특정 동작의 특정 순간 자세로 멈춤.</summary>
+        /// <summary>에디터 사진용: 특정 동작의 특정 순간 자세로 멈춤 (게임과 같게 팔 내리기·방패 자리도 맞춘다).</summary>
         public void Freeze(string name, float normalizedTime)
         {
             if (anim == null) return;
             var clip = Models.FindClip(anim, name);
-            if (clip != null) clip.SampleAnimation(anim.gameObject, clip.length * normalizedTime);
+            if (clip == null) return;
+            clip.SampleAnimation(anim.gameObject, clip.length * normalizedTime);
+            if (ArmRelax > 0 && armL != null) { armWeight = IsLoco(clip.name) ? 1f : 0f; LowerArms(); }
+            raise = IsBlock(clip.name) ? 1f : 0f;
+            PlaceShield();
         }
     }
 }

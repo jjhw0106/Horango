@@ -41,9 +41,10 @@ namespace Horango.UI
         ChestPanel chest;
         TouchControls touch;
         QuickBar quick;
+        MiniMap minimap;
         SkillBar skillBar;
 
-        const string HelpKeys = "WASD 이동(두 번: 달리기)  ·  Shift 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Q·R·G 스킬  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  M 용병  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
+        const string HelpKeys = "WASD 이동  ·  Shift 달리기  ·  Ctrl 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Q·R·G 스킬  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  M 용병  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
 
         /// <summary>퀵슬롯 칸을 눌렀을 때 (GameApp 이 캐릭터의 UseQuick 으로 이어 줌 — 먹는 동작까지).</summary>
         public System.Action<int> QuickUse;
@@ -56,6 +57,7 @@ namespace Horango.UI
         /// <summary>가방 창에서 마우스를 올려 둔 아이템 (숫자 키로 퀵슬롯 등록). 창이 닫혀 있으면 null.</summary>
         public string InventoryHoverId => inventory != null && inventory.IsOpen ? inventory.HoverId : null;
         public QuickBar Quick => quick;
+        public MiniMap MiniMap => minimap;
         /// <summary>가방 창에서 이 아이템이 보이는 칸 (자동 시연용).</summary>
         public SlotView InventorySlotOf(string id) => inventory.SlotOf(id);
         const string TouchPref = "touch_mode";
@@ -154,6 +156,8 @@ namespace Horango.UI
             saveText = UiKit.Label("Save", Root, "", 13, TextAnchor.UpperRight);
             saveText.rectTransform.Place(new Vector2(1, 1), new Vector2(1, 1), new Vector2(-16, -58), new Vector2(400, 20));
             saveText.color = UiKit.Dim;
+            // 미니맵 (오른쪽 위, 터치 모드는 왼쪽 위) — 창들보다 먼저 만들어 창이 위에 뜬다
+            minimap = new MiniMap(this);
 
             // 안내 문구 (아래 가운데)
             prompt = UiKit.Label("Prompt", Root, "", 20, TextAnchor.MiddleCenter, true);
@@ -274,6 +278,7 @@ namespace Horango.UI
             FitHelp();
             prompt.enabled = !on;
             saveText.enabled = !on;
+            minimap.SetShown(!on);
         }
 
         public void ShowBuild(string text) => buildBar.Show(TouchMode ? ForTouch(text) : text);
@@ -312,6 +317,7 @@ namespace Horango.UI
             buildBar.SetTop(on);
             toasts.SetLift(on ? 130 : 0);
             quick.Layout(on);
+            minimap.Layout(on);
             skillBar.Layout(on);
             LayoutPanels();
             help.text = on ? (Application.isMobilePlatform ? "" : "터치 모드 — F2로 끄기") : HelpKeys;
@@ -390,6 +396,7 @@ namespace Horango.UI
                 : $"{State.Region.Name} · 마을 {State.Base.Level}단계";
             quick.Tick();
             skillBar.Tick();
+            minimap.Tick();
 
             toasts.Tick();
             touch.Tick(AnyPanelOpen);
