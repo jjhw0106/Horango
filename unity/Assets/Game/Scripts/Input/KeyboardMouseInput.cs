@@ -64,6 +64,7 @@ namespace Horango.Input
             GameAction.TouchMode => Down(Key.F2),
             GameAction.ToonLook => Down(Key.F3),
             GameAction.CameraView => Down(Key.F4),
+            GameAction.LookStyle => Down(Key.F6),
             GameAction.Roll => Down(Key.LeftCtrl) || Down(Key.RightCtrl),
             GameAction.Skill1 => Down(Key.Q),
             GameAction.Skill2 => Down(Key.R),

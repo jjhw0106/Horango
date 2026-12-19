@@ -8,8 +8,39 @@ namespace Horango.World
     /// 화면 분위기: 해(그림자), 주변광, 안개, 후처리(색 보정·톤 매핑·빛 번짐·가장자리 어둡게).
     /// 값은 여기 한 곳에서만 만진다.
     /// </summary>
+    /// <summary>화면 방식. Classic = 지금까지의 화면, Painted = "그림 세상" 시험(질감 바닥·어두운 분위기·외곽선 없음·원근 약한 카메라).</summary>
+    public enum LookStyle { Classic = 0, Painted = 1 }
+
     public static class Look
     {
+        const string StylePref = "look_style";
+        static LookStyle? style;
+
+        /// <summary>처음 방식: <c>-look painted|classic</c> 인자 → 저장된 선택(F6) → Classic.</summary>
+        public static LookStyle Style => style ??= InitialStyle();
+        public static bool Painted => Style == LookStyle.Painted;
+        /// <summary>"그림 세상"에서 나무·풀·바위 모델에 곱하는 색 — 어두워진 바닥에 맞춰 가라앉힌다(캐릭터·몬스터·건물은 그대로 밝게).</summary>
+        public static Color EnvTint => Painted ? new Color(0.84f, 0.87f, 0.84f, 1f) : Color.white;
+
+        static LookStyle InitialStyle()
+        {
+            var args = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i + 1 < args.Length; i++)
+                if (args[i] == "-look")
+                {
+                    if (string.Equals(args[i + 1], "painted", System.StringComparison.OrdinalIgnoreCase)) return LookStyle.Painted;
+                    if (string.Equals(args[i + 1], "classic", System.StringComparison.OrdinalIgnoreCase)) return LookStyle.Classic;
+                }
+            return PlayerPrefs.GetInt(StylePref, 0) == 1 ? LookStyle.Painted : LookStyle.Classic;
+        }
+
+        /// <summary>방식을 바꾼다. 바닥·조명은 세상을 세울 때 정해지므로 다음에 지역을 세울 때부터 보인다.</summary>
+        public static void SetStyle(LookStyle s, bool remember)
+        {
+            style = s;
+            if (remember) PlayerPrefs.SetInt(StylePref, (int)s);
+        }
+
         public static readonly Color DefaultFog = TerrainView.Hex("C7DCE3");
         /// <summary>지금 지역의 안개·하늘색 (Setup 이 지역마다 바꿈).</summary>
         public static Color FogColor { get; private set; } = DefaultFog;
@@ -56,8 +87,42 @@ namespace Horango.World
 
             // 야외 지역: 해·주변광·안개색·색 보정을 지역 표 값으로 덮어쓰고, 입자를 띄운다
             current?.Apply(sun, volume.sharedProfile);
+            if (Painted && region != null && !region.Dungeon) ApplyPainted(sun, volume.sharedProfile);
             ambience = RegionAmbience.Create(parent, current);
             return sun;
+        }
+
+        /// <summary>
+        /// "그림 세상" 분위기: 지역 값 위에 덧씌운다 — 전체를 어둡고 차분하게, 그늘은 짙고 푸르게, 가장자리는 더 어둡게.
+        /// 지역마다의 색 차이(늪·잿불 산)는 그대로 남는다.
+        /// </summary>
+        static void ApplyPainted(Light sun, VolumeProfile profile)
+        {
+            RenderSettings.ambientSkyColor *= new Color(0.90f, 0.94f, 1.02f);
+            RenderSettings.ambientEquatorColor *= new Color(0.88f, 0.90f, 0.92f);
+            RenderSettings.ambientGroundColor *= new Color(0.8f, 0.8f, 0.8f);
+            FogColor = Color.Lerp(FogColor, new Color(0.10f, 0.13f, 0.15f), 0.72f);
+            RenderSettings.fogColor = FogColor;
+            if (sun != null)
+            {
+                sun.color = Color.Lerp(sun.color, new Color(1f, 0.90f, 0.74f), 0.5f);
+                sun.intensity *= 0.92f;
+                sun.shadowStrength = Mathf.Max(sun.shadowStrength, 0.84f);
+            }
+            if (profile == null) return;
+            if (profile.TryGet<ColorAdjustments>(out var ca))
+            {
+                ca.postExposure.Override(ca.postExposure.value - 0.04f);
+                ca.contrast.Override(13f);
+                ca.saturation.Override(ca.saturation.value - 12f);
+            }
+            if (profile.TryGet<ShadowsMidtonesHighlights>(out var smh))
+                smh.shadows.Override(new Vector4(0.9f, 0.96f, 1.1f, 0f));
+            if (profile.TryGet<Vignette>(out var vig))
+            {
+                vig.intensity.Override(0.3f);
+                vig.smoothness.Override(0.5f);
+            }
         }
 
         /// <summary>

@@ -42,6 +42,8 @@ namespace Horango.Input
         ToonLook,
         /// <summary>화면 실험: 카메라 각도·거리 바꾸기(50°·40°·35°) — F4</summary>
         CameraView,
+        /// <summary>화면 실험: 화면 방식(지금 화면 ↔ "그림 세상") 바꾸기 — F6. 바닥·조명은 다음에 지역을 세울 때(지역 이동·다시 시작) 바뀐다</summary>
+        LookStyle,
         /// <summary>타겟: 화면에 보이는 적을 가까운 순서로 돌아가며 고름 — Tab · 패드 오른쪽 스틱 누르기 · 터치 [타겟] (Esc 취소)</summary>
         Target,
         /// <summary>용병 창 (고용·동행·무기·갑옷 등급) — M · 터치 [용병]</summary>

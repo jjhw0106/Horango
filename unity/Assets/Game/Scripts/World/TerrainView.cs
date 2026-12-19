@@ -96,7 +96,13 @@ namespace Horango.World
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
             var mat = new Material(Resources.Load<Material>("Materials/Ground")) { name = "IslandGround" };
-            if (dungeon == null) mat.SetTexture("_BaseMap", BuildColorMap(island, span));
+            if (dungeon == null)
+            {
+                var color = BuildColorMap(island, span, out var splat);
+                var painted = Look.Painted ? PaintedGround(color, splat) : null;
+                if (painted != null) mat = painted;
+                else mat.SetTexture("_BaseMap", color);
+            }
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = true;
@@ -105,7 +111,43 @@ namespace Horango.World
         // 바닥 색은 GroundPalette(기본 = 마을의 밝고 따뜻한 저채도 톤), 지역마다 다른 색은 RegionLook 표에서.
         GroundPalette P = GroundPalette.Default;
 
-        Texture2D BuildColorMap(Island island, float span)
+        // "그림 세상" 바닥 질감: 섞기 지도 채널 순서(풀 = 바탕, R 숲 · G 바위 · B 흙/모래 · A 재)와 질감의 평균색(선형).
+        // 출처는 docs/LICENSES.md (Poly Haven CC0).
+        static readonly (string file, Vector4 mean)[] GroundLayers =
+        {
+            ("grass", new Vector4(0.2918f, 0.2482f, 0.1198f, 1f)),
+            ("forest", new Vector4(0.0422f, 0.0219f, 0.0080f, 1f)),
+            ("rock", new Vector4(0.1907f, 0.1627f, 0.1321f, 1f)),
+            ("dirt", new Vector4(0.2841f, 0.2324f, 0.1368f, 1f)),
+            ("ash", new Vector4(0.1567f, 0.1166f, 0.0834f, 1f)),
+        };
+        /// <summary>질감 한 장이 덮는 땅 길이 (m).</summary>
+        public const float GroundTileMeters = 5f;
+        /// <summary>바닥만 어둡게 — 화면 전체를 어둡게 하면 캐릭터까지 묻히므로 바닥 색에 곱한다.</summary>
+        static readonly Color GroundTint = new Color(0.8f, 0.82f, 0.8f, 1f);
+
+        /// <summary>질감 바닥 재질. 셰이더나 질감이 없으면 null (그러면 예전 색 바닥 그대로).</summary>
+        static Material PaintedGround(Texture2D color, Texture2D splat)
+        {
+            var shader = Resources.Load<Shader>("Shaders/HorangoGround");
+            if (shader == null || !shader.isSupported) return null;
+            var mat = new Material(shader) { name = "IslandGroundPainted" };
+            mat.SetTexture("_BaseMap", color);
+            mat.SetTexture("_SplatMap", splat);
+            for (int i = 0; i < GroundLayers.Length; i++)
+            {
+                var tex = Resources.Load<Texture2D>("Textures/ground/" + GroundLayers[i].file);
+                if (tex == null) return null;
+                mat.SetTexture("_Tex" + i, tex);
+                mat.SetVector("_Mean" + i, GroundLayers[i].mean);
+            }
+            mat.SetFloat("_Tile", 1f / GroundTileMeters);
+            mat.SetFloat("_Detail", 0.8f);
+            mat.SetColor("_Tint", GroundTint);
+            return mat;
+        }
+
+        Texture2D BuildColorMap(Island island, float span, out Texture2D splatMap)
         {
             var field = island.Field;
             var region = island.Region;
@@ -114,6 +156,7 @@ namespace Horango.World
             var tint = tintAmount > 0 ? Hex(region.Tint) : Color.white;
             int size = Mathf.RoundToInt(span * TexPerMeter);
             var px = new Color32[size * size];
+            var sp = Look.Painted ? new Color32[size * size] : null;   // 섞기 지도 (질감 바닥일 때만)
             float k = span / size;
             int seed = field.Seed;
             for (int py = 0; py < size; py++)
@@ -131,6 +174,7 @@ namespace Horango.World
                     float depth = Mathf.Clamp01(-s.Height / 2.2f);
                     c = Color.Lerp(P.Shallow, P.Deep, Mathf.SmoothStep(0, 1, depth));
                     c = Color.Lerp(c, P.WetSand, Mathf.Clamp01((s.Height + 0.15f) / 0.19f) * 0.7f);
+                    if (sp != null) sp[py * size + pxi] = new Color32(0, 0, 255, 0);   // 물속 = 흙·모래 질감
                 }
                 else
                 {
@@ -149,6 +193,12 @@ namespace Horango.World
                     // 물가 바로 위는 젖은 띠
                     c = Color.Lerp(c, P.WetSand * 0.92f, (1f - Smooth(0.04f, 0.12f, s.Height)) * 0.6f);
                     if (tintAmount > 0) c = Color.Lerp(c, tint, tintAmount * (1f - dirt * 0.5f));
+                    if (sp != null)
+                        sp[py * size + pxi] = new Color32(
+                            (byte)(Smooth(0.25f, 0.75f, s.Forest) * 255f),
+                            (byte)(Smooth(0.3f, 0.7f, s.Rock) * 255f),
+                            (byte)(Mathf.Max(dirt, sand) * 255f),
+                            (byte)(Smooth(0.3f, 0.7f, s.Bad) * 255f));
                 }
                 float shade = 1f + fine * 0.07f + Noise.Perlin(x * 4.3f, z * 4.3f, seed + 53) * 0.04f;
                 c = new Color(c.r * shade, c.g * shade, c.b * shade, 1);
@@ -159,6 +209,13 @@ namespace Horango.World
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = "IslandColor", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
             tex.SetPixels32(px);
             tex.Apply(true, false);
+            splatMap = null;
+            if (sp != null)
+            {
+                splatMap = new Texture2D(size, size, TextureFormat.RGBA32, true, true) { name = "IslandSplat", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                splatMap.SetPixels32(sp);
+                splatMap.Apply(true, false);
+            }
             return tex;
         }
 
