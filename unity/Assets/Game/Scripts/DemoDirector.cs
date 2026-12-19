@@ -481,7 +481,7 @@ namespace Horango
                 {
                     S.Hp = S.MaxHp;
                     S.Stamina.Refill();
-                    yield return WalkTo(bfoe.Pos, 2.4f, 10f);
+                    yield return WalkTo(bfoe.Pos, 1.9f, 10f); // 늑대가 닿는 거리(1.7 + 몸 반지름 0.42)보다 안쪽 — 사이에 덤불이 있어도 물 수 있게
                     bfoe.Angry = true;
                     float bend = Time.time + 8f;
                     while (guards == 0 && Time.time < bend && !S.Dead)
