@@ -107,7 +107,7 @@ namespace Horango.World
             float aspect = c.pixelHeight > 0 ? (float)c.pixelWidth / c.pixelHeight : 16f / 9f;
             float fov = aspect < 1f ? FieldOfView * 1.35f : FieldOfView;
             float distance = Distance;
-            if (Look.Painted)
+            if (Look.FlatCamera)
             {
                 // "그림 세상": 화면에 담기는 넓이는 그대로 두고 멀리서 좁은 각도로 본다 → 원근이 약해져 옛 2D 쿼터뷰처럼 보인다
                 float flat = fov * PaintedFovScale;

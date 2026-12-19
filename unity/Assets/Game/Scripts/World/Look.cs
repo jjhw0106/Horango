@@ -8,7 +8,7 @@ namespace Horango.World
     /// 화면 분위기: 해(그림자), 주변광, 안개, 후처리(색 보정·톤 매핑·빛 번짐·가장자리 어둡게).
     /// 값은 여기 한 곳에서만 만진다.
     /// </summary>
-    /// <summary>화면 방식. Classic = 지금까지의 화면, Painted = "그림 세상" 시험(질감 바닥·어두운 분위기·외곽선 없음·원근 약한 카메라).</summary>
+    /// <summary>화면 방식. Painted = "그림 세상"(기본, 12-19 사용자 결정 — 질감 바닥·어두운 분위기·외곽선 없음·원근 약한 카메라), Classic = 예전 화면.</summary>
     public enum LookStyle { Classic = 0, Painted = 1 }
 
     public static class Look
@@ -16,9 +16,11 @@ namespace Horango.World
         const string StylePref = "look_style";
         static LookStyle? style;
 
-        /// <summary>처음 방식: <c>-look painted|classic</c> 인자 → 저장된 선택(F6) → Classic.</summary>
+        /// <summary>처음 방식: <c>-look painted|classic</c> 인자 → 저장된 선택(F6) → Painted.</summary>
         public static LookStyle Style => style ??= InitialStyle();
         public static bool Painted => Style == LookStyle.Painted;
+        /// <summary>원근 약한 카메라를 쓸지 — 야외 지역에서만. 던전은 안개·벽 높이를 예전 카메라 거리에 맞춰 놓아서 그대로 둔다.</summary>
+        public static bool FlatCamera => Painted && current != null;
         /// <summary>"그림 세상"에서 나무·풀·바위 모델에 곱하는 색 — 어두워진 바닥에 맞춰 가라앉힌다(캐릭터·몬스터·건물은 그대로 밝게).</summary>
         public static Color EnvTint => Painted ? new Color(0.84f, 0.87f, 0.84f, 1f) : Color.white;
 
@@ -31,7 +33,7 @@ namespace Horango.World
                     if (string.Equals(args[i + 1], "painted", System.StringComparison.OrdinalIgnoreCase)) return LookStyle.Painted;
                     if (string.Equals(args[i + 1], "classic", System.StringComparison.OrdinalIgnoreCase)) return LookStyle.Classic;
                 }
-            return PlayerPrefs.GetInt(StylePref, 0) == 1 ? LookStyle.Painted : LookStyle.Classic;
+            return PlayerPrefs.GetInt(StylePref, 1) == 0 ? LookStyle.Classic : LookStyle.Painted;
         }
 
         /// <summary>방식을 바꾼다. 바닥·조명은 세상을 세울 때 정해지므로 다음에 지역을 세울 때부터 보인다.</summary>

@@ -22,13 +22,14 @@ namespace Horango.EditorTools
             ShaderUtil.allowAsyncCompilation = false; // 셰이더 준비 전에 찍히면 한 색으로 나온다
             Directory.CreateDirectory(Dir);
 
+            var before = Look.Style;
             Look.SetStyle(LookStyle.Classic, false);
-            Toon.Reset(ToonMode.Actors);   // 지금 게임 기본 = 캐릭터·몬스터만 툰
+            Toon.Reset(ToonMode.Actors);   // 예전 화면 = 캐릭터·몬스터만 툰
             Shoot("classic");
             Look.SetStyle(LookStyle.Painted, false);
             Toon.Reset(ToonMode.Off);      // 그림 세상 = 외곽선 없음
             Shoot("painted");
-            Look.SetStyle(LookStyle.Classic, false);
+            Look.SetStyle(before, false);
             Toon.Reset();
 
             Debug.Log("[horango] 화면 방식 비교 사진 저장: " + Path.GetFullPath(Dir));

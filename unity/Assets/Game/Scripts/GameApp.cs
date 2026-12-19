@@ -264,7 +264,7 @@ namespace Horango
                 bool painted = !Look.Painted;
                 Look.SetStyle(painted ? LookStyle.Painted : LookStyle.Classic, true);
                 Toon.SetMode(painted ? ToonMode.Off : ToonMode.Actors, true);
-                Hud.Toast(painted ? "화면 방식: 그림 세상 (시험) — 지역을 옮기거나 다시 시작하면 바뀌어요 (F6)" : "화면 방식: 예전 화면 — 지역을 옮기거나 다시 시작하면 바뀌어요 (F6)", UiKit.Gold);
+                Hud.Toast(painted ? "화면 방식: 그림 세상 — 지역을 옮기거나 다시 시작하면 바뀌어요 (F6)" : "화면 방식: 예전 화면 — 지역을 옮기거나 다시 시작하면 바뀌어요 (F6)", UiKit.Gold);
             }
             if (Input.Pressed(GameAction.NewGame))
             {
