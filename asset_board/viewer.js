@@ -348,7 +348,7 @@ class Actor {
         const c = m.color.getRGB({}, THREE.SRGBColorSpace);
         if (c.r > 0.9) m.color.copy(srgb(0.29, 0.19, 0.13));
       }
-      if (category === "creatures" && m.color) {      // 회색에 가까운 색을 섬 분위기에 맞게 채도·밝기 올림
+      if (category === "creatures" && m.color && !/^Beast_/.test(m.name || "")) {      // 회색에 가까운 색을 섬 분위기에 맞게 채도·밝기 올림 (들짐승 Beast_* 재질은 제 색 그대로)
         const c = m.color.getRGB({}, THREE.SRGBColorSpace);
         const [h, s, v] = rgbToHsv(c.r, c.g, c.b);
         if (v > 0.1 && v < 0.8) {
