@@ -126,7 +126,7 @@ namespace Horango.World
                 var go = Models.Place(model, parent, pos, node.Yaw, mul: look.mul * node.Scale);
                 if (go == null) continue;
                 go.name = $"{node.Kind}#{node.Id}";
-                if (regionLook != null) RegionLook.Tint(go, regionLook.TintOf(node.Kind));   // 지역 색 (나무 가림 재질을 기억하기 전에)
+                if (regionLook != null) RegionLook.Tint(go, regionLook.TintOf(node.Kind) * Look.EnvTint);   // 지역 색 (나무 가림 재질을 기억하기 전에)
                 if (node.Kind.StartsWith("tree")) RegisterTree(go);
                 NodeObjects[node.Id] = go;
             }
@@ -184,7 +184,7 @@ namespace Horango.World
             for (int i = 0; i < Decors.Length; i++)
             {
                 density[i] = regionLook?.Density(Decors[i].Model) ?? 1f;
-                tints[i] = regionLook?.TintOf(Decors[i].Model) ?? Color.white;
+                tints[i] = (regionLook?.TintOf(Decors[i].Model) ?? Color.white) * Look.EnvTint;
             }
             for (int z = 0; z < map.Height; z++)
             for (int x = 0; x < map.Width; x++)

@@ -258,6 +258,14 @@ namespace Horango
                 var v = Rig.NextView();
                 Hud.Toast($"카메라 {v.Name} — 내려다보는 각도 {v.Pitch:0}°·거리 {v.Distance:0}m (F4)", UiKit.Gold);
             }
+            if (Input.Pressed(GameAction.LookStyle))
+            {
+                // 바닥 재질·조명·카메라 거리는 세상을 세울 때 정해져서 여기서는 선택만 저장한다 (외곽선만 바로 바뀜)
+                bool painted = !Look.Painted;
+                Look.SetStyle(painted ? LookStyle.Painted : LookStyle.Classic, true);
+                Toon.SetMode(painted ? ToonMode.Off : ToonMode.Actors, true);
+                Hud.Toast(painted ? "화면 방식: 그림 세상 — 지역을 옮기거나 다시 시작하면 바뀌어요 (F6)" : "화면 방식: 예전 화면 — 지역을 옮기거나 다시 시작하면 바뀌어요 (F6)", UiKit.Gold);
+            }
             if (Input.Pressed(GameAction.NewGame))
             {
                 if (Time.time < newGameArmed) { NewGame(); return; }

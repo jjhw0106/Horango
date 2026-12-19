@@ -25,7 +25,7 @@ namespace Horango.UI
             ("건축", "B  (짓기 Space · 돌리기 R · 고르기 Q/E · 철거 X)"),
             ("상자에 모두 넣기 · 버리기", "Q · 가방에서 [버리기] 칸으로 끌기 / 마우스 올리고 Delete"),
             ("저장 · 메뉴", "F5 · Esc"),
-            ("화면", "F2 터치 모드 · F3 툰 · F4 카메라"),
+            ("화면", "F2 터치 모드 · F3 툰 · F4 카메라 · F6 화면 방식(그림 세상 ↔ 예전)"),
         };
 
         static readonly (string what, string how)[] Pad =

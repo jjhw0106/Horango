@@ -11,6 +11,8 @@ namespace Horango.World
         public float Distance = 21f;
         public float FieldOfView = 30f;
         public float Follow = 6f;
+        /// <summary>"그림 세상"에서 시야각을 이만큼 좁힌다(거리는 그만큼 늘려 같은 넓이를 담음).</summary>
+        public const float PaintedFovScale = 0.45f;
         Camera cam;
         Vector3 focus;
 
@@ -103,10 +105,19 @@ namespace Horango.World
         {
             var c = Camera;
             float aspect = c.pixelHeight > 0 ? (float)c.pixelWidth / c.pixelHeight : 16f / 9f;
-            c.fieldOfView = aspect < 1f ? FieldOfView * 1.35f : FieldOfView;
+            float fov = aspect < 1f ? FieldOfView * 1.35f : FieldOfView;
+            float distance = Distance;
+            if (Look.FlatCamera)
+            {
+                // "그림 세상": 화면에 담기는 넓이는 그대로 두고 멀리서 좁은 각도로 본다 → 원근이 약해져 옛 2D 쿼터뷰처럼 보인다
+                float flat = fov * PaintedFovScale;
+                distance *= Mathf.Tan(fov * 0.5f * Mathf.Deg2Rad) / Mathf.Tan(flat * 0.5f * Mathf.Deg2Rad);
+                fov = flat;
+            }
+            c.fieldOfView = fov;
             var rot = Quaternion.Euler(Pitch, Yaw, 0);
-            transform.SetPositionAndRotation(focus + Vector3.up * 1.0f + rot * (Vector3.back * Distance), rot);
-            Look.Follow(focus, Distance);
+            transform.SetPositionAndRotation(focus + Vector3.up * 1.0f + rot * (Vector3.back * distance), rot);
+            Look.Follow(focus, distance);
         }
     }
 }
