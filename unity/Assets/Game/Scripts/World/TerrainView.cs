@@ -63,13 +63,14 @@ namespace Horango.World
             var verts = new Vector3[n * n];
             var uvs = new Vector2[n * n];
             float span = (n - 1) * Step;
+            var dungeon = DungeonPlan.For(island);   // 던전이면 칸에 딱 맞는 평평한 바닥 (색·벽은 DungeonView)
             for (int iz = 0; iz < n; iz++)
             for (int ix = 0; ix < n; ix++)
             {
                 float x = x0 + ix * Step, z = z0 + iz * Step;
-                float h = field.Height(x, z);
+                float h = dungeon != null ? dungeon.HeightAt(x, z) : field.Height(x, z);
                 // 땅 위에는 잔물결 같은 미세 굴곡을 더해 평평한 판 느낌을 줄인다
-                if (h > 0.1f) h += Noise.Perlin(x * 0.6f, z * 0.6f, field.Seed + 40) * 0.05f;
+                if (h > 0.1f && dungeon == null) h += Noise.Perlin(x * 0.6f, z * 0.6f, field.Seed + 40) * 0.05f;
                 heights[iz * n + ix] = h;
                 verts[iz * n + ix] = new Vector3(x, h, z);
                 uvs[iz * n + ix] = new Vector2((x - x0) / span, (z - z0) / span);
@@ -95,7 +96,7 @@ namespace Horango.World
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = go.AddComponent<MeshRenderer>();
             var mat = new Material(Resources.Load<Material>("Materials/Ground")) { name = "IslandGround" };
-            mat.SetTexture("_BaseMap", BuildColorMap(island, span));
+            if (dungeon == null) mat.SetTexture("_BaseMap", BuildColorMap(island, span));
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = true;

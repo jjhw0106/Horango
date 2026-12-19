@@ -84,7 +84,7 @@ namespace Horango.EditorTools
             Object.DestroyImmediate(target.gameObject);
         }
 
-        static void Shoot(Camera cam, CameraRig rig, string path, int w, int h, float distance, float pitch)
+        internal static void Shoot(Camera cam, CameraRig rig, string path, int w, int h, float distance, float pitch)
         {
             rig.Distance = distance;
             rig.Pitch = pitch;
