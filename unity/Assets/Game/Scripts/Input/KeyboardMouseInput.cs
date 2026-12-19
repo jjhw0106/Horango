@@ -5,8 +5,9 @@ using UnityEngine.InputSystem;
 namespace Horango.Input
 {
     /// <summary>
-    /// 키보드·마우스 → 게임 행동. 방향키 = 걷기, Shift 를 누르고 있는 동안 = 달리기, Ctrl = 구르기 (보드 w16 —
-    /// 12-19 전까지는 같은 방향키 두 번 = 달리기·Shift = 구르기였음).
+    /// 키보드·마우스 → 게임 행동. 방향키 = 걷기, Shift 를 짧게 눌렀다 떼면 = 구르기, 길게 누르고 있으면 = 달리기 (12-19 사용자).
+    /// 한 번 누른 Shift 는 둘 중 하나만 된다 — 구르고 나서 달리는 일이 없게, 구르기는 "뗄 때" 나가고 달리기는 <see cref="ShiftTapTime"/> 를 넘겨야 시작한다.
+    /// Ctrl 은 누르자마자 구르기(기다림 없음).
     /// </summary>
     public sealed class KeyboardMouseInput : IInputSource
     {
@@ -18,6 +19,32 @@ namespace Horango.Input
         static bool OverUi => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();
         static bool Click => Ms != null && Ms.leftButton.wasPressedThisFrame && !OverUi;
         static float Scroll => Ms != null ? Ms.scroll.ReadValue().y : 0f;
+
+        /// <summary>
+        /// Shift 를 이 시간(초, 실제 시간) 안에 떼면 구르기, 넘겨서 누르고 있으면 그때부터 달리기.
+        /// 짧게 잡으면 느긋하게 톡 누른 것이 달리기로 넘어가 구르기가 안 나가고, 길게 잡으면 달리기가 늦게 붙는다.
+        /// </summary>
+        public const float ShiftTapTime = 0.22f;
+        float shiftDownAt = -1f;   // Shift 를 누른 시각 (안 누르고 있으면 -1)
+        bool shiftRun;             // 이번 누름이 달리기로 넘어갔다
+        bool shiftTap;             // 이번 프레임에 짧게 눌렀다 뗐다
+
+        public void Tick()
+        {
+            shiftTap = false;
+            float now = Time.unscaledTime;   // 타격 멈칫(시간 느려짐) 중에도 손가락 박자는 실제 시간
+            if (On(Key.LeftShift) || On(Key.RightShift))
+            {
+                if (shiftDownAt < 0f) { shiftDownAt = now; shiftRun = false; }
+                else if (!shiftRun && now - shiftDownAt >= ShiftTapTime) shiftRun = true;
+            }
+            else if (shiftDownAt >= 0f)
+            {
+                shiftTap = !shiftRun;
+                shiftDownAt = -1f;
+                shiftRun = false;
+            }
+        }
 
         public Vector2 Move
         {
@@ -36,7 +63,7 @@ namespace Horango.Input
         {
             GameAction.Interact => On(Key.E),
             GameAction.Attack => On(Key.Space) || Click,
-            GameAction.Run => On(Key.LeftShift) || On(Key.RightShift),
+            GameAction.Run => shiftRun,
             GameAction.Block => On(Key.F) || (Ms != null && Ms.rightButton.isPressed && !OverUi),
             _ => false,
         };
@@ -65,7 +92,7 @@ namespace Horango.Input
             GameAction.ToonLook => Down(Key.F3),
             GameAction.CameraView => Down(Key.F4),
             GameAction.LookStyle => Down(Key.F6),
-            GameAction.Roll => Down(Key.LeftCtrl) || Down(Key.RightCtrl),
+            GameAction.Roll => shiftTap || Down(Key.LeftCtrl) || Down(Key.RightCtrl),
             GameAction.Skill1 => Down(Key.Q),
             GameAction.Skill2 => Down(Key.R),
             GameAction.Skill3 => Down(Key.G),

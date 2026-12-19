@@ -134,7 +134,14 @@ namespace Horango
             Check(!S.Inventory.All().Any() && chest.Storage.Count("stone_spear") == 1 && chest.Storage.Count("stone") == stoneBefore && stoneSlots == 1,
                   $"상자에 모두 넣기(Q): 가방 {kinds}종 → 상자, 돌은 한 칸에 합쳐 {chest.Storage.Count("stone")}개");
             yield return Shot("07_chest");
-            chest.Storage.MoveAllTo(S.Inventory);   // 시연을 이어 가려고 다시 꺼냄
+            // 모두 꺼내기 버튼 — 상자 물건 전부 → 가방 (시연도 이걸로 이어 간다)
+            int inChest = chest.Storage.All().Sum(st => st.Count);
+            var takeAll = GameObject.Find("Chest/TakeAll");
+            if (takeAll != null) ExecuteEvents.Execute(takeAll, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
+            yield return Wait(0.2f);
+            Check(takeAll != null && inChest > 0 && !chest.Storage.All().Any() && S.Inventory.Count("stone") == stoneBefore && S.Inventory.Count("stone_spear") == 1,
+                  $"상자에서 모두 꺼내기: 상자 {inChest}개 → 가방 (돌 {S.Inventory.Count("stone")}개, 상자 빔)");
+            chest.Storage.MoveAllTo(S.Inventory);   // 버튼이 안 먹었어도 시연은 이어 가게
             app.Hud.CloseChest();
             yield return Face(180f);
             yield return PlaceWithBuildMode("wood_wall");
@@ -212,7 +219,7 @@ namespace Horango
             yield return Shot("11b_upgrade_panel");
             app.Hud.ShowCraft(false);
 
-            // 9b) 구르기(Ctrl)·달리기(Shift) — 기력
+            // 9b) 구르기(Shift 짧게·Ctrl)·달리기(Shift 길게) — 기력
             Report.Add($"  (타격 {Horango.Player.PlayerCombat.Hits}번 중 치명타 {Horango.Player.PlayerCombat.Crits}번)");
             S.Stamina.Refill();
             var open = OpenDir();
@@ -271,7 +278,8 @@ namespace Horango
             Time.timeScale = scale;
             yield return Wait(0.6f);
 
-            // 실제 키보드(가상 장치)로 (보드 w16): 방향키만 = 걷기, Shift 를 같이 누르는 동안 = 달리기, Shift 를 떼면 다시 걷기, Ctrl = 구르기
+            // 실제 키보드(가상 장치)로: 방향키만 = 걷기, Shift 를 길게 누르는 동안 = 달리기(구르지 않음), 떼면 다시 걷기(구르지 않음),
+            // Shift 를 짧게 눌렀다 떼면 = 구르기(달리지 않음), Ctrl = 구르기
             // 배치 모드엔 게임 화면 포커스가 없어 키보드 입력이 버려진다 → 점검하는 동안만 포커스를 무시하고 끝나면 되돌림
             var settings = InputSystem.settings;
             var oldBg = settings.backgroundBehavior;
@@ -286,11 +294,21 @@ namespace Horango
             yield return Wait(0.4f);
             bool walk1 = app.Player.Moving && !app.Player.Running;
             yield return KeyState(kb, key, Key.LeftShift);
-            yield return Wait(0.3f);
+            yield return new WaitForSecondsRealtime(KeyboardMouseInput.ShiftTapTime + 0.25f);   // 길게: 실제 시간으로 기준을 넘김
             bool run = app.Player.Running && !app.Player.Rolling;
             yield return KeyState(kb, key);
             yield return Wait(0.3f);
-            bool walk2 = app.Player.Moving && !app.Player.Running;
+            bool walk2 = app.Player.Moving && !app.Player.Running && !app.Player.Rolling;   // 길게 누른 뒤 떼도 구르지 않는다
+            S.Stamina.Refill();
+            yield return Wait(0.5f);
+            // 짧게: 누르고 곧바로 뗌 → 뗄 때 구르기, 누르는 동안에도 그 뒤에도 달리지 않는다
+            yield return KeyState(kb, key, Key.LeftShift);
+            bool tapNoRun = !app.Player.Running && !app.Player.Rolling;
+            yield return KeyState(kb, key);
+            yield return Wait(0.1f);
+            bool tapRoll = app.Player.Rolling && !app.Player.Running;
+            yield return Wait(0.9f);
+            bool afterTap = !app.Player.Rolling && !app.Player.Running;
             S.Stamina.Refill();
             yield return KeyState(kb, key, Key.LeftCtrl);
             yield return Wait(0.1f);
@@ -300,7 +318,8 @@ namespace Horango
             InputSystem.RemoveDevice(kb);
             settings.backgroundBehavior = oldBg;
             settings.editorInputBehaviorInPlayMode = oldEditor;
-            Check(walk1 && run && walk2 && ctrlRoll, $"키보드 {key}: 방향키만=걷기({walk1}) · +Shift=달리기({run}) · Shift 떼면=걷기({walk2}) · Ctrl=구르기({ctrlRoll})");
+            Check(walk1 && run && walk2 && tapNoRun && tapRoll && afterTap && ctrlRoll,
+                  $"키보드 {key}: 방향키만=걷기({walk1}) · Shift 길게=달리기({run}) · 떼면=걷기·구르기 없음({walk2}) · Shift 짧게=구르기({tapNoRun}·{tapRoll}) · 구른 뒤 달리지 않음({afterTap}) · Ctrl=구르기({ctrlRoll})");
 
             // 9c) v0.4 원거리·퀵슬롯 (보드 w5·w13): 활·화살 만들기 → 퀵슬롯 등록(끌어 놓기·숫자 키) → Tab 타겟 → 쏘기 → Esc → 지팡이 → 바꿔 들기·먹기
             yield return GoToCamp(new Vec2(3f, -1f));
@@ -324,7 +343,7 @@ namespace Horango
                   $"퀵슬롯 등록: 끌어 놓기 1번 {S.Quick.IdAt(0)} · 2번 {S.Quick.IdAt(1)}, 숫자 키 3번 {S.Quick.IdAt(2)}");
             yield return Shot("17_quickbar", 14f, 40f);
 
-            // 9c-2) 버리기·배낭 (보드 w20): 버리기 칸에 끌어다 놓기 → 눌러 되돌리기 → 마우스 올리고 Delete → 배낭 메기 → 쪽 넘김
+            // 9c-2) 버리기·배낭 (보드 w20): 버리기 칸에 끌어다 놓기 → 눌러 되돌리기 → 마우스 올리고 Delete → 배낭 메기 → 스크롤
             var bag = app.Hud.Bag;
             S.Inventory.Add("amber", 3);
             int amber0 = S.Inventory.Count("amber");   // 사냥에서 주운 것이 있을 수 있다 (한 칸에 겹침)
@@ -353,30 +372,50 @@ namespace Horango
             if (packSlot != null) ExecuteEvents.Execute(packSlot.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
             yield return Wait(0.2f);
             int slots1 = S.Inventory.Slots.Length;
-            bool grew = made && slots1 > slots0 && S.Bag == "hide_backpack" && S.Inventory.Count("hide_backpack") == 0 && bag.PageCount == 2;
+            bool grew = made && slots1 > slots0 && S.Bag == "hide_backpack" && S.Inventory.Count("hide_backpack") == 0 && bag.MaxRow == 2 && bag.ScrollBarShown;
             S.Inventory.Slots[slots1 - 1] = new ItemStack("amber", 2);   // 새로 생긴 맨 끝 칸
             app.Hud.RefreshAll();
-            bag.NextPage();
-            yield return Wait(0.2f);
-            var lastSlot = app.Hud.InventorySlotOf("amber");
-            bool paged = bag.PageNow == 1 && lastSlot != null && lastSlot.gameObject.activeInHierarchy;
-            Check(grew && paged, $"가죽 배낭 제작 → 눌러 메기: 가방 {slots0} → {slots1}칸 · 쪽 {bag.PageNow + 1}/{bag.PageCount} · 끝 칸 물건 보임 {paged}");
+            // 가방 창 위에서 마우스 휠을 두 번 굴리면 두 줄 내려가 끝 칸이 보인다 (36칸 = 6줄, 보이는 것은 4줄)
+            var bagPanel = GameObject.Find("Inventory");
+            for (int w = 0; w < 2; w++)
+            {
+                if (bagPanel != null) ExecuteEvents.Execute(bagPanel, new PointerEventData(EventSystem.current) { scrollDelta = new Vector2(0, -1) }, ExecuteEvents.scrollHandler);
+                yield return Wait(0.3f);
+            }
+            int wheelRow = bag.TopRow;
+            var lastSlot = GameObject.Find("Inventory").GetComponentsInChildren<SlotView>().FirstOrDefault(v => v.ItemId == "amber");
+            bool scrolled = wheelRow == 2 && lastSlot != null && lastSlot.gameObject.activeInHierarchy;
+            Check(grew && scrolled, $"가죽 배낭 제작 → 눌러 메기: 가방 {slots0} → {slots1}칸 · 휠 두 번 → 윗줄 {wheelRow + 1}/{bag.MaxRow + 1} · 끝 칸 물건 보임 {scrolled}");
             yield return Shot("17c_backpack", 14f, 40f);
-            bag.NextPage();
+            // 스크롤 막대의 맨 위를 누르면 첫 줄로 돌아간다
+            var bar = bag.ScrollBar;
+            if (bar != null)
+            {
+                var corners = new Vector3[4];
+                bar.GetWorldCorners(corners);   // 왼쪽 아래 · 왼쪽 위 · 오른쪽 위 · 오른쪽 아래
+                var top = RectTransformUtility.WorldToScreenPoint(bagPanel.GetComponent<RowScroll>().UiCamera, (corners[1] + corners[2]) * 0.5f);
+                ExecuteEvents.Execute(bar.gameObject, new PointerEventData(EventSystem.current) { position = top }, ExecuteEvents.pointerDownHandler);
+            }
+            yield return Wait(0.1f);
+            Check(bag.TopRow == 0, $"가방 스크롤 막대 맨 위 누르기 → 첫 줄로 (윗줄 {bag.TopRow + 1})");
             app.Hud.ShowInventory(false);
-            // 상자 창의 가방 쪽도 둘째 쪽으로 넘겨서 끝 칸 물건을 상자에 넣을 수 있다
+            // 상자 창의 가방 쪽도 휠로 내려서 끝 칸 물건을 상자에 넣을 수 있다
             app.Hud.OpenChestPanel(chest);
             yield return Wait(0.2f);
-            var chestPage = GameObject.Find("Chest/Page");
-            if (chestPage != null) ExecuteEvents.Execute(chestPage, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
-            yield return Wait(0.2f);
+            var chestPanel = GameObject.Find("Chest");
+            var chestScroll = chestPanel != null ? chestPanel.GetComponent<RowScroll>() : null;
+            for (int w = 0; w < 2; w++)
+            {
+                if (chestPanel != null) ExecuteEvents.Execute(chestPanel, new PointerEventData(EventSystem.current) { scrollDelta = new Vector2(0, -1) }, ExecuteEvents.scrollHandler);
+                yield return Wait(0.3f);
+            }
             yield return Shot("17d_chest_page", 14f, 40f);
             int amberIn0 = chest.Storage.Count("amber");
             var lastView = GameObject.Find("Chest").GetComponentsInChildren<SlotView>().FirstOrDefault(v => v.ItemId == "amber");
             if (lastView != null) ExecuteEvents.Execute(lastView.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerClickHandler);
             yield return Wait(0.1f);
-            Check(chestPage != null && chest.Storage.Count("amber") == amberIn0 + 2 && S.Inventory.Count("amber") == 0,
-                  $"상자 창: 가방 둘째 쪽으로 넘겨 끝 칸 호박 2개 → 상자 (상자 호박 {amberIn0} → {chest.Storage.Count("amber")})");
+            Check(chestScroll != null && chestScroll.Top == 2 && chest.Storage.Count("amber") == amberIn0 + 2 && S.Inventory.Count("amber") == 0,
+                  $"상자 창: 가방 쪽을 휠로 내려 끝 칸 호박 2개 → 상자 (상자 호박 {amberIn0} → {chest.Storage.Count("amber")})");
             chest.Storage.Remove("amber", 2);
             app.Hud.CloseChest();
             yield return KeyState(kb, Key.Digit2);

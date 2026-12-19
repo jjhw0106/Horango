@@ -44,7 +44,7 @@ namespace Horango.UI
         MiniMap minimap;
         SkillBar skillBar;
 
-        const string HelpKeys = "WASD 이동  ·  Shift 달리기  ·  Ctrl 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Q·R·G 스킬  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  M 용병  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
+        const string HelpKeys = "WASD 이동  ·  Shift 길게 달리기·짧게 구르기  ·  E 캐기/열기  ·  Space 공격  ·  Q·R·G 스킬  ·  Tab 타겟(Esc 취소)  ·  1~8 퀵슬롯\nI 가방  ·  C 제작  ·  M 용병  ·  B 건축  ·  Q 상자에 모두 넣기  ·  F5 저장  ·  F3 툰  ·  F4 카메라";
 
         /// <summary>퀵슬롯 칸을 눌렀을 때 (GameApp 이 캐릭터의 UseQuick 으로 이어 줌 — 먹는 동작까지).</summary>
         public System.Action<int> QuickUse;
