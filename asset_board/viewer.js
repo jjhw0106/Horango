@@ -5,7 +5,8 @@
 //   크기 맞춤·바닥 붙이기·재질 손질  → World/Models.cs  (Place, FixMaterials, FindClip)
 //   툰 명암·외곽선                    → Resources/Shaders/HorangoToon.shader, World/Toon.cs
 //   카메라                            → World/CameraRig.cs      해·주변광·안개 → World/Look.cs
-//   손에 든 무기·방패·입는 방어구·구르기 → World/CharacterView.cs
+//   야외 지역별 해·주변광·안개·땅색·풀나무돌 색 → World/RegionLook.cs (표 값은 서버가 읽음, 입자·채도·색온도는 안 옮김)
+//   손에 든 무기·방패·입는 방어구·구르기·주인공 팔 내리기 → World/CharacterView.cs
 //   공룡·사람형 몬스터                → World/CreatureView.cs, Core/Systems/CreatureBrain.cs
 // 숫자(카메라 각도, 툰 값, 종별 속도 등)는 서버(modelview.py)가 게임 파일에서 읽어 보내 준다.
 //
@@ -26,7 +27,7 @@ const srgb = (r, g, b) => new THREE.Color().setRGB(r, g, b, THREE.SRGBColorSpace
 const hex = h => new THREE.Color(h.startsWith("#") ? h : "#" + h);
 const hexRgb = h => { const n = parseInt(h.replace("#", ""), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 
-// ───────────────────────── 게임 화면 값 (World/Look.cs — 이 값들은 서버가 읽어 오지 않는다)
+// ───────────────────────── 게임 화면 기본값 (World/Look.cs — 서버가 읽어 오지 않는다. 야외 지역은 RegionLook 표 값이 이걸 덮어쓴다)
 const LOOK = {
   fog: "#C7DCE3", fogStart: 34, fogEnd: 95,
   ambSky: hex("A9C3D6").multiplyScalar(1.05), ambEquator: hex("9DAA8C"), ambGround: hex("6B6450"),
@@ -209,6 +210,8 @@ function loadGltf(url) {
   }
   return gltfCache.get(url);
 }
+const _v1 = new THREE.Vector3(), _v2 = new THREE.Vector3(), _v3 = new THREE.Vector3(), _v4 = new THREE.Vector3(), _v5 = new THREE.Vector3(),
+  _v6 = new THREE.Vector3(), _v7 = new THREE.Vector3(), _v8 = new THREE.Vector3(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion(), _q3 = new THREE.Quaternion();
 function findNode(root, name) {   // CharacterView.Find — 이름이 같은 첫 노드 (깊이 먼저)
   let hit = null;
   root.traverse(o => { if (!hit && orig(o) === name) hit = o; });
@@ -285,6 +288,9 @@ class Actor {
     this.parts = {};
     this.weaponScale = 1;
     this.roll = null;
+    this.armRelax = 0;        // 이동 동작에서 위팔을 내리는 각도(도) — 주인공 몸만 (CharacterView.ArmRelax)
+    this.armWeight = 0;
+    this.arms = null;
     this.placed = null;       // 세운 결과 (배율·잰 크기)
     this.messages = [];
   }
@@ -428,6 +434,48 @@ class Actor {
     if (!this.previewing && this.loopName && this.t >= this.oneShotUntil && !this.isPlaying(this.loopName)) {
       const clip = this.clips.find(c => c.name === this.loopName);
       if (clip) this.crossFade(clip, 0.12, { speed: this.action(clip).timeScale });
+    }
+    this.relaxArms(dt);
+  }
+
+  /**
+   * 팔 내리기 — CharacterView.LateUpdate·Lower.
+   * 동작은 어깨가 넓은 몸에 맞춰 팔을 옆으로 벌리고 있어서, 서기·걷기·달리기일 때만 위팔을 아래로 armRelax 도까지 내린다.
+   */
+  relaxArms(dt) {
+    if (!(this.armRelax > 0) || !this.mixer || !this.model) return;
+    if (this.arms === null) {
+      const f = n => findNode(this.model, n);
+      const l = f("upperarm.l"), fl = f("lowerarm.l"), r = f("upperarm.r"), fr = f("lowerarm.r");
+      this.arms = l && r && fl && fr ? [{ upper: l, fore: fl, anim: new THREE.Quaternion(), out: null }, { upper: r, fore: fr, anim: new THREE.Quaternion(), out: null }] : false;
+    }
+    if (!this.arms) return;
+    const name = this.previewing ? (this.current ? this.current.getClip().name : "") : (this.loopName || "");
+    const loco = (this.previewing || this.t >= this.oneShotUntil) && !this.roll && /Idle|Walking|Running/.test(name);
+    const step = dt * 7, goalW = loco ? 1 : 0;
+    this.armWeight += Math.max(-step, Math.min(step, goalW - this.armWeight));
+    for (const a of this.arms) {
+      // 동작이 이번 장에 뼈를 다시 쓰지 않았으면(멈춤) 지난번에 내린 값이 남아 있다 — 내리기 전 값으로 되돌리고 시작
+      if (a.out && a.upper.quaternion.equals(a.out)) a.upper.quaternion.copy(a.anim); else a.anim.copy(a.upper.quaternion);
+    }
+    if (this.armWeight <= 0.001) { for (const a of this.arms) a.out = null; return; }
+    this.holder.updateMatrixWorld(true);
+    const root = _v1.setFromMatrixPosition(this.holder.matrixWorld);
+    const right = _v2.setFromMatrixColumn(this.holder.matrixWorld, 0).normalize(), up = _v3.setFromMatrixColumn(this.holder.matrixWorld, 1).normalize();
+    for (const a of this.arms) {
+      const pu = _v4.setFromMatrixPosition(a.upper.matrixWorld), dir = _v5.setFromMatrixPosition(a.fore.matrixWorld).sub(pu);
+      if (dir.lengthSq() < 1e-6) continue;
+      dir.normalize();
+      // 목표: 거의 아래, 몸을 파고들지 않게 살짝 바깥 (바깥 = 그 어깨가 있는 쪽)
+      const side = Math.sign(_v6.copy(pu).sub(root).dot(right)) || 1;
+      const goal = _v6.copy(up).multiplyScalar(-1).addScaledVector(right, side * 0.22).normalize();
+      const max = this.armRelax * D2R * this.armWeight, ang = dir.angleTo(goal);
+      const to = ang <= max ? goal : _v7.copy(dir).applyAxisAngle(_v8.crossVectors(dir, goal).normalize(), max);
+      const turn = _q1.setFromUnitVectors(dir, to);
+      const world = a.upper.getWorldQuaternion(_q2).premultiply(turn);
+      const parent = a.upper.parent.getWorldQuaternion(_q3).invert();
+      a.upper.quaternion.copy(parent.multiply(world));
+      a.out = (a.out || new THREE.Quaternion()).copy(a.upper.quaternion);
     }
   }
 
@@ -744,16 +792,46 @@ class Viewer {
     rs.value = this.opt.region;
     this.applyRegion();
   }
-  /** 지역 밝기·안개색. — Look.Setup(region) */
+  /** 지금 고른 지역의 화면 값 표(야외 지역만). 던전·표에 없는 지역·옛 브랜치는 null. — RegionLook.For */
+  regionLook() {
+    const g = this.info?.game, r = (g?.regions || []).find(x => x.Id === this.opt.region);
+    const looks = g?.region_looks;
+    if (!r || r.Dungeon || !looks || !looks.table[r.Id]) return null;
+    return Object.assign({}, looks.default, looks.table[r.Id]);
+  }
+  /** 풀·나무·돌 모델에 곱하는 지역 색 [r, g, b] (없으면 null). — RegionLook.TintOf */
+  regionTint(e) {
+    const look = this.regionLook();
+    if (!look || !e || e.category !== "environment") return null;
+    const m = e.id || e.tail || "";
+    if (/vent|lava/.test(m)) return null;
+    const c = /tree/.test(m) ? look.trees : /pebble|rock|boulder|ore/.test(m) ? look.stones : look.plants;
+    return c && c[0].toUpperCase() !== "FFFFFF" ? hexRgb(c[0]).map(x => x * c[1]) : null;
+  }
+  /** 지역 밝기·안개·해·주변광·노출. — Look.Setup(region) + RegionLook.Apply */
   applyRegion() {
     const r = (this.info?.game.regions || []).find(x => x.Id === this.opt.region) || {};
-    const light = r.Light > 0 ? r.Light : 1, amb = r.Light > 0 ? r.Light + (1 - r.Light) * 0.3 : 1;
-    const fog = hex(r.Fog || LOOK.fog);
+    const look = this.look = this.regionLook();
+    const col = (c, d) => c ? hex(c[0]).multiplyScalar(c[1]) : d.clone();
+    let light = r.Light > 0 ? r.Light : 1, amb = r.Light > 0 ? r.Light + (1 - r.Light) * 0.3 : 1;
+    let fog = hex(r.Fog || LOOK.fog), sky = LOOK.ambSky, eq = LOOK.ambEquator, gr = LOOK.ambGround;
+    let sunColor = new THREE.Color(LOOK.sunColor), sunI = LOOK.sunIntensity * light, shadow = LOOK.shadowStrength, ev = LOOK.exposureEV;
+    let ground = new THREE.Color(r.Dungeon ? "#5a5957" : LOOK.grass);   // 던전 바닥은 게임 타일 대신 회색으로만
+    if (look) {   // 야외 지역: 표 값으로 덮어씀 (지역의 Light·Fog 는 안 씀)
+      amb = 1;
+      fog = col(look.fog, hex(LOOK.fog)); sky = col(look.amb_sky, LOOK.ambSky); eq = col(look.amb_equator, LOOK.ambEquator); gr = col(look.amb_ground, LOOK.ambGround);
+      sunColor = col(look.sun, sunColor); sunI = look.sun_intensity ?? LOOK.sunIntensity; shadow = look.shadow ?? shadow; ev = look.exposure ?? ev;
+      // 땅: 게임 사진에 맞춘 풀밭 색에, 이 지역 풀 색이 기준 풀 색과 다른 만큼을 곱한다
+      const base = this.info.game.region_looks.default.grass, mine = look.grass;
+      if (base && mine) { const a = hexRgb(base[0]), b = hexRgb(mine[0]), c = hexRgb(LOOK.grass.slice(1)); ground = srgb(c[0] * b[0] / a[0], c[1] * b[1] / a[1], c[2] * b[2] / a[2]); }
+    }
     this.scene.background.copy(fog); this.scene.fog.color.copy(fog);
-    this.sun.intensity = LOOK.sunIntensity * light * Math.PI;
-    this.hemi.intensity = Math.PI * amb;
-    TOON.ambSky.value.copy(LOOK.ambSky).multiplyScalar(amb); TOON.ambEquator.value.copy(LOOK.ambEquator).multiplyScalar(amb); TOON.ambGround.value.copy(LOOK.ambGround).multiplyScalar(amb);
-    this.ground.material.color.set(r.Dungeon ? "#5a5957" : LOOK.grass);   // 던전 바닥은 게임 타일 대신 회색으로만
+    if (!look) { this.scene.fog.near = LOOK.fogStart; this.scene.fog.far = LOOK.fogEnd; }
+    this.sun.color.copy(sunColor); this.sun.intensity = sunI * Math.PI; this.sun.shadow.intensity = shadow;
+    this.hemi.color.copy(sky); this.hemi.groundColor.copy(gr); this.hemi.intensity = Math.PI * amb;
+    TOON.ambSky.value.copy(sky).multiplyScalar(amb); TOON.ambEquator.value.copy(eq).multiplyScalar(amb); TOON.ambGround.value.copy(gr).multiplyScalar(amb);
+    this.renderer.toneMappingExposure = 0.6 * Math.pow(2, ev);
+    this.ground.material.color.copy(ground);
   }
   bind() {
     const h = this.host;
@@ -764,7 +842,11 @@ class Viewer {
     segClick("mvToon", v => { this.opt.toon = v; for (const a of this.actors()) for (const o of a.toonable) this.applyToonTo(o); });
     $("#mvHero", h).addEventListener("change", ev => { this.opt.hero = ev.target.checked; this.saveOpt(); this.updateHeroRef(); });
     $("#mvGrid", h).addEventListener("change", ev => { this.opt.grid = ev.target.checked; this.saveOpt(); this.renderBar(); });
-    $("#mvRegion", h).addEventListener("change", ev => { this.opt.region = ev.target.value; this.saveOpt(); this.applyRegion(); });
+    $("#mvRegion", h).addEventListener("change", ev => {
+      const before = JSON.stringify(this.regionTint(this.sel));
+      this.opt.region = ev.target.value; this.saveOpt(); this.applyRegion();
+      if (this.sel && JSON.stringify(this.regionTint(this.sel)) !== before) this.select(this.opt.sel);   // 풀·나무·돌은 지역 색이 곱해진다 — 다시 세움
+    });
     $("#mvSrc", h).addEventListener("change", ev => { this.opt.src = ev.target.value; this.saveOpt(); this.reload(); });
     $("#mvReload", h).addEventListener("click", () => this.reload());
     $("#mvQ", h).addEventListener("input", () => this.renderList());
@@ -912,6 +994,7 @@ class Viewer {
         const ent = Object.assign({}, e, { native: equipRole, width: e.sizeOverride || e.width, height: e.sizeOverride ? 0 : e.height });
         actor = new Actor(this, ent);
         if (v && v.tint) actor.tint = hexRgb(v.tint);
+        else if (role === "static") actor.tint = this.regionTint(e);   // 야외 지역의 풀·나무·돌 색
         await actor.load(role === "creature" ? "idle" : null);
         if (v && v.scale !== 1) actor.holder.scale.multiplyScalar(v.scale);
       }
@@ -939,6 +1022,7 @@ class Viewer {
     if (sp?.weapon_scale > 0) actor.weaponScale = sp.weapon_scale;
     await actor.load("Idle");
     actor.initCharacter(g.hidden_parts || []);
+    if (e.id === g.player_model) actor.armRelax = g.arm_relax || 0;
     if (e.id === g.player_model) for (const p of ["Barbarian_Hat", "Barbarian_Cape"]) { const n = findNode(actor.model, p); if (n) n.visible = false; }
     if (v && v.scale !== 1) actor.holder.scale.multiplyScalar(v.scale);
     return actor;
@@ -1305,6 +1389,10 @@ class Viewer {
       cam.lookAt(this.focus.x, this.focus.y + 1, this.focus.z);
     } else this.orbit.update();
     cam.updateProjectionMatrix();
+    if (this.look) {   // 야외 지역의 안개는 보는 곳보다 몇 m 뒤에서 시작한다 (Look.Follow)
+      const d = game ? ((this.views || DEFAULT_VIEWS)[this.opt.view] || DEFAULT_VIEWS[1]).distance : cam.position.distanceTo(this.orbit.target);
+      this.scene.fog.near = d + (this.look.fog_near ?? 17); this.scene.fog.far = d + (this.look.fog_far ?? 78);
+    }
     // 해: 보는 곳을 따라다니며 그림자 범위를 모델 크기에 맞춤
     const target = game ? this.focus : this.orbit.target, reach = Math.max(9, (this.radius || 2) * 3);
     this.sun.target.position.copy(target);

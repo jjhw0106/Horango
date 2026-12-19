@@ -44,7 +44,36 @@ def _read_json(path):
     try:
         return json.loads(text)
     except ValueError:
+        pass
+    try:                                   # 게임 데이터에는 // 설명 줄이 섞여 있다 (유니티는 그냥 읽음)
+        return json.loads(_strip_comments(text))
+    except ValueError:
         return None
+
+
+def _strip_comments(text):
+    """문자열 밖의 // 부터 줄 끝까지를 지운다."""
+    out, i, n, in_str = [], 0, len(text), False
+    while i < n:
+        c = text[i]
+        if in_str:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(text[i + 1])
+                i += 1
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+            out.append(c)
+        elif c == "/" and text[i:i + 2] == "//":
+            while i < n and text[i] != "\n":
+                i += 1
+            continue
+        else:
+            out.append(c)
+        i += 1
+    return "".join(out)
 
 
 def _mtime(path):
@@ -276,6 +305,54 @@ def _const(text, name, warn, label):
     return None
 
 
+_HEXV = r'H\("([0-9A-Fa-f]{6})"\)(?:\s*\*\s*([0-9.]+)f?)?'
+_LOOK_COLORS = {"Sun": "sun", "AmbientSky": "amb_sky", "AmbientEquator": "amb_equator", "AmbientGround": "amb_ground",
+                "Fog": "fog", "Plants": "plants", "Trees": "trees", "Stones": "stones"}
+_LOOK_NUMS = {"SunIntensity": "sun_intensity", "ShadowStrength": "shadow", "FogNear": "fog_near", "FogFar": "fog_far",
+              "Exposure": "exposure"}
+
+
+def _look_fields(text):
+    """RegionLook 한 덩어리(기본값 줄들이나 지역 한 칸)에서 화면 값을 읽는다. 색은 [hex, 배수]."""
+    out = {}
+    ground = re.search(r"Ground\s*=\s*new GroundPalette\s*\{(.*?)\}", text, re.S)
+    if ground:
+        m = re.search(r"\bGrass\s*=\s*" + _HEXV, ground.group(1))
+        if m:
+            out["grass"] = [m.group(1), 1.0]
+        text = text.replace(ground.group(0), "")
+    text = re.sub(r"Motes\s*=\s*new\[\].*", "", text, flags=re.S)     # 입자 색은 안 씀
+    for name, key in _LOOK_COLORS.items():
+        m = re.search(r"\b%s\s*=\s*%s" % (name, _HEXV), text)
+        if m:
+            out[key] = [m.group(1), float(m.group(2) or 1)]
+    for name, key in _LOOK_NUMS.items():
+        m = re.search(r"\b%s\s*=\s*%s" % (name, _NUM), text)
+        if m:
+            out[key] = float(m.group(1))
+    return out
+
+
+def _parse_region_looks(text, village_id="village"):
+    """World/RegionLook.cs 의 지역 표 → {"default": {...}, "table": {지역 id: 기본값에서 바뀐 것만}}. 파일이 없으면(옛 브랜치) None."""
+    if not text:
+        return None
+    cls = re.search(r"class RegionLook\b(.*?)static readonly Dictionary<string, RegionLook> Table", text, re.S)
+    body = re.search(r"Dictionary<string, RegionLook> Table\s*=.*?\{(.*?)\n        \};", text, re.S)
+    if not cls or not body:
+        return None
+    default = _look_fields(cls.group(1))
+    gp = re.search(r"class GroundPalette\b.*?\bGrass\s*=\s*" + _HEXV, text, re.S)
+    if gp:
+        default["grass"] = [gp.group(1), 1.0]
+    table = {}
+    keys = list(re.finditer(r'\[(?:"([^"]+)"|GameData\.VillageId)\]\s*=\s*new RegionLook', body.group(1)))
+    for i, k in enumerate(keys):
+        end = keys[i + 1].start() if i + 1 < len(keys) else len(body.group(1))
+        table[k.group(1) or village_id] = _look_fields(body.group(1)[k.end():end])
+    return {"default": default, "table": table}
+
+
 # ───────────────────────── 한 폴더의 자료 모으기
 
 def info(root):
@@ -307,6 +384,7 @@ def info(root):
     character_cs = _read(os.path.join(world, "CharacterView.cs"))
     pm = re.search(r'PlayerModel\s*=\s*"([^"]+)"', character_cs or "")
     hidden = re.search(r'foreach \(var part in new\[\] \{([^}]*)\}\) Show\(part, false\)', character_cs or "")
+    relax = re.search(r"\bHeroArmRelax\s*=\s*%s" % _NUM, character_cs or "")
     names = _code_names(scripts)
     clip_names = set()
     for m in models:
@@ -329,6 +407,8 @@ def info(root):
         "items": keep(data.get("Items") or [], ("Id", "Name", "Kind", "Slot", "Tool", "Speed", "Tier")),
         "creatures": keep(data.get("Creatures") or [], ("Species", "Name", "Model", "Scale", "Tint", "Speed", "Rank")),
         "mercs": keep(data.get("Mercs") or [], ("Id", "Name", "Model", "Weapon", "Role", "Speed")),
+        "arm_relax": float(relax.group(1)) if relax else 0,       # 주인공 팔 내리기(도) — 없으면(옛 브랜치) 0
+        "region_looks": _parse_region_looks(_read(os.path.join(world, "RegionLook.cs"))),
         "regions": keep(data.get("Regions") or [], ("Id", "Name", "Light", "Fog", "Dungeon")),
         # 게임 코드가 이름으로 부르는 동작만 추림 (목록의 동작 이름과 겹치는 것)
         "used_anims": sorted(names & clip_names),
