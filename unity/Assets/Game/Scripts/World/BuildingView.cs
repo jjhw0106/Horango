@@ -123,21 +123,8 @@ namespace Horango.World
             return root;
         }
 
-        /// <summary>무덤 문 옆 칸을 막는 돌벽 (문 모델은 가운데 칸에만 선다).</summary>
-        static GameObject GraveWall(Transform parent, Vector3 pos)
-        {
-            var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.name = "grave_wall";
-            go.transform.SetParent(parent, false);
-            go.transform.position = pos + new Vector3(0, 1.3f, 0);
-            go.transform.localScale = new Vector3(0.6f, 2.6f, 1.02f);
-            var baseMat = Resources.Load<Material>("Materials/Ground");
-            var stone = baseMat != null ? new Material(baseMat) : new Material(Shader.Find("Universal Render Pipeline/Lit"));
-            stone.SetColor("_BaseColor", new Color(0.36f, 0.37f, 0.38f));
-            go.GetComponent<Renderer>().sharedMaterial = stone;
-            return go;
-        }
+        /// <summary>무덤 문 옆 칸을 막는 돌벽 (문 모델은 가운데 칸에만 선다) — 던전 벽과 같은 조각.</summary>
+        static GameObject GraveWall(Transform parent, Vector3 pos) => DungeonView.DoorWall(parent, pos);
 
         /// <summary>Kenney 모델의 쨍한 주황 나무색을 섬 화풍(차분한 갈색)에 맞춘다.</summary>
         static GameObject Wooden(GameObject go)
